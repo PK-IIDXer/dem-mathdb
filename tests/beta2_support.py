@@ -1,14 +1,17 @@
 """Real request transactions on disposable, verified seed snapshot copies."""
 import asyncio
+import hashlib
 import json
 import os
 from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 
 from dem.api import DemApi
+from dem.db.models import PackageRelease
+from webapi.package_export import release_export_members
 from scripts.beta_base import archive_digests, publish_all
 from webapi import beta, deps
 from webapi.main import app
@@ -68,3 +71,22 @@ def published_api(base_api):
 def digests(api):
     with api.session() as dem:
         return archive_digests(dem.session)
+
+
+def content_digests(api):
+    """Hash the ordered, named export bytes without ZIP compression or disk I/O."""
+    result = {}
+    with api.session() as dem:
+        for release in dem.session.scalars(select(PackageRelease).where(
+                PackageRelease.published_at.is_not(None)).order_by(PackageRelease.id)):
+            members = []
+            for filename, chunks in release_export_members(dem.session, release.id):
+                digest = hashlib.sha256()
+                for chunk in chunks:
+                    digest.update(chunk)
+                members.append((filename, digest.hexdigest()))
+            # JSON frames names, digests and member order unambiguously.
+            result[release.id] = hashlib.sha256(json.dumps(
+                members, ensure_ascii=False, separators=(",", ":")
+            ).encode("utf-8")).hexdigest()
+    return result

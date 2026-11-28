@@ -97,8 +97,11 @@ def test_ownership_dependency_closure_and_freeze(fresh_seeded_session):
         publish_release(s,r.id)
     assert_release_digests(s, SPEC['release_digests'])
     versions = {s.get(Package, r.package_id).name: r for r in releases}
-    assert versions['dem.public.mk'].manifest['depends'] == {'dem.public.zfc': '=2.0.0'}
-    assert versions['dem.public.zfc'].manifest['depends'] == {'dem.public.equivalence': '=1.0.0'}
+    from dem.db.seeds.public_packages import VERSIONS, package_name
+    assert versions[package_name('public-mk')].manifest['depends'] == {
+        package_name('public-zfc'): f"={VERSIONS['public-zfc']}"}
+    assert versions[package_name('public-zfc')].manifest['depends'] == {
+        package_name('public-equivalence'): f"={VERSIONS['public-equivalence']}"}
     for model in MODELS:
         for row in s.scalars(select(model)):
             with pytest.raises(IntegrityError):
@@ -254,7 +257,7 @@ def test_mutation_old_package_versions_change_digest(empty_session, monkeypatch)
         monkeypatch.setitem(public_packages.VERSIONS, key, '1.1.0')
     seed_public_equivalences(empty_session)
     expected = {name: digest for name, digest in SPEC['release_digests'].items()
-                if name.endswith('@1.0.0')}
+                if name.split('@')[0] in {package['name'] for package in public_packages.PACKAGES[:4]}}
     with pytest.raises(AssertionError):
         assert_release_digests(empty_session, expected)
     assert all(release.content_digest not in expected.values()

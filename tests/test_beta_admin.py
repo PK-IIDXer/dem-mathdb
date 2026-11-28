@@ -3,6 +3,7 @@ import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from uuid import uuid4
@@ -22,26 +23,35 @@ from scripts.beta_admin import AdminError, BetaAdmin, Names, Settings, next_rese
 pytestmark = pytest.mark.skipif(os.environ.get("DEM_TEST_DATABASE") != "postgresql", reason="PostgreSQL beta operations; SQLite is not supported")
 from beta_fixture import base_phase
 SEED_PHASE = base_phase()
-BIN = Path("C:/Program Files/PostgreSQL/18/bin")
 ADMIN_URL = "postgresql+psycopg://dem_dev@localhost:5432/postgres"
 
 
 @pytest.fixture(scope="module")
-def snapshot_dump(seed_snapshot_factory, tmp_path_factory):
+def pg_bin():
+    binary = os.environ.get("DEM_BETA_PG_BIN")
+    if not binary:
+        found = shutil.which("pg_dump")
+        binary = str(Path(found).parent) if found else "C:/Program Files/PostgreSQL/18/bin"
+    return Path(binary)
+
+
+@pytest.fixture(scope="module")
+def snapshot_dump(seed_snapshot_factory, tmp_path_factory, pg_bin):
     factory = seed_snapshot_factory.postgresql
     name = factory._worker_database("beta3a_source", factory.get(base_phase()))
     path = tmp_path_factory.mktemp("beta3a-source") / "snapshot.dump"
     env = dict(os.environ, PGHOST="localhost", PGPORT="5432", PGUSER="dem_dev", PGDATABASE=name)
-    result = subprocess.run([str(BIN / "pg_dump.exe"), "--no-password", "-Fc", "--file", str(path)], env=env, capture_output=True, timeout=60)
+    pg_dump = pg_bin / ("pg_dump.exe" if os.name == "nt" else "pg_dump")
+    result = subprocess.run([str(pg_dump), "--no-password", "-Fc", "--file", str(path)], env=env, capture_output=True, timeout=60)
     assert result.returncode == 0
     return path
 
 
 @pytest.fixture
-def operator(snapshot_dump, tmp_path, monkeypatch):
+def operator(snapshot_dump, tmp_path, monkeypatch, pg_bin):
     monkeypatch.setenv("DEM_BETA", "1")
     config = Settings(ADMIN_URL, tmp_path / "flags", tmp_path / "status.json", tmp_path / "backups", tmp_path / "state",
-        "a" * 40, BIN, owner="dem_dev", app="dem_dev", names=Names("dem_beta_test_" + uuid4().hex[:12]))
+        "a" * 40, pg_bin, owner="dem_dev", app="dem_dev", names=Names("dem_beta_test_" + uuid4().hex[:12]))
     admin = None
     def builder(name):
         admin._utility("pg_restore", name, ["--exit-on-error", "--no-owner", "--no-privileges", "--dbname", name, str(snapshot_dump)])

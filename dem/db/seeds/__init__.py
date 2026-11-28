@@ -151,9 +151,21 @@ def seed_public_class_relations_layer(session):
     return _extend(session, previous, seed_public_class_relations, (), (), THEOREM_NAMES)
 
 
+def seed_public_algebra_layer(session):
+    from dem.db.seeds.public_algebra import THEOREM_NAMES, seed_public_algebra
+    return _extend(session, seed_public_class_relations_layer(session), seed_public_algebra, (), (), THEOREM_NAMES)
+
+
+def seed_public_natural_numbers_layer(session):
+    from dem.db.seeds.public_natural_numbers import AXIOM_NAMES, THEOREM_NAMES, seed_public_natural_numbers
+    return _extend(session, seed_public_algebra_layer(session), seed_public_natural_numbers,
+                   AXIOM_NAMES, (), THEOREM_NAMES)
+
+
 def seed_all(session):
     from dem.db.seeds._notation import validate_display_shapes
-    from dem.db.seeds.public_algebra import THEOREM_NAMES, seed_public_algebra
-    summary = _extend(session, seed_public_class_relations_layer(session), seed_public_algebra, (), (), THEOREM_NAMES)
+    from dem.db.seeds.public_arithmetic import AXIOM_NAMES, THEOREM_NAMES, seed_public_arithmetic
+    summary = _extend(session, seed_public_natural_numbers_layer(session), seed_public_arithmetic,
+                      AXIOM_NAMES, (), THEOREM_NAMES)
     validate_display_shapes(session)
     return summary

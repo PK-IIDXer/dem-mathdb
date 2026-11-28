@@ -774,6 +774,26 @@ class ProofService:
             raise NotFoundError("Proof", id)
         return row
 
+    def _lock_proof_for_write(self, proof_id: int) -> Proof:
+        connection = self._session.connection()
+        if connection.dialect.name == "sqlite":
+            # pysqlite's legacy mode starts a DB transaction on the first
+            # write. Reserve the writer before reading the proof's snapshot.
+            if not connection.connection.driver_connection.in_transaction:
+                connection.exec_driver_sql("BEGIN IMMEDIATE")
+            proof = self._session.get(Proof, proof_id, populate_existing=True)
+        else:
+            # PostgreSQL's non-key row lock serializes these writers and
+            # remains compatible with foreign key checks on proof citations.
+            proof = self._session.scalar(
+                select(Proof).where(Proof.id == proof_id)
+                .with_for_update(of=Proof, key_share=True)
+                .execution_options(populate_existing=True)
+            )
+        if proof is None:
+            raise NotFoundError("Proof", proof_id)
+        return proof
+
     def get_by_public_id(self, public_id: str) -> Proof:
         row = self._session.scalar(select(Proof).where(Proof.public_id == public_id))
         if row is None:
@@ -1262,7 +1282,7 @@ class ProofService:
         step_input: ProofStepInput,
         conclusion_formula_id: int | None = None,
     ) -> ProofStep:
-        proof = self.get(proof_id)
+        proof = self._lock_proof_for_write(proof_id)
         if proof.status != "draft":
             raise ValidationError("cannot add steps to a non-draft proof")
         scope = (self._session.get_nested_transaction() or self._session.get_transaction(),
@@ -1474,7 +1494,7 @@ class ProofService:
         references, writes one unit of work, and leaves the full semantic check
         to ``validate``.
         """
-        proof = self.get(proof_id)
+        proof = self._lock_proof_for_write(proof_id)
         if proof.status != "draft":
             raise ValidationError("cannot add steps to a non-draft proof")
         if not steps:
@@ -1896,7 +1916,7 @@ class ProofService:
         return proposals
 
     def validate(self, proof_id: int) -> None:
-        proof = self.get(proof_id)
+        proof = self._lock_proof_for_write(proof_id)
         if proof.status == "verified":
             return
 

@@ -1,0 +1,248 @@
+{
+  "gaps": [],
+  "legacy_releases": {
+    "dem.public.class_relations@1.0.0": {
+      "digests": {
+        "ddc7483673b0e39b73f8b1e880613fab58d5c73441233c13eac1174b635f8726": [
+          "beta-2026-11.19",
+          "beta-2026-11.20"
+        ]
+      }
+    },
+    "dem.public.natural_deduction@1.0.0": {
+      "digests": {
+        "7346c1aa0cf9470356cf1d1339ecf5c1bfbf15ac16956c9eb8dead8bb5c88962": [
+          "beta-2026-11.19",
+          "beta-2026-11.20"
+        ]
+      }
+    },
+    "dem.public.unique_existence@1.0.0": {
+      "digests": {
+        "0337a8103066b9dc5badf7e2c0c166e5e8b06e2a3de061a62f360353ac9e6c5a": [
+          "beta-2026-11.19",
+          "beta-2026-11.20"
+        ]
+      }
+    }
+  },
+  "releases": {
+    "dem.public.algebra@1.0.0": {
+      "digests": {
+        "dd1528d038bee693f40c036d731894a0d843872f09f47de70c415c34a126d261": [
+          "beta-2026-11.21",
+          "beta-2026-11.22"
+        ]
+      }
+    },
+    "dem.public.class-relations@2.0.0": {
+      "digests": {
+        "04bc85d1d28f8912a74c22ef73df3fe62541a17e6eed385f8ca41566c5dcf814": [
+          "beta-2026-11.21",
+          "beta-2026-11.22"
+        ]
+      }
+    },
+    "dem.public.demos@1.0.0": {
+      "digests": {
+        "786d874a331e7cb223bd9f045bd4c6355ec77d23d6beddb3fe2a8cafd69c901c": [
+          "beta-2026-11.19",
+          "beta-2026-11.20",
+          "beta-2026-11.21",
+          "beta-2026-11.22"
+        ]
+      }
+    },
+    "dem.public.equivalence@1.0.0": {
+      "digests": {
+        "663fc09b6bfef5ed5deae62e676e4bb245d3c85f7abfa134da7228570b4f8fe5": [
+          "beta-2026-11.19",
+          "beta-2026-11.20"
+        ],
+        "a4796fa0d1bd603beb35c464eb44c1845bbf908dbb40fc2cae767e7f7882a442": [
+          "beta-2026-11.21",
+          "beta-2026-11.22"
+        ]
+      }
+    },
+    "dem.public.logic@1.0.0": {
+      "digests": {
+        "1e3c9f079c1e3b68f534366419d2f2b656bc997a12c4031ef5d627df52fb3bb6": [
+          "beta-2026-11.19",
+          "beta-2026-11.20",
+          "beta-2026-11.21",
+          "beta-2026-11.22"
+        ]
+      }
+    },
+    "dem.public.mk@1.1.0": {
+      "digests": {
+        "2a14ded1899654760219751918bf919ae516ba9a0df263258c2ce4efc3b756cc": [
+          "beta-2026-11.19",
+          "beta-2026-11.20"
+        ]
+      }
+    },
+    "dem.public.mk@2.0.0": {
+      "digests": {
+        "a17d06e72ccda1ca11d257704a6df2c285ec1713ac8f92decd899b479045bd43": [
+          "beta-2026-11.21",
+          "beta-2026-11.22"
+        ]
+      }
+    },
+    "dem.public.natural-deduction@1.0.0": {
+      "digests": {
+        "f44ec7bc5d0ceb27ac71075c26d81ffd714cb795a69f453d420358b08d9fe0a8": [
+          "beta-2026-11.21",
+          "beta-2026-11.22"
+        ]
+      }
+    },
+    "dem.public.relations@1.0.0": {
+      "digests": {
+        "6d6facf7fe863f8822b82f9bb26783ea6630035dd493fcd78481745a347e7cb3": [
+          "beta-2026-11.19",
+          "beta-2026-11.20"
+        ]
+      }
+    },
+    "dem.public.relations@2.0.0": {
+      "digests": {
+        "edb4f18586e8b912e34fffe91c45d546a2dd5cc7679f0703ddadbfdaba5d13a7": [
+          "beta-2026-11.21"
+        ],
+        "f4a3ddbe9f1218ffe2889aef274c5a709c0d6ec5d80304260dfca3a95ca724b2": [
+          "beta-2026-11.22"
+        ]
+      }
+    },
+    "dem.public.unique-existence@2.0.0": {
+      "digests": {
+        "1b0596e6a1274a178f3fa3928faae9f62124a0111df92392ce51504735df2086": [
+          "beta-2026-11.21",
+          "beta-2026-11.22"
+        ]
+      }
+    },
+    "dem.public.zfc@1.1.0": {
+      "digests": {
+        "fa71dc202b76568ca4b8f7f416b8a038450b01c20fd7f1ef55561e80e4bb14b9": [
+          "beta-2026-11.19",
+          "beta-2026-11.20"
+        ]
+      }
+    },
+    "dem.public.zfc@2.0.0": {
+      "digests": {
+        "34083fa8c2d291166caf9699545ee5464307e13daccb816985ca3a7fb2acf10a": [
+          "beta-2026-11.21",
+          "beta-2026-11.22"
+        ]
+      }
+    }
+  },
+  "schema_version": 2,
+  "tags": [
+    "beta-2026-11",
+    "beta-2026-11.1",
+    "beta-2026-11.2",
+    "beta-2026-11.3",
+    "beta-2026-11.4",
+    "beta-2026-11.5",
+    "beta-2026-11.6",
+    "beta-2026-11.7",
+    "beta-2026-11.8",
+    "beta-2026-11.9",
+    "beta-2026-11.10",
+    "beta-2026-11.11",
+    "beta-2026-11.12",
+    "beta-2026-11.13",
+    "beta-2026-11.14",
+    "beta-2026-11.15",
+    "beta-2026-11.16",
+    "beta-2026-11.17",
+    "beta-2026-11.18",
+    "beta-2026-11.19",
+    "beta-2026-11.20",
+    "beta-2026-11.21",
+    "beta-2026-11.22"
+  ],
+  "unfixed_releases": {
+    "dem.public.demos@1.0.0": {
+      "tags": [
+        "beta-2026-11",
+        "beta-2026-11.1",
+        "beta-2026-11.2",
+        "beta-2026-11.3",
+        "beta-2026-11.4",
+        "beta-2026-11.5",
+        "beta-2026-11.6",
+        "beta-2026-11.7",
+        "beta-2026-11.8",
+        "beta-2026-11.9",
+        "beta-2026-11.10",
+        "beta-2026-11.11",
+        "beta-2026-11.12",
+        "beta-2026-11.13",
+        "beta-2026-11.14",
+        "beta-2026-11.15",
+        "beta-2026-11.16",
+        "beta-2026-11.17",
+        "beta-2026-11.18"
+      ]
+    },
+    "dem.public.equivalence@1.0.0": {
+      "tags": [
+        "beta-2026-11.17",
+        "beta-2026-11.18"
+      ]
+    },
+    "dem.public.logic@1.0.0": {
+      "tags": [
+        "beta-2026-11",
+        "beta-2026-11.1",
+        "beta-2026-11.2",
+        "beta-2026-11.3",
+        "beta-2026-11.4",
+        "beta-2026-11.5",
+        "beta-2026-11.6",
+        "beta-2026-11.7",
+        "beta-2026-11.8",
+        "beta-2026-11.9",
+        "beta-2026-11.10",
+        "beta-2026-11.11",
+        "beta-2026-11.12",
+        "beta-2026-11.13",
+        "beta-2026-11.14",
+        "beta-2026-11.15",
+        "beta-2026-11.16",
+        "beta-2026-11.17",
+        "beta-2026-11.18"
+      ]
+    },
+    "dem.public.mk@1.0.0": {
+      "tags": [
+        "beta-2026-11.17",
+        "beta-2026-11.18"
+      ]
+    },
+    "dem.public.natural_deduction@1.0.0": {
+      "tags": [
+        "beta-2026-11.12",
+        "beta-2026-11.13",
+        "beta-2026-11.14",
+        "beta-2026-11.15",
+        "beta-2026-11.16",
+        "beta-2026-11.17",
+        "beta-2026-11.18"
+      ]
+    },
+    "dem.public.zfc@1.0.0": {
+      "tags": [
+        "beta-2026-11.17",
+        "beta-2026-11.18"
+      ]
+    }
+  }
+}

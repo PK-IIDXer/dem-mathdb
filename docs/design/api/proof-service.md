@@ -241,6 +241,8 @@ class ProofService:
 
 最終的な仮定の解消と定理の結論との一致は引き続き `validate()` が確認する。seed 用の `add_raw_steps` は一括保存後に `validate()` で検証する経路を維持する。
 
+`add_step()` と `add_raw_steps()` は、同じ証明への追加や検証と直列になる。証明のロックを取得した後に保存済みの状態を読み直し、draft であることを確認する。ロックは呼び出し元のトランザクションが commit または rollback するまで保持する。
+
 > 実装上の注意: 結論を省略した呼び出しでも `StepData` を組むために命題式が 1 件必要なので、定理の結論式を placeholder として読む。`validate_proof_step` は仮定以外で `conclusion_tokens` を参照しないため照合には影響しない。
 
 追加済みステップの判定と依存関係をトランザクション内で再利用する。新しいトランザクションでは過去のステップを一度だけ再検証し、rollback または既存の証明データの編集時にはキャッシュを破棄する。
@@ -284,6 +286,8 @@ node へ写す。formula を intern し得るため read-only 許可リストに
 ---
 
 ### `validate(proof_id) -> None`
+
+`validate()` は同じ証明へのステップ追加および別の検証と直列になる。検証が通った時点のステップ列を保存済みの `verified` 証明に対応させるため、ステップを読む前にロックを取得する。検証済みとして即時に戻る場合も、ロック取得後の状態で判定する。
 
 | 項目 | 内容 |
 |---|---|
@@ -355,26 +359,10 @@ HTTP は `GET /proofs/{id}/steps/{ord}/followups`。サービス API は先読�
 | 戻り値 | `list[Axiom]` (`id` 昇順、重複なし) |
 | 例外 | `NotFoundError("Proof", proof_id)` |
 
-**実装**: 再帰 CTE 1 本 (`axiom.md` の「典型的な運用クエリ」参照)。
-
-```sql
-WITH RECURSIVE reachable_proof(proof_id) AS (
-  SELECT :proof_id
-  UNION
-  SELECT ps.applied_proof_id
-  FROM proof_step ps
-  JOIN reachable_proof rp ON ps.proof_id = rp.proof_id
-  WHERE ps.step_kind = 'theorem'
-)
-SELECT DISTINCT a.*
-FROM proof_step ps
-JOIN reachable_proof rp ON ps.proof_id = rp.proof_id
-JOIN axiom a ON a.id = ps.axiom_id
-WHERE ps.step_kind = 'axiom'
-ORDER BY a.id;
-```
-
-verified proof は immutable かつ引用グラフは DAG なので、この再帰は必ず停止する。
+MP・Gen・ImpIntro と局所仮定 (`assumption`) のステップは、依存公理に何も足さない。
+⇒導入で解除する仮定は公理ではない。⇒導入の本体が引用する公理と定理はそのまま数える。
+`dem/services/used_axioms.py` で、公理の引用と、定理の引用先の証明を推移的に辿る。
+記述的関数の定義公理を引用した場合は、定義の存在・一意性証明も辿る。
 
 ---
 
@@ -382,19 +370,29 @@ verified proof は immutable かつ引用グラフは DAG なので、この再�
 
 | 項目 | 内容 |
 |---|---|
-| 概要 | proof が推移的に使用する axiom がすべて指定の公理系に含まれるか判定する。README の「公理系を入れ替えて影響範囲をトレースする」中核機能 |
+| 概要 | proof が推移的に使用する非定義公理がすべて指定の公理系に含まれるか判定する。README の「公理系を入れ替えて影響範囲をトレースする」中核機能 |
 | 戻り値 | `True` / `False` |
 | 例外 | `NotFoundError("Proof", proof_id)` / `NotFoundError("AxiomSystem", axiom_system_id)` |
 
-**実装**: `list_used_axioms` の CTE と `axiom_system_member` の `EXCEPT` を組み合わせた 1 クエリ。
+推論規則 MP・Gen・ImpIntro は、すべての公理系に共通の論理の核である。
+公理系は、その上に足す公理の集合である。検証済みの証明がある公理系で有効であるとは、
+その証明が推移的に使う非定義公理がすべてその公理系に入っていることである。推論規則は数えない。
 
-```sql
-SELECT NOT EXISTS (
-  SELECT axiom_id FROM (/* list_used_axioms の CTE */) used
-  EXCEPT
-  SELECT axiom_id FROM axiom_system_member WHERE axiom_system_id = :axiom_system_id
-);
-```
+核だけで導ける K (`P → (Q → P)`)・S (`(P → (Q → R)) → ((P → Q) → (P → R))`)・
+`A → ∀x A` (`x` は `A` に自由に現れない) は、空の公理系を含むすべての公理系で有効である。
+一方、⊥ の除去、二重否定の除去、∀ の除去、等号の反射律や所属における等号の代入律には公理が要る。
+実際、→ を真理関数の含意、∀ で始まる式を常に真と読み、→ と ∀ 以外で始まる式
+(⊥・¬・∧・∨・↔・∃・=・∈・命題変数・述語記号など) をそれぞれ中身を見ない命題原子と読んでも、MP・Gen・ImpIntro は仮定の下での真を保つ。
+この読み方では、⊥ を真、`P` を偽にすれば `⊥ → P` が偽になる。同様に
+`¬¬P` を真、`P` を偽にすれば二重否定の除去が、`A[t/x]` を偽にすれば
+`∀x A → A[t/x]` が偽になる。`x = x` も偽にでき、
+`x = y` と `x ∈ z` を真、`y ∈ z` を偽にすれば所属における等号の代入律も偽になる。
+
+この核が K・S を導くため、DEM の公理系の差で K・S を持たない部分構造論理などを表すことはできない。
+必要になった時点で、推論規則を公理系ごとに持つ設計を別に検討する。
+
+`list_used_axioms` の結果から定義公理を除き、残った公理の ID が
+`axiom_system_member` にすべてあるかを判定する。存在・一意性証明が使う非定義公理もこの判定に含める。
 
 判定結果は DB に保存しない。axiom_system のメンバーシップ変更で陳腐化するため、常にオンザフライで計算する。
 
@@ -435,6 +433,8 @@ proof_svc.add_step(proof_id, AxiomStepInput(k_axiom.id, σ), formula.id)
 `validate()` の本体ロジックは**モジュールレベル純粋関数**として分離する。DB 依存はプリロード段階で解消し、アルゴリズム部分を DB なしでテスト可能にする。
 
 ### プリロード (DB 読み取り)
+
+`validate()` はプリロードに先立って証明をロックする。PostgreSQL は証明の行を `FOR NO KEY UPDATE OF proof` でロックする。SQLite は接続でトランザクションが始まっていなければ `BEGIN IMMEDIATE` で DB の書き込みを予約する。
 
 `validate()` は検証開始前に以下をすべて一括取得する。N+1 クエリを起こさないことが目的。
 

@@ -1,0 +1,4302 @@
+{
+  "symbols": [
+    {
+      "id": 2,
+      "public_id": "7ef55380-cb00-59f7-989f-1347cab26b12",
+      "name": "¬",
+      "symbol_type_id": 3,
+      "arity": 1,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\neg",
+      "remarks": "否定",
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 3,
+        "name": "論理記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 2,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "¬, ∨, ∧, →, ↔ など。",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 3,
+      "public_id": "e9ab484b-d683-5276-987a-af3df5a6e8e9",
+      "name": "∨",
+      "symbol_type_id": 3,
+      "arity": 2,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 30,
+      "latex_template": "\\vee",
+      "remarks": "選言",
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 3,
+        "name": "論理記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 2,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "¬, ∨, ∧, →, ↔ など。",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 4,
+      "public_id": "473e2256-e6c2-5c2a-b45b-7c39f69519e1",
+      "name": "∧",
+      "symbol_type_id": 3,
+      "arity": 2,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 40,
+      "latex_template": "\\wedge",
+      "remarks": "連言",
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 3,
+        "name": "論理記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 2,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "¬, ∨, ∧, →, ↔ など。",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 5,
+      "public_id": "e72831d9-19bc-5094-abd7-359f275f87a1",
+      "name": "→",
+      "symbol_type_id": 3,
+      "arity": 2,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 20,
+      "latex_template": "\\implies",
+      "remarks": "含意",
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 3,
+        "name": "論理記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 2,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "¬, ∨, ∧, →, ↔ など。",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 6,
+      "public_id": "f4243ce5-6563-52e2-ac75-15de5e49cdec",
+      "name": "↔",
+      "symbol_type_id": 3,
+      "arity": 2,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 10,
+      "latex_template": "\\iff",
+      "remarks": "同値",
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 3,
+        "name": "論理記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 2,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "¬, ∨, ∧, →, ↔ など。",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 7,
+      "public_id": "893f7c1c-3e22-564f-a976-0a8e8e241f62",
+      "name": "∀",
+      "symbol_type_id": 4,
+      "arity": 1,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\forall",
+      "remarks": "整形式な項すべてを走る全称量化",
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 4,
+        "name": "命題型量化記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 2,
+        "fixed_arity": 1,
+        "is_quantifier": true,
+        "remarks": "命題を束縛して命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 8,
+      "public_id": "b299df13-8ca1-5327-9b4c-f08b1231a678",
+      "name": "∃",
+      "symbol_type_id": 4,
+      "arity": 1,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\exists",
+      "remarks": "整形式な項すべてを走る存在量化",
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 4,
+        "name": "命題型量化記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 2,
+        "fixed_arity": 1,
+        "is_quantifier": true,
+        "remarks": "命題を束縛して命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 9,
+      "public_id": "9c6f5697-7475-52bd-b600-b981e924af62",
+      "name": "=",
+      "symbol_type_id": 2,
+      "arity": 2,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 50,
+      "latex_template": "=",
+      "remarks": "等号",
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 13,
+      "public_id": "9cbf22fc-7169-5d86-806b-e21c083d70b1",
+      "name": "φ¹",
+      "symbol_type_id": 7,
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 7,
+        "name": "命題型自由変数記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "自由な命題変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 19,
+      "public_id": "2267b6f1-547f-5692-a001-4f67db673389",
+      "name": "∈",
+      "symbol_type_id": 2,
+      "arity": 2,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 50,
+      "latex_template": "#1 \\in #2",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 20,
+      "public_id": "ba3eee89-4fef-52cf-9b04-fcbb5680cc96",
+      "name": "IsSet",
+      "symbol_type_id": 2,
+      "arity": 1,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\operatorname{IsSet}(#1)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 21,
+      "public_id": "554fae59-0cd9-556d-bf9b-9e6dcadcf278",
+      "name": "{|}",
+      "symbol_type_id": 5,
+      "arity": 1,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\{#1 \\mid #2\\}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 5,
+        "name": "項型量化記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 2,
+        "fixed_arity": 1,
+        "is_quantifier": true,
+        "remarks": "項を作る束縛記法。現在インスタンスは無い。",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 23,
+      "public_id": "5df58ce0-bf65-52d8-9e75-14398116b027",
+      "name": "a",
+      "symbol_type_id": 6,
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 28,
+      "public_id": "85a4f66d-126a-5a12-a2f6-7354dad1ec4f",
+      "name": "u",
+      "symbol_type_id": 6,
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 32,
+      "public_id": "191dd445-6390-5b44-9bc0-e05b99d0a8fc",
+      "name": "g",
+      "symbol_type_id": 6,
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 37,
+      "public_id": "670aa197-9a3e-57c6-9d7c-9d46d2f3273c",
+      "name": "k",
+      "symbol_type_id": 6,
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 38,
+      "public_id": "c4ec1e44-7555-51f1-bfa8-2f757ad9368e",
+      "name": "∅",
+      "symbol_type_id": 1,
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\varnothing",
+      "remarks": "The comprehension term for the always-false predicate.",
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 39,
+      "public_id": "589e211c-09e2-5ce9-960b-a427f66bf0c2",
+      "name": "{}",
+      "symbol_type_id": 1,
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\{#1\\}",
+      "remarks": "Explicit term abbreviation.",
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 40,
+      "public_id": "0e2776cb-b874-59b2-8480-98ca7d4fbaf8",
+      "name": "{,}",
+      "symbol_type_id": 1,
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\{#1,#2\\}",
+      "remarks": "Explicit term abbreviation.",
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 45,
+      "public_id": "5a5db6b4-230a-592f-9048-17197b0657c4",
+      "name": "∃!",
+      "symbol_type_id": 4,
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\exists!",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 4,
+        "name": "命題型量化記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 2,
+        "fixed_arity": 1,
+        "is_quantifier": true,
+        "remarks": "命題を束縛して命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 46,
+      "public_id": "0103f25e-2ff9-5a5a-99eb-c53f4dba4a4b",
+      "name": "f",
+      "symbol_type_id": 6,
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 49,
+      "public_id": "7be22637-bffc-52c8-b5ed-8258d98f599f",
+      "name": "X",
+      "symbol_type_id": 6,
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 52,
+      "public_id": "e1d98c45-ba59-57a9-a450-86cbce243e6f",
+      "name": "⊂",
+      "symbol_type_id": 2,
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 50,
+      "latex_template": "#1 \\subset #2",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 53,
+      "public_id": "b596d30a-d16a-58b2-a13f-0d045a7cf0b5",
+      "name": "×",
+      "symbol_type_id": 1,
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 70,
+      "latex_template": "#1 \\times #2",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 55,
+      "public_id": "b85af76c-da58-5392-85d7-cdf99906d3fc",
+      "name": "IsMap",
+      "symbol_type_id": 2,
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#1 \\mathrel{\\mathsf{IsMapFrom}} #2 \\mathrel{\\mathsf{To}} #3",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 56,
+      "public_id": "69ccebb1-6c28-5da0-ad78-926c3218e9c8",
+      "name": "ev",
+      "symbol_type_id": 1,
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#1\\left(#2\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 63,
+      "public_id": "eaeda6c1-f57b-5811-9251-8719980bf2b9",
+      "name": "m",
+      "symbol_type_id": 6,
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 65,
+      "public_id": "fbe95309-f4a3-57fd-ac71-bb71b4d75480",
+      "name": "op",
+      "symbol_type_id": 1,
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#2 \\cdot_{#1} #3",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 67,
+      "public_id": "88ca3065-017e-510c-b2ae-2f6c1788ac66",
+      "name": "IsMonoid",
+      "symbol_type_id": 2,
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\left(#1, #2, #3\\right) \\mathrel{\\mathsf{IsMonoid}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 68,
+      "public_id": "ef8ae7a6-9ba1-56de-952f-737e21a9a410",
+      "name": "n",
+      "symbol_type_id": 6,
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 69,
+      "public_id": "ee4067dd-d508-578d-8731-d6f74edf0272",
+      "name": "0",
+      "symbol_type_id": 1,
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "0",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 70,
+      "public_id": "9fc37576-b44f-548a-8b6d-8996e00d6c7c",
+      "name": "succ",
+      "symbol_type_id": 1,
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\operatorname{succ}(#1)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 71,
+      "public_id": "89686750-1d4d-5a48-b62c-f5a2f88e34ed",
+      "name": "ω",
+      "symbol_type_id": 1,
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\omega",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 72,
+      "public_id": "e6109b23-ada2-5eff-b35e-9dd81bb664b4",
+      "name": "rec",
+      "symbol_type_id": 1,
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\operatorname{rec}_{#1}\\left(#2, #3\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 73,
+      "public_id": "7cdbf0d3-921e-5ce8-adee-bb5627a843a7",
+      "name": "1",
+      "symbol_type_id": 1,
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "1",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 74,
+      "public_id": "5912f986-5435-523e-9da2-3ae2035f11a0",
+      "name": "+",
+      "symbol_type_id": 1,
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 60,
+      "latex_template": "#1 + #2",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 75,
+      "public_id": "ed8797cc-cdf7-5a98-8b3c-69f73158a583",
+      "name": "·",
+      "symbol_type_id": 1,
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 70,
+      "latex_template": "#1 \\cdot #2",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 76,
+      "public_id": "dfff1f75-f440-5cce-a8ee-fb85c32b1885",
+      "name": "^",
+      "symbol_type_id": 1,
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 80,
+      "latex_template": "#1^{#2}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 77,
+      "public_id": "fd58fc69-d5ef-58fe-8b27-5f5901d025cb",
+      "name": "Add",
+      "symbol_type_id": 1,
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathrm{add}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    },
+    {
+      "id": 78,
+      "public_id": "92e0851b-b34a-5e93-9171-bf21392aec03",
+      "name": "Mul",
+      "symbol_type_id": 1,
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathrm{mul}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z",
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "namespace_name": "dem.foundation.logic"
+    }
+  ],
+  "samples": [
+    {
+      "text": "0",
+      "printed": "0",
+      "tokens": [
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "succ(n)",
+      "printed": "succ(n)",
+      "tokens": [
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ω",
+      "printed": "ω",
+      "tokens": [
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ω ⊂ u",
+      "printed": "ω ⊂ u",
+      "tokens": [
+        {
+          "symbol_id": 52,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 28,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "{|} n. (∀ u. (IsSet(u) → (∅ ∈ u ∧ (∀ z. (z ∈ u → succ(z) ∈ u))) → n ∈ u))",
+      "printed": "{|} x. ∀ y. (IsSet(y)) → ((∅ ∈ y) ∧ (∀ z. (z ∈ y) → ((succ(z)) ∈ y))) → (x ∈ y)",
+      "tokens": [
+        {
+          "symbol_id": 21,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 20,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 4,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 38,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        }
+      ]
+    },
+    {
+      "text": "IsSet(a)",
+      "printed": "IsSet(a)",
+      "tokens": [
+        {
+          "symbol_id": 20,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "∀ x. ((∃ y. (y ∈ {,}(a, {}(a)) ∧ x ∈ y)) ↔ (x ∈ a ∨ x = a))",
+      "printed": "∀ x. (∃ y. (y ∈ ({,}(a, {}(a)))) ∧ (x ∈ y)) ↔ ((x ∈ a) ∨ (x = a))",
+      "tokens": [
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 6,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 8,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 4,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 40,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 39,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 3,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "∃ x. (IsSet(x) ∧ (∅ ∈ x ∧ (∀ y. (y ∈ x → succ(y) ∈ x))))",
+      "printed": "∃ x. (IsSet(x)) ∧ (∅ ∈ x) ∧ (∀ y. (y ∈ x) → ((succ(y)) ∈ x))",
+      "tokens": [
+        {
+          "symbol_id": 8,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 4,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 20,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 4,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 38,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        }
+      ]
+    },
+    {
+      "text": "IsSet(succ(a))",
+      "printed": "IsSet(succ(a))",
+      "tokens": [
+        {
+          "symbol_id": 20,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "∀ x. (x ∈ succ(a) ↔ (x ∈ a ∨ x = a))",
+      "printed": "∀ x. (x ∈ (succ(a))) ↔ ((x ∈ a) ∨ (x = a))",
+      "tokens": [
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 6,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 3,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "a ∈ succ(a)",
+      "printed": "a ∈ (succ(a))",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsSet(ω)",
+      "printed": "IsSet(ω)",
+      "tokens": [
+        {
+          "symbol_id": 20,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "∀ n. (n ∈ ω ↔ (∀ u. (IsSet(u) → (∅ ∈ u ∧ (∀ z. (z ∈ u → succ(z) ∈ u))) → n ∈ u)))",
+      "printed": "∀ x. (x ∈ ω) ↔ (∀ y. (IsSet(y)) → ((∅ ∈ y) ∧ (∀ z. (z ∈ y) → ((succ(z)) ∈ y))) → (x ∈ y))",
+      "tokens": [
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 6,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 20,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 4,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 38,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        }
+      ]
+    },
+    {
+      "text": "IsSet(u)",
+      "printed": "IsSet(u)",
+      "tokens": [
+        {
+          "symbol_id": 20,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 28,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "∅ ∈ u",
+      "printed": "∅ ∈ u",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 38,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 28,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "∀ z. (z ∈ u → succ(z) ∈ u)",
+      "printed": "∀ x. (x ∈ u) → ((succ(x)) ∈ u)",
+      "tokens": [
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 28,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 28,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "0 ∈ ω",
+      "printed": "0 ∈ ω",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n ∈ ω",
+      "printed": "n ∈ ω",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "succ(n) ∈ ω",
+      "printed": "(succ(n)) ∈ ω",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsSet(n)",
+      "printed": "IsSet(n)",
+      "tokens": [
+        {
+          "symbol_id": 20,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "φ¹(0)",
+      "printed": "φ¹(0)",
+      "tokens": [
+        {
+          "symbol_id": 13,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "∀ n. (n ∈ ω → φ¹(n) → φ¹(succ(n)))",
+      "printed": "∀ x. (x ∈ ω) → (φ¹(x)) → (φ¹(succ(x)))",
+      "tokens": [
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 13,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 13,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        }
+      ]
+    },
+    {
+      "text": "∀ n. (n ∈ ω → φ¹(n))",
+      "printed": "∀ x. (x ∈ ω) → (φ¹(x))",
+      "tokens": [
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 13,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        }
+      ]
+    },
+    {
+      "text": "¬(succ(n) = 0)",
+      "printed": "¬((succ(n)) = 0)",
+      "tokens": [
+        {
+          "symbol_id": 2,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n = 0 ∨ (∃ m. (m ∈ ω ∧ n = succ(m)))",
+      "printed": "(n = 0) ∨ (∃ x. (x ∈ ω) ∧ (n = (succ(x))))",
+      "tokens": [
+        {
+          "symbol_id": 3,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 8,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 4,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        }
+      ]
+    },
+    {
+      "text": "∀ x. ∀ y. (x ∈ y → y ∈ n → x ∈ n)",
+      "printed": "∀ x. ∀ y. (x ∈ y) → (y ∈ n) → (x ∈ n)",
+      "tokens": [
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "¬(n ∈ n)",
+      "printed": "¬(n ∈ n)",
+      "tokens": [
+        {
+          "symbol_id": 2,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "k ∈ ω",
+      "printed": "k ∈ ω",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "succ(k) = succ(n)",
+      "printed": "(succ(k)) = (succ(n))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "k = n",
+      "printed": "k = n",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n ⊂ ω",
+      "printed": "n ⊂ ω",
+      "tokens": [
+        {
+          "symbol_id": 52,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n = 0 ∨ 0 ∈ n",
+      "printed": "(n = 0) ∨ (0 ∈ n)",
+      "tokens": [
+        {
+          "symbol_id": 3,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "k ∈ n",
+      "printed": "k ∈ n",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "succ(k) ∈ n ∨ succ(k) = n",
+      "printed": "((succ(k)) ∈ n) ∨ ((succ(k)) = n)",
+      "tokens": [
+        {
+          "symbol_id": 3,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "k ∈ n ∨ (k = n ∨ n ∈ k)",
+      "printed": "(k ∈ n) ∨ (k = n) ∨ (n ∈ k)",
+      "tokens": [
+        {
+          "symbol_id": 3,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 3,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "∀ n. (n ∈ ω → (∀ m. (m ∈ n → φ¹(m))) → φ¹(n))",
+      "printed": "∀ x. (x ∈ ω) → (∀ y. (y ∈ x) → (φ¹(y))) → (φ¹(x))",
+      "tokens": [
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": 13,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 13,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        }
+      ]
+    },
+    {
+      "text": "∃ n. (n ∈ ω ∧ φ¹(n))",
+      "printed": "∃ x. (x ∈ ω) ∧ (φ¹(x))",
+      "tokens": [
+        {
+          "symbol_id": 8,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 4,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 13,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        }
+      ]
+    },
+    {
+      "text": "∃ n. (n ∈ ω ∧ (φ¹(n) ∧ (∀ m. (m ∈ n → ¬(φ¹(m))))))",
+      "printed": "∃ x. (x ∈ ω) ∧ (φ¹(x)) ∧ (∀ y. (y ∈ x) → (¬(φ¹(y))))",
+      "tokens": [
+        {
+          "symbol_id": 8,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 4,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 4,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 13,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": 2,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 13,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        }
+      ]
+    },
+    {
+      "text": "rec(X, a, g)",
+      "printed": "rec(X, a, g)",
+      "tokens": [
+        {
+          "symbol_id": 72,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 32,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(rec(X, a, g), succ(n))",
+      "printed": "ev(rec(X, a, g), succ(n))",
+      "tokens": [
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 72,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 32,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "∃! x. (IsMap(x, ω, X)) ∧ ((ev(x, 0)) = a) ∧ (∀ y. (y ∈ ω) → ((ev(x, succ(y))) = (ev(g, ev(x, y)))))",
+      "printed": "∃! x. (IsMap(x, ω, X)) ∧ ((ev(x, 0)) = a) ∧ (∀ y. (y ∈ ω) → ((ev(x, succ(y))) = (ev(g, ev(x, y)))))",
+      "tokens": [
+        {
+          "symbol_id": 45,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 4,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 55,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 4,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 32,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        }
+      ]
+    },
+    {
+      "text": "IsMap(rec(X, a, g), ω, X)",
+      "printed": "IsMap(rec(X, a, g), ω, X)",
+      "tokens": [
+        {
+          "symbol_id": 55,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 72,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 32,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "(ev(rec(X, a, g), 0)) = a",
+      "printed": "(ev(rec(X, a, g), 0)) = a",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 72,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 32,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(rec(X, a, g), succ(n)) = ev(g, ev(rec(X, a, g), n))",
+      "printed": "(ev(rec(X, a, g), succ(n))) = (ev(g, ev(rec(X, a, g), n)))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 72,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 32,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 32,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 72,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 32,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "f = (rec(X, a, g))",
+      "printed": "f = (rec(X, a, g))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 72,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 32,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsSet(X)",
+      "printed": "IsSet(X)",
+      "tokens": [
+        {
+          "symbol_id": 20,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "a ∈ X",
+      "printed": "a ∈ X",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsMap(g, X, X)",
+      "printed": "IsMap(g, X, X)",
+      "tokens": [
+        {
+          "symbol_id": 55,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 32,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsMap(f, ω, X)",
+      "printed": "IsMap(f, ω, X)",
+      "tokens": [
+        {
+          "symbol_id": 55,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "((ev(f, 0)) = a) ∧ (∀ x. (x ∈ ω) → ((ev(f, succ(x))) = (ev(g, ev(f, x)))))",
+      "printed": "((ev(f, 0)) = a) ∧ (∀ x. (x ∈ ω) → ((ev(f, succ(x))) = (ev(g, ev(f, x)))))",
+      "tokens": [
+        {
+          "symbol_id": 4,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 32,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        }
+      ]
+    },
+    {
+      "text": "1 ∈ ω",
+      "printed": "1 ∈ ω",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 73,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n + m ∈ ω",
+      "printed": "(n + m) ∈ ω",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n · m ∈ ω",
+      "printed": "(n · m) ∈ ω",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n ^ m ∈ ω",
+      "printed": "(n ^ m) ∈ ω",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n + 0 = n",
+      "printed": "(n + 0) = n",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n + succ(m) = succ(n + m)",
+      "printed": "(n + (succ(m))) = (succ(n + m))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n · 0 = 0",
+      "printed": "(n · 0) = 0",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n · succ(m) = (n · m) + n",
+      "printed": "(n · (succ(m))) = ((n · m) + n)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n ^ 0 = 1",
+      "printed": "(n ^ 0) = 1",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 73,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n ^ succ(m) = (n ^ m) · n",
+      "printed": "(n ^ (succ(m))) = ((n ^ m) · n)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "0 + n = n",
+      "printed": "(0 + n) = n",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "succ(m) + n = succ(m + n)",
+      "printed": "((succ(m)) + n) = (succ(m + n))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n + 1 = succ(n)",
+      "printed": "(n + 1) = (succ(n))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 73,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "(n + m) + k = n + (m + k)",
+      "printed": "((n + m) + k) = (n + (m + k))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n + m = m + n",
+      "printed": "(n + m) = (m + n)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n = m",
+      "printed": "n = m",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "0 · n = 0",
+      "printed": "(0 · n) = 0",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "1 · n = n",
+      "printed": "(1 · n) = n",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 73,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n · 1 = n",
+      "printed": "(n · 1) = n",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 73,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n · (m + k) = (n · m) + (n · k)",
+      "printed": "(n · (m + k)) = ((n · m) + (n · k))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "(n + m) · k = (n · k) + (m · k)",
+      "printed": "((n + m) · k) = ((n · k) + (m · k))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "(n · m) · k = n · (m · k)",
+      "printed": "((n · m) · k) = (n · (m · k))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n · m = m · n",
+      "printed": "(n · m) = (m · n)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n = 0 ∨ m = 0",
+      "printed": "(n = 0) ∨ (m = 0)",
+      "tokens": [
+        {
+          "symbol_id": 3,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n ^ 1 = n",
+      "printed": "(n ^ 1) = n",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 73,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "n ^ (m + k) = (n ^ m) · (n ^ k)",
+      "printed": "(n ^ (m + k)) = ((n ^ m) · (n ^ k))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "(n · m) ^ k = (n ^ k) · (m ^ k)",
+      "printed": "((n · m) ^ k) = ((n ^ k) · (m ^ k))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "(n ^ m) ^ k = n ^ (m · k)",
+      "printed": "((n ^ m) ^ k) = (n ^ (m · k))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "m ∈ n ↔ (∃ k. (k ∈ ω ∧ n = m + succ(k)))",
+      "printed": "(m ∈ n) ↔ (∃ x. (x ∈ ω) ∧ (n = (m + (succ(x)))))",
+      "tokens": [
+        {
+          "symbol_id": 6,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 8,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 4,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        }
+      ]
+    },
+    {
+      "text": "m + k ∈ n + k",
+      "printed": "(m + k) ∈ (n + k)",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsMap(Add, ω × ω, ω)",
+      "printed": "IsMap(Add, ω × ω, ω)",
+      "tokens": [
+        {
+          "symbol_id": 55,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 77,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 53,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsMap(Mul, ω × ω, ω)",
+      "printed": "IsMap(Mul, ω × ω, ω)",
+      "tokens": [
+        {
+          "symbol_id": 55,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 78,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 53,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "op(Add, n, m) = n + m",
+      "printed": "(op(Add, n, m)) = (n + m)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 65,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 77,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "op(Mul, n, m) = n · m",
+      "printed": "(op(Mul, n, m)) = (n · m)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 65,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 78,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsMonoid(ω, Add, 0)",
+      "printed": "IsMonoid(ω, Add, 0)",
+      "tokens": [
+        {
+          "symbol_id": 67,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 77,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsMonoid(ω, Mul, 1)",
+      "printed": "IsMonoid(ω, Mul, 1)",
+      "tokens": [
+        {
+          "symbol_id": 67,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 78,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 73,
+          "de_bruijn_index": null
+        }
+      ]
+    }
+  ],
+  "arithmeticDisplayCases": [
+    {
+      "text": "n ^ m",
+      "printed": "n ^ m",
+      "tokens": [
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        }
+      ],
+      "expected_latex": "n^{m}"
+    },
+    {
+      "text": "(n ^ m) ^ k",
+      "printed": "(n ^ m) ^ k",
+      "tokens": [
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        }
+      ],
+      "expected_latex": "\\left(n^{m}\\right)^{k}"
+    },
+    {
+      "text": "n ^ (m ^ k)",
+      "printed": "n ^ (m ^ k)",
+      "tokens": [
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        }
+      ],
+      "expected_latex": "n^{m^{k}}"
+    },
+    {
+      "text": "(n · m) ^ k",
+      "printed": "(n · m) ^ k",
+      "tokens": [
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        }
+      ],
+      "expected_latex": "\\left(n \\cdot m\\right)^{k}"
+    },
+    {
+      "text": "succ(n) ^ m",
+      "printed": "(succ(n)) ^ m",
+      "tokens": [
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        }
+      ],
+      "expected_latex": "\\operatorname{succ}(n)^{m}"
+    },
+    {
+      "text": "(n ^ m) · n",
+      "printed": "(n ^ m) · n",
+      "tokens": [
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 76,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 68,
+          "de_bruijn_index": null
+        }
+      ],
+      "expected_latex": "n^{m} \\cdot n"
+    }
+  ]
+}

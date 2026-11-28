@@ -11,6 +11,7 @@ from sqlalchemy.pool import StaticPool
 
 from dem.api import DemApi
 from dem.db.models.definition import Definition
+from dem.db.models.inference import Axiom
 from dem.db.models.language import Symbol
 from dem.errors import NotFoundError
 from dem.types import SymbolTypeName, Token
@@ -165,3 +166,21 @@ def test_definition_endpoint_rejects_template_over_1000_characters(
         assert after == before
         with pytest.raises(NotFoundError):
             dem.symbols.get_by_name("TooLongTemplate")
+
+
+def test_definition_endpoint_rejects_undeclared_body_variable(definition_api) -> None:
+    api, param_id, body_id, post = definition_api
+    models = (Symbol, Definition, Axiom)
+    with api.session() as dem:
+        before = [dem.session.scalar(select(func.count()).select_from(model)) for model in models]
+
+    payload = definition_payload("UnclosedDefinition", param_id, body_id)
+    status, response = post({**payload, "param_symbol_ids": []})
+
+    assert status == 422
+    assert response["code"] == "definition.body_free_variable"
+    assert response["details"] == {"symbol_ids": [param_id]}
+    with api.session() as dem:
+        assert before == [
+            dem.session.scalar(select(func.count()).select_from(model)) for model in models
+        ]

@@ -342,8 +342,8 @@ def test_workspace_template_is_the_documented_public_layer(workspace_template: P
             "SELECT version_num FROM alembic_version"
         ).fetchone()[0]
 
-    assert counts == {"symbol": 67, "formula": 3491, "theorem": 127, "proof": 128}
-    assert verified == 128
+    assert counts == {"symbol": 78, "formula": 7314, "theorem": 224, "proof": 225}
+    assert verified == 225
     assert revision == content_schema_head()
 
 

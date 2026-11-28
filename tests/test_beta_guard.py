@@ -358,7 +358,10 @@ def test_read_budget_defaults_and_refill():
 
 def test_forwarded_for_is_ignored_and_heavy_also_spends_read(boundary):
     _, _, request, limits, _ = boundary
-    limits(read_burst=1)
+    # One read token and a refill of one per minute: the default refill (ten
+    # per second) restores the token whenever a loaded run spends over 0.1 s
+    # between the two requests, so the second request must not depend on time.
+    limits(read_burst=1, read_per_minute=1)
     assert request("GET", "/health", headers=[(b"x-forwarded-for", b"1.1.1.1")])[0] == 200
     assert request("GET", "/health", headers=[(b"x-forwarded-for", b"2.2.2.2")])[0] == 429
     runtime = beta.Runtime(lambda: 0)

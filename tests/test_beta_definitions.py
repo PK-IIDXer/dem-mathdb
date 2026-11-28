@@ -4,9 +4,10 @@ import subprocess
 import sys
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select
 
-from dem.db.models import Definition, Axiom
+from dem.db.models import Definition, Axiom, Symbol
+from dem.types import SymbolTypeName
 from beta2_support import base_api, digests, request, report
 from scripts.beta_base import publish_all
 from test_beta_writes import accepted, reset_admission, DEFINITION_ROUTES
@@ -24,7 +25,25 @@ def test_published_definition_matrix(base_api, monkeypatch, enabled):
         tag = dem.tags.get_or_create("beta-definition-existing")
         dem.tags.attach("definition", definition.id, tag.id)
         definition_id, tag_id = definition.id, tag.id
-        formula_id = dem.session.scalar(select(Axiom.formula_id).order_by(Axiom.id))
+        formula_id = None
+        for candidate_id in dem.session.scalars(select(Axiom.formula_id).order_by(Axiom.id)):
+            variables = {}
+            for token in dem.formulas.get_tokens(candidate_id):
+                if token.symbol_id is None:
+                    continue
+                symbol = dem.symbols.get(token.symbol_id)
+                if symbol.symbol_type.name in (
+                    SymbolTypeName.FREE_PROP_VAR.value, SymbolTypeName.FREE_TERM_VAR.value,
+                ):
+                    variables[symbol.id] = symbol
+            if variables and all(
+                symbol.symbol_type.name == SymbolTypeName.FREE_PROP_VAR.value
+                and symbol.arity == 0 for symbol in variables.values()
+            ):
+                formula_id = candidate_id
+                param_ids = list(variables)
+                break
+        assert formula_id is not None
     publish_all(api.engine)
     before = digests(api)
     if not enabled:
@@ -36,9 +55,23 @@ def test_published_definition_matrix(base_api, monkeypatch, enabled):
         assert verification["ok"]
         report("verify-definitions-" + api.engine.dialect.name, verification)
     reset_admission(monkeypatch, enabled)
+    payload = {"kind": "logical", "name": "user-matrix-definition",
+               "param_symbol_ids": [], "body_formula_id": formula_id}
+    with api.session() as dem:
+        counts = tuple(dem.session.scalar(select(func.count()).select_from(model))
+                       for model in (Symbol, Definition, Axiom))
+    status, response, _ = request("POST", "/definitions", payload)
+    assert status == 422
+    assert response["code"] == "definition.body_free_variable"
+    assert response["details"] == {"symbol_ids": param_ids}
+    assert digests(api) == before
+    with api.session() as dem:
+        assert counts == tuple(dem.session.scalar(select(func.count()).select_from(model))
+                               for model in (Symbol, Definition, Axiom))
+    reset_admission(monkeypatch, enabled)
     # A logical definition of an existing proposition can refer to the base
     # without importing any foundation-specific parameter conventions.
-    user = accepted("POST", "/definitions", {"kind": "logical", "name": "user-matrix-definition", "param_symbol_ids": [], "body_formula_id": formula_id})
+    user = accepted("POST", "/definitions", {**payload, "param_symbol_ids": param_ids})
     assert digests(api) == before
     fresh_tag = accepted("POST", "/tags", {"name": "beta-definition-new"})
     rows = [dict(method="POST", route="/definitions", user_status=201)]

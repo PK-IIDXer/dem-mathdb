@@ -587,6 +587,26 @@ class DefinitionService:
             else:
                 self._validate_quant_param(symbol)
 
+        allowed_ids = set(spec.param_symbol_ids)
+        if spec.value_symbol_id is not None:
+            allowed_ids.add(spec.value_symbol_id)
+        body_tokens = self._tokens_for_formula(spec.body_formula_id)
+        symbol_meta = self._formula_svc._load_symbol_meta(body_tokens)
+        free_types = {SymbolTypeName.FREE_TERM_VAR, SymbolTypeName.FREE_PROP_VAR}
+        extra_ids = list(dict.fromkeys(
+            symbol_id
+            for token in body_tokens
+            if (symbol_id := token.symbol_id) is not None
+            and symbol_id not in allowed_ids
+            and symbol_meta[symbol_id].symbol_type_name in free_types
+        ))
+        if extra_ids:
+            raise ValidationError(
+                "definition body contains free variables outside the permitted parameters",
+                code="definition.body_free_variable",
+                details={"symbol_ids": extra_ids},
+            )
+
         if spec.kind == "function_desc":
             self._validate_function_desc(spec)
 

@@ -41,9 +41,9 @@ from dem.db.models import Base
 from dem.db.seed import seed_inference_rules, seed_language
 
 
-from dem.db.seeds import (seed_public_core, seed_public_demos, seed_all, seed_public_class_relations_layer,
+from dem.db.seeds import (seed_public_algebra_layer, seed_public_core, seed_public_demos, seed_all, seed_public_class_relations_layer,
                           seed_public_natural_deductions, seed_public_equivalences, seed_public_sets,
-                          seed_public_classes)
+                          seed_public_classes, seed_public_natural_numbers_layer)
 
 SeedFunction = Callable[[Session], object]
 
@@ -72,7 +72,9 @@ _PHASES: tuple[tuple[str, SeedFunction], ...] = (
     ("public_zfc", seed_public_sets),
     ("public_mk", seed_public_classes),
     ("public_class_relations", seed_public_class_relations_layer),
-    ("public_algebra", seed_all),
+    ("public_algebra", seed_public_algebra_layer),
+    ("public_natural_numbers", seed_public_natural_numbers_layer),
+    ("public_arithmetic", seed_all),
 )
 _BRANCHES: tuple[tuple[str, str, SeedFunction], ...] = ()
 
@@ -954,7 +956,7 @@ def all_seeded_session(
     seed_snapshot_factory: SeedSnapshotFactory,
 ) -> Iterator[Session]:
     with seed_snapshot_factory.session(
-        "public_algebra", _database_for(request)
+        "public_arithmetic", _database_for(request)
     ) as session:
         yield session
 

@@ -355,6 +355,7 @@ class _Reconstruction:
             if step['applied_proof_public_id']:
                 self.get('proofs', step['applied_proof_public_id'])
         obj = self.allocated_proofs[pid]
+        pending_remarks = []
         for step in steps:
             n = step['ord']
             args = sorted([v for v in self.children['proof_step_args'][pid] if v['step_ord'] == n], key=lambda v: v['arg_ord'])
@@ -395,7 +396,12 @@ class _Reconstruction:
                 raise WorkspaceImportError(f'unknown step kind: {kind}')
             row = self.proofs.add_step(obj.id, inp, conclusion_formula_id=self.fid(step['conclusion_formula_public_id']))
             require(row.conclusion_formula.public_id == step['conclusion_formula_public_id'], 'step conclusion mismatch')
-            row.remarks = step['remarks']
+            if row.remarks != step['remarks']:
+                pending_remarks.append((row, step['remarks']))
+        # Editing an existing step invalidates the validated prefix on flush.
+        # Keep the append loop free of edits, then restore the display metadata.
+        for row, remarks in pending_remarks:
+            row.remarks = remarks
         start = perf_counter()
         _validate_proof(self.proofs, obj, r['status'])
         self.l2 += perf_counter() - start

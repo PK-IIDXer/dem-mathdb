@@ -9,6 +9,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from sqlalchemy import and_, select, union
+from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.sql.selectable import Join
 
 from dem.db.models import Base, PackageRelease, ReleaseDependency, ReleaseLockEntry
 
@@ -121,6 +123,38 @@ class DependencyViolation:
     target_release_id: int | None
 
 
+class _SQLiteOrderedJoin(Join):
+    inherit_cache = True
+
+
+@compiles(_SQLiteOrderedJoin, "sqlite")
+def _compile_sqlite_ordered_join(join, compiler, **kwargs):
+    # The ON predicate still applies. CROSS JOIN keeps the owned rows on the
+    # outside of SQLite's loops over formula tokens and their symbols.
+    kwargs["asfrom"] = True
+    return (
+        compiler.process(join.left, **kwargs)
+        + " CROSS JOIN "
+        + compiler.process(join.right, **kwargs)
+        + " ON "
+        + compiler.process(join.onclause, **kwargs)
+    )
+
+
+def _dependency_query(owner, source, target, predicate, release_id, allowed, *, sqlite):
+    if sqlite and isinstance(source, Join) and source.right.name == "formula_token":
+        source = _SQLiteOrderedJoin(source.left, source.right, source.onclause)
+        source = _SQLiteOrderedJoin(source, target, predicate(target))
+    else:
+        source = source.join(target, predicate(target))
+    return (
+        select(owner.c.public_id, target.c.public_id, target.c.release_id)
+        .select_from(source)
+        .where(owner.c.release_id == release_id, target.c.release_id.is_(None) | target.c.release_id.not_in(allowed))
+        .distinct()
+    )
+
+
 def check_release_dependencies(session, release_id: int) -> list[DependencyViolation]:
     """Return references outside the release's declared, exactly pinned closure.
 
@@ -130,18 +164,12 @@ def check_release_dependencies(session, release_id: int) -> list[DependencyViola
     """
     allowed = dependency_closure(session, release_id)
     violations = set()
-
-    def collect(owner, source, target, predicate, reason):
+    sqlite = session.get_bind().dialect.name == "sqlite"
+    for reason, owner, source, target, predicate in _dependency_references():
         target = target.alias("dependency_target")
-        query = select(owner.c.public_id, target.c.public_id, target.c.release_id).select_from(source.join(target, predicate(target))).where(
-            owner.c.release_id == release_id,
-            (target.c.release_id.is_(None) | target.c.release_id.not_in(allowed)),
-        ).distinct()
+        query = _dependency_query(owner, source, target, predicate, release_id, allowed, sqlite=sqlite)
         for src, dst, release in session.execute(query):
             violations.add(DependencyViolation(owner.name, src, reason, target.original.name, dst, release))
-
-    for reason, owner, source, target, predicate in _dependency_references():
-        collect(owner, source, target, predicate, reason)
     return sorted(violations)
 
 

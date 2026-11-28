@@ -340,6 +340,24 @@ export interface TemplateSlot {
   selfContained: boolean
 }
 
+/** A TeX script at the end of a term may have a nested braced argument. */
+function endsInScript(latex: string): boolean {
+  const term = latex.trimEnd()
+  let start = term.length - 1
+  if (term[start] === '}') {
+    let depth = 1
+    while (start > 0 && depth > 0) {
+      start -= 1
+      if (term[start - 1] === '\\') continue
+      if (term[start] === '}') depth += 1
+      if (term[start] === '{') depth -= 1
+    }
+  } else if (!/\w$/.test(term)) {
+    return false
+  }
+  return /[_^]$/.test(term.slice(0, start).trimEnd())
+}
+
 /**
  * Fills a `latex_template`'s slots, or returns null when it has none. For a
  * binder the slots are the bound variable and the body; for every other symbol
@@ -364,7 +382,9 @@ export function fillTemplate(template: string, slots: TemplateSlot[]): string | 
     const slot = slots[Number(index) - 1]
     if (slot === undefined) return '\\square'
     const atEdge = offset === 0 || offset + match.length === trimmed.length
-    return atEdge && !slot.selfContained ? `\\left(${slot.latex}\\right)` : slot.latex
+    const attachesScript = /^[_^]/.test(trimmed.slice(offset + match.length).trimStart())
+    const needsGrouping = (atEdge && !slot.selfContained) || (attachesScript && endsInScript(slot.latex))
+    return needsGrouping ? `\\left(${slot.latex}\\right)` : slot.latex
   })
 }
 

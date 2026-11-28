@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 
 from dem.db.models import Base
+from dem.db.models.definition import Definition, DefinitionFormalParam
+from dem.db.models.inference import Axiom
+from dem.db.models.language import Formula, Symbol
 from dem.db.seed import seed_inference_rules, seed_language
 from dem.db.seeds.hilbert import seed_hilbert_core
 from dem.errors import ConflictError, ValidationError
@@ -14,6 +17,7 @@ from dem.services.formula import FormulaService
 from dem.services.proof import ProofService
 from dem.services.symbol import SymbolService
 from dem.types import (
+    FunctionDefinitionInput,
     LogicalDefinitionInput,
     PredicateDefinitionInput,
     QuantPropDefinitionInput,
@@ -156,8 +160,10 @@ def test_register_explicit_function_uses_equality_as_defining_axiom() -> None:
         definitions = DefinitionService(session)
 
         equality = symbols.get_by_role("equality")
-        witness = register_term_var(symbols, "E")
-        body = formulas.register([Token(symbol_id=witness.id)])
+        constant = symbols.register(
+            "E", symbols.get_symbol_type_by_name(SymbolTypeName.FUNCTION.value).id, 0,
+        )
+        body = formulas.register([Token(symbol_id=constant.id)])
 
         definition = definitions.register_explicit_function(
             name="empty_like",
@@ -181,12 +187,12 @@ def test_register_explicit_function_uses_equality_as_defining_axiom() -> None:
         assert formula_tokens(formulas, definition.display_formula.id) == [
             Token(symbol_id=equality.id),
             Token(symbol_id=new_symbol.id),
-            Token(symbol_id=witness.id),
+            Token(symbol_id=constant.id),
         ]
         assert formula_tokens(formulas, axiom.formula_id) == [
             Token(symbol_id=equality.id),
             Token(symbol_id=new_symbol.id),
-            Token(symbol_id=witness.id),
+            Token(symbol_id=constant.id),
         ]
         assert definition.display_formula_id == axiom.formula_id
 
@@ -254,8 +260,10 @@ def test_quant_prop_definition_uses_bound_argument_on_lhs_only() -> None:
 
         biconditional = symbols.get_by_role("biconditional")
         phi = register_prop_var(symbols, "Phi1", arity=1)
-        x = register_term_var(symbols, "x")
-        body = formulas.register([Token(symbol_id=phi.id), Token(symbol_id=x.id)])
+        forall = symbols.get_by_role("universal_quantifier")
+        body = formulas.register([
+            Token(symbol_id=forall.id), Token(symbol_id=phi.id), Token(de_bruijn_index=0),
+        ])
 
         definition = definitions.register(
             QuantPropDefinitionInput(
@@ -276,8 +284,9 @@ def test_quant_prop_definition_uses_bound_argument_on_lhs_only() -> None:
             Token(symbol_id=new_symbol.id),
             Token(symbol_id=phi.id),
             Token(de_bruijn_index=0),
+            Token(symbol_id=forall.id),
             Token(symbol_id=phi.id),
-            Token(symbol_id=x.id),
+            Token(de_bruijn_index=0),
         ]
 
 
@@ -588,3 +597,132 @@ def test_register_rejects_name_colliding_with_existing_axiom() -> None:
                     body_formula_id=body.id,
                 )
             )
+
+
+@pytest.mark.parametrize("case", [
+    "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9",
+    "R10", "R11", "R12", "R16", "R17", "R18", "R19",
+])
+def test_definition_rejects_free_variables_outside_parameters(case: str) -> None:
+    with make_session() as session:
+        symbols = SymbolService(session)
+        formulas = FormulaService(session)
+        definitions = DefinitionService(session)
+        x, z = (register_term_var(symbols, name).id for name in ("test_x", "test_z"))
+        phi, q = (register_prop_var(symbols, name).id for name in ("test_phi", "test_q"))
+        unary = register_prop_var(symbols, "test_unary", arity=1).id
+        eq = symbols.get_by_role("equality").id
+        imp = symbols.get_by_role("implication").id
+        forall = symbols.get_by_role("universal_quantifier").id
+        # A local binary predicate: the language seed of a foundation need not
+        # contain membership, and the check must not depend on it.
+        member = symbols.register(
+            "test_member", symbols.get_symbol_type_by_name(SymbolTypeName.PREDICATE.value).id, 2,
+        ).id
+        conjunction = symbols.get_by_name("∧").id
+        exists = symbols.get_by_name("∃").id
+        binder = register_term_binder(symbols, "test_binder").id
+        function_type = symbols.get_symbol_type_by_name(SymbolTypeName.FUNCTION.value)
+        g = symbols.register("test_g", function_type.id, 2).id
+
+        def formula(*parts: int | Token):
+            return formulas.register([
+                part if isinstance(part, Token) else Token(symbol_id=part)
+                for part in parts
+            ])
+
+        bound = Token(de_bruijn_index=0)
+        cases = {
+            "R1": (PredicateDefinitionInput, (), (q,), [q]),
+            "R2": (PredicateDefinitionInput, (x,), (member, x, z), [z]),
+            "R3": (PredicateDefinitionInput, (x,), (forall, imp, member, bound, x, member, bound, z), [z]),
+            "R4": (PredicateDefinitionInput, (x,), (unary, x), [unary]),
+            "R5": (PredicateDefinitionInput, (x,), (unary, z), [unary, z]),
+            "R6": (FunctionDefinitionInput, (), (z,), [z]),
+            "R7": (FunctionDefinitionInput, (x,), (g, x, z), [z]),
+            "R8": (LogicalDefinitionInput, (phi,), (imp, phi, q), [q]),
+            "R9": (LogicalDefinitionInput, (phi,), (conjunction, phi, eq, x, x), [x]),
+            "R10": (QuantPropDefinitionInput, (unary,), (forall, imp, unary, bound, q), [q]),
+            "R11": (QuantPropDefinitionInput, (unary,), (exists, conjunction, unary, bound, member, bound, z), [z]),
+            "R12": (QuantTermDefinitionInput, (unary,), (binder, imp, unary, bound, eq, bound, z), [z]),
+            "R16": (PredicateDefinitionInput, (), (imp, eq, z, x, eq, z, x), [z, x]),
+            "R17": (PredicateDefinitionInput, (x,), (eq, x, z), [z]),
+            "R18": (QuantPropDefinitionInput, (unary,), (unary, x), [x]),
+            "R19": (LogicalDefinitionInput, (), (imp, phi, imp, q, phi), [phi, q]),
+        }
+        if case == "R17":
+            definitions.register(PredicateDefinitionInput(
+                name="OtherDefinition", param_symbol_ids=(z,), body_formula_id=formula(eq, z, z).id,
+            ))
+        kind, params, body_tokens, unexpected = cases[case]
+        body = formula(*body_tokens)
+        if case == "R19":
+            AxiomService(session).register("LocalHilbertK", body.id)
+        kwargs = (
+            {"param_symbol_id": params[0]}
+            if kind in (QuantPropDefinitionInput, QuantTermDefinitionInput)
+            else {"param_symbol_ids": params}
+        )
+        definition_input = kind(name="RejectedBody", body_formula_id=body.id, **kwargs)
+        models = (Symbol, Definition, Axiom, DefinitionFormalParam, Formula)
+        before = [session.scalar(select(func.count()).select_from(model)) for model in models]
+
+        for operation in (
+            lambda: definitions.register(definition_input),
+            lambda: definitions.compute_defining_formula_tokens(definition_input, g),
+        ):
+            with pytest.raises(ValidationError) as error:
+                operation()
+            assert error.value.code == "definition.body_free_variable"
+            assert error.value.details == {"symbol_ids": unexpected}
+            assert before == [
+                session.scalar(select(func.count()).select_from(model)) for model in models
+            ]
+
+
+def test_definition_accepts_an_unused_formal_parameter() -> None:
+    with make_session() as session:
+        symbols = SymbolService(session)
+        formulas = FormulaService(session)
+        definitions = DefinitionService(session)
+        x = register_term_var(symbols, "used_param")
+        y = register_term_var(symbols, "unused_param")
+        body = formulas.register([Token(symbol_id=x.id)])
+        definition = definitions.register(FunctionDefinitionInput(
+            name="First", param_symbol_ids=(x.id, y.id), body_formula_id=body.id,
+        ))
+        assert [s.id for s in definitions.list_formal_params(definition.id)] == [x.id, y.id]
+
+
+def test_definition_accepts_bound_variables_and_previously_defined_symbols() -> None:
+    with make_session() as session:
+        symbols = SymbolService(session)
+        formulas = FormulaService(session)
+        definitions = DefinitionService(session)
+        primitive = symbols.register(
+            "TestPrimitiveConstant",
+            symbols.get_symbol_type_by_name(SymbolTypeName.FUNCTION.value).id, 0,
+        )
+        constant = definitions.register_explicit_function(
+            name="TestDefinedConstant", param_symbol_ids=(),
+            body_term_formula_id=formulas.register([Token(symbol_id=primitive.id)]).id,
+        )
+        eq = symbols.get_by_role("equality").id
+        x = register_term_var(symbols, "test_bound_param")
+        predicate = definitions.register(PredicateDefinitionInput(
+            name="TestDefinedPredicate", param_symbol_ids=(x.id,),
+            body_formula_id=formulas.register([
+                Token(symbol_id=eq), Token(symbol_id=x.id), Token(symbol_id=constant.new_symbol_id),
+            ]).id,
+        ))
+        body = formulas.register([
+            Token(symbol_id=symbols.get_by_role("universal_quantifier").id),
+            Token(symbol_id=symbols.get_by_name("∧").id),
+            Token(symbol_id=predicate.new_symbol_id), Token(de_bruijn_index=0),
+            Token(symbol_id=eq), Token(de_bruijn_index=0), Token(symbol_id=constant.new_symbol_id),
+        ])
+        definition = definitions.register(PredicateDefinitionInput(
+            name="TestClosedBody", param_symbol_ids=(), body_formula_id=body.id,
+        ))
+        defining = definitions.get_axiom(definition.id)
+        assert formula_tokens(formulas, defining.formula_id)[2:] == formula_tokens(formulas, body.id)

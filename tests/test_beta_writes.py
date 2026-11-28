@@ -7,7 +7,7 @@ from dem.db.seeds.public_packages import package_name
 from dem.types import SymbolTypeName
 from webapi import beta, contact
 from webapi.main import app, READ_ONLY_POST_PATHS, SAFE_METHODS
-from beta2_support import base_api, digests, request, report
+from beta2_support import base_api, digests, content_digests, request, report
 from scripts.beta_base import publish_all
 
 from beta_fixture import base_phase
@@ -105,6 +105,8 @@ RELATION_PACKAGES = (
     package_name("public-relations"),
     package_name("public-class-relations"),
     package_name("public-algebra"),
+    package_name("public-natural-numbers"),
+    package_name("public-arithmetic"),
 )
 
 
@@ -124,6 +126,11 @@ def test_published_write_matrix(base_api, monkeypatch, enabled, package):
             owned_symbol = dem.session.scalar(
                 select(Symbol).where(Symbol.release_id == release_id, Symbol.arity == 2).order_by(Symbol.id)
             )
+            if package == package_name("public-natural-numbers"):
+                owned_symbol = dem.session.scalar(
+                    select(Symbol).where(Symbol.release_id == release_id, Symbol.name == "succ")
+                )
+                assert owned_symbol is not None
             if owned_symbol is not None:
                 symbol = owned_symbol
         axiom = dem.session.scalar(select(Axiom).where(Axiom.release_id == release_id).order_by(Axiom.id))
@@ -156,7 +163,11 @@ def test_published_write_matrix(base_api, monkeypatch, enabled, package):
         free = dem.session.scalar(select(Symbol.id).join(Symbol.symbol_type).where(
             Base.metadata.tables["symbol_type"].c.name == SymbolTypeName.FREE_TERM_VAR.value, Symbol.arity == 0).order_by(Symbol.id))
     publish_all(api.engine)
-    before = digests(api)
+    before_archive = digests(api)
+    with api.session() as dem:
+        assert before_archive == {r.id: r.content_digest for r in dem.session.scalars(
+            select(PackageRelease).where(PackageRelease.published_at.is_not(None)).order_by(PackageRelease.id))}
+    before = content_digests(api)
     reset_admission(monkeypatch, enabled)
     user_symbol = accepted("POST", "/symbols", {"name": "matrix-user-symbol", "symbol_type_id": ids["type"], "arity": 2, **notation})
     user_axiom = accepted("POST", "/axioms", {"name": "matrix-user-axiom", "formula_id": ids["formula"]})
@@ -164,15 +175,20 @@ def test_published_write_matrix(base_api, monkeypatch, enabled, package):
     user_theorem = accepted("POST", "/theorems", {"name": "matrix-user-theorem", "conclusion_formula_id": ids["formula"]})
     user_proof = accepted("POST", "/proofs", {"theorem_id": user_theorem["id"]})
     fresh_tag = accepted("POST", "/tags", {"name": "matrix-user-tag"})
-    assert digests(api) == before
+    latest = content_digests(api)
+    assert latest == before
     rows = []
     exercised = {("POST", path) for path in ("/symbols", "/axioms", "/axiom-systems", "/theorems", "/tags")}
 
     def check(method, route, path, body, *, user_path=None, user_body=None, expected="reject"):
+        nonlocal latest
         reset_admission(monkeypatch, enabled)
-        snapshot = digests(api)
+        snapshot = latest
+        if not rows:
+            assert snapshot == content_digests(api), "STOP: digest carry precondition changed"
         status, response, _ = request(method, path, body)
-        after = digests(api)
+        after = content_digests(api)
+        latest = after
         # If this assertion fails, stop: do not repair the core guards here.
         assert after == snapshot == before, ("STOP: published content changed", method, path, body, status, response)
         if expected == "reject":
@@ -186,7 +202,8 @@ def test_published_write_matrix(base_api, monkeypatch, enabled, package):
             reset_admission(monkeypatch, enabled)
             user_status, user_response, _ = request(method, user_path, user_body if user_body is not None else body)
             assert 200 <= user_status < 300, (method, user_path, user_body, user_status, user_response)
-            assert digests(api) == before
+            latest = content_digests(api)
+            assert latest == before
         rows.append(dict(method=method, route=route, base_status=status, user_status=user_status, response=response))
         exercised.add((method, route))
         report(f"writes-{api.engine.dialect.name}-{enabled}-{package}", rows)
@@ -204,6 +221,8 @@ def test_published_write_matrix(base_api, monkeypatch, enabled, package):
     check("POST", "/axiom-systems/{id}/members", f"/axiom-systems/{ids['system']}/members", {"axiom_id": user_axiom["id"]}, user_path=f"/axiom-systems/{user_system['id']}/members")
     # Use an existing member so deletion actually attempts a change.
     accepted("POST", f"/axiom-systems/{user_system['id']}/members", {"axiom_id": ids["member"]})
+    latest = content_digests(api)
+    assert latest == before
     check("DELETE", "/axiom-systems/{id}/members/{axiom_id}", f"/axiom-systems/{ids['system']}/members/{ids['member']}", None, user_path=f"/axiom-systems/{user_system['id']}/members/{ids['member']}")
     check("POST", "/proofs", "/proofs", {"theorem_id": ids["theorem"]}, user_path="/proofs", user_body={"theorem_id": user_theorem["id"]})
     check("POST", "/proofs/{id}/steps", f"/proofs/{ids['proof']}/steps", {"kind": "axiom", "axiom_id": ids["axiom"]}, user_path=f"/proofs/{user_proof['id']}/steps")
@@ -227,22 +246,39 @@ def test_published_write_matrix(base_api, monkeypatch, enabled, package):
     exploration = accepted("POST", "/explorations", {"name": "matrix-exploration", "premise_formula_ids": [ids["formula"]]})
     proof_id = exploration["proof"]["id"]
     accepted("POST", f"/proofs/{proof_id}/steps", {"kind": "premise", "premise_ord": 0})
+    latest = content_digests(api)
+    assert latest == before
     check("POST", "/explorations/{ref}/steps/{step_ord}/promote", f"/explorations/{ids['theorem']}/steps/0/promote", {"name": "matrix-promoted"}, user_path=f"/explorations/{exploration['theorem']['id']}/steps/0/promote")
     exercised.add(("POST", "/explorations"))
     assert exercised == PROTECTED | USER_OR_COMPUTATION
-    assert digests(api) == before
+    assert digests(api) == before_archive
 
 
 @pytest.mark.parametrize("enabled", [False, True])
-def test_published_empty_set_and_theorems_reject_writes(base_api, monkeypatch, enabled):
+@pytest.mark.parametrize("definition_name", ["∅", "0", "succ", "ω", "rec", "1", "+", "·", "^", "Add", "Mul"])
+def test_published_definition_and_theorems_reject_writes(base_api, monkeypatch, enabled, definition_name):
     with base_api.session() as dem:
         session = dem.session
-        symbol = session.scalar(select(Symbol).where(Symbol.name == "∅"))
+        symbol = session.scalar(select(Symbol).where(Symbol.name == definition_name))
         definition = session.scalar(select(Definition).where(Definition.new_symbol_id == symbol.id))
         names = (
             "ZF:空集合の集合性", "ZF:空集合は元を持たない", "ZF:空集合の一意性",
             "ZF:空でない集合は元を持つ", "ZF:空集合は単集合でない", "MK:空類の一意性",
         )
+        if definition_name != "∅":
+            names = ("自然数:零は自然数", "自然数:後続は自然数", "自然数:ωの集合性")
+        if definition_name == "rec":
+            from dem.db.seeds.public_natural_numbers import RECURSION_STATEMENTS
+
+            names = tuple(name for name, _, _ in RECURSION_STATEMENTS.values())
+        arithmetic_checks = {
+            "1": ("C0",), "+": ("C1", "D2", "A4"), "·": ("C2", "D4", "M4"),
+            "^": ("C3", "D6", "P4"), "Add": ("G1", "G3", "G5"), "Mul": ("G2", "G4", "G6"),
+        }
+        if definition_name in arithmetic_checks:
+            from dem.db.seeds.public_arithmetic_data import STATEMENTS
+
+            names = tuple(STATEMENTS[key][0] for key in arithmetic_checks[definition_name])
         theorems = list(session.scalars(select(Theorem).where(Theorem.name.in_(names))))
         assert len(theorems) == len(names)
         cases = [

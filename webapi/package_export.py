@@ -62,7 +62,8 @@ def _release_exports(session, release_id, formula_public_ids=None):
         yield item
 
 
-def write_package_export(session, destination: Path, release_id: int) -> WorkspaceExportResult:
+def release_export_members(session, release_id: int):
+    """Yield ordered archive names and byte chunks, with export dependency checks."""
     release = session.get(PackageRelease, release_id)
     if release is None:
         raise ValueError("unknown release")
@@ -78,19 +79,29 @@ def write_package_export(session, destination: Path, release_id: int) -> Workspa
     manifest.update(package=package.name, version=release.version, depends=depends, dem_runtime=release.dem_runtime_range, archive_kind="package_release")
     manifest["empty_field_reasons"].pop("depends", None)
     pins = dict(session.execute(select(Package.name, PackageRelease.version).join(PackageRelease, PackageRelease.package_id == Package.id).join(ReleaseLockEntry, ReleaseLockEntry.locked_release_id == PackageRelease.id).where(ReleaseLockEntry.release_id == release.id)).all())
+    yield "manifest.json", (_json_bytes(manifest),)
+    yield "dem.lock", (_json_bytes({"schema_version": 1, "packages": pins}),)
+    for item in _release_exports(session, release.id, formula_public_ids):
+        records = catalogs.get(item.filename)
+        if records is None:
+            records = _iter_rows(session, item, frozenset())
+        yield item.filename, (_json_bytes(record) for record in records)
+
+
+def write_package_export(session, destination: Path, release_id: int) -> WorkspaceExportResult:
+    members = iter(release_export_members(session, release_id))
+    # Resolve the release and validate dependencies before creating the destination.
+    first = next(members)
     destination.parent.mkdir(parents=True, exist_ok=True)
     counts = {}
     with ZipFile(destination, "w", compression=ZIP_DEFLATED, compresslevel=6, allowZip64=True) as archive:
-        archive.writestr(_zip_info("manifest.json"), _json_bytes(manifest))
-        archive.writestr(_zip_info("dem.lock"), _json_bytes({"schema_version": 1, "packages": pins}))
-        for item in _release_exports(session, release.id, formula_public_ids):
+        for filename, chunks in (first, next(members)):
+            archive.writestr(_zip_info(filename), b"".join(chunks))
+        for filename, chunks in members:
             count = 0
-            with archive.open(_zip_info(item.filename), "w", force_zip64=True) as member:
-                records = catalogs.get(item.filename)
-                if records is None:
-                    records = _iter_rows(session, item, frozenset())
-                for record in records:
-                    member.write(_json_bytes(record))
+            with archive.open(_zip_info(filename), "w", force_zip64=True) as member:
+                for chunk in chunks:
+                    member.write(chunk)
                     count += 1
-            counts[item.filename] = count
+            counts[filename] = count
     return WorkspaceExportResult(destination, counts)

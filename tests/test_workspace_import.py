@@ -1,4 +1,5 @@
 from pathlib import Path
+from collections import Counter
 import os
 import uuid
 import pytest
@@ -14,9 +15,10 @@ from dem.services.theorem import TheoremService
 from dem.services.proof import ProofService
 from dem.services.definition import DefinitionService
 from dem.types import (
-    AxiomStepInput, DescriptiveFunctionDefinitionInput, FunctionDefinitionInput,
+    AxiomStepInput, DescriptiveFunctionDefinitionInput, FunctionDefinitionInput, GenStepInput,
     LogicalDefinitionInput, PredicateDefinitionInput, QuantPropDefinitionInput,
-    QuantTermDefinitionInput, SymbolTypeName, TheoremStepInput, Token,
+    PropSubst, QuantTermDefinitionInput, Substitution, SymbolTypeName, TermSubst,
+    TheoremStepInput, Token,
 )
 from webapi.workspace_export import write_workspace_export, WorkspaceExportMetadata
 from scripts.workspace_import import import_workspace
@@ -51,7 +53,10 @@ def engines():
 
 @pytest.fixture
 def small_archive(tmp_path, engines):
-    engine = engines()
+    return write_small_archive(tmp_path / 'source.dempkg', engines())
+
+
+def write_small_archive(source, engine):
     with Session(engine) as session:
         seed_language(session); seed_inference_rules(session)
         symbols=SymbolService(session)
@@ -61,12 +66,33 @@ def small_archive(tmp_path, engines):
         DefinitionService(session).register(PredicateDefinitionInput('Reflexive', (x.id,), f.id))
         a=AxiomService(session).register('a',f.id)
         th=TheoremService(session).register('th',f.id)
-        ps=ProofService(session); p=ps.create_proof(th.id); ps.add_step(p.id,AxiomStepInput(a.id)); ps.validate(p.id)
+        ps = ProofService(session)
+        p = ps.create_proof(th.id)
+        first = ps.add_step(p.id, AxiomStepInput(a.id))
+        first.remarks = '最初のステップ'
+        formulas = FormulaService(session)
+        y = symbols.register('y', x.symbol_type_id, 0)
+        y_term = formulas.register([Token(symbol_id=y.id)])
+        term_subst = Substitution(term_substs=(TermSubst(x.id, y_term.id),))
+        alternate = ps.add_step(p.id, AxiomStepInput(a.id, term_subst))
+        ps.add_step(p.id, GenStepInput(0, x.id))
+        prop_type = symbols.get_symbol_type_by_name(SymbolTypeName.FREE_PROP_VAR.value)
+        prop = symbols.register('P', prop_type.id, 0)
+        prop_formula = formulas.register([Token(symbol_id=prop.id)])
+        prop_axiom = AxiomService(session).register('prop', prop_formula.id)
+        ps.add_step(p.id, AxiomStepInput(prop_axiom.id, Substitution(prop_substs=(PropSubst(prop.id, f.id),))))
+        ps.add_step(p.id, AxiomStepInput(a.id))
+        ps.validate(p.id)
+
+        alternate_theorem = TheoremService(session).register('alternate', alternate.conclusion_formula_id)
+        alternate_proof = ps.create_proof(alternate_theorem.id)
+        ps.add_step(alternate_proof.id, AxiomStepInput(a.id, term_subst))
+        ps.validate(alternate_proof.id)
         th2=TheoremService(session).register('th2',f.id)
         p2=ps.create_proof(th2.id); ps.add_step(p2.id,TheoremStepInput(p.id)); ps.validate(p2.id)
         session.commit()
-        src=tmp_path/'source.dempkg'; write_workspace_export(session,src,WorkspaceExportMetadata('test.roundtrip','test'))
-    return src
+        write_workspace_export(session, source, WorkspaceExportMetadata('test.roundtrip', 'test'))
+    return source
 
 
 def test_small_roundtrip(tmp_path, engines, small_archive):
@@ -75,6 +101,29 @@ def test_small_roundtrip(tmp_path, engines, small_archive):
         out = tmp_path / 'out.dempkg'
         write_workspace_export(session, out, result.metadata)
         assert small_archive.read_bytes() == out.read_bytes()
+
+
+def test_import_reuses_validated_proof_prefix(engines, small_archive, monkeypatch):
+    prior_judgements = ProofService._prior_judgements
+    append_counts = Counter()
+    replay_counts = Counter()
+
+    def observe(service, proof, next_ord):
+        session = service._session
+        scope = session.get_nested_transaction() or session.get_transaction()
+        cached_scope, cache = session.info.get('_proof_prior_cache', (None, {}))
+        prefix = cache.get(proof.id)
+        append_counts[proof.id] += 1
+        if next_ord > 0 and (cached_scope is not scope or prefix is None or prefix.next_ord != next_ord):
+            replay_counts[proof.id] += 1
+        return prior_judgements(service, proof, next_ord)
+
+    monkeypatch.setattr(ProofService, '_prior_judgements', observe)
+    with Session(engines()) as session:
+        import_workspace(session, small_archive)
+
+    assert sorted(append_counts.values()) == [1, 1, 5]
+    assert all(count <= 1 for count in replay_counts.values()), replay_counts
 
 
 def test_seed_roundtrip(seeded_session, tmp_path, engines):
@@ -434,11 +483,7 @@ def test_cli_does_not_rebind_legacy_zfc(tmp_path, legacy_zfc_archive, seed_snaps
     if occupied:
         shutil.copyfile(seed_snapshot_factory.sqlite.get('public_mk'), destination)
         with sqlite3.connect(destination) as connection:
-            releases = connection.execute(
-                "SELECT package.name FROM package_release JOIN package ON package.id = package_release.package_id "
-                "WHERE package_release.version = '2.0.0'"
-            )
-            assert {name for (name,) in releases} == {'dem.public.zfc', 'dem.public.mk'}
+            assert_current_set_releases(connection)
         before = hashlib.sha256(destination.read_bytes()).digest()
     url = 'sqlite:///' + destination.as_posix()
     output = tmp_path / 'roundtrip.dempkg'
@@ -474,6 +519,51 @@ def test_cli_does_not_rebind_legacy_zfc(tmp_path, legacy_zfc_archive, seed_snaps
     base = json.loads(verify.stdout)
     assert base['ok'] is False
     assert base['checks']['ownership']['ok'] is False
+
+
+def assert_current_set_releases(connection):
+    from dem.db.seeds import public_packages
+    keys = {'public-zfc', 'public-mk'}
+    packages = [row for row in public_packages.PACKAGES if row['key'] in keys]
+    assert len(packages) == 2 and {row['key'] for row in packages} == keys
+    assert len({row['name'] for row in packages}) == 2
+    expected = [(row['name'], row['version']) for row in packages]
+    actual = connection.execute(
+        "SELECT package.name, package_release.version FROM package_release "
+        "JOIN package ON package.id = package_release.package_id "
+        "WHERE package.name IN (?, ?)", tuple(row['name'] for row in packages),
+    ).fetchall()
+    assert Counter(actual) == Counter(expected)
+
+
+@pytest.mark.parametrize('future', [False, True])
+@pytest.mark.parametrize('damage', [None, 'wrong_version', 'missing', 'duplicate'])
+def test_current_set_release_lookup_uses_exact_table_pairs(monkeypatch, future, damage):
+    import sqlite3
+    from dem.db.seeds import public_packages
+    keys = {'public-zfc', 'public-mk'}
+    if future:
+        packages = tuple(dict(row, version='9.4.17') if row['key'] in keys else row
+                         for row in public_packages.PACKAGES)
+        monkeypatch.setattr(public_packages, 'PACKAGES', packages)
+    packages = [row for row in public_packages.PACKAGES if row['key'] in keys]
+    with sqlite3.connect(':memory:') as connection:
+        connection.execute('CREATE TABLE package (id INTEGER PRIMARY KEY, name TEXT)')
+        connection.execute('CREATE TABLE package_release (package_id INTEGER, version TEXT)')
+        for index, row in enumerate(packages, 1):
+            connection.execute('INSERT INTO package VALUES (?, ?)', (index, row['name']))
+            connection.execute('INSERT INTO package_release VALUES (?, ?)', (index, row['version']))
+        if damage == 'wrong_version':
+            connection.execute("UPDATE package_release SET version = '0.0.0' WHERE package_id = 1")
+        elif damage == 'missing':
+            connection.execute('DELETE FROM package_release')
+        elif damage == 'duplicate':
+            connection.execute('INSERT INTO package_release SELECT * FROM package_release WHERE package_id = 1')
+        if damage:
+            with pytest.raises(AssertionError):
+                assert_current_set_releases(connection)
+        else:
+            assert_current_set_releases(connection)
 
 
 @pytest.mark.parametrize('occupied', [True, False])

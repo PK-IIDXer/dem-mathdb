@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy import event, select
 
 from dem.db.models import Package, PackageRelease, Proof, Symbol, Theorem
-from dem.db.seeds import seed_all
+from dem.db.seeds import seed_public_algebra_layer
 from dem.db.seeds import public_algebra
 from dem.db.seeds.public_algebra import AlgebraProofs, STATEMENTS, register_definitions
 from dem.errors import ProofValidationError, ValidationError
@@ -73,12 +73,13 @@ def test_frozen_releases(fresh_seeded_session):
     assert actual == {**EXISTING_DIGESTS, **SPEC["digests"]}
     assert len(actual) == len(EXISTING_DIGESTS) + 1
     algebra = s.scalar(select(PackageRelease).join(Package).where(Package.name == "dem.public.algebra"))
-    assert algebra.manifest["depends"] == {"dem.public.relations": "=2.0.0"}
+    from dem.db.seeds.public_packages import VERSIONS, package_name
+    assert algebra.manifest["depends"] == {package_name("public-relations"): f"={VERSIONS['public-relations']}"}
     owned = set(s.scalars(select(Theorem.name).where(Theorem.release_id == algebra.id)))
     assert owned == {name for name, _, _ in STATEMENTS}
 
 
-def test_seed_all_returns_with_selects(fresh_seeded_session):
+def test_algebra_layer_returns_with_selects(fresh_seeded_session):
     s = fresh_seeded_session
     s.connection()
     statements = []
@@ -88,7 +89,7 @@ def test_seed_all_returns_with_selects(fresh_seeded_session):
 
     event.listen(s.get_bind(), "before_cursor_execute", record)
     try:
-        summary = seed_all(s)
+        summary = seed_public_algebra_layer(s)
     finally:
         event.remove(s.get_bind(), "before_cursor_execute", record)
     assert {row["name"] for row in SPEC["theorems"]} <= set(summary.theorem_names)
