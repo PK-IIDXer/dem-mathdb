@@ -2555,15 +2555,15 @@
     }
   ],
   "digests": {
-    "dem.public.logic@1.0.1": "9d8f765088daa06cd1458501e9584b2b5a792e6037232603ee14edd333eeddc7",
-    "dem.public.demos@1.0.1": "bc1b9c5bbc6afebb5d02c771a81059fd85acdbf14be5675ce19044958de3b025",
-    "dem.public.natural-deduction@1.0.1": "6570448abab3eda764336b1b37a31f6a1603cacb65a695f3a542ca15b9af93ab",
-    "dem.public.equivalence@1.0.1": "d461fefe88f42906672a72624f36c0f970a59dff9c9125e285ecb63a786c0f96",
-    "dem.public.zfc@2.0.1": "a0d0a4978b45f06b30ef3294fb9d6bbfac21e246373582733016a0a8a7f37268",
-    "dem.public.unique-existence@2.0.1": "385dde409858035b11d8c6fcd254dc3048b50cfb5481ad56ab6324e535f323b0",
-    "dem.public.relations@2.1.0": "9d9202386a66152232080d312744605bb768ab0c194ce2cb2e251569ce4ff6ba",
-    "dem.public.mk@2.0.1": "d2420942b7ded7874f26dbe62949dc2930cd3a479d4e1987ffbda7c6d38c82a4",
-    "dem.public.class-relations@2.0.1": "002eedabb1c71bd2fe59c39b01bc2dd5feeb14e3559ca3da7d14a749d1944c62"
+    "dem.public.logic@1.0.2": "6bae19352fcb21ca7b26cae71890747f2c719c4e91a4e177a2dd958b1b73b666",
+    "dem.public.demos@1.0.2": "12c0d5a2a71e786cde910fc5e81805e4437a99c12776b60c5b30498355c9f543",
+    "dem.public.natural-deduction@1.0.2": "2740ec102a5e40390b8d947acd2de9ccad9a7d4343a01a0b1c57d84ea5f3016b",
+    "dem.public.equivalence@1.0.2": "df14cfef1c3cda9aa2d3d56715061f297a0c03b40240225725b12f316b729109",
+    "dem.public.zfc@2.0.2": "db55676de324f55a5e9ceadd3c61ae993dead15f8bcb35a196759ef15b7676d8",
+    "dem.public.unique-existence@2.0.2": "0e36307c74bcdf7bf62656c8f5a7b288beec4da2ef14eaf7b0de83138026c368",
+    "dem.public.relations@2.1.1": "d1f9433855c13cd6bdf32fe0b475ce7e45f57e46c74be2c7559e40897fc54b63",
+    "dem.public.mk@2.0.2": "de3dc6c7ee0a1a0fbdb568ca0ec9b119ebed179ebef2956c6201763272680ec4",
+    "dem.public.class-relations@2.0.2": "41fd6fa463b080076808a3b4b516307a55cef53d5777e29f60cdde5c475ed5f2"
   },
   "counts": {
     "before": {

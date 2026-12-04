@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "key": "dem.public.algebra::op",
+      "kinds": [
+        "symbol",
+        "definition",
+        "axiom"
+      ],
+      "retired_after": "beta-2026-11.23",
+      "reason": "Changed meaning for bundled structures; see design §9.1."
+    },
+    {
+      "key": "dem.public.algebra::IsSemigroup",
+      "kinds": [
+        "symbol",
+        "definition",
+        "axiom"
+      ],
+      "retired_after": "beta-2026-11.23",
+      "reason": "Changed meaning for bundled structures; see design §9.1."
+    },
+    {
+      "key": "dem.public.algebra::IsMonoid",
+      "kinds": [
+        "symbol",
+        "definition",
+        "axiom"
+      ],
+      "retired_after": "beta-2026-11.23",
+      "reason": "Changed meaning for bundled structures; see design §9.1."
+    }
+  ]
+}

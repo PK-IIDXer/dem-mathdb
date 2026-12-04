@@ -1,4 +1,5 @@
 """User-specified elementary logic, verified through unchanged kernel services."""
+import copy
 import hashlib
 import json
 
@@ -13,6 +14,7 @@ from dem.db.models import (
 from dem.db.seeds import seed_public_natural_deductions as seed_all
 from dem.db.seeds.public_catalog import PACKAGE_ENTITIES
 from dem.db.seeds.public_natural_deduction import seed_public_natural_deduction
+from dem.identity import DEFAULT_NAMESPACE_NAME, public_id_from_key
 from dem.errors import ProofValidationError, ValidationError
 from dem.services.axiom import AxiomService
 from dem.services.formula import FormulaService
@@ -21,6 +23,7 @@ from dem.services.theorem import TheoremService
 from dem.services.symbol import SymbolService
 from dem.types import AxiomStepInput
 from dem.types import Token
+from test_public_shared_variables import LOGIC_VARIABLES, assert_ownership
 
 SEED_PHASE = "public_natural_deduction"
 
@@ -116,7 +119,10 @@ def test_each_proof_in_all_four_systems(fresh_seeded_session, name):
 
 
 def test_catalog_preserves_every_existing_public_identity_and_owns_all_rows(fresh_seeded_session):
-    old = {key: PACKAGE_ENTITIES[key] for key in ("public_core", "public_demo")}
+    old = copy.deepcopy({key: PACKAGE_ENTITIES[key] for key in ("public_core", "public_demo")})
+    symbols = old["public_core"]["entities"]["symbol"]
+    symbols.extend(public_id_from_key("symbol", f"{DEFAULT_NAMESPACE_NAME}::{name}") for name in LOGIC_VARIABLES)
+    symbols.sort()
     # Pinned to the exact catalog at public 11.11 (all six kinds, both packages).
     assert hashlib.sha256(json.dumps(old, sort_keys=True, ensure_ascii=False,
         separators=(",", ":")).encode()).hexdigest() == "45cceedd4b006e56d400d6c88f523f8cab08c2284b0a07a89c1886b4a315ba27"
@@ -124,20 +130,7 @@ def test_catalog_preserves_every_existing_public_identity_and_owns_all_rows(fres
     new = PACKAGE_ENTITIES[SEED_PHASE]["entities"]
     assert {kind: len(ids) for kind, ids in new.items()} == {
         "symbol": 0, "definition": 0, "axiom": 11, "axiom_system": 2, "theorem": 22, "proof": 22}
-    for model in MODELS:
-        kind = model.__tablename__
-        phases = [PACKAGE_ENTITIES[key] for key in ("public_core", "public_demo", "public_natural_deduction")]
-        catalogued = {pid for phase in phases for pid in phase["entities"][kind]}
-        rows = list(session.scalars(select(model)))
-        assert {row.public_id for row in rows} == catalogued
-        for phase in phases:
-            expected_release = session.scalar(select(PackageRelease).where(
-                PackageRelease.manifest["package"].as_string() == {
-                    "public-core": "dem.public.logic", "public-demo": "dem.public.demos",
-                    "public-natural-deduction": "dem.public.natural-deduction"}[phase["package"]]))
-            for row in rows:
-                if row.public_id in phase["entities"][kind]:
-                    assert expected_release is not None and row.release_id == expected_release.id
+    assert_ownership(session, SEED_PHASE)
 
 
 def test_system_members_are_exact_and_old_systems_unchanged(fresh_seeded_session):

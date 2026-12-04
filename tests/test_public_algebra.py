@@ -30,7 +30,7 @@ def test_definitions_and_notation(fresh_seeded_session):
     for definition in SPEC["definitions"]:
         assert_definition(s, definition)
     formula = FormulaService(s)
-    for dss in ("op(m, op(m, x, y), z) = op(m, x, op(m, y, z))", "IsMonoid(S, m, e)"):
+    for dss in ("op(G, op(G, x, y), z) = op(G, x, op(G, y, z))", "IsMonoid(G)"):
         tokens = formula.parse_text(dss)[0]
         assert formula.parse_text(formula.print_text(tokens))[0] == tokens
     shapes = {}
@@ -48,7 +48,9 @@ def test_statements_proof_dependencies_and_systems(fresh_seeded_session):
     for expected, (_, premises, conclusion) in zip(SPEC["theorems"], STATEMENTS, strict=True):
         theorem = ts.get_by_name(expected["name"])
         proof, = ps.list_for_theorem(theorem.id)
-        assert (theorem.public_id, fs.get(theorem.conclusion_formula_id).hash) == (expected["id"], expected["hash"])
+        assert (theorem.public_id, proof.public_id, fs.get(theorem.conclusion_formula_id).hash) == (
+            expected["id"], expected["proof_id"], expected["hash"],
+        )
         tokens = fs.parse_text(expected["dss"])[0]
         assert tokens == ps._tokens_for_formula(theorem.conclusion_formula_id) == fs.parse_text(conclusion)[0]
         assert [(form.hash, ps._tokens_for_formula(form.id)) for _, form in ts.list_premises(theorem.id)] == [
@@ -63,8 +65,8 @@ def test_statements_proof_dependencies_and_systems(fresh_seeded_session):
 
 def test_frozen_releases(fresh_seeded_session):
     s = fresh_seeded_session
-    from test_public_zfc_mk import assert_ownership
-    assert_ownership(s)
+    from test_public_shared_variables import assert_ownership
+    assert_ownership(s, SEED_PHASE)
     actual = {}
     for release in s.scalars(select(PackageRelease).order_by(PackageRelease.id)):
         assert not check_release_dependencies(s, release.id)
@@ -98,9 +100,9 @@ def test_algebra_layer_returns_with_selects(fresh_seeded_session):
 
 @pytest.mark.parametrize(("theorem", "old", "new"), [
     # M4: the one-point semigroup proof needs the purity axiom for its elements.
-    ("半群:一点半群", "ZF純粋性公理", "hilbert_eq_refl"),
+    ("半群:一点の演算グラフは写像", "ZF純粋性公理", "hilbert_eq_refl"),
     # M9: uniqueness of the identity chains two identity laws by equality.
-    ("モノイド:単位元の一意性", "等号代入公理", "hilbert_eq_refl"),
+    ("単位元:特徴づけ", "等号代入公理", "hilbert_eq_refl"),
     ("演算:値の所属", "op 定義公理", "IsSemigroup 定義公理"),
 ])
 def test_replacing_axiom_rejects_proof(fresh_seeded_session, theorem, old, new):
@@ -110,6 +112,7 @@ def test_replacing_axiom_rejects_proof(fresh_seeded_session, theorem, old, new):
 @pytest.mark.parametrize(("system", "axiom", "theorem"), [
     # M5: the empty semigroup identifies ∅ × ∅ with ∅ by extensionality.
     ("ZF", "ZF外延性公理", "半群:空半群"),
+    ("ZF", "ZF外延性公理", "単位元:特徴づけ"),
     ("ZFC", "ZF分出公理図式", "演算:値の所属"),
     ("MK", "ZF純粋性公理", "モノイド:一点モノイド"),
 ])
@@ -126,7 +129,7 @@ def test_removing_axiom_from_system_changes_validity(fresh_seeded_session, syste
 def test_unowned_algebra_symbol_is_detected(fresh_seeded_session, monkeypatch):
     import copy
     from dem.db.seeds import public_packages
-    from test_public_zfc_mk import assert_ownership
+    from test_public_shared_variables import assert_ownership
 
     s = fresh_seeded_session
     catalog = copy.deepcopy(public_packages.PACKAGE_ENTITIES)
@@ -137,28 +140,26 @@ def test_unowned_algebra_symbol_is_detected(fresh_seeded_session, monkeypatch):
     s.flush()
     public_packages.assign_public_releases(s)
     with pytest.raises(AssertionError):
-        assert_ownership(s)
+        assert_ownership(s, SEED_PHASE)
 
 
-def _seed_until_failure(session):
-    proofs = AlgebraProofs(session, public_algebra.PACKAGE)
-    for step in (proofs.seed_operations, proofs.seed_semigroups, proofs.seed_examples, proofs.seed_monoids):
-        step()
+DERIVATION_ORDER = (21, 1, 2, *range(3, 10), 22, 10, 11, *range(12, 18), 23, 18, 19, 20)
 
 
 @pytest.mark.parametrize(("name", "old", "new", "failing"), [
-    # M1: commutativity in place of associativity.
-    ("IsSemigroup", "op(m, op(m, x, y), z) = op(m, x, op(m, y, z))", "op(m, x, y) = op(m, y, x)", "半群:結合律"),
-    # M2: no sethood of the carrier.
-    ("IsSemigroup", "IsSet(S) ∧ (IsMap(m, S × S, S) ∧ ", "(IsMap(m, S × S, S) ∧ ", "半群:台の集合性"),
-    # M3: the operation applied to the swapped pair.
-    ("op", "ev(m, ⟨,⟩(x, y))", "ev(m, ⟨,⟩(y, x))", "演算:値の所属"),
-    # M6: no membership of the identity, which would make ∅ a monoid.
-    ("IsMonoid", "(e ∈ S ∧ ", "(", "モノイド:単位元の所属"),
-    # M7: only a left identity.
-    ("IsMonoid", "(op(m, e, x) = x ∧ op(m, x, e) = x)", "op(m, e, x) = x", "モノイド:左単位律"),
-    # M8: no semigroup clause.
-    ("IsMonoid", "IsSemigroup(S, m) ∧ (e ∈ S ∧ ", "(e ∈ S ∧ ", "モノイド:半群である"),
+    ("IsSemigroup", "op(G, op(G, x, y), z) = op(G, x, op(G, y, z))",
+     "op(G, x, y) = op(G, y, x)", 8),
+    ("IsSemigroup", "IsSet(Car(G)) ∧ (", "(", 5),
+    ("op", "⟨,⟩(x, y)", "⟨,⟩(y, x)", 3),
+    ("Opr", "ℓop", "ℓcar", 2),
+    ("ℓop", "{}(∅)", "∅", 21),
+    ("IsMonoid", "(unit(G) ∈ Car(G) ∧ ", "(", 13),
+    ("IsMonoid", "(op(G, x, unit(G)) = x ∧ op(G, unit(G), x) = x)",
+     "op(G, unit(G), x) = x", 14),
+    ("IsMonoid", "IsSemigroup(G) ∧ ", "", 12),
+    ("IsMonoid", "x ∈ Car(G) → ", "", 14),
+    ("unit", "∧ z ∈ e", "∧ ((∀ w. ((w ∈ Car(G) ∧ (∀ x. (x ∈ Car(G) → "
+     "(op(G, w, x) = x ∧ op(G, x, w) = x)))) → w = e)) ∧ z ∈ e)", None),
 ])
 def test_definition_mutation_is_rejected(seed_snapshot_factory, monkeypatch, name, old, new, failing):
     mutated = []
@@ -173,14 +174,22 @@ def test_definition_mutation_is_rejected(seed_snapshot_factory, monkeypatch, nam
         expected = next(row for row in SPEC["definitions"] if row["name"] == name)
         with pytest.raises(AssertionError):
             assert_definition(s, expected)
+        if failing is None:
+            # This extra uniqueness clause changes the definition's pin.
+            return
+        proofs = AlgebraProofs(s, public_algebra.PACKAGE)
         with pytest.raises((ValidationError, ProofValidationError, ValueError)):
-            _seed_until_failure(s)
-        names = [statement for statement, _, _ in STATEMENTS]
-        index = names.index(failing)
+            proofs.seed_projections()
+            proofs.seed_operations()
+            proofs.seed_semigroups()
+            proofs.seed_examples()
+            proofs.seed_monoids()
+        names = [STATEMENTS[index - 1][0] for index in DERIVATION_ORDER]
+        index = DERIVATION_ORDER.index(failing)
         proved = set(s.scalars(select(Theorem.name).join(Proof, Proof.theorem_id == Theorem.id)
                                .where(Proof.status == "verified")))
         assert set(names[:index]) <= proved
-        assert failing not in proved
+        assert names[index] not in proved
 
 
 def test_workspace_roundtrip_with_algebra(fresh_seeded_session, tmp_path):

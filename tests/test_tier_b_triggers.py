@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from dem.db.models import Formula, FormulaToken, Symbol
 from dem.db.package_triggers import PUBLISHED_GUARDS
+from dem.db.shared_variable_triggers import SHARED_VARIABLE_GUARDS
 from dem.db.triggers import (
     POSTGRES_TIER_B_TRIGGER_SPECS,
     SQLITE_TIER_B_TRIGGER_SPECS,
@@ -469,6 +470,7 @@ def test_tier_b_trigger_sets_match_schema_origins(seed_snapshot_factory) -> None
             *dialect_specs,
             *TIER_B_IMMUTABILITY_TRIGGER_SPECS,
             *PUBLISHED_GUARDS,
+            *SHARED_VARIABLE_GUARDS,
         )
     }
     with seed_snapshot_factory.l2_origin_urls(database) as urls:

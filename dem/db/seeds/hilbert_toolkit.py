@@ -6,6 +6,7 @@ from dataclasses import dataclass, replace
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from dem.db.seeds._variable_pool import get_variable
 from dem.db.models.language import Formula, Symbol
 from dem.db.models.theorem import Proof, Theorem, TheoremPremise
 from dem.db.seed_labels import (
@@ -142,11 +143,11 @@ class HilbertToolkit:
 
         self.imp_ = self.symbols.get_by_role("implication")
         self.forall_ = self.symbols.get_by_role("universal_quantifier")
-        self.phi = self.symbols.get_by_name("φ")
-        self.psi = self.symbols.get_by_name("ψ")
-        self.chi = self.symbols.get_by_name("χ")
-        self.phi1 = self.symbols.get_by_name("φ¹")
-        self.psi1 = self.symbols.get_by_name("ψ¹")
+        self.phi = get_variable(self.session, "φ")
+        self.psi = get_variable(self.session, "ψ")
+        self.chi = get_variable(self.session, "χ")
+        self.phi1 = get_variable(self.session, "φ¹")
+        self.psi1 = get_variable(self.session, "ψ¹")
 
     # -- token helpers --------------------------------------------------------
 

@@ -5,9 +5,10 @@ from pathlib import Path
 import pytest
 from sqlalchemy import event, select
 
-from dem.db.models import Package, PackageRelease, Proof, Symbol, Theorem
+from dem.db.models import Package, PackageRelease, Proof, SharedVariable, Symbol, Theorem
 from dem.db.seeds import seed_public_natural_numbers_layer
 from dem.db.seeds import public_natural_numbers
+from dem.db.seeds.public_packages import package_name
 from dem.db.seeds.public_natural_numbers import RECURSION_STATEMENTS, STATEMENTS, register_definitions
 from dem.errors import ProofValidationError, ValidationError
 from dem.services.axiom import AxiomService
@@ -16,6 +17,7 @@ from dem.services.package import check_release_dependencies, publish_release
 from dem.services.proof import ProofService
 from dem.services.symbol import symbol_shape
 from dem.services.theorem import TheoremService
+from dem.types import SymbolTypeName
 
 from test_public_relations_maps import assert_definition, replace_step
 
@@ -73,8 +75,8 @@ def test_statements_proof_dependencies_and_systems(fresh_seeded_session):
 
 def test_frozen_releases(fresh_seeded_session):
     s = fresh_seeded_session
-    from test_public_zfc_mk import assert_ownership
-    assert_ownership(s)
+    from test_public_shared_variables import assert_ownership
+    assert_ownership(s, SEED_PHASE)
     actual = {}
     for release in s.scalars(select(PackageRelease).order_by(PackageRelease.id)):
         assert not check_release_dependencies(s, release.id)
@@ -126,7 +128,7 @@ def test_removing_zf_axiom_changes_validity(fresh_seeded_session, index, axiom):
 
 def test_missing_symbol_ownership_is_detected(fresh_seeded_session, monkeypatch):
     from dem.db.seeds import public_packages
-    from test_public_zfc_mk import assert_ownership
+    from test_public_shared_variables import assert_ownership
 
     s = fresh_seeded_session
     catalog = copy.deepcopy(public_packages.PACKAGE_ENTITIES)
@@ -137,7 +139,7 @@ def test_missing_symbol_ownership_is_detected(fresh_seeded_session, monkeypatch)
     s.flush()
     public_packages.assign_public_releases(s)
     with pytest.raises(AssertionError):
-        assert_ownership(s)
+        assert_ownership(s, SEED_PHASE)
 
 
 @pytest.mark.parametrize(("name", "old", "new"), [
@@ -183,21 +185,56 @@ def test_changing_premises_rejects_original_proof(fresh_seeded_session, index, r
     assert mutant.status != "verified"
 
 
-def test_free_algebra_variable_is_outside_dependency_closure(fresh_seeded_session):
-    s = fresh_seeded_session
-    ts, fs = TheoremService(s), FormulaService(s)
-    name, premises, conclusion = STATEMENTS[15]
-    changed = ts.register(name + "（変異）", fs.register(fs.parse_text(conclusion.replace("k", "m"))[0]).id,
-                          [fs.register(fs.parse_text(text.replace("k", "m"))[0]).id for text in premises])
+def _algebra_operation(session):
+    algebra_id = session.scalar(select(PackageRelease.id).join(Package)
+                                .where(Package.name == package_name("public-algebra")))
+    operation = session.scalar(select(Symbol).where(Symbol.name == "op"))
+    assert algebra_id is not None and operation.release_id == algebra_id
+    assert operation.symbol_type.name == SymbolTypeName.FUNCTION.value
+    assert session.get(SharedVariable, operation.id) is None
+    return operation
+
+
+def _register_dependency_probe(session, name, premises, conclusion):
+    ts, fs = TheoremService(session), FormulaService(session)
+    changed = ts.register(
+        name + "（変異）",
+        fs.register(fs.parse_text(conclusion)[0]).id,
+        [fs.register(fs.parse_text(text)[0]).id for text in premises],
+    )
     changed.release_id = ts.get_by_name(name).release_id
-    s.flush()
-    foreign = s.scalar(select(Symbol).where(Symbol.name == "m"))
-    violations = check_release_dependencies(s, changed.release_id)
+    assert changed.release_id is not None
+    session.flush()
+    return changed
+
+
+def _assert_algebra_symbol_dependency_violation(session, changed, foreign):
+    violations = check_release_dependencies(session, changed.release_id)
     assert {row.reference for row in violations} == {
         "theorem.conclusion_formula_id:symbol", "theorem_premise.formula_id:symbol"
     }
     assert all(row.source_public_id == changed.public_id and row.target_public_id == foreign.public_id
                for row in violations)
+
+
+def test_algebra_operation_is_outside_dependency_closure(fresh_seeded_session):
+    s = fresh_seeded_session
+    operation = _algebra_operation(s)
+    name, premises, conclusion = STATEMENTS[15]
+    replacement = f"{operation.name}(k, k, k)"
+    changed = _register_dependency_probe(s, name, [text.replace("k", replacement) for text in premises],
+                                         conclusion.replace("k", replacement))
+    _assert_algebra_symbol_dependency_violation(s, changed, operation)
+
+
+def test_shared_algebra_variable_is_inside_every_dependency_closure(fresh_seeded_session):
+    s = fresh_seeded_session
+    shared = s.scalar(select(Symbol).where(Symbol.name == "m"))
+    assert shared.release_id is None and s.get(SharedVariable, shared.id) is not None
+    name, premises, conclusion = STATEMENTS[15]
+    changed = _register_dependency_probe(s, name, [text.replace("k", shared.name) for text in premises],
+                                         conclusion.replace("k", shared.name))
+    assert check_release_dependencies(s, changed.release_id) == []
 
 
 def test_existing_release_version_change_is_detected():
@@ -208,9 +245,9 @@ def test_existing_release_version_change_is_detected():
     def read(path):
         text = (root / path).read_text(encoding="utf-8")
         if path == "dem/db/seeds/public_packages.py":
-            original = "\"name\": 'dem.public.algebra', \"version\": '1.0.1'"
+            original = "\"name\": 'dem.public.algebra', \"version\": '2.0.0'"
             assert original in text
-            return text.replace(original, original.replace("1.0.1", "1.0.2"))
+            return text.replace(original, original.replace("2.0.0", "2.0.1"))
         return text
 
     with pytest.raises(ValueError, match="fixture"):
@@ -311,22 +348,13 @@ def test_changed_recursion_sequent_rejects_original_proof(fresh_seeded_session, 
     assert mutant.status != "verified"
 
 
-def test_recursion_rejects_algebra_variable_outside_dependency_closure(fresh_seeded_session):
+def test_recursion_rejects_algebra_operation_outside_dependency_closure(fresh_seeded_session):
     s = fresh_seeded_session
-    ts, fs = TheoremService(s), FormulaService(s)
+    operation = _algebra_operation(s)
     name, premises, conclusion = RECURSION_STATEMENTS["R4"]
-    mutated_premises = (*premises[:-1], "m ∈ ω")
-    changed = ts.register(
-        name + "（変異）",
-        fs.register(fs.parse_text(conclusion.replace("(n)", "(m)").replace(", n)", ", m)"))[0]).id,
-        [fs.register(fs.parse_text(text)[0]).id for text in mutated_premises],
+    replacement = f"{operation.name}(n, n, n)"
+    changed = _register_dependency_probe(
+        s, name, (*premises[:-1], f"{replacement} ∈ ω"),
+        conclusion.replace("(n)", "(probe_term)").replace(", n)", ", probe_term)").replace("probe_term", replacement),
     )
-    changed.release_id = ts.get_by_name(name).release_id
-    s.flush()
-    foreign = s.scalar(select(Symbol).where(Symbol.name == "m"))
-    violations = check_release_dependencies(s, changed.release_id)
-    assert {row.reference for row in violations} == {
-        "theorem.conclusion_formula_id:symbol", "theorem_premise.formula_id:symbol"
-    }
-    assert all(row.source_public_id == changed.public_id and row.target_public_id == foreign.public_id
-               for row in violations)
+    _assert_algebra_symbol_dependency_violation(s, changed, operation)

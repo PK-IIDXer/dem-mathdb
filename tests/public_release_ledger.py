@@ -14,7 +14,8 @@ LEGACY_NAMES = {
     "dem.public.class_relations": "dem.public.class-relations",
 }
 FIXTURES = ("public-relations-maps-spec.json", "public-algebra-spec.json",
-            "public-zfc-mk-spec.json", "public-natural-numbers-spec.json", "public-arithmetic-spec.json")
+            "public-zfc-mk-spec.json", "public-natural-numbers-spec.json",
+            "public-arithmetic-spec.json", "public-groups-spec.json", "public-rings-spec.json")
 
 
 def identity(key, *, allow_legacy=False):
@@ -116,8 +117,7 @@ def check_releases(ledger, releases):
     return errors
 
 
-def source_releases(source):
-    """Read only literal declarations in each of the three historical formats."""
+def _source_assignments(source):
     tree = ast.parse(source)
     assignments = {}
     for node in tree.body:
@@ -127,6 +127,29 @@ def source_releases(source):
                     if target.id in assignments:
                         raise ValueError(f"Ambiguous assignment: {target.id}")
                     assignments[target.id] = node.value
+    return tree, assignments
+
+
+def check_archive_schema(read_text):
+    """Validate the literal public seed schema independently of version history."""
+    _, assignments = _source_assignments(read_text("dem/db/seeds/public_packages.py"))
+    packages = assignments.get("PACKAGES")
+    if not isinstance(packages, ast.Tuple) or not packages.elts:
+        raise ValueError("Expected nonempty literal PACKAGES tuple")
+    for index, entry in enumerate(packages.elts, 1):
+        if not isinstance(entry, ast.Dict):
+            raise ValueError(f"PACKAGES row {index} must be a literal dict")
+        keys = [ast.literal_eval(key) for key in entry.keys]
+        if len(set(keys)) != len(keys):
+            raise ValueError(f"PACKAGES row {index} contains a duplicate key")
+        schema = ast.literal_eval(entry).get("schema_version")
+        if type(schema) is not int or schema != 3:
+            raise ValueError(f"PACKAGES row {index} must declare integer schema_version 3")
+
+
+def source_releases(source):
+    """Read only literal declarations in each of the three historical formats."""
+    tree, assignments = _source_assignments(source)
     if "PACKAGES" in assignments:
         packages = ast.literal_eval(assignments["PACKAGES"])
         if not isinstance(packages, tuple) or not packages:

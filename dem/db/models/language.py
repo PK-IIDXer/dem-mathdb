@@ -130,6 +130,12 @@ class Symbol(Base):
     )
 
 
+class SharedVariable(Base):
+    __tablename__ = "shared_variable"
+
+    symbol_id: Mapped[int] = mapped_column(ForeignKey("symbol.id"), primary_key=True)
+
+
 class SymbolAlias(Base):
     __tablename__ = "symbol_alias"
     __table_args__ = (

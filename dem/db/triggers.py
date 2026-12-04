@@ -984,6 +984,9 @@ def _create_metadata_triggers(
     from dem.db.package_triggers import create_published_triggers
     create_published_triggers(connection)
 
+    from dem.db.shared_variable_triggers import create_shared_variable_triggers
+    create_shared_variable_triggers(connection)
+
 
 def register_metadata_triggers(metadata: MetaData) -> None:
     """Attach the shared trigger installer to every ``create_all`` schema."""

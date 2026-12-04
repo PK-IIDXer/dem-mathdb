@@ -18,14 +18,20 @@ from sqlalchemy.orm import Session
 
 from dem.db.models import (Base, Symbol, Formula, Definition, Axiom, AxiomSystem,
                            Theorem, Proof, Package, PackageRelease, ReleaseDependency,
-                           ReleaseLockEntry, InstalledRelease)
+                           ReleaseLockEntry, InstalledRelease, SharedVariable)
 from dem.db.engine import make_engine
 from dem.db.seed import seed_language_catalog, seed_inference_rules
 from dem.errors import DemError
 from dem.services.package import dependency_closure, publish_release
-from scripts.workspace_import import (_Reconstruction, _json, require, validate_rows,
-                                      reconstruct_rows, WorkspaceImportError)
-from webapi.workspace_export import _JSONL_EXPORTS, _iter_rows, _manifest, WorkspaceExportMetadata
+from dem.services.shared_variable import (
+    SHARED_VARIABLE_SCHEMA, SUPPORTED_ARCHIVE_SCHEMAS, has_shared_variable_key,
+    is_shared_variable, symbol_archive_row,
+)
+from scripts.workspace_import import (
+    REFERENCE_TABLES, WorkspaceImportError, _Reconstruction, _json, require, validate_rows,
+    reconstruct_rows, restore_shared_variable_rows, shared_variable_rows,
+)
+from webapi.workspace_export import _JSONL_EXPORTS, _iter_rows, _manifest, archive_exports, WorkspaceExportMetadata
 from webapi.package_export import write_package_export
 
 MODELS = dict(symbols=Symbol, formulas=Formula, definitions=Definition, axioms=Axiom,
@@ -75,14 +81,18 @@ class ReleaseArchive:
 def read_release(source):
     data = Path(source).read_bytes()
     with ZipFile(io.BytesIO(data)) as archive:
-        expected = {"manifest.json", "dem.lock", *(i.filename for i in _JSONL_EXPORTS)}
         names = archive.namelist()
-        require(len(names) == len(set(names)) and set(names) == expected, "invalid release archive members")
+        require(len(names) == len(set(names)) and "manifest.json" in names, "invalid release archive members")
         manifest = _json(archive.read("manifest.json"))
+        require(type(manifest) is dict, "invalid manifest")
+        schema = manifest.get("schema_version")
+        require(type(schema) is int and schema in SUPPORTED_ARCHIVE_SCHEMAS, "unsupported schema_version")
+        exports = archive_exports(schema)
+        expected = {"manifest.json", "dem.lock", *(i.filename for i in exports)}
+        require(set(names) == expected, "invalid release archive members")
         pins = read_lock(_json(archive.read("dem.lock")))
         rows = {item.filename: [_json(line) for line in archive.read(item.filename).splitlines()]
-                for item in _JSONL_EXPORTS}
-    require(type(manifest) is dict, "invalid manifest")
+                for item in exports}
     name, version = manifest["package"], manifest["version"]
     read_lock({"schema_version": 1, "packages": {name: version}})
     require(type(manifest["description"]) is str, "invalid description")
@@ -90,7 +100,7 @@ def read_release(source):
     require(type(depends) is dict and name not in pins, "invalid manifest dependencies")
     # v1 installs exact locks; range resolution/upgrade is deliberately absent.
     _check_manifest_pins(depends, pins)
-    expected = _manifest(WorkspaceExportMetadata(name, manifest["description"]), [])
+    expected = _manifest(WorkspaceExportMetadata(name, manifest["description"]), [], schema=schema)
     expected.update(version=version, depends=depends, archive_kind="package_release")
     expected["empty_field_reasons"].pop("depends", None)
     require(manifest == expected, "manifest/runtime metadata mismatch")
@@ -143,7 +153,7 @@ def _check_external_owner(obj, allowed):
     require(obj.release_id in allowed, "external reference is not owned by a locked release")
 
 
-def _external_entities(session, archive, dependencies):
+def _external_entities(session, archive, dependencies, shared):
     allowed = {r.id for r in dependencies.values()}
     external = defaultdict(dict)
     # All potential external identities are read, never recreated or assigned.
@@ -153,7 +163,14 @@ def _external_entities(session, archive, dependencies):
         own = {r["public_id"] for r in archive.rows[table + ".jsonl"]}
         for obj in session.scalars(select(model)):
             require(obj.public_id not in own, "archive attempts to replace an existing entity")
+            if table == "symbols" and obj.public_id in shared:
+                require(session.get(SharedVariable, obj.id) is not None and is_shared_variable(session, obj)
+                        and symbol_archive_row(obj) == shared[obj.public_id],
+                        "existing symbol is not the same marked shared variable")
             external[table][obj.public_id] = obj
+    if shared:
+        for pid in shared:
+            external["symbols"].setdefault(pid, None)
     # The common reconstructor checks every public-ID reference, including
     # formula-token symbols and all columns of definition identity.
     build = _Reconstruction(session, archive.rows, external)
@@ -163,7 +180,8 @@ def _external_entities(session, archive, dependencies):
             for field, table in references.items():
                 pid = row.get(field)
                 if pid is not None and pid in external.get(table, {}):
-                    _check_external_owner(external[table][pid], allowed)
+                    if table != "symbols" or pid not in shared:
+                        _check_external_owner(external[table][pid], allowed)
     # Detail rows may only write their archive-owned parent, never a dependency.
     from dem.db.package_triggers import DETAILS
     plural = {model.__tablename__: table for table, model in MODELS.items()}
@@ -179,18 +197,31 @@ def _external_entities(session, archive, dependencies):
     # Auxiliary witnesses recovered by DefinitionService may only come from
     # this release's pinned foundation, just like explicit references.
     for table, objects in external.items():
-        external[table] = {pid: obj for pid, obj in objects.items() if obj.release_id in allowed}
+        external[table] = {
+            pid: obj for pid, obj in objects.items()
+            if (table == "symbols" and pid in shared) or obj.release_id in allowed
+        }
     return build
 
 
 def _preflight(session, archive):
-    validate_rows(session, archive.rows)
+    schema = archive.manifest["schema_version"]
+    validate_rows(session, archive.rows, archive_exports(schema))
+    shared = {}
+    if schema == SHARED_VARIABLE_SCHEMA:
+        require(not any(map(has_shared_variable_key, archive.rows["symbols.jsonl"])),
+                "schema 3 release cannot own a canonical shared variable key")
+        shared = shared_variable_rows(archive.rows)
+        symbol_fields = [field for field, table in REFERENCE_TABLES.items() if table == "symbols"]
+        referenced = {row[field] for rows in archive.rows.values() for row in rows
+                      for field in symbol_fields if row.get(field) is not None}
+        require(shared.keys() <= referenced, "archive contains unused shared variables")
     for filename, expected in _runtime_catalog().items():
         require(archive.rows[filename] == expected, "runtime catalog mismatch: " + filename)
     _check_single_version(session, archive)
     dependencies = _check_installed(session, archive)
     _check_lock_closure(session, archive, dependencies)
-    return dependencies, _external_entities(session, archive, dependencies)
+    return dependencies, _external_entities(session, archive, dependencies, shared), shared
 
 
 @dataclass(frozen=True)
@@ -206,11 +237,12 @@ class ReleaseImportResult:
 
 def _install(session, archive):
     started = perf_counter()
-    dependencies, build = _preflight(session, archive)
+    dependencies, build, shared = _preflight(session, archive)
     l1 = perf_counter() - started
     writing = perf_counter()
     seed_language_catalog(session)
     seed_inference_rules(session)
+    restore_shared_variable_rows(session, shared, build)
     reconstruct_rows(session, archive.rows, build)
     # Frozen shared catalogs must describe real reconstructed rows. Checking
     # them before freezing prevents snapshots from concealing a bad parent.

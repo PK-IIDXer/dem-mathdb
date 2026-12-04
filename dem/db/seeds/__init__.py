@@ -162,10 +162,20 @@ def seed_public_natural_numbers_layer(session):
                    AXIOM_NAMES, (), THEOREM_NAMES)
 
 
+def seed_public_arithmetic_layer(session):
+    from dem.db.seeds.public_arithmetic import AXIOM_NAMES, THEOREM_NAMES, seed_public_arithmetic
+    return _extend(session, seed_public_natural_numbers_layer(session), seed_public_arithmetic,
+                   AXIOM_NAMES, (), THEOREM_NAMES)
+
+
+def seed_public_groups_layer(session):
+    from dem.db.seeds.public_groups import THEOREM_NAMES, seed_public_groups
+    return _extend(session, seed_public_arithmetic_layer(session), seed_public_groups, (), (), THEOREM_NAMES)
+
+
 def seed_all(session):
     from dem.db.seeds._notation import validate_display_shapes
-    from dem.db.seeds.public_arithmetic import AXIOM_NAMES, THEOREM_NAMES, seed_public_arithmetic
-    summary = _extend(session, seed_public_natural_numbers_layer(session), seed_public_arithmetic,
-                      AXIOM_NAMES, (), THEOREM_NAMES)
+    from dem.db.seeds.public_rings import THEOREM_NAMES, seed_public_rings
+    summary = _extend(session, seed_public_groups_layer(session), seed_public_rings, (), (), THEOREM_NAMES)
     validate_display_shapes(session)
     return summary

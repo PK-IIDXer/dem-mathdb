@@ -7,11 +7,16 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 from sqlalchemy import select
 
-from dem.db.models import Formula, Package, PackageRelease, ReleaseDependency, ReleaseLockEntry
-from dem.services.package import check_release_dependencies, release_formula_ids
+from dem.db.models import Formula, Package, PackageRelease, ReleaseDependency, ReleaseLockEntry, Symbol
+from dem.services.package import (
+    check_release_dependencies, release_dependencies_and_shared_variables, release_formula_ids,
+)
+from dem.services.shared_variable import (
+    SHARED_VARIABLE_SCHEMA, has_shared_variable_key, release_archive_schema, symbol_archive_row,
+)
 from dem.services.definition_archive import definition_body_formula_ids
 from webapi.workspace_export import (
-    WorkspaceExportMetadata, WorkspaceExportResult, _JSONL_EXPORTS, _iter_rows,
+    SHARED_VARIABLE_MEMBER, WorkspaceExportMetadata, WorkspaceExportResult, _JSONL_EXPORTS, _iter_rows,
     _json_bytes, _manifest, _zip_info,
 )
 
@@ -67,12 +72,22 @@ def release_export_members(session, release_id: int):
     release = session.get(PackageRelease, release_id)
     if release is None:
         raise ValueError("unknown release")
-    violations = check_release_dependencies(session, release.id)
+    schema = release_archive_schema(release.manifest)
+    if schema == SHARED_VARIABLE_SCHEMA:
+        violations, shared = release_dependencies_and_shared_variables(session, release.id)
+    else:
+        violations, shared = check_release_dependencies(session, release.id), {}
     if violations:
         raise ValueError(f"undeclared release references: {violations[:10]}")
+    if schema == SHARED_VARIABLE_SCHEMA:
+        owned = session.scalars(select(Symbol).where(Symbol.release_id == release.id))
+        if any(has_shared_variable_key(symbol_archive_row(symbol)) for symbol in owned):
+            raise ValueError("schema 3 release cannot own a canonical shared variable key")
     package = session.get(Package, release.package_id)
     depends = dict(session.execute(select(Package.name, ReleaseDependency.range).join(ReleaseDependency, ReleaseDependency.depends_package_id == Package.id).where(ReleaseDependency.release_id == release.id)).all())
-    manifest = _manifest(WorkspaceExportMetadata(package.name, release.manifest.get("description", "")), [])
+    manifest = _manifest(
+        WorkspaceExportMetadata(package.name, release.manifest.get("description", "")), [], schema=schema,
+    )
     manifest.update(release.manifest)
     catalogs = manifest.pop("_archive_catalogs", {})
     formula_public_ids = manifest.pop("_archive_formula_ids", None)
@@ -86,6 +101,8 @@ def release_export_members(session, release_id: int):
         if records is None:
             records = _iter_rows(session, item, frozenset())
         yield item.filename, (_json_bytes(record) for record in records)
+    if schema == SHARED_VARIABLE_SCHEMA:
+        yield SHARED_VARIABLE_MEMBER, (_json_bytes(symbol_archive_row(shared[pid])) for pid in sorted(shared))
 
 
 def write_package_export(session, destination: Path, release_id: int) -> WorkspaceExportResult:

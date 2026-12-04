@@ -107,6 +107,8 @@ RELATION_PACKAGES = (
     package_name("public-algebra"),
     package_name("public-natural-numbers"),
     package_name("public-arithmetic"),
+    package_name("public-groups"),
+    package_name("public-rings"),
 )
 
 
@@ -129,6 +131,16 @@ def test_published_write_matrix(base_api, monkeypatch, enabled, package):
             if package == package_name("public-natural-numbers"):
                 owned_symbol = dem.session.scalar(
                     select(Symbol).where(Symbol.release_id == release_id, Symbol.name == "succ")
+                )
+                assert owned_symbol is not None
+            if package == package_name("public-groups"):
+                owned_symbol = dem.session.scalar(
+                    select(Symbol).where(Symbol.release_id == release_id, Symbol.name == "inv")
+                )
+                assert owned_symbol is not None
+            if package == package_name("public-rings"):
+                owned_symbol = dem.session.scalar(
+                    select(Symbol).where(Symbol.release_id == release_id, Symbol.name == "neg")
                 )
                 assert owned_symbol is not None
             if owned_symbol is not None:
@@ -255,7 +267,9 @@ def test_published_write_matrix(base_api, monkeypatch, enabled, package):
 
 
 @pytest.mark.parametrize("enabled", [False, True])
-@pytest.mark.parametrize("definition_name", ["∅", "0", "succ", "ω", "rec", "1", "+", "·", "^", "Add", "Mul"])
+@pytest.mark.parametrize("definition_name", ["∅", "0", "succ", "ω", "rec", "1", "+", "·", "^", "Add", "Mul", "ℓcar", "ℓop", "mag", "Car", "Opr", "op", "unit", "IsSemigroup", "IsMonoid", "IsInvertible", "inv", "IsGroup", "IsGroupHom", "IsSubgroup", "IsNormalSubgroup", "Ker",
+    "ℓadd", "ringStr", "AddOpr", "add", "zero", "neg", "IsAbelianGroup", "IsRing", "IsCommRing", "IsRingHom",
+])
 def test_published_definition_and_theorems_reject_writes(base_api, monkeypatch, enabled, definition_name):
     with base_api.session() as dem:
         session = dem.session
@@ -273,12 +287,37 @@ def test_published_definition_and_theorems_reject_writes(base_api, monkeypatch, 
             names = tuple(name for name, _, _ in RECURSION_STATEMENTS.values())
         arithmetic_checks = {
             "1": ("C0",), "+": ("C1", "D2", "A4"), "·": ("C2", "D4", "M4"),
-            "^": ("C3", "D6", "P4"), "Add": ("G1", "G3", "G5"), "Mul": ("G2", "G4", "G6"),
+            "^": ("C3", "D6", "P4"), "Add": ("G1", "G3", "G5", "G7"), "Mul": ("G2", "G4", "G6", "G8"),
         }
         if definition_name in arithmetic_checks:
             from dem.db.seeds.public_arithmetic_data import STATEMENTS
 
             names = tuple(STATEMENTS[key][0] for key in arithmetic_checks[definition_name])
+        algebra_checks = {
+            "ℓcar": (21, 1), "ℓop": (21, 2), "mag": (1, 2), "Car": (1,), "Opr": (2,), "op": (3, 4),
+            "unit": (16, 19), "IsSemigroup": (8, 10, 11), "IsMonoid": (12, 17, 18, 20),
+        }
+        if definition_name in algebra_checks:
+            from dem.db.seeds.public_algebra import STATEMENTS as ALGEBRA_STATEMENTS
+
+            names = tuple(ALGEBRA_STATEMENTS[index - 1][0] for index in algebra_checks[definition_name])
+        group_checks = {"IsInvertible": (1, 2, 3), "inv": (5, 6, 9, 15), "IsGroup": (16, 17, 18, 27),
+                        "IsGroupHom": ("H4", "H7", "H9", "H10"), "IsSubgroup": ("SG5", "SG7", "SG8"),
+                        "IsNormalSubgroup": ("NS2", "NS3"), "Ker": ("K1", "K6", "K7", "K8")}
+        if definition_name in group_checks:
+            from dem.db.seeds.public_groups_data import STATEMENTS as GROUP_STATEMENTS
+
+            names = tuple(GROUP_STATEMENTS[key][0] for key in group_checks[definition_name])
+        ring_checks = {
+            "ℓadd": ("RS0a", "RS0b"), "ringStr": ("RS1", "RS2", "RS3", "R25"), "AddOpr": ("RS3", "AD1"),
+            "add": ("R3", "R8"), "zero": ("R9", "R10", "RH8"), "neg": ("R13", "R17", "RH9"),
+            "IsAbelianGroup": ("AG1", "AG2", "AG3", "AG4"), "IsRing": ("R1", "R2", "R3", "R4", "R5"),
+            "IsCommRing": ("CR1", "CR2", "CR3", "CR4"), "IsRingHom": ("RH1", "RH2", "RH5", "RH11"),
+        }
+        if definition_name in ring_checks:
+            from dem.db.seeds.public_rings_data import STATEMENTS as RING_STATEMENTS
+
+            names = tuple(RING_STATEMENTS[key][0] for key in ring_checks[definition_name])
         theorems = list(session.scalars(select(Theorem).where(Theorem.name.in_(names))))
         assert len(theorems) == len(names)
         cases = [

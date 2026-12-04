@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from dem.db.engine import make_engine
 from dem.db.package_triggers import PUBLISHED_GUARDS
+from dem.db.shared_variable_triggers import SHARED_VARIABLE_GUARDS
 from dem.db.triggers import (
     SQLITE_TIER_B_TRIGGER_SPECS,
     TIER_A_TRIGGER_SPECS,
@@ -418,6 +419,7 @@ def test_workspace_template_contains_working_tier_a_guards(tmp_path: Path) -> No
                 + len(SQLITE_TIER_B_TRIGGER_SPECS)
                 + len(TIER_B_IMMUTABILITY_TRIGGER_SPECS)
                 + len(PUBLISHED_GUARDS)
+                + len(SHARED_VARIABLE_GUARDS)
             )
             proposition_type_id = connection.scalar(
                 text("SELECT id FROM formula_type WHERE code = 'proposition'")

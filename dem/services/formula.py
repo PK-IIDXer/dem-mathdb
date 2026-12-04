@@ -7,7 +7,7 @@ from sqlalchemy import bindparam, event, func, insert, select, update
 from sqlalchemy.engine import Connection
 from sqlalchemy.orm import Session, SessionTransaction, joinedload
 
-from dem.db.models.language import Formula, FormulaToken, FormulaType, Symbol, SymbolAlias, SymbolType
+from dem.db.models.language import Formula, FormulaToken, FormulaType, SharedVariable, Symbol, SymbolAlias, SymbolType
 from dem.db.models.package import PackageRelease
 from dem.errors import FormulaValidationError, NotFoundError, ValidationError
 from dem.services.authoring_provenance import AuthoringVia, record_authoring_provenance
@@ -23,7 +23,7 @@ def symbol_is_published():
     return select(PackageRelease.id).where(
         PackageRelease.id == Symbol.release_id,
         PackageRelease.published_at.is_not(None),
-    ).exists()
+    ).exists() | select(SharedVariable.symbol_id).where(SharedVariable.symbol_id == Symbol.id).exists()
 
 
 def flush_pending_symbol_usage_counts(

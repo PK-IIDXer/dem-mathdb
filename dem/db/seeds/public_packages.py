@@ -9,47 +9,53 @@ from sqlalchemy import select, update
 
 from dem.db.models import (
     Axiom, AxiomSystem, Definition, InstalledRelease, Package, PackageRelease,
-    Proof, ReleaseDependency, ReleaseLockEntry, Symbol, Theorem,
+    Proof, ReleaseDependency, ReleaseLockEntry, SharedVariable, Symbol, Theorem,
 )
 from dem.db.seeds.public_catalog import PACKAGE_ENTITIES
 
 PACKAGES = (
-    {"key": 'public-core', "name": 'dem.public.logic', "version": '1.0.1',
+    {"key": 'public-core', "name": 'dem.public.logic', "version": '1.0.2', "schema_version": 3,
      "depends": (), "phase": 'public_core',
      "seed": 'dem.db.seeds:seed_public_core'},
-    {"key": 'public-demo', "name": 'dem.public.demos', "version": '1.0.1',
+    {"key": 'public-demo', "name": 'dem.public.demos', "version": '1.0.2', "schema_version": 3,
      "depends": ('public-core',), "phase": 'public_demo',
      "seed": 'dem.db.seeds.public_demo:seed_public_demo'},
-    {"key": 'public-natural-deduction', "name": 'dem.public.natural-deduction', "version": '1.0.1',
+    {"key": 'public-natural-deduction', "name": 'dem.public.natural-deduction', "version": '1.0.2', "schema_version": 3,
      "depends": ('public-core',), "phase": 'public_natural_deduction',
      "seed": 'dem.db.seeds.public_natural_deduction:seed_public_natural_deduction'},
-    {"key": 'public-equivalence', "name": 'dem.public.equivalence', "version": '1.0.1',
+    {"key": 'public-equivalence', "name": 'dem.public.equivalence', "version": '1.0.2', "schema_version": 3,
      "depends": ('public-core', 'public-natural-deduction'), "phase": 'public_equivalence',
      "seed": 'dem.db.seeds.public_equivalence:seed_public_equivalence'},
-    {"key": 'public-zfc', "name": 'dem.public.zfc', "version": '2.0.1',
+    {"key": 'public-zfc', "name": 'dem.public.zfc', "version": '2.0.2', "schema_version": 3,
      "depends": ('public-equivalence',), "phase": 'public_zfc',
      "seed": 'dem.db.seeds.public_zfc:seed_public_zfc'},
-    {"key": 'public-mk', "name": 'dem.public.mk', "version": '2.0.1',
+    {"key": 'public-mk', "name": 'dem.public.mk', "version": '2.0.2', "schema_version": 3,
      "depends": ('public-zfc',), "phase": 'public_mk',
      "seed": 'dem.db.seeds.public_mk:seed_public_mk'},
-    {"key": 'public-unique-existence', "name": 'dem.public.unique-existence', "version": '2.0.1',
+    {"key": 'public-unique-existence', "name": 'dem.public.unique-existence', "version": '2.0.2', "schema_version": 3,
      "depends": ('public-equivalence',), "phase": 'public_unique_existence',
      "seed": 'dem.db.seeds.public_unique_existence:seed_public_unique_existence'},
-    {"key": 'public-relations', "name": 'dem.public.relations', "version": '2.1.0',
+    {"key": 'public-relations', "name": 'dem.public.relations', "version": '2.1.1', "schema_version": 3,
      "depends": ('public-zfc', 'public-unique-existence'), "phase": 'public_relations',
      "seed": 'dem.db.seeds.public_relations:seed_public_relations'},
-    {"key": 'public-class-relations', "name": 'dem.public.class-relations', "version": '2.0.1',
+    {"key": 'public-class-relations', "name": 'dem.public.class-relations', "version": '2.0.2', "schema_version": 3,
      "depends": ('public-relations', 'public-mk'), "phase": 'public_class_relations',
      "seed": 'dem.db.seeds.public_class_relations:seed_public_class_relations'},
-    {"key": 'public-algebra', "name": 'dem.public.algebra', "version": '1.0.1',
+    {"key": 'public-algebra', "name": 'dem.public.algebra', "version": '2.0.0', "schema_version": 3,
      "depends": ('public-relations',), "phase": 'public_algebra',
      "seed": 'dem.db.seeds.public_algebra:seed_public_algebra'},
-    {"key": 'public-natural-numbers', "name": 'dem.public.natural-numbers', "version": '1.0.0',
+    {"key": 'public-natural-numbers', "name": 'dem.public.natural-numbers', "version": '1.0.1', "schema_version": 3,
      "depends": ('public-zfc', 'public-relations'), "phase": 'public_natural_numbers',
      "seed": 'dem.db.seeds.public_natural_numbers:seed_public_natural_numbers'},
-    {"key": 'public-arithmetic', "name": 'dem.public.arithmetic', "version": '1.0.0',
+    {"key": 'public-arithmetic', "name": 'dem.public.arithmetic', "version": '2.0.0', "schema_version": 3,
      "depends": ('public-natural-numbers', 'public-algebra'), "phase": 'public_arithmetic',
      "seed": 'dem.db.seeds.public_arithmetic:seed_public_arithmetic'},
+    {"key": 'public-groups', "name": 'dem.public.groups', "version": '1.0.0', "schema_version": 3,
+     "depends": ('public-algebra',), "phase": 'public_groups',
+     "seed": 'dem.db.seeds.public_groups:seed_public_groups'},
+    {"key": 'public-rings', "name": 'dem.public.rings', "version": '1.0.0', "schema_version": 3,
+     "depends": ('public-groups',), "phase": 'public_rings',
+     "seed": 'dem.db.seeds.public_rings:seed_public_rings'},
 )
 
 VERSIONS = {package["key"]: package["version"] for package in PACKAGES}
@@ -65,6 +71,14 @@ MODELS = (Symbol, Definition, Axiom, AxiomSystem, Theorem, Proof)
 
 def assign_public_releases(session):
     """Assign only catalogued rows; completed calls emit no writes."""
+    schemas = {}
+    for package in PACKAGES:
+        schema = package.get("schema_version")
+        if type(schema) is not int or schema != 3:
+            raise ValueError(f"invalid public seed archive schema: {package['key']}")
+        schemas[package["key"]] = schema
+
+    shared_ids = set(session.scalars(select(SharedVariable.symbol_id)))
     catalogs = {model.__tablename__: {} for model in MODELS}
     expected = {key: set() for key, _, _ in PACKAGE_GROUPS}
     for phase in PACKAGE_ENTITIES.values():
@@ -80,6 +94,8 @@ def assign_public_releases(session):
         for row_id, pid, release_id in session.execute(select(model.id, model.public_id, model.release_id)):
             key = catalogs[kind].get(pid)
             if key is not None:
+                if model is Symbol and row_id in shared_ids:
+                    raise ValueError(f"public catalog attempts to own shared variable: {pid}")
                 present[key].add((kind, pid))
                 pending.append((model, row_id, release_id, key))
 
@@ -108,6 +124,7 @@ def assign_public_releases(session):
         )):
             raise ValueError(f"seed package metadata conflict: {name}")
         manifest = {"package": name, "version": version, "dem_runtime": RUNTIME_RANGE,
+                    "schema_version": schemas[key],
                     "depends": {package_name(dep): f"={row.version}" for dep, row in deps.items()}}
         release = releases.get((package.id, version))
         if release is None:

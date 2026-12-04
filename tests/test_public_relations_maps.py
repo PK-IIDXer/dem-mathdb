@@ -73,8 +73,8 @@ def test_statements_proof_dependencies_and_systems(fresh_seeded_session):
 
 def test_frozen_releases(fresh_seeded_session):
     s = fresh_seeded_session
-    from test_public_zfc_mk import assert_ownership
-    assert_ownership(s)
+    from test_public_shared_variables import assert_ownership
+    assert_ownership(s, SEED_PHASE)
     actual = {}
     for release in s.scalars(select(PackageRelease).order_by(PackageRelease.id)):
         assert not check_release_dependencies(s, release.id)
@@ -152,7 +152,7 @@ def test_removing_axiom_from_system_changes_validity(fresh_seeded_session, syste
 
 def test_unowned_symbol_is_detected(fresh_seeded_session, monkeypatch):
     from dem.db.seeds import public_packages
-    from test_public_zfc_mk import assert_ownership
+    from test_public_shared_variables import assert_ownership
 
     s = fresh_seeded_session
     catalog = copy.deepcopy(public_packages.PACKAGE_ENTITIES)
@@ -163,7 +163,7 @@ def test_unowned_symbol_is_detected(fresh_seeded_session, monkeypatch):
     s.flush()
     public_packages.assign_public_releases(s)
     with pytest.raises(AssertionError):
-        assert_ownership(s)
+        assert_ownership(s, SEED_PHASE)
 
 
 @pytest.mark.parametrize(("name","guard"), [

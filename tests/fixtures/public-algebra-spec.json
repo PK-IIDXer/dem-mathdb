@@ -12,48 +12,260 @@
   ],
   "definitions": [
     {
-      "name": "op",
-      "id": "ea75679b-d84f-5b18-abc9-f4842d815848",
-      "symbol_id": "fbe95309-f4a3-57fd-ac71-bb71b4d75480",
-      "axiom_id": "4aa27d65-50e5-5e5f-992f-90935d101d42",
+      "name": "ℓcar",
+      "id": "e8ace1b6-5f62-5758-9fda-11584b95ac66",
+      "symbol_id": "795632da-9d11-5628-bbe8-138bc9bd6e8c",
+      "axiom_id": "c16b460c-58cc-541f-b98b-6329907bffd9",
       "kind": "function",
-      "hash": "edd3a3ad8bcb7d5682c100a38b0ff0c3a1a9b99c0919a355cac63b06eee13694",
-      "dss": "∀ x. ∀ y. ∀ z. (op(x, y, z)) = (ev(x, ⟨,⟩(y, z)))",
+      "hash": "93e4deeee10c964ce814f79986a54ab357b9d71ad67c30d1203653e11ff84817",
+      "dss": "ℓcar = ∅",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\mathsf{car}"
+    },
+    {
+      "name": "ℓop",
+      "id": "36680305-0c44-5816-95cf-f9ef23d7062d",
+      "symbol_id": "60950d74-f413-5d40-b182-7eb1660c6f1c",
+      "axiom_id": "63c017f6-41e4-5eac-a08b-63fdf052bf88",
+      "kind": "function",
+      "hash": "548b47967d07f9aa10987f835e0b5a642eef9154dc15241583cf9e7fe2298794",
+      "dss": "ℓop = ({}(∅))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\mathsf{op}"
+    },
+    {
+      "name": "mag",
+      "id": "f192a9bf-80da-5a02-b3ea-2b0f17a1925f",
+      "symbol_id": "3e324e9e-2a27-57bf-9b79-0647d6cd6a6d",
+      "axiom_id": "131852b6-707b-569d-a906-180a29c945ae",
+      "kind": "function",
+      "hash": "18d8fc0c221f31f73914c7683e76778d8d0a25bc1d2271812bbb21d31e5b685f",
+      "dss": "∀ x. ∀ y. (mag(x, y)) = ({,}(⟨,⟩(ℓcar, x), ⟨,⟩(ℓop, y)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\left(#1, #2\\right)"
+    },
+    {
+      "name": "Car",
+      "id": "3bc4009a-d7e9-58fc-af71-356cc73d9584",
+      "symbol_id": "6cfc1992-8834-577a-a55a-66b20901e42d",
+      "axiom_id": "770648ce-86c5-5785-ad96-71238ca032ad",
+      "kind": "function",
+      "hash": "4b77436de4fdbc1fab29a0de9983e0ac02c2f09ad0d2ed25bc4efea5752fa5ca",
+      "dss": "∀ x. (Car(x)) = (ev(x, ℓcar))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\left\\|#1\\right\\|"
+    },
+    {
+      "name": "Opr",
+      "id": "17fc9cec-85b4-5bf9-9e96-11e2f249ae80",
+      "symbol_id": "05a1d5a4-7c76-59ae-bb4b-3a1b209fa11b",
+      "axiom_id": "a80444d1-5300-588b-b250-085ea6531c0d",
+      "kind": "function",
+      "hash": "c8cba48dd7fe6c7765dd2d5384e875e9a1d81d8fc7a26b10526f091420f30caf",
+      "dss": "∀ x. (Opr(x)) = (ev(x, ℓop))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\cdot_{#1}"
+    },
+    {
+      "name": "op",
+      "id": "3b9a147f-a0d6-558b-8e8d-792553e18434",
+      "symbol_id": "f3b82f4c-dc34-53ca-807f-fe35fc1bfdee",
+      "axiom_id": "8bbd0099-f3a5-505f-9952-ba4368a41245",
+      "kind": "function",
+      "hash": "2ffbbfb27bb90a3d1c88917268efbbb4db77f2ed14fcb7fee7074343b3d3ce6a",
+      "dss": "∀ x. ∀ y. ∀ z. (op(x, y, z)) = (ev(Opr(x), ⟨,⟩(y, z)))",
       "notation": "prefix",
       "precedence": null,
       "latex": "#2 \\cdot_{#1} #3"
     },
     {
-      "name": "IsSemigroup",
-      "id": "7ce4119b-d3af-55d9-a13b-940253758c1a",
-      "symbol_id": "fab2ce6d-b7c7-51f8-bf78-d187dd7a10d9",
-      "axiom_id": "3f342c1a-c6eb-565b-b853-db3dcbe7a7e3",
-      "kind": "predicate",
-      "hash": "218a27e188105e78732554f7f685944600962a611226b92d6abb13a1cd4f8beb",
-      "dss": "∀ x. ∀ y. (IsSemigroup(x, y)) ↔ ((IsSet(x)) ∧ (IsMap(y, x × x, x)) ∧ (∀ z. ∀ x_1. ∀ y_1. (z ∈ x) → (x_1 ∈ x) → (y_1 ∈ x) → ((op(y, op(y, z, x_1), y_1)) = (op(y, z, op(y, x_1, y_1))))))",
+      "name": "unit",
+      "id": "a8b45d6e-1959-50ce-9b40-bfa7b1a7614b",
+      "symbol_id": "43706214-2518-5bad-b7a3-e96cb54562c0",
+      "axiom_id": "cb1409d8-1641-531e-9086-b7846a49e38b",
+      "kind": "function",
+      "hash": "8e01d6be3e58e04dc374ef6961aedccf375d86e58281ecc6358dc9b748cfc9ea",
+      "dss": "∀ x. (unit(x)) = ({|} y. ∃ z. (IsSet(z)) ∧ (z ∈ (Car(x))) ∧ (∀ x_1. (x_1 ∈ (Car(x))) → (((op(x, z, x_1)) = x_1) ∧ ((op(x, x_1, z)) = x_1))) ∧ (y ∈ z))",
       "notation": "prefix",
       "precedence": null,
-      "latex": "\\left(#1, #2\\right) \\mathrel{\\mathsf{IsSemigroup}}"
+      "latex": "\\mathrm{e}_{#1}"
+    },
+    {
+      "name": "IsSemigroup",
+      "id": "b1bfc3ab-e8b9-5f81-a156-9fd4f3b49b35",
+      "symbol_id": "2481be8e-8b29-55ba-9524-97de6235e89d",
+      "axiom_id": "25ef2401-05b5-52b0-88a4-62f464ca9f96",
+      "kind": "predicate",
+      "hash": "f08fcb9b8b83fc7955031c27c6fcec7382b90c71ed307e78fc6a14e5475eb877",
+      "dss": "∀ x. (IsSemigroup(x)) ↔ ((IsSet(Car(x))) ∧ (IsMap(Opr(x), (Car(x)) × (Car(x)), Car(x))) ∧ (∀ y. ∀ z. ∀ x_1. (y ∈ (Car(x))) → (z ∈ (Car(x))) → (x_1 ∈ (Car(x))) → ((op(x, op(x, y, z), x_1)) = (op(x, y, op(x, z, x_1))))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsSemigroup}}"
     },
     {
       "name": "IsMonoid",
-      "id": "6ca02b05-8667-5389-a04d-48305ea2703e",
-      "symbol_id": "88ca3065-017e-510c-b2ae-2f6c1788ac66",
-      "axiom_id": "ef95be20-1ab8-5e82-9e04-45b27cf43be2",
+      "id": "8a8df34c-b93b-5b30-b7a9-fffd3c4348be",
+      "symbol_id": "09faf206-b0a6-575c-ace8-bec6619011aa",
+      "axiom_id": "8aacd80e-0c41-5105-b0a7-73409bf12d55",
       "kind": "predicate",
-      "hash": "8f49517f8cfbe9522a5af6af79572034a2ccc566b70d453df5fe9545937e493a",
-      "dss": "∀ x. ∀ y. ∀ z. (IsMonoid(x, y, z)) ↔ ((IsSemigroup(x, y)) ∧ (z ∈ x) ∧ (∀ x_1. (x_1 ∈ x) → (((op(y, z, x_1)) = x_1) ∧ ((op(y, x_1, z)) = x_1))))",
+      "hash": "ead6f72e976e40a75dca44c859f4987f3764c07bcd4be490fdf8f5bc89088803",
+      "dss": "∀ x. (IsMonoid(x)) ↔ ((IsSemigroup(x)) ∧ ((unit(x)) ∈ (Car(x))) ∧ (∀ y. (y ∈ (Car(x))) → (((op(x, y, unit(x))) = y) ∧ ((op(x, unit(x), y)) = y))))",
       "notation": "prefix",
       "precedence": null,
-      "latex": "\\left(#1, #2, #3\\right) \\mathrel{\\mathsf{IsMonoid}}"
+      "latex": "#1 \\mathrel{\\mathsf{IsMonoid}}"
     }
   ],
   "theorems": [
     {
+      "key": 1,
+      "name": "構造:台",
+      "id": "f1f984cc-763c-54a6-b6c3-89664e1bc797",
+      "proof_id": "8805b772-adc3-54d9-aaae-e765a7037837",
+      "hash": "19f4f50dc1164cc471288f2e94463a6710777a440498b345c92b16b7c18881ea",
+      "dss": "(Car(mag(X, m))) = X",
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(m)",
+          "hash": "1f790c8c1258c472bfa1804bdcf5260c013789f3bf663ef5c6b616af1169c22a"
+        }
+      ],
+      "steps": 82,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Car 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "mag 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∅ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": 2,
+      "name": "構造:演算",
+      "id": "8110d7ea-caff-51d9-b5f4-7f8bf0f89950",
+      "proof_id": "f2d7a025-88c1-5160-b5e5-fdc2f86e7068",
+      "hash": "a1d7939f4a25dce86ff8cebde2a5f88350d70a76e9bdadba8937aaee311e3d02",
+      "dss": "(Opr(mag(X, m))) = m",
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(m)",
+          "hash": "1f790c8c1258c472bfa1804bdcf5260c013789f3bf663ef5c6b616af1169c22a"
+        }
+      ],
+      "steps": 86,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Opr 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "mag 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∅ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": 3,
       "name": "演算:値の所属",
       "id": "6bce5c17-7188-500b-9b95-b6666b06e788",
-      "hash": "3325fa2bc6da7c4d16852fa5a0b4b584e732fda2754a6c614521ecd4325eb7c6",
-      "dss": "(op(m, x, y)) ∈ S",
+      "proof_id": "aff139a2-895f-5f65-bd91-44b942c85182",
+      "hash": "6541ba8c835644a804e21861297f2c6cfbc16aa3167a155be3aa0eca843440a0",
+      "dss": "(op(G, x, y)) ∈ (Car(G))",
+      "premises": [
+        {
+          "dss": "IsSet(Car(G))",
+          "hash": "7f5f1b718aeae8c32f30e2663a6eab2b06a60f8acba01066c71a53c901ac5541"
+        },
+        {
+          "dss": "IsMap(Opr(G), Car(G) × Car(G), Car(G))",
+          "hash": "2a4d0303a690e4d4390affef3f442954e6a82882e3ad0d9db93109ade5c3a03c"
+        },
+        {
+          "dss": "x ∈ Car(G)",
+          "hash": "560438566518a162e4ac50e982bdcb20ad434e4160283731ac94c397a8def803"
+        },
+        {
+          "dss": "y ∈ Car(G)",
+          "hash": "5ad6dfb787fe11b525d645a9878974fce7104b84ace9860e18dd80aa89590c66"
+        }
+      ],
       "steps": 41,
       "valid": [
         "ZF",
@@ -94,31 +306,37 @@
         "選言導入公理（右）",
         "選言導入公理（左）",
         "選言除去公理"
-      ],
-      "premises": [
-        {
-          "hash": "5c74d289184d4421f9d5c10a16d30122878912c25e175484401009a5cadd393c",
-          "dss": "IsSet(S)"
-        },
-        {
-          "hash": "18da648a6034ba13201463ea61f85d52d7287f8936671907b50bcffdde40d90d",
-          "dss": "IsMap(m, S × S, S)"
-        },
-        {
-          "hash": "b1fc0706b84ca09c1acfbc4904f89a5ffff8f01d5beaa0bc3442a10ce3ab3852",
-          "dss": "x ∈ S"
-        },
-        {
-          "hash": "1aea1f1c2508804a0be31c69bdaab320f7699c64b3106c8ff66ae737af790b86",
-          "dss": "y ∈ S"
-        }
       ]
     },
     {
+      "key": 4,
       "name": "演算:グラフと値",
       "id": "0b918227-b8fc-51b6-91e3-5093e4da2325",
-      "hash": "9a788ece4e8c077fb61ded2112f2b81e451948c28aea2d3032a13c2745e42a3e",
-      "dss": "((⟨,⟩(⟨,⟩(x, y), z)) ∈ m) ↔ ((op(m, x, y)) = z)",
+      "proof_id": "d8fb0048-9361-5555-85dd-fb4a4a6a9da2",
+      "hash": "9093e80ee4c8ea9a1291f7ce6e5c72d173e94fa54b6092fbe2deb9d5435d54e0",
+      "dss": "((⟨,⟩(⟨,⟩(x, y), z)) ∈ (Opr(G))) ↔ ((op(G, x, y)) = z)",
+      "premises": [
+        {
+          "dss": "IsSet(Car(G))",
+          "hash": "7f5f1b718aeae8c32f30e2663a6eab2b06a60f8acba01066c71a53c901ac5541"
+        },
+        {
+          "dss": "IsMap(Opr(G), Car(G) × Car(G), Car(G))",
+          "hash": "2a4d0303a690e4d4390affef3f442954e6a82882e3ad0d9db93109ade5c3a03c"
+        },
+        {
+          "dss": "x ∈ Car(G)",
+          "hash": "560438566518a162e4ac50e982bdcb20ad434e4160283731ac94c397a8def803"
+        },
+        {
+          "dss": "y ∈ Car(G)",
+          "hash": "5ad6dfb787fe11b525d645a9878974fce7104b84ace9860e18dd80aa89590c66"
+        },
+        {
+          "dss": "z ∈ Car(G)",
+          "hash": "a4bd629dfa2e6d88d8423f960c44063b9bce855e9ade1ff1bdb8afa35c45987e"
+        }
+      ],
       "steps": 61,
       "valid": [
         "ZF",
@@ -159,36 +377,22 @@
         "選言導入公理（右）",
         "選言導入公理（左）",
         "選言除去公理"
-      ],
-      "premises": [
-        {
-          "hash": "5c74d289184d4421f9d5c10a16d30122878912c25e175484401009a5cadd393c",
-          "dss": "IsSet(S)"
-        },
-        {
-          "hash": "18da648a6034ba13201463ea61f85d52d7287f8936671907b50bcffdde40d90d",
-          "dss": "IsMap(m, S × S, S)"
-        },
-        {
-          "hash": "b1fc0706b84ca09c1acfbc4904f89a5ffff8f01d5beaa0bc3442a10ce3ab3852",
-          "dss": "x ∈ S"
-        },
-        {
-          "hash": "1aea1f1c2508804a0be31c69bdaab320f7699c64b3106c8ff66ae737af790b86",
-          "dss": "y ∈ S"
-        },
-        {
-          "hash": "96893a76cb5850f420908222957d9fc3436a1d889c2841b8a3c5efbb1fcedfb3",
-          "dss": "z ∈ S"
-        }
       ]
     },
     {
+      "key": 5,
       "name": "半群:台の集合性",
       "id": "79847c20-5c9e-585e-b170-692826f8685d",
-      "hash": "5c74d289184d4421f9d5c10a16d30122878912c25e175484401009a5cadd393c",
-      "dss": "IsSet(S)",
-      "steps": 11,
+      "proof_id": "bdcf1cf6-613d-5523-9daf-081f38869ea8",
+      "hash": "7f5f1b718aeae8c32f30e2663a6eab2b06a60f8acba01066c71a53c901ac5541",
+      "dss": "IsSet(Car(G))",
+      "premises": [
+        {
+          "dss": "IsSemigroup(G)",
+          "hash": "e9625d1a56167a552f676557ae2423220e880db25772943d4e815b06214cb90f"
+        }
+      ],
+      "steps": 9,
       "valid": [
         "直観主義論理（同値つき）",
         "古典論理（同値つき）",
@@ -201,20 +405,22 @@
         "全称除去公理",
         "同値除去公理（左）",
         "連言除去公理（左）"
-      ],
-      "premises": [
-        {
-          "hash": "7662ecd3f2e722945efda17cc1aaa2ea4aaedea73dd5b2c1b5068eca6aee27f0",
-          "dss": "IsSemigroup(S, m)"
-        }
       ]
     },
     {
+      "key": 6,
       "name": "半群:演算は写像",
       "id": "db597e4f-120b-5525-ab41-d48417772559",
-      "hash": "18da648a6034ba13201463ea61f85d52d7287f8936671907b50bcffdde40d90d",
-      "dss": "IsMap(m, S × S, S)",
-      "steps": 13,
+      "proof_id": "d6a7ac81-2862-59d8-b570-6bf3306f0337",
+      "hash": "2a4d0303a690e4d4390affef3f442954e6a82882e3ad0d9db93109ade5c3a03c",
+      "dss": "IsMap(Opr(G), (Car(G)) × (Car(G)), Car(G))",
+      "premises": [
+        {
+          "dss": "IsSemigroup(G)",
+          "hash": "e9625d1a56167a552f676557ae2423220e880db25772943d4e815b06214cb90f"
+        }
+      ],
+      "steps": 11,
       "valid": [
         "直観主義論理（同値つき）",
         "古典論理（同値つき）",
@@ -228,19 +434,29 @@
         "同値除去公理（左）",
         "連言除去公理（右）",
         "連言除去公理（左）"
-      ],
-      "premises": [
-        {
-          "hash": "7662ecd3f2e722945efda17cc1aaa2ea4aaedea73dd5b2c1b5068eca6aee27f0",
-          "dss": "IsSemigroup(S, m)"
-        }
       ]
     },
     {
+      "key": 7,
       "name": "半群:演算の所属",
       "id": "81a54596-627a-5520-a84f-d706a484ff3d",
-      "hash": "3325fa2bc6da7c4d16852fa5a0b4b584e732fda2754a6c614521ecd4325eb7c6",
-      "dss": "(op(m, x, y)) ∈ S",
+      "proof_id": "589ee8b9-4ed0-5a60-b1c6-8ad214f6195f",
+      "hash": "6541ba8c835644a804e21861297f2c6cfbc16aa3167a155be3aa0eca843440a0",
+      "dss": "(op(G, x, y)) ∈ (Car(G))",
+      "premises": [
+        {
+          "dss": "IsSemigroup(G)",
+          "hash": "e9625d1a56167a552f676557ae2423220e880db25772943d4e815b06214cb90f"
+        },
+        {
+          "dss": "x ∈ Car(G)",
+          "hash": "560438566518a162e4ac50e982bdcb20ad434e4160283731ac94c397a8def803"
+        },
+        {
+          "dss": "y ∈ Car(G)",
+          "hash": "5ad6dfb787fe11b525d645a9878974fce7104b84ace9860e18dd80aa89590c66"
+        }
+      ],
       "steps": 6,
       "valid": [
         "ZF",
@@ -282,28 +498,34 @@
         "選言導入公理（右）",
         "選言導入公理（左）",
         "選言除去公理"
-      ],
-      "premises": [
-        {
-          "hash": "7662ecd3f2e722945efda17cc1aaa2ea4aaedea73dd5b2c1b5068eca6aee27f0",
-          "dss": "IsSemigroup(S, m)"
-        },
-        {
-          "hash": "b1fc0706b84ca09c1acfbc4904f89a5ffff8f01d5beaa0bc3442a10ce3ab3852",
-          "dss": "x ∈ S"
-        },
-        {
-          "hash": "1aea1f1c2508804a0be31c69bdaab320f7699c64b3106c8ff66ae737af790b86",
-          "dss": "y ∈ S"
-        }
       ]
     },
     {
+      "key": 8,
       "name": "半群:結合律",
       "id": "5c963f11-b850-52b8-ba0a-dcd80667c1cf",
-      "hash": "4175c8ddf64e2940160aa5252db5c9d3824d24b1772793ea431e262faeeb1e8a",
-      "dss": "(op(m, op(m, x, y), z)) = (op(m, x, op(m, y, z)))",
-      "steps": 25,
+      "proof_id": "6f4fd0e5-893d-50a4-b327-72cde3637318",
+      "hash": "af0da06ebecdbb09ad924b4027faa909edc83c3edb0aba8b9c023004e4dc2d51",
+      "dss": "(op(G, op(G, x, y), z)) = (op(G, x, op(G, y, z)))",
+      "premises": [
+        {
+          "dss": "IsSemigroup(G)",
+          "hash": "e9625d1a56167a552f676557ae2423220e880db25772943d4e815b06214cb90f"
+        },
+        {
+          "dss": "x ∈ Car(G)",
+          "hash": "560438566518a162e4ac50e982bdcb20ad434e4160283731ac94c397a8def803"
+        },
+        {
+          "dss": "y ∈ Car(G)",
+          "hash": "5ad6dfb787fe11b525d645a9878974fce7104b84ace9860e18dd80aa89590c66"
+        },
+        {
+          "dss": "z ∈ Car(G)",
+          "hash": "a4bd629dfa2e6d88d8423f960c44063b9bce855e9ade1ff1bdb8afa35c45987e"
+        }
+      ],
+      "steps": 23,
       "valid": [
         "直観主義論理（同値つき）",
         "古典論理（同値つき）",
@@ -316,32 +538,30 @@
         "全称除去公理",
         "同値除去公理（左）",
         "連言除去公理（右）"
-      ],
-      "premises": [
-        {
-          "hash": "7662ecd3f2e722945efda17cc1aaa2ea4aaedea73dd5b2c1b5068eca6aee27f0",
-          "dss": "IsSemigroup(S, m)"
-        },
-        {
-          "hash": "b1fc0706b84ca09c1acfbc4904f89a5ffff8f01d5beaa0bc3442a10ce3ab3852",
-          "dss": "x ∈ S"
-        },
-        {
-          "hash": "1aea1f1c2508804a0be31c69bdaab320f7699c64b3106c8ff66ae737af790b86",
-          "dss": "y ∈ S"
-        },
-        {
-          "hash": "96893a76cb5850f420908222957d9fc3436a1d889c2841b8a3c5efbb1fcedfb3",
-          "dss": "z ∈ S"
-        }
       ]
     },
     {
+      "key": 9,
       "name": "半群:導入",
       "id": "9be58545-32b2-524f-82f7-f6d08d0adc9e",
-      "hash": "7662ecd3f2e722945efda17cc1aaa2ea4aaedea73dd5b2c1b5068eca6aee27f0",
-      "dss": "IsSemigroup(S, m)",
-      "steps": 17,
+      "proof_id": "4dd6ecae-1a9c-55db-938b-ab7e01065fdd",
+      "hash": "e9625d1a56167a552f676557ae2423220e880db25772943d4e815b06214cb90f",
+      "dss": "IsSemigroup(G)",
+      "premises": [
+        {
+          "dss": "IsSet(Car(G))",
+          "hash": "7f5f1b718aeae8c32f30e2663a6eab2b06a60f8acba01066c71a53c901ac5541"
+        },
+        {
+          "dss": "IsMap(Opr(G), Car(G) × Car(G), Car(G))",
+          "hash": "2a4d0303a690e4d4390affef3f442954e6a82882e3ad0d9db93109ade5c3a03c"
+        },
+        {
+          "dss": "(∀ x. ∀ y. ∀ z. (x ∈ Car(G) → (y ∈ Car(G) → (z ∈ Car(G) → op(G, op(G, x, y), z) = op(G, x, op(G, y, z))))))",
+          "hash": "9ef00b47b7c0ba310b9ed8f8cac56b0d7d0c4ec32e29e3561fd036a5271d88b2"
+        }
+      ],
+      "steps": 15,
       "valid": [
         "直観主義論理（同値つき）",
         "古典論理（同値つき）",
@@ -354,93 +574,36 @@
         "全称除去公理",
         "同値除去公理（右）",
         "連言導入公理"
-      ],
-      "premises": [
-        {
-          "hash": "5c74d289184d4421f9d5c10a16d30122878912c25e175484401009a5cadd393c",
-          "dss": "IsSet(S)"
-        },
-        {
-          "hash": "18da648a6034ba13201463ea61f85d52d7287f8936671907b50bcffdde40d90d",
-          "dss": "IsMap(m, S × S, S)"
-        },
-        {
-          "hash": "14f39eebf2e01972a6a226eeec588493df19927926335a8668d643c512db3541",
-          "dss": "∀ x. ∀ y. ∀ z. (x ∈ S) → (y ∈ S) → (z ∈ S) → ((op(m, op(m, x, y), z)) = (op(m, x, op(m, y, z))))"
-        }
       ]
     },
     {
+      "key": 10,
       "name": "半群:一点半群",
       "id": "beb1c1b4-0c83-5618-938f-a5e2442b7890",
-      "hash": "3299bc4072996a19fde18b6de2c753ba66be6cd04dc87bcaf9a53584d1122778",
-      "dss": "IsSemigroup({}(a), {}(⟨,⟩(⟨,⟩(a, a), a)))",
-      "steps": 186,
+      "proof_id": "ba14d6dc-2bac-54df-976f-c5ea2e467fc7",
+      "hash": "9d70406d189c507bfd418df00f62cf461b87996ee8c6e09dcf31d487ab84c938",
+      "dss": "IsSemigroup(mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a))))",
+      "premises": [
+        {
+          "dss": "IsSet(a)",
+          "hash": "7c0c71b0b576cda1c56510926ce4ae6a027a8748f7c9c58c11591e73d47f484f"
+        }
+      ],
+      "steps": 62,
       "valid": [
         "ZF",
         "ZFC",
         "MK"
       ],
       "axioms": [
+        "Car 定義公理",
         "IsMap 定義公理",
         "IsRelation 定義公理",
         "IsSemigroup 定義公理",
+        "Opr 定義公理",
         "ZF内包項外延性公理図式",
         "ZF内包項所属公理図式",
         "ZF分出公理図式",
-        "ZF和集合公理",
-        "ZF外延性公理",
-        "ZF対公理",
-        "ZF純粋性公理",
-        "ZF置換公理図式",
-        "ZF集合元性公理",
-        "ev 定義公理",
-        "op 定義公理",
-        "{,} 定義公理",
-        "{} 定義公理",
-        "× 定義公理",
-        "∃! 定義公理",
-        "⊂ 定義公理",
-        "⟨,⟩ 定義公理",
-        "全称除去公理",
-        "同値導入公理",
-        "同値除去公理（右）",
-        "同値除去公理（左）",
-        "存在導入公理",
-        "存在除去公理",
-        "等号代入公理",
-        "等号反射律公理",
-        "連言導入公理",
-        "連言除去公理（右）",
-        "連言除去公理（左）",
-        "選言導入公理（右）",
-        "選言導入公理（左）",
-        "選言除去公理"
-      ],
-      "premises": [
-        {
-          "hash": "7c0c71b0b576cda1c56510926ce4ae6a027a8748f7c9c58c11591e73d47f484f",
-          "dss": "IsSet(a)"
-        }
-      ]
-    },
-    {
-      "name": "半群:空半群",
-      "id": "e222381a-66fc-5273-b7ed-07a7ef8590e2",
-      "hash": "307c272ac7b3aeae668de63dedc98e57665dd5ed6faf1be04edfb8398aec89d6",
-      "dss": "IsSemigroup(∅, ∅)",
-      "steps": 77,
-      "valid": [
-        "ZF",
-        "ZFC",
-        "MK"
-      ],
-      "axioms": [
-        "IsMap 定義公理",
-        "IsRelation 定義公理",
-        "IsSemigroup 定義公理",
-        "ZF内包項外延性公理図式",
-        "ZF内包項所属公理図式",
         "ZF和集合公理",
         "ZF外延性公理",
         "ZF対公理",
@@ -448,8 +611,15 @@
         "ZF純粋性公理",
         "ZF置換公理図式",
         "ZF集合元性公理",
+        "ev 定義公理",
+        "mag 定義公理",
+        "op 定義公理",
         "{,} 定義公理",
+        "{} 定義公理",
         "× 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∃! 定義公理",
         "∅ 定義公理",
         "⊂ 定義公理",
         "⟨,⟩ 定義公理",
@@ -466,16 +636,85 @@
         "等号反射律公理",
         "連言導入公理",
         "連言除去公理（右）",
-        "連言除去公理（左）"
-      ],
-      "premises": []
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
     },
     {
+      "key": 11,
+      "name": "半群:空半群",
+      "id": "e222381a-66fc-5273-b7ed-07a7ef8590e2",
+      "proof_id": "438b1b34-a1e9-518c-9c25-69fc0c777cee",
+      "hash": "2473edcb68ee160944c50ac2963f1a1df12d38d8a2657f97d1b0caaf983fadcd",
+      "dss": "IsSemigroup(mag(∅, ∅))",
+      "premises": [],
+      "steps": 97,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Car 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "IsSemigroup 定義公理",
+        "Opr 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "mag 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∅ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": 12,
       "name": "モノイド:半群である",
       "id": "a4049269-21e8-5520-895d-95a2a06a95e6",
-      "hash": "7662ecd3f2e722945efda17cc1aaa2ea4aaedea73dd5b2c1b5068eca6aee27f0",
-      "dss": "IsSemigroup(S, m)",
-      "steps": 13,
+      "proof_id": "c463a4fa-f999-52b8-a431-9adfa713b028",
+      "hash": "e9625d1a56167a552f676557ae2423220e880db25772943d4e815b06214cb90f",
+      "dss": "IsSemigroup(G)",
+      "premises": [
+        {
+          "dss": "IsMonoid(G)",
+          "hash": "2814e69a2659b9080251eca7a3fef639a9649133cc7920d2f559719f0b11c5db"
+        }
+      ],
+      "steps": 9,
       "valid": [
         "直観主義論理（同値つき）",
         "古典論理（同値つき）",
@@ -488,20 +727,22 @@
         "全称除去公理",
         "同値除去公理（左）",
         "連言除去公理（左）"
-      ],
-      "premises": [
-        {
-          "hash": "4ed4c9f06d3005e7077b648fbc2f3c5ba2b48f95ad6aab0ffc8a656f0e6006bc",
-          "dss": "IsMonoid(S, m, e)"
-        }
       ]
     },
     {
+      "key": 13,
       "name": "モノイド:単位元の所属",
       "id": "ed1ba8f1-2e3a-5c32-aad4-2688f4308e7f",
-      "hash": "f571e3818ada112d50c35b35d1966eb1bc95707ed0bc00044599039cddd40563",
-      "dss": "e ∈ S",
-      "steps": 15,
+      "proof_id": "332ed8d1-0e16-5def-91c3-800f963bd7a1",
+      "hash": "19a0f35d61370a0ea66116a5588a13f62e32f237fd7f444e93e56295b162db81",
+      "dss": "(unit(G)) ∈ (Car(G))",
+      "premises": [
+        {
+          "dss": "IsMonoid(G)",
+          "hash": "2814e69a2659b9080251eca7a3fef639a9649133cc7920d2f559719f0b11c5db"
+        }
+      ],
+      "steps": 11,
       "valid": [
         "直観主義論理（同値つき）",
         "古典論理（同値つき）",
@@ -515,51 +756,26 @@
         "同値除去公理（左）",
         "連言除去公理（右）",
         "連言除去公理（左）"
-      ],
-      "premises": [
-        {
-          "hash": "4ed4c9f06d3005e7077b648fbc2f3c5ba2b48f95ad6aab0ffc8a656f0e6006bc",
-          "dss": "IsMonoid(S, m, e)"
-        }
       ]
     },
     {
+      "key": 14,
       "name": "モノイド:左単位律",
       "id": "ec91ad5e-7d8c-54a6-a5e5-953a48437bde",
-      "hash": "6bceab7e2d470001dc952c24a14552aa72ee2b4e77189fdda4cb9dbdccee8212",
-      "dss": "(op(m, e, x)) = x",
-      "steps": 21,
-      "valid": [
-        "直観主義論理（同値つき）",
-        "古典論理（同値つき）",
-        "ZF",
-        "ZFC",
-        "MK"
-      ],
-      "axioms": [
-        "IsMonoid 定義公理",
-        "全称除去公理",
-        "同値除去公理（左）",
-        "連言除去公理（右）",
-        "連言除去公理（左）"
-      ],
+      "proof_id": "21ec1094-80a8-5958-bec0-5bb37501e35a",
+      "hash": "41b0ebe7e9246cde8f0075118da5965e3a973c072e10b206b8a0e168d03f0f56",
+      "dss": "(op(G, unit(G), x)) = x",
       "premises": [
         {
-          "hash": "4ed4c9f06d3005e7077b648fbc2f3c5ba2b48f95ad6aab0ffc8a656f0e6006bc",
-          "dss": "IsMonoid(S, m, e)"
+          "dss": "IsMonoid(G)",
+          "hash": "2814e69a2659b9080251eca7a3fef639a9649133cc7920d2f559719f0b11c5db"
         },
         {
-          "hash": "b1fc0706b84ca09c1acfbc4904f89a5ffff8f01d5beaa0bc3442a10ce3ab3852",
-          "dss": "x ∈ S"
+          "dss": "x ∈ Car(G)",
+          "hash": "560438566518a162e4ac50e982bdcb20ad434e4160283731ac94c397a8def803"
         }
-      ]
-    },
-    {
-      "name": "モノイド:右単位律",
-      "id": "f2d2168b-72e7-5735-8ce3-56270026f0bf",
-      "hash": "d334a6829f90f2cdf46c6e9d514c74202d553678676fbad11eb4d6451238f483",
-      "dss": "(op(m, x, e)) = x",
-      "steps": 21,
+      ],
+      "steps": 17,
       "valid": [
         "直観主義論理（同値つき）",
         "古典論理（同値つき）",
@@ -572,58 +788,26 @@
         "全称除去公理",
         "同値除去公理（左）",
         "連言除去公理（右）"
-      ],
-      "premises": [
-        {
-          "hash": "4ed4c9f06d3005e7077b648fbc2f3c5ba2b48f95ad6aab0ffc8a656f0e6006bc",
-          "dss": "IsMonoid(S, m, e)"
-        },
-        {
-          "hash": "b1fc0706b84ca09c1acfbc4904f89a5ffff8f01d5beaa0bc3442a10ce3ab3852",
-          "dss": "x ∈ S"
-        }
       ]
     },
     {
-      "name": "モノイド:導入",
-      "id": "da462af5-ca94-5b75-a187-02badc127d5c",
-      "hash": "4ed4c9f06d3005e7077b648fbc2f3c5ba2b48f95ad6aab0ffc8a656f0e6006bc",
-      "dss": "IsMonoid(S, m, e)",
-      "steps": 19,
-      "valid": [
-        "直観主義論理（同値つき）",
-        "古典論理（同値つき）",
-        "ZF",
-        "ZFC",
-        "MK"
-      ],
-      "axioms": [
-        "IsMonoid 定義公理",
-        "全称除去公理",
-        "同値除去公理（右）",
-        "連言導入公理"
-      ],
+      "key": 15,
+      "name": "モノイド:右単位律",
+      "id": "f2d2168b-72e7-5735-8ce3-56270026f0bf",
+      "proof_id": "14b28b2a-4cba-5676-a1f6-c6b8afc4c7ff",
+      "hash": "db1b6908c1b96c714607961860434946122177ee0b347168cc4f82992448ca8f",
+      "dss": "(op(G, x, unit(G))) = x",
       "premises": [
         {
-          "hash": "7662ecd3f2e722945efda17cc1aaa2ea4aaedea73dd5b2c1b5068eca6aee27f0",
-          "dss": "IsSemigroup(S, m)"
+          "dss": "IsMonoid(G)",
+          "hash": "2814e69a2659b9080251eca7a3fef639a9649133cc7920d2f559719f0b11c5db"
         },
         {
-          "hash": "f571e3818ada112d50c35b35d1966eb1bc95707ed0bc00044599039cddd40563",
-          "dss": "e ∈ S"
-        },
-        {
-          "hash": "81cda7d55c5fb63355b46ac08eebab8413c5b7515c34dc90b12ee41c7297fb54",
-          "dss": "∀ x. (x ∈ S) → (((op(m, e, x)) = x) ∧ ((op(m, x, e)) = x))"
+          "dss": "x ∈ Car(G)",
+          "hash": "560438566518a162e4ac50e982bdcb20ad434e4160283731ac94c397a8def803"
         }
-      ]
-    },
-    {
-      "name": "モノイド:単位元の一意性",
-      "id": "0689b6e5-1d21-588d-8057-318359eee027",
-      "hash": "cbbee582903ee98cb82e8b412dc00eba10a31eea89b043e1d7bb4193cdcad8f7",
-      "dss": "e = u",
-      "steps": 13,
+      ],
+      "steps": 17,
       "valid": [
         "直観主義論理（同値つき）",
         "古典論理（同値つき）",
@@ -635,28 +819,332 @@
         "IsMonoid 定義公理",
         "全称除去公理",
         "同値除去公理（左）",
-        "等号代入公理",
-        "等号反射律公理",
         "連言除去公理（右）",
         "連言除去公理（左）"
-      ],
-      "premises": [
-        {
-          "hash": "4ed4c9f06d3005e7077b648fbc2f3c5ba2b48f95ad6aab0ffc8a656f0e6006bc",
-          "dss": "IsMonoid(S, m, e)"
-        },
-        {
-          "hash": "7e7573cf1225b96e5041bbe9c8e3abba069aea95ba4642d7fdad2ca4f0e271b2",
-          "dss": "IsMonoid(S, m, u)"
-        }
       ]
     },
     {
+      "key": 16,
+      "name": "単位元:特徴づけ",
+      "id": "584f8774-3381-522c-b375-bb10b81580db",
+      "proof_id": "67c1040c-3713-5a8b-aaf0-1ed5f2627d0d",
+      "hash": "8c42e9897611435dee5ede2f406d52da6a4cfb1e96981237050dd9afe0e32294",
+      "dss": "(unit(G)) = u",
+      "premises": [
+        {
+          "dss": "IsSemigroup(G)",
+          "hash": "e9625d1a56167a552f676557ae2423220e880db25772943d4e815b06214cb90f"
+        },
+        {
+          "dss": "u ∈ Car(G)",
+          "hash": "355cd8ebc14889c208c17cbab1abd8c32f89a48614ae8a361e43d55a658b21a5"
+        },
+        {
+          "dss": "(∀ x. (x ∈ Car(G) → (op(G, u, x) = x ∧ op(G, x, u) = x)))",
+          "hash": "e298d510bac429c9995a987ab1e257b73c71c70848c2a621a926b2b834dc9d3d"
+        }
+      ],
+      "steps": 130,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "unit 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": 17,
+      "name": "モノイド:導入",
+      "id": "da462af5-ca94-5b75-a187-02badc127d5c",
+      "proof_id": "6ef9ad13-957d-5f59-8263-2d45b4c25af7",
+      "hash": "2814e69a2659b9080251eca7a3fef639a9649133cc7920d2f559719f0b11c5db",
+      "dss": "IsMonoid(G)",
+      "premises": [
+        {
+          "dss": "IsSemigroup(G)",
+          "hash": "e9625d1a56167a552f676557ae2423220e880db25772943d4e815b06214cb90f"
+        },
+        {
+          "dss": "u ∈ Car(G)",
+          "hash": "355cd8ebc14889c208c17cbab1abd8c32f89a48614ae8a361e43d55a658b21a5"
+        },
+        {
+          "dss": "(∀ x. (x ∈ Car(G) → (op(G, u, x) = x ∧ op(G, x, u) = x)))",
+          "hash": "e298d510bac429c9995a987ab1e257b73c71c70848c2a621a926b2b834dc9d3d"
+        }
+      ],
+      "steps": 42,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsMonoid 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "unit 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": 18,
       "name": "モノイド:一点モノイド",
       "id": "3afb8048-41d1-5152-b603-61fa650d0857",
-      "hash": "f5d2ae92997add7c508b83d5ccd335f6080e89b7f9ccc9ad65d0c8a5c245a9ac",
-      "dss": "IsMonoid({}(a), {}(⟨,⟩(⟨,⟩(a, a), a)), a)",
-      "steps": 44,
+      "proof_id": "9bea01fd-407e-5d07-b161-704373befa99",
+      "hash": "432879a2c1adda825108ad5136d8a3bdb51ecf60f6f1eacd670dce933ac12c9c",
+      "dss": "IsMonoid(mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a))))",
+      "premises": [
+        {
+          "dss": "IsSet(a)",
+          "hash": "7c0c71b0b576cda1c56510926ce4ae6a027a8748f7c9c58c11591e73d47f484f"
+        }
+      ],
+      "steps": 19,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Car 定義公理",
+        "IsMap 定義公理",
+        "IsMonoid 定義公理",
+        "IsRelation 定義公理",
+        "IsSemigroup 定義公理",
+        "Opr 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "mag 定義公理",
+        "op 定義公理",
+        "unit 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∃! 定義公理",
+        "∅ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": 19,
+      "name": "モノイド:一点モノイドの単位元",
+      "id": "185e7e68-5874-5b38-ab6b-5b1cc763a6c7",
+      "proof_id": "d7879991-8615-5220-8e5d-19320da6b066",
+      "hash": "5c9797cd1b0562441d2cc7f8b9db49a682fc7dd81beacb28007c99fa225db6e9",
+      "dss": "(unit(mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a))))) = a",
+      "premises": [
+        {
+          "dss": "IsSet(a)",
+          "hash": "7c0c71b0b576cda1c56510926ce4ae6a027a8748f7c9c58c11591e73d47f484f"
+        }
+      ],
+      "steps": 19,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Car 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "IsSemigroup 定義公理",
+        "Opr 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "mag 定義公理",
+        "op 定義公理",
+        "unit 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∃! 定義公理",
+        "∅ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": 20,
+      "name": "モノイド:台が空ならモノイドでない",
+      "id": "c89e3285-a8f3-5851-bb48-c48d1b2d7824",
+      "proof_id": "9e5d7fb6-27bc-5632-baf2-811226ebf336",
+      "hash": "fa97b06c5c18ded743d3cc0792e3989d7f0ea26a33e7591c60e891d2ecb2e148",
+      "dss": "¬(IsMonoid(G))",
+      "premises": [
+        {
+          "dss": "Car(G) = ∅",
+          "hash": "8c097068efd631cf93027b1ac7db53729e2b49fe618a26e3f8b8a59802d3e3e1"
+        }
+      ],
+      "steps": 15,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsMonoid 定義公理",
+        "ZF内包項所属公理図式",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "∅ 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在除去公理",
+        "等号代入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": 21,
+      "name": "構造:成分ラベルは相異なる",
+      "id": "3a06ca5d-a221-5660-9dea-76866c2cddbf",
+      "proof_id": "79378724-0f42-5668-b7c8-d644efef88da",
+      "hash": "6b7a0a5a31a8be05537c61430be75d2000bbbb188a9b647f7720bb3961e07840",
+      "dss": "¬(ℓcar = ℓop)",
+      "premises": [],
+      "steps": 18,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "{} 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∅ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": 22,
+      "name": "半群:一点の演算グラフは写像",
+      "id": "3e271913-84b3-51b2-b822-d20c0a66fc76",
+      "proof_id": "c57acf7f-b88a-5faf-b222-9b8234710825",
+      "hash": "156f48fbf3d08b1967ced0c06e4b25f0a01cb785c84081e80d8000fc9b93d8cd",
+      "dss": "IsMap({}(⟨,⟩(⟨,⟩(a, a), a)), ({}(a)) × ({}(a)), {}(a))",
+      "premises": [
+        {
+          "dss": "IsSet(a)",
+          "hash": "7c0c71b0b576cda1c56510926ce4ae6a027a8748f7c9c58c11591e73d47f484f"
+        }
+      ],
+      "steps": 157,
       "valid": [
         "ZF",
         "ZFC",
@@ -664,20 +1152,14 @@
       ],
       "axioms": [
         "IsMap 定義公理",
-        "IsMonoid 定義公理",
         "IsRelation 定義公理",
-        "IsSemigroup 定義公理",
         "ZF内包項外延性公理図式",
         "ZF内包項所属公理図式",
-        "ZF分出公理図式",
         "ZF和集合公理",
-        "ZF外延性公理",
         "ZF対公理",
         "ZF純粋性公理",
         "ZF置換公理図式",
         "ZF集合元性公理",
-        "ev 定義公理",
-        "op 定義公理",
         "{,} 定義公理",
         "{} 定義公理",
         "× 定義公理",
@@ -698,45 +1180,77 @@
         "選言導入公理（右）",
         "選言導入公理（左）",
         "選言除去公理"
-      ],
-      "premises": [
-        {
-          "hash": "7c0c71b0b576cda1c56510926ce4ae6a027a8748f7c9c58c11591e73d47f484f",
-          "dss": "IsSet(a)"
-        }
       ]
     },
     {
-      "name": "モノイド:空集合はモノイドでない",
-      "id": "44399695-205c-5334-84ff-9c74d0ea5028",
-      "hash": "3084bbac70d27ed539ee26248e6d77b481c836aeaf57f86d85323b3f619883f2",
-      "dss": "¬(IsMonoid(∅, m, e))",
-      "steps": 11,
+      "key": 23,
+      "name": "単位元:一点半群の台の元は単位元",
+      "id": "2738fa07-474f-54c2-8321-8c08b8c893a2",
+      "proof_id": "146d9f36-df22-5846-8c14-7501a73b5941",
+      "hash": "5dae064b86369853b1f9fc9691c94ab48c6af1ae25355130321e935665bb019e",
+      "dss": "∀ x. (x ∈ (Car(mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a)))))) → (((op(mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a))), a, x)) = x) ∧ ((op(mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a))), x, a)) = x))",
+      "premises": [
+        {
+          "dss": "IsSet(a)",
+          "hash": "7c0c71b0b576cda1c56510926ce4ae6a027a8748f7c9c58c11591e73d47f484f"
+        }
+      ],
+      "steps": 60,
       "valid": [
         "ZF",
         "ZFC",
         "MK"
       ],
       "axioms": [
-        "IsMonoid 定義公理",
+        "Car 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "IsSemigroup 定義公理",
+        "Opr 定義公理",
+        "ZF内包項外延性公理図式",
         "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
         "ZF無限公理",
         "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "mag 定義公理",
+        "op 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∃! 定義公理",
         "∅ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
         "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
         "同値除去公理（左）",
         "否定導入公理",
         "否定除去公理",
+        "存在導入公理",
         "存在除去公理",
+        "矛盾除去公理",
         "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
         "連言除去公理（右）",
-        "連言除去公理（左）"
-      ],
-      "premises": []
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
     }
   ],
   "digests": {
-    "dem.public.algebra@1.0.1": "afe588af76360d9a6f77ae2374fc6d748844b389333dce8017c4248db7b15fdf"
+    "dem.public.algebra@2.0.0": "e80ad59cd0ecc9a480a35e7f7e0258541674aa74f755e84152f9642312b3af10"
   },
   "counts": {
     "before": {
@@ -748,12 +1262,12 @@
       "proof": 97
     },
     "after": {
-      "symbol": 63,
-      "definition": 16,
-      "axiom": 52,
+      "symbol": 70,
+      "definition": 22,
+      "axiom": 58,
       "axiom_system": 9,
-      "theorem": 113,
-      "proof": 114
+      "theorem": 119,
+      "proof": 120
     }
   }
 }

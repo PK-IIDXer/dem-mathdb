@@ -42,20 +42,23 @@ it.each(['ja', 'en'] as const)('renders and serializes the public algebra notati
   }
 })
 
-it('writes the operation between its arguments and keeps the operation name', () => {
-  const associativity = latexOf('(op(m, op(m, x, y), z)) = (op(m, x, op(m, y, z)))')
-  expect(associativity).toContain('\\left(x \\cdot_{m} y\\right) \\cdot_{m} z')
-  expect(associativity).toContain('x \\cdot_{m} \\left(y \\cdot_{m} z\\right)')
-  expect(latexOf('(op(m, e, x)) = x')).toContain('e \\cdot_{m} x')
-  expect(latexOf('IsSemigroup(S, m)')).toBe('\\left(S, m\\right) \\mathrel{\\mathsf{IsSemigroup}}')
-  expect(latexOf('IsMonoid(S, m, e)')).toBe('\\left(S, m, e\\right) \\mathrel{\\mathsf{IsMonoid}}')
+it('displays the carrier and operation of a bundled structure', () => {
+  expect(latexOf('Car(G)')).toBe('\\left\\|G\\right\\|')
+  expect(latexOf('unit(G)')).toBe('\\mathrm{e}_{G}')
+  expect(latexOf('op(G, op(G, x, y), z)')).toBe('\\left(x \\cdot_{G} y\\right) \\cdot_{G} z')
+  expect(latexOf('op(G, x, op(G, y, z))')).toBe('x \\cdot_{G} \\left(y \\cdot_{G} z\\right)')
+  expect(latexOf('IsSemigroup(G)')).toBe('G \\mathrel{\\mathsf{IsSemigroup}}')
+  expect(latexOf('IsMonoid(G)')).toBe('G \\mathrel{\\mathsf{IsMonoid}}')
+  expect(latexOf('mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a)))')).toMatch(/^\\left\(\\\{a\\\}, /)
+  expect(latexOf('op(mag(ω, Mul), x, y)')).toContain('\\cdot_{\\left(\\omega, \\mathrm{mul}\\right)}')
 })
 
 it('offers the algebra symbols for input and recognizes the definition kinds', () => {
   const completion = buildSymbolCompletionItems(symbols, new Map(), {})
-  for (const name of ['op', 'IsSemigroup', 'IsMonoid']) {
+  for (const name of ['ℓcar', 'ℓop', 'mag', 'Car', 'Opr', 'op', 'unit', 'IsSemigroup', 'IsMonoid']) {
     expect(completion.some(item => item.symbol.name === name), name).toBe(true)
   }
+  expect(completion.find(item => item.symbol.name === 'ℓcar')?.symbol.arity).toBe(0)
   const x = symbols.find(symbol => symbol.name === 'x')!
   const terms = (count: number) => Array.from({ length: count }, () => ({
     symbolTypeName: x.symbol_type.name, arity: 0,
@@ -67,7 +70,7 @@ it('offers the algebra symbols for input and recognizes the definition kinds', (
 
 it.each(['ja', 'en'] as const)('shows the algebra names and explanatory copy in %s', language => {
   setLanguage(language)
-  expect(fixture.copy).toHaveLength(20)
+  expect(fixture.copy).toHaveLength(32)
   for (const row of fixture.copy) {
     const copy = publicSetCopy(row.id)
     expect(copy?.name).toBe(row[language])

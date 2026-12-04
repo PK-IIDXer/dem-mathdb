@@ -1,22 +1,21 @@
 """Independent public demonstrations retain real proof and package validation."""
 import pytest
 from sqlalchemy import select
-from dem.db.models import Symbol, Definition, Axiom, AxiomSystem, Theorem, Proof
+from dem.db.models import Symbol, Definition, Axiom, Theorem, Proof
 from dem.db.seeds import seed_public_demos
 from dem.db.seeds.public_demo import DEMO_NAMES
 from dem.services.proof import ProofService
 from dem.services.axiom import AxiomService
 from dem.services.theorem import TheoremService
 from scripts.beta_base import publish_all, verify
+from test_public_shared_variables import assert_ownership
 
 SEED_PHASE = "public_demo"
 
 
 def test_public_entities_and_real_verified_proofs(fresh_seeded_session):
     session = fresh_seeded_session
-    for model in (Symbol, Definition, Axiom, AxiomSystem, Theorem, Proof):
-        rows = list(session.scalars(select(model)))
-        assert rows and all(row.release_id is not None for row in rows)
+    assert_ownership(session, SEED_PHASE)
     definition = session.scalar(select(Definition))
     assert definition.name == "同式含意"
     assert session.scalar(select(Symbol.name).where(Symbol.id == definition.new_symbol_id)) == "同式含意"

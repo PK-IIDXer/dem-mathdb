@@ -150,12 +150,12 @@
     "dss": "∃ u. (IsSet(u) ∧ ((({|} x. ⊥) ∈ u) ∧ (∀ z. (z ∈ u → ({|} w. (w ∈ z ∨ w = z)) ∈ u))))"
   },
   "release_digests": {
-    "dem.public.logic@1.0.1": "9d8f765088daa06cd1458501e9584b2b5a792e6037232603ee14edd333eeddc7",
-    "dem.public.demos@1.0.1": "bc1b9c5bbc6afebb5d02c771a81059fd85acdbf14be5675ce19044958de3b025",
-    "dem.public.natural-deduction@1.0.1": "6570448abab3eda764336b1b37a31f6a1603cacb65a695f3a542ca15b9af93ab",
-    "dem.public.equivalence@1.0.1": "d461fefe88f42906672a72624f36c0f970a59dff9c9125e285ecb63a786c0f96",
-    "dem.public.zfc@2.0.1": "a0d0a4978b45f06b30ef3294fb9d6bbfac21e246373582733016a0a8a7f37268",
-    "dem.public.mk@2.0.1": "d2420942b7ded7874f26dbe62949dc2930cd3a479d4e1987ffbda7c6d38c82a4"
+    "dem.public.logic@1.0.2": "6bae19352fcb21ca7b26cae71890747f2c719c4e91a4e177a2dd958b1b73b666",
+    "dem.public.demos@1.0.2": "12c0d5a2a71e786cde910fc5e81805e4437a99c12776b60c5b30498355c9f543",
+    "dem.public.natural-deduction@1.0.2": "2740ec102a5e40390b8d947acd2de9ccad9a7d4343a01a0b1c57d84ea5f3016b",
+    "dem.public.equivalence@1.0.2": "df14cfef1c3cda9aa2d3d56715061f297a0c03b40240225725b12f316b729109",
+    "dem.public.zfc@2.0.2": "db55676de324f55a5e9ceadd3c61ae993dead15f8bcb35a196759ef15b7676d8",
+    "dem.public.mk@2.0.2": "de3dc6c7ee0a1a0fbdb568ca0ec9b119ebed179ebef2956c6201763272680ec4"
   },
   "proofs": {
     "ZF:単集合の集合性": {

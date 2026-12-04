@@ -1,10 +1,8 @@
 """Independent von Neumann natural numbers, using only the public ZF layer."""
-from sqlalchemy import select
-from dem.db.models import Symbol
-from dem.services.symbol import SymbolService
+from dem.db.seeds._variable_pool import ensure_variable, get_variable
 from dem.services.formula import FormulaService
 from dem.services.definition import DefinitionService, DefinitionPublicIdKeys
-from dem.types import FunctionDefinitionInput, SymbolTypeName
+from dem.types import FunctionDefinitionInput
 from dem.db.seeds.public_relation_proofs import RelationProofs
 from dem.db.seeds.public_set_tools import PEIRCE, completed
 from dem.db.seeds.public_zfc import THEOREM_NAMES as ZF
@@ -117,15 +115,12 @@ def seed_public_natural_numbers(session):
 
 
 def register_definitions(session):
-    ss, fs = SymbolService(session), FormulaService(session)
-    for name in ('n',):
-        if session.scalar(select(Symbol).where(Symbol.name == name)) is None:
-            ss.register(name, ss.get_symbol_type_by_name(SymbolTypeName.FREE_TERM_VAR.value).id,
-                        0, public_id_key='dem.foundation.logic::'+name)
+    fs = FormulaService(session)
+    ensure_variable(session, "n")
     ds = DefinitionService(session, authoring_via='seed')
     for name, params, body, latex in DEFINITIONS:
         key = 'dem.public.natural-numbers::'+name
-        ds.register(FunctionDefinitionInput(name, tuple(ss.get_by_name(p).id for p in params),
+        ds.register(FunctionDefinitionInput(name, tuple(get_variable(session, p).id for p in params),
                     fs.register(fs.parse_text(body)[0]).id, latex_template=latex),
                     public_id_keys=DefinitionPublicIdKeys(key, key, key))
 

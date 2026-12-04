@@ -104,6 +104,8 @@ class SymbolService:
         namespace: str = DEFAULT_NAMESPACE_NAME,
         namespace_id: int | None = None,
         public_id_key: str | ImportedPublicId | None = None,
+        *,
+        register_builtin_aliases: bool = True,
     ) -> Symbol:
         """Register a symbol.
 
@@ -164,6 +166,8 @@ class SymbolService:
         # Symbols introduced by later seed layers receive their built-in
         # spellings immediately as well; partial cascade snapshots should have
         # the same parser vocabulary as a completed seed_all() database.
+        if not register_builtin_aliases:
+            return symbol
         for alias_name, target_name in BUILTIN_ALIASES.items():
             # Aliases remain workspace-global and unambiguous.  When a second
             # namespace defines the same canonical name, keep the existing

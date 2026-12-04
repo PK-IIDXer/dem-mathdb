@@ -130,12 +130,12 @@
       "dss": "n + m ∈ ω",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         }
       ],
       "steps": 21,
@@ -198,12 +198,12 @@
       "dss": "n · m ∈ ω",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         }
       ],
       "steps": 22,
@@ -267,12 +267,12 @@
       "dss": "n ^ m ∈ ω",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         }
       ],
       "steps": 22,
@@ -338,8 +338,8 @@
       "dss": "n + 0 = n",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         }
       ],
       "steps": 12,
@@ -402,12 +402,12 @@
       "dss": "n + succ(m) = succ(n + m)",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         }
       ],
       "steps": 30,
@@ -470,8 +470,8 @@
       "dss": "n · 0 = 0",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         }
       ],
       "steps": 13,
@@ -535,12 +535,12 @@
       "dss": "n · succ(m) = (n · m) + n",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         }
       ],
       "steps": 31,
@@ -604,8 +604,8 @@
       "dss": "n ^ 0 = 1",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         }
       ],
       "steps": 13,
@@ -671,12 +671,12 @@
       "dss": "n ^ succ(m) = (n ^ m) · n",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         }
       ],
       "steps": 31,
@@ -742,8 +742,8 @@
       "dss": "0 + n = n",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         }
       ],
       "steps": 20,
@@ -806,12 +806,12 @@
       "dss": "succ(m) + n = succ(m + n)",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         }
       ],
       "steps": 45,
@@ -874,8 +874,8 @@
       "dss": "n + 1 = succ(n)",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         }
       ],
       "steps": 19,
@@ -939,16 +939,16 @@
       "dss": "(n + m) + k = n + (m + k)",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         },
         {
-          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89",
-          "dss": "k ∈ ω"
+          "dss": "k ∈ ω",
+          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89"
         }
       ],
       "steps": 55,
@@ -1011,12 +1011,12 @@
       "dss": "n + m = m + n",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         }
       ],
       "steps": 36,
@@ -1079,20 +1079,20 @@
       "dss": "n = m",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         },
         {
-          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89",
-          "dss": "k ∈ ω"
+          "dss": "k ∈ ω",
+          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89"
         },
         {
-          "hash": "b7a0ea7e59ea960d7e146049c876acf6966060aa67aac6954801b26793ea58ad",
-          "dss": "n + k = m + k"
+          "dss": "n + k = m + k",
+          "hash": "b7a0ea7e59ea960d7e146049c876acf6966060aa67aac6954801b26793ea58ad"
         }
       ],
       "steps": 46,
@@ -1155,8 +1155,8 @@
       "dss": "0 · n = 0",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         }
       ],
       "steps": 24,
@@ -1220,8 +1220,8 @@
       "dss": "1 · n = n",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         }
       ],
       "steps": 24,
@@ -1286,8 +1286,8 @@
       "dss": "n · 1 = n",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         }
       ],
       "steps": 23,
@@ -1352,16 +1352,16 @@
       "dss": "n · (m + k) = (n · m) + (n · k)",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         },
         {
-          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89",
-          "dss": "k ∈ ω"
+          "dss": "k ∈ ω",
+          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89"
         }
       ],
       "steps": 72,
@@ -1425,16 +1425,16 @@
       "dss": "(n + m) · k = (n · k) + (m · k)",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         },
         {
-          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89",
-          "dss": "k ∈ ω"
+          "dss": "k ∈ ω",
+          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89"
         }
       ],
       "steps": 25,
@@ -1498,16 +1498,16 @@
       "dss": "(n · m) · k = n · (m · k)",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         },
         {
-          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89",
-          "dss": "k ∈ ω"
+          "dss": "k ∈ ω",
+          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89"
         }
       ],
       "steps": 63,
@@ -1571,12 +1571,12 @@
       "dss": "n · m = m · n",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         }
       ],
       "steps": 36,
@@ -1640,16 +1640,16 @@
       "dss": "n = 0 ∨ m = 0",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         },
         {
-          "hash": "3bcfd3c7d4868824f18d16b7a46211163982803abdf086fa70217c144a4288d8",
-          "dss": "n · m = 0"
+          "dss": "n · m = 0",
+          "hash": "3bcfd3c7d4868824f18d16b7a46211163982803abdf086fa70217c144a4288d8"
         }
       ],
       "steps": 79,
@@ -1713,8 +1713,8 @@
       "dss": "n ^ 1 = n",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         }
       ],
       "steps": 23,
@@ -1780,16 +1780,16 @@
       "dss": "n ^ (m + k) = (n ^ m) · (n ^ k)",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         },
         {
-          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89",
-          "dss": "k ∈ ω"
+          "dss": "k ∈ ω",
+          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89"
         }
       ],
       "steps": 72,
@@ -1855,16 +1855,16 @@
       "dss": "(n · m) ^ k = (n ^ k) · (m ^ k)",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         },
         {
-          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89",
-          "dss": "k ∈ ω"
+          "dss": "k ∈ ω",
+          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89"
         }
       ],
       "steps": 85,
@@ -1930,16 +1930,16 @@
       "dss": "(n ^ m) ^ k = n ^ (m · k)",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         },
         {
-          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89",
-          "dss": "k ∈ ω"
+          "dss": "k ∈ ω",
+          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89"
         }
       ],
       "steps": 63,
@@ -2005,12 +2005,12 @@
       "dss": "m ∈ n ↔ (∃ k. (k ∈ ω ∧ n = m + succ(k)))",
       "premises": [
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         },
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         }
       ],
       "steps": 28,
@@ -2073,20 +2073,20 @@
       "dss": "m + k ∈ n + k",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         },
         {
-          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89",
-          "dss": "k ∈ ω"
+          "dss": "k ∈ ω",
+          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89"
         },
         {
-          "hash": "0f38404dfbf69bac22e68331c0c233468ce71878d1c6f7ac78dec4fd87fe6314",
-          "dss": "m ∈ n"
+          "dss": "m ∈ n",
+          "hash": "0f38404dfbf69bac22e68331c0c233468ce71878d1c6f7ac78dec4fd87fe6314"
         }
       ],
       "steps": 54,
@@ -2266,19 +2266,19 @@
       "name": "自然数:加法の演算の値",
       "id": "713d22b1-6672-5a86-b8e9-5601c5ff930e",
       "proof_id": "cdb88895-bcad-5ea2-8ff9-e72dfed0a6f7",
-      "hash": "447eabd5a2569d1c535a7e6545bbbfaa9f942b9f38b51ea7c20675ab74c90555",
-      "dss": "op(Add, n, m) = n + m",
+      "hash": "a0261b1ad053eff6f61e331bd12fb193fed6d17c42ef8f930a6b3a746be72369",
+      "dss": "op(mag(ω, Add), n, m) = n + m",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         }
       ],
-      "steps": 67,
+      "steps": 89,
       "valid": [
         "ZF",
         "ZFC",
@@ -2290,6 +2290,7 @@
         "Add 定義公理",
         "IsMap 定義公理",
         "IsRelation 定義公理",
+        "Opr 定義公理",
         "ZF内包項外延性公理図式",
         "ZF内包項所属公理図式",
         "ZF分出公理図式",
@@ -2301,6 +2302,7 @@
         "ZF置換公理図式",
         "ZF集合元性公理",
         "ev 定義公理",
+        "mag 定義公理",
         "op 定義公理",
         "rec 定義公理",
         "succ 定義公理",
@@ -2308,6 +2310,8 @@
         "{} 定義公理",
         "× 定義公理",
         "ω 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
         "∃! 定義公理",
         "∅ 定義公理",
         "⊂ 定義公理",
@@ -2336,19 +2340,19 @@
       "name": "自然数:乗法の演算の値",
       "id": "3113cfdb-f003-5db5-977d-3237e929ba16",
       "proof_id": "186a1cb9-0d78-5520-b404-c07702c354c9",
-      "hash": "7ae87869f75252b210b31da108600e216b743e30681bec4753c12236fc78487e",
-      "dss": "op(Mul, n, m) = n · m",
+      "hash": "946d90f57d7314eae83b5f73b72ba12aaacd8e9a07f4be674425f42d707c9720",
+      "dss": "op(mag(ω, Mul), n, m) = n · m",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         }
       ],
-      "steps": 67,
+      "steps": 89,
       "valid": [
         "ZF",
         "ZFC",
@@ -2360,6 +2364,7 @@
         "IsMap 定義公理",
         "IsRelation 定義公理",
         "Mul 定義公理",
+        "Opr 定義公理",
         "ZF内包項外延性公理図式",
         "ZF内包項所属公理図式",
         "ZF分出公理図式",
@@ -2371,6 +2376,7 @@
         "ZF置換公理図式",
         "ZF集合元性公理",
         "ev 定義公理",
+        "mag 定義公理",
         "op 定義公理",
         "rec 定義公理",
         "succ 定義公理",
@@ -2379,6 +2385,8 @@
         "· 定義公理",
         "× 定義公理",
         "ω 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
         "∃! 定義公理",
         "∅ 定義公理",
         "⊂ 定義公理",
@@ -2407,10 +2415,10 @@
       "name": "自然数:加法のモノイド",
       "id": "0e1802c1-2d93-5109-8cf4-07c844032bea",
       "proof_id": "9b95d1b6-3287-5bba-9ed4-ab60c591adc2",
-      "hash": "17a3b853ca5a28b458b3d5e110397e69989e73354d5995d3b23336b18ccf1dba",
-      "dss": "IsMonoid(ω, Add, 0)",
+      "hash": "8bdb49e04402b81d39a644a6fa4a5895cfab1a9102812b5e9b211c695562ff7d",
+      "dss": "IsMonoid(mag(ω, Add))",
       "premises": [],
-      "steps": 65,
+      "steps": 136,
       "valid": [
         "ZF",
         "ZFC",
@@ -2420,10 +2428,12 @@
         "+ 定義公理",
         "0 定義公理",
         "Add 定義公理",
+        "Car 定義公理",
         "IsMap 定義公理",
         "IsMonoid 定義公理",
         "IsRelation 定義公理",
         "IsSemigroup 定義公理",
+        "Opr 定義公理",
         "ZF内包項外延性公理図式",
         "ZF内包項所属公理図式",
         "ZF分出公理図式",
@@ -2435,13 +2445,17 @@
         "ZF置換公理図式",
         "ZF集合元性公理",
         "ev 定義公理",
+        "mag 定義公理",
         "op 定義公理",
         "rec 定義公理",
         "succ 定義公理",
+        "unit 定義公理",
         "{,} 定義公理",
         "{} 定義公理",
         "× 定義公理",
         "ω 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
         "∃! 定義公理",
         "∅ 定義公理",
         "⊂ 定義公理",
@@ -2470,10 +2484,10 @@
       "name": "自然数:乗法のモノイド",
       "id": "6e444eaa-b0ad-5c4a-a48b-7384c55958c7",
       "proof_id": "63ee3543-ea17-5c23-adee-3133924e5ff6",
-      "hash": "5774aacc81e6f8581e3058bbed9310b586f8ebe20ce8f5ae63d15e85b778526c",
-      "dss": "IsMonoid(ω, Mul, 1)",
+      "hash": "ec599b6ff61914937e30dd4cdd3090d6caf5cf117d4f7ac165eac5a953c7f089",
+      "dss": "IsMonoid(mag(ω, Mul))",
       "premises": [],
-      "steps": 65,
+      "steps": 136,
       "valid": [
         "ZF",
         "ZFC",
@@ -2483,11 +2497,13 @@
         "+ 定義公理",
         "0 定義公理",
         "1 定義公理",
+        "Car 定義公理",
         "IsMap 定義公理",
         "IsMonoid 定義公理",
         "IsRelation 定義公理",
         "IsSemigroup 定義公理",
         "Mul 定義公理",
+        "Opr 定義公理",
         "ZF内包項外延性公理図式",
         "ZF内包項所属公理図式",
         "ZF分出公理図式",
@@ -2499,14 +2515,158 @@
         "ZF置換公理図式",
         "ZF集合元性公理",
         "ev 定義公理",
+        "mag 定義公理",
         "op 定義公理",
         "rec 定義公理",
         "succ 定義公理",
+        "unit 定義公理",
         "{,} 定義公理",
         "{} 定義公理",
         "· 定義公理",
         "× 定義公理",
         "ω 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∃! 定義公理",
+        "∅ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "G7",
+      "name": "自然数:加法の単位元",
+      "id": "8080f2e2-2e6b-5927-a8e6-e865d05ca9eb",
+      "proof_id": "458a8f65-a6e1-57a8-8c45-76212bada680",
+      "hash": "d2a1b00312f7394c2321b0eb5a40a3528f7b8971275c6707d091756f0a75e480",
+      "dss": "unit(mag(ω, Add)) = 0",
+      "premises": [],
+      "steps": 46,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "+ 定義公理",
+        "0 定義公理",
+        "Add 定義公理",
+        "Car 定義公理",
+        "IsMap 定義公理",
+        "IsMonoid 定義公理",
+        "IsRelation 定義公理",
+        "IsSemigroup 定義公理",
+        "Opr 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "mag 定義公理",
+        "op 定義公理",
+        "rec 定義公理",
+        "succ 定義公理",
+        "unit 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "ω 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∃! 定義公理",
+        "∅ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "G8",
+      "name": "自然数:乗法の単位元",
+      "id": "33a54e4f-c25f-5484-94c7-32d442de09c1",
+      "proof_id": "e43c3d73-3c63-5109-b01b-4a07b2d185e5",
+      "hash": "f78f333b4aec94107db25534295ac726639023e4728d631632d909f7559c5c63",
+      "dss": "unit(mag(ω, Mul)) = 1",
+      "premises": [],
+      "steps": 46,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "+ 定義公理",
+        "0 定義公理",
+        "1 定義公理",
+        "Car 定義公理",
+        "IsMap 定義公理",
+        "IsMonoid 定義公理",
+        "IsRelation 定義公理",
+        "IsSemigroup 定義公理",
+        "Mul 定義公理",
+        "Opr 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "mag 定義公理",
+        "op 定義公理",
+        "rec 定義公理",
+        "succ 定義公理",
+        "unit 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "· 定義公理",
+        "× 定義公理",
+        "ω 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
         "∃! 定義公理",
         "∅ 定義公理",
         "⊂ 定義公理",
@@ -2539,16 +2699,16 @@
       "dss": "∀ q. (q ∈ ({|} q. (φ¹(q))) ↔ φ¹(q))",
       "premises": [
         {
-          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02",
-          "dss": "IsSet(X)"
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
         },
         {
-          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c",
-          "dss": "IsSet(Y)"
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
         },
         {
-          "hash": "2f9df8947a4fe066c6ab04abe460ceaf6f8566c40019ef93b4ebb0b6978396a6",
-          "dss": "∀ q. (φ¹(q) → q ∈ X × Y)"
+          "dss": "∀ q. (φ¹(q) → q ∈ X × Y)",
+          "hash": "2f9df8947a4fe066c6ab04abe460ceaf6f8566c40019ef93b4ebb0b6978396a6"
         }
       ],
       "steps": 61,
@@ -2591,20 +2751,20 @@
       "dss": "IsMap(({|} q. (φ¹(q))), X, Y)",
       "premises": [
         {
-          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02",
-          "dss": "IsSet(X)"
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
         },
         {
-          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c",
-          "dss": "IsSet(Y)"
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
         },
         {
-          "hash": "2f9df8947a4fe066c6ab04abe460ceaf6f8566c40019ef93b4ebb0b6978396a6",
-          "dss": "∀ q. (φ¹(q) → q ∈ X × Y)"
+          "dss": "∀ q. (φ¹(q) → q ∈ X × Y)",
+          "hash": "2f9df8947a4fe066c6ab04abe460ceaf6f8566c40019ef93b4ebb0b6978396a6"
         },
         {
-          "hash": "8181544fa7337c92c068917f4f110a45e2627f94404b91c9f7f9ae29fc9b048c",
-          "dss": "∀ x. (x ∈ X → (∃! y. (y ∈ Y ∧ φ¹(⟨,⟩(x, y)))))"
+          "dss": "∀ x. (x ∈ X → (∃! y. (y ∈ Y ∧ φ¹(⟨,⟩(x, y)))))",
+          "hash": "8181544fa7337c92c068917f4f110a45e2627f94404b91c9f7f9ae29fc9b048c"
         }
       ],
       "steps": 122,
@@ -2747,8 +2907,8 @@
       "dss": "ev(({|} q. (∃ y. (y ∈ ω ∧ q = ⟨,⟩(y, succ(y))))), x) = succ(x)",
       "premises": [
         {
-          "hash": "ed6c13a24152c07b5a08e3e63f760ce90688860374b420af3e2024366eb9c1b0",
-          "dss": "x ∈ ω"
+          "dss": "x ∈ ω",
+          "hash": "ed6c13a24152c07b5a08e3e63f760ce90688860374b420af3e2024366eb9c1b0"
         }
       ],
       "steps": 23,
@@ -2804,8 +2964,8 @@
       "dss": "∀ q. (q ∈ ({|} q. (∃ y. (y ∈ ω ∧ q = ⟨,⟩(y, y + n)))) ↔ (∃ y. (y ∈ ω ∧ q = ⟨,⟩(y, y + n))))",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         }
       ],
       "steps": 43,
@@ -2868,8 +3028,8 @@
       "dss": "IsMap(({|} q. (∃ y. (y ∈ ω ∧ q = ⟨,⟩(y, y + n)))), ω, ω)",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         }
       ],
       "steps": 111,
@@ -2932,12 +3092,12 @@
       "dss": "ev(({|} q. (∃ y. (y ∈ ω ∧ q = ⟨,⟩(y, y + n)))), x) = x + n",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "ed6c13a24152c07b5a08e3e63f760ce90688860374b420af3e2024366eb9c1b0",
-          "dss": "x ∈ ω"
+          "dss": "x ∈ ω",
+          "hash": "ed6c13a24152c07b5a08e3e63f760ce90688860374b420af3e2024366eb9c1b0"
         }
       ],
       "steps": 24,
@@ -3000,8 +3160,8 @@
       "dss": "∀ q. (q ∈ ({|} q. (∃ y. (y ∈ ω ∧ q = ⟨,⟩(y, y · n)))) ↔ (∃ y. (y ∈ ω ∧ q = ⟨,⟩(y, y · n))))",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         }
       ],
       "steps": 43,
@@ -3065,8 +3225,8 @@
       "dss": "IsMap(({|} q. (∃ y. (y ∈ ω ∧ q = ⟨,⟩(y, y · n)))), ω, ω)",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         }
       ],
       "steps": 111,
@@ -3130,12 +3290,12 @@
       "dss": "ev(({|} q. (∃ y. (y ∈ ω ∧ q = ⟨,⟩(y, y · n)))), x) = x · n",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "ed6c13a24152c07b5a08e3e63f760ce90688860374b420af3e2024366eb9c1b0",
-          "dss": "x ∈ ω"
+          "dss": "x ∈ ω",
+          "hash": "ed6c13a24152c07b5a08e3e63f760ce90688860374b420af3e2024366eb9c1b0"
         }
       ],
       "steps": 24,
@@ -3199,12 +3359,12 @@
       "dss": "succ(m) · n = (m · n) + n",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         }
       ],
       "steps": 105,
@@ -3268,20 +3428,20 @@
       "dss": "(n · m) · (k · y) = (n · k) · (m · y)",
       "premises": [
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         },
         {
-          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89",
-          "dss": "k ∈ ω"
+          "dss": "k ∈ ω",
+          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89"
         },
         {
-          "hash": "c78404f644a9e497b03178e3871b5ee8ba9280580a11d2e50b4afbf01e5527db",
-          "dss": "y ∈ ω"
+          "dss": "y ∈ ω",
+          "hash": "c78404f644a9e497b03178e3871b5ee8ba9280580a11d2e50b4afbf01e5527db"
         }
       ],
       "steps": 47,
@@ -3345,16 +3505,16 @@
       "dss": "∃ k. (k ∈ ω ∧ n = m + succ(k))",
       "premises": [
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         },
         {
-          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7",
-          "dss": "n ∈ ω"
+          "dss": "n ∈ ω",
+          "hash": "eab3da2de860d1407ff549c817d6bd2840ed91233b229cd341d111e55ab43ba7"
         },
         {
-          "hash": "0f38404dfbf69bac22e68331c0c233468ce71878d1c6f7ac78dec4fd87fe6314",
-          "dss": "m ∈ n"
+          "dss": "m ∈ n",
+          "hash": "0f38404dfbf69bac22e68331c0c233468ce71878d1c6f7ac78dec4fd87fe6314"
         }
       ],
       "steps": 112,
@@ -3417,12 +3577,12 @@
       "dss": "m ∈ m + succ(k)",
       "premises": [
         {
-          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60",
-          "dss": "m ∈ ω"
+          "dss": "m ∈ ω",
+          "hash": "4c07dbf5e847858a3ef7d4a9666e86a172ac8fe02d05ac07ddc148cedd85ac60"
         },
         {
-          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89",
-          "dss": "k ∈ ω"
+          "dss": "k ∈ ω",
+          "hash": "a2e7dbda29557f3fcc00f94c6eef4cad606dba131de31b372b7c61038d9e3b89"
         }
       ],
       "steps": 55,
@@ -3716,6 +3876,6 @@
     }
   ],
   "digests": {
-    "dem.public.arithmetic@1.0.0": "ef3710e349d942bfaf820a57b1750d430c04a1c03ddbd5eae158f42176744a36"
+    "dem.public.arithmetic@2.0.0": "daa81b2a68de65ff86d10e2441add8afb92109d6aaa1753c902dd767b30ccab6"
   }
 }

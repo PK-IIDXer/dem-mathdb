@@ -7,6 +7,7 @@ and Gen rules, rather than additional premised theorems in this package.
 """
 from sqlalchemy import select
 
+from dem.db.seeds._variable_pool import get_variable
 from dem.db.models import Axiom, AxiomSystem, Proof, Theorem
 from dem.db.seeds.hilbert import HILBERT_CORE_AXIOM_NAMES
 from dem.errors import ValidationError
@@ -62,7 +63,7 @@ class _Derivations:
         self.axioms = AxiomService(session)
         self.theorems = TheoremService(session)
         self.proofs = ProofService(session, authoring_via="seed")
-        self.variables = {name: self.symbols.get_by_name(name) for name in ("φ", "ψ", "χ", "φ¹", "x", "y", "t")}
+        self.variables = {name: get_variable(session, name) for name in ("φ", "ψ", "χ", "φ¹", "x", "y", "t")}
         self.references = {}
 
     def atom(self, name):

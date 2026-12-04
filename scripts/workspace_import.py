@@ -26,14 +26,18 @@ from dem.services.definition import DefinitionService, DefinitionPublicIdKeys
 from dem.services.definition_archive import open_bound_body
 from dem.services.formula import FormulaService
 from dem.services.proof import ProofService
+from dem.services.shared_variable import (
+    SHARED_VARIABLE_SCHEMA, SUPPORTED_ARCHIVE_SCHEMAS, ensure_shared_variable,
+    is_canonical_shared_variable_row,
+)
 from dem.services.symbol import SymbolService
 from dem.services.tag import TagService
 from dem.services.theorem import TheoremService
 from dem import types as t
 from webapi.workspace_export import (
-    EXPORT_SCHEMA_VERSION, WORKSPACE_EXPORT_VERSION, WorkspaceExportMetadata,
+    SHARED_VARIABLE_MEMBER, WORKSPACE_EXPORT_VERSION, WorkspaceExportMetadata,
     _JSONL_EXPORTS, _compile_export_query, _iter_rows, _manifest, _notice,
-    _imported_licenses, _json_bytes,
+    _imported_licenses, _json_bytes, _workspace_exports, archive_exports, workspace_archive_schema,
 )
 
 
@@ -408,9 +412,9 @@ class _Reconstruction:
         return obj
 
 
-def validate_rows(session, rows):
+def validate_rows(session, rows, exports=_JSONL_EXPORTS):
     """Check exported field schemas without inserting runtime or content rows."""
-    for item in _JSONL_EXPORTS:
+    for item in exports:
         columns = set(session.execute(text(_compile_export_query(item.query, session.get_bind().dialect))).keys())
         for row in rows[item.filename]:
             require(type(row) is dict and set(row) == columns, f'invalid fields: {item.filename}')
@@ -419,6 +423,32 @@ def validate_rows(session, rows):
             for key, value in row.items():
                 if key in ('ord', 'position', 'step_ord', 'arg_ord', 'referenced_step_ord', 'identity_ordinal', 'next_ordinal', 'arity', 'token_count', 'de_bruijn_index', 'premise_ord') and value is not None:
                     require(type(value) is int and value >= 0, f'invalid integer: {key}')
+
+
+def shared_variable_rows(rows):
+    """Validate the portable part of V1-V6 and keep shared IDs disjoint."""
+    shared = {}
+    owned = {row["public_id"] for row in rows["symbols.jsonl"]}
+    for row in rows[SHARED_VARIABLE_MEMBER]:
+        require(is_canonical_shared_variable_row(row), "invalid canonical shared variable")
+        pid = row["public_id"]
+        require(pid not in owned and pid not in shared, "duplicate shared variable public ID")
+        shared[pid] = row
+    for filename, field in (
+        ("symbol_aliases.jsonl", "symbol_public_id"),
+        ("symbol_roles.jsonl", "symbol_public_id"),
+        ("definitions.jsonl", "new_symbol_public_id"),
+    ):
+        require(all(row[field] not in shared for row in rows[filename]),
+                "shared variable cannot have an alias, role or definition")
+    return shared
+
+
+def restore_shared_variable_rows(session, shared, build):
+    for pid, row in shared.items():
+        build.external["symbols"][pid] = ensure_shared_variable(
+            session, row["name"], row["symbol_type"], row["arity"],
+        )
 
 
 def reconstruct_rows(session, rows, build):
@@ -462,14 +492,16 @@ def _import_workspace(session: Session, source: Path) -> WorkspaceImportResult:
     start = perf_counter()
     with ZipFile(source) as archive:
         names = archive.namelist()
-        expected = {'manifest.json', *(i.filename for i in _JSONL_EXPORTS)}
         require(len(names) == len(set(names)), 'duplicate archive member')
-        require(set(names) in (expected, expected | {'NOTICE'}), 'unexpected/missing archive members')
         manifest = _json(archive.read('manifest.json'))
-        require(type(manifest['schema_version']) is int and manifest['schema_version'] == EXPORT_SCHEMA_VERSION, 'unsupported schema_version')
+        schema = manifest['schema_version']
+        require(type(schema) is int and schema in SUPPORTED_ARCHIVE_SCHEMAS, 'unsupported schema_version')
+        exports = archive_exports(schema)
+        expected = {'manifest.json', *(i.filename for i in exports)}
+        require(set(names) in (expected, expected | {'NOTICE'}), 'unexpected/missing archive members')
         require(manifest['version'] == WORKSPACE_EXPORT_VERSION and manifest['depends'] == {}, 'unsupported package version/dependencies')
         metadata = WorkspaceExportMetadata(manifest['package'], manifest['description'])
-        rows = {i.filename: [_json(line) for line in archive.read(i.filename).splitlines()] for i in _JSONL_EXPORTS}
+        rows = {i.filename: [_json(line) for line in archive.read(i.filename).splitlines()] for i in exports}
         notice = archive.read('NOTICE').decode('utf-8') if 'NOTICE' in names else None
     require(not rows['import_records.jsonl'],
             'External verification records are not accepted until their checks can be rerun')
@@ -479,24 +511,29 @@ def _import_workspace(session: Session, source: Path) -> WorkspaceImportResult:
             require(session.execute(select(table).limit(1)).first() is None, f'destination is not empty: {table.name}')
         seed_language_catalog(session)
         seed_inference_rules(session)
-        validate_rows(session, rows)
+        validate_rows(session, rows, exports)
         for item in _JSONL_EXPORTS:
             if item.filename in ('formula_types.jsonl', 'symbol_types.jsonl', 'inference_rules.jsonl'):
                 runtime = list(_iter_rows(session, item, frozenset()))
                 require(runtime == rows[item.filename], f'runtime catalog mismatch: {item.filename}')
-        build = _Reconstruction(session, rows)
+        shared = shared_variable_rows(rows) if schema == SHARED_VARIABLE_SCHEMA else {}
+        if schema == SHARED_VARIABLE_SCHEMA:
+            require(bool(shared), 'schema 3 workspace must contain shared variables')
+        build = _Reconstruction(session, rows, {'symbols': dict.fromkeys(shared)} if shared else None)
         l1 = perf_counter() - start
         writing = perf_counter()
+        restore_shared_variable_rows(session, shared, build)
         reconstruct_rows(session, rows, build)
         write_seconds = perf_counter() - writing - build.l2
         checking = perf_counter()
         # Exhaustive read-back catches orphan detail rows, extra fields on step
         # kinds, duplicate relations, derived flags, namespace and metadata loss.
-        for item in _JSONL_EXPORTS:
+        for item in _workspace_exports(schema):
             actual = list(_iter_rows(session, item, frozenset()))
             require(_projection(item.filename, actual) == _projection(item.filename, rows[item.filename]),
                     f'reconstructed content mismatch: {item.filename}')
-        require(manifest == _manifest(metadata, _imported_licenses(session)), 'manifest/runtime metadata mismatch')
+        require(manifest == _manifest(metadata, _imported_licenses(session), schema=workspace_archive_schema(session)),
+                'manifest/runtime metadata mismatch')
         require(notice == _notice(session), 'NOTICE mismatch')
         l1 += perf_counter() - checking
         committing = perf_counter()

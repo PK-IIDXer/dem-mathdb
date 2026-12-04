@@ -5,18 +5,19 @@ from pathlib import Path
 import pytest
 from sqlalchemy import event, select
 
-from dem.db.models import Package, PackageRelease, ReleaseDependency, ReleaseLockEntry, Symbol
-from dem.db.seeds import public_arithmetic, seed_all
+from dem.db.models import Package, PackageRelease, ReleaseDependency, ReleaseLockEntry, SharedVariable, Symbol
+from dem.db.seeds import public_arithmetic, seed_public_arithmetic_layer
 from dem.db.seeds.public_packages import VERSIONS, package_name
 from dem.errors import FormulaValidationError, ProofValidationError, ValidationError
 from dem.services.axiom import AxiomService
 from dem.services.formula import FormulaService
 from dem.services.package import check_release_dependencies, publish_release
 from dem.services.proof import ProofService
+from dem.types import SymbolTypeName
 from dem.services.theorem import TheoremService
 
 from test_public_relations_maps import assert_definition, replace_step
-from test_public_zfc_mk import assert_ownership
+from test_public_shared_variables import assert_ownership
 
 SEED_PHASE = "public_arithmetic"
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -61,7 +62,7 @@ def test_statements_proofs_and_axiom_systems(fresh_seeded_session):
 
 def test_release_dependencies_digests_and_quiet_seed(fresh_seeded_session):
     s = fresh_seeded_session
-    assert_ownership(s)
+    assert_ownership(s, SEED_PHASE)
     expected_digests = dict(SPEC["digests"])
     for name in ("relations-maps", "algebra", "zfc-mk", "natural-numbers"):
         spec = json.loads((FIXTURES / f"public-{name}-spec.json").read_text(encoding="utf-8"))
@@ -85,7 +86,7 @@ def test_release_dependencies_digests_and_quiet_seed(fresh_seeded_session):
     s.connection()
     event.listen(s.get_bind(), "before_cursor_execute", record)
     try:
-        summary = seed_all(s)
+        summary = seed_public_arithmetic_layer(s)
     finally:
         event.remove(s.get_bind(), "before_cursor_execute", record)
     assert set(public_arithmetic.THEOREM_NAMES) <= set(summary.theorem_names)
@@ -139,7 +140,7 @@ def test_wrong_definition_breaks_pin_and_derivation(
     ("A5", "n + m = n", False),
     ("A6", None, True),
     ("M8", "n = 0", False),
-    ("G5", "IsMonoid(ω, Add, 1)", False),
+    ("G7", "unit(mag(ω, Add)) = 1", False),
 ])
 def test_changed_statement_rejects_original_proof(fresh_seeded_session, key, replacement, lose_premise):
     s = fresh_seeded_session
@@ -178,7 +179,11 @@ def test_removing_algebra_dependency_is_detected(fresh_seeded_session):
     s.flush()
     violations = check_release_dependencies(s, arithmetic)
     assert violations
-    assert any(v.target_public_id == s.scalar(select(Symbol.public_id).where(Symbol.name == "m")) for v in violations)
+    operation = s.scalar(select(Symbol).where(Symbol.name == "op"))
+    assert operation.release_id == algebra
+    assert operation.symbol_type.name == SymbolTypeName.FUNCTION.value
+    assert s.get(SharedVariable, operation.id) is None
+    assert any(v.target_public_id == operation.public_id for v in violations)
 
 
 def test_workspace_roundtrip(fresh_seeded_session, tmp_path):

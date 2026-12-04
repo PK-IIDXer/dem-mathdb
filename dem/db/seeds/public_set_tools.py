@@ -4,11 +4,13 @@ Every convenience below emits axiom instances, MP, Gen or ImpIntro. Logical
 axioms are selected by their formulas, never by a name or a premise order.
 """
 from sqlalchemy import select
-from dem.db.models import Axiom, Proof, Symbol, Theorem
+from dem.db.models import Axiom, Proof, SharedVariable, Symbol, Theorem
+from dem.db.seeds._variable_pool import get_variable
 from dem.errors import ValidationError
 from dem.services.axiom import AxiomService
 from dem.services.formula import FormulaService
 from dem.services.proof import ProofService, abstract_and_quantify_pure
+from dem.services.shared_variable import FREE_VARIABLE_TYPES
 from dem.services.symbol import SymbolService
 from dem.services.theorem import TheoremService
 from dem.types import (Token, PropSubst, TermSubst, Substitution, AxiomStepInput,
@@ -61,7 +63,10 @@ class Builder:
         self.ss, self.fs = SymbolService(session), FormulaService(session)
         self.axs, self.ps = AxiomService(session), ProofService(session, authoring_via='seed')
         self.ts = TheoremService(session)
-        self.symbols = {s.name: s for s in session.scalars(select(Symbol))}
+        rows = list(session.scalars(select(Symbol)))
+        self.symbols = {row.name: row for row in rows if row.symbol_type.name not in FREE_VARIABLE_TYPES}
+        for name in session.scalars(select(Symbol.name).join(SharedVariable, SharedVariable.symbol_id == Symbol.id)):
+            self.symbols[name] = get_variable(session, name)
         self.meta = self.fs._load_symbol_meta([Token(s.id) for s in self.symbols.values()])
         self.logic = {}
         for key, text in (LOGIC | self.extra_logic).items():

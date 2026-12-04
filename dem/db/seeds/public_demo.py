@@ -6,6 +6,7 @@ kernel rules, without translating any external text or importing a theorem corpu
 Japanese names have English descriptions. All proofs use real kernel validation.
 """
 from sqlalchemy import select
+from dem.db.seeds._variable_pool import get_variable
 from dem.db.models import Theorem, Proof, Definition
 from dem.services.axiom import AxiomService
 from dem.services.symbol import SymbolService
@@ -29,7 +30,7 @@ def seed_public_demo(session):
         raise ValueError("Incomplete public demonstration seed")
     symbols, formulas = SymbolService(session), FormulaService(session)
     axioms, theorems, verifier = AxiomService(session), TheoremService(session), ProofService(session, authoring_via="seed")
-    p, q, r = [symbols.get_by_name(name) for name in ("φ", "ψ", "χ")]
+    p, q, r = [get_variable(session, name) for name in ("φ", "ψ", "χ")]
     imp = symbols.get_by_role("implication").id
     atom = lambda symbol: [Token(symbol.id)]
     implication = lambda a, b: [Token(imp), *a, *b]

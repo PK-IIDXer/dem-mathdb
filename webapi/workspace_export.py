@@ -5,7 +5,7 @@ import os
 import re
 import tempfile
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -19,7 +19,7 @@ from dem import __version__ as dem_version
 from dem.db.models import ImportRecord
 from dem.db.models.definition import Definition
 from dem.db.models.inference import Axiom
-from dem.db.models.language import Formula
+from dem.db.models.language import Formula, SharedVariable
 from dem.db.models.tag import Tag, TheoremTag
 from dem.db.models.theorem import (
     Proof,
@@ -30,10 +30,10 @@ from dem.db.models.theorem import (
     TheoremPremise,
 )
 from dem.db.ordering import compile_utf8_sort_key
+from dem.services.shared_variable import DEFAULT_ARCHIVE_SCHEMA, SHARED_VARIABLE_SCHEMA
 from dem.services.system_tags import EXPLORATION_TAG, visible_theorem_clause
 
 
-EXPORT_SCHEMA_VERSION = 2
 WORKSPACE_EXPORT_VERSION = "0.0.0"
 _ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 _UTF8_SORT_TOKEN = re.compile(r"\[\[utf8:([A-Za-z_][A-Za-z0-9_.]*)\]\]")
@@ -451,8 +451,40 @@ _JSONL_EXPORTS = (
 )
 
 
-def export_member_names() -> tuple[str, ...]:
-    return tuple(item.filename for item in _JSONL_EXPORTS)
+SHARED_VARIABLE_MEMBER = "shared_variables.jsonl"
+_SYMBOL_EXPORT = next(item for item in _JSONL_EXPORTS if item.filename == "symbols.jsonl")
+_SHARED_VARIABLE_EXPORT = replace(_SYMBOL_EXPORT, filename=SHARED_VARIABLE_MEMBER)
+
+
+def archive_exports(schema):
+    return (*_JSONL_EXPORTS, _SHARED_VARIABLE_EXPORT) if schema == SHARED_VARIABLE_SCHEMA else _JSONL_EXPORTS
+
+
+def _workspace_exports(schema):
+    if schema == DEFAULT_ARCHIVE_SCHEMA:
+        return _JSONL_EXPORTS
+    marker = "EXISTS (SELECT 1 FROM shared_variable sv WHERE sv.symbol_id = s.id)"
+
+    def filter_symbols(item, condition):
+        head, order = item.query.rsplit("ORDER BY", 1)
+        return replace(item, query=f"{head}WHERE {condition}\nORDER BY{order}")
+
+    return tuple(
+        filter_symbols(item, "NOT " + marker) if item.filename == _SYMBOL_EXPORT.filename
+        else filter_symbols(item, marker) if item.filename == SHARED_VARIABLE_MEMBER
+        else item
+        for item in archive_exports(schema)
+    )
+
+
+def workspace_archive_schema(session):
+    if session.scalar(select(select(SharedVariable.symbol_id).exists())):
+        return SHARED_VARIABLE_SCHEMA
+    return DEFAULT_ARCHIVE_SCHEMA
+
+
+def export_member_names(schema=DEFAULT_ARCHIVE_SCHEMA) -> tuple[str, ...]:
+    return tuple(item.filename for item in archive_exports(schema))
 
 
 def _zip_info(filename: str) -> ZipInfo:
@@ -478,11 +510,13 @@ def _json_bytes(value: Any) -> bytes:
 def _manifest(
     metadata: WorkspaceExportMetadata,
     imported_licenses: list[str],
+    *,
+    schema: int = DEFAULT_ARCHIVE_SCHEMA,
 ) -> dict[str, object]:
     major, minor, *_ = (int(part) for part in dem_version.split("."))
     entity_license = " AND ".join(imported_licenses) if imported_licenses else None
     return {
-        "schema_version": EXPORT_SCHEMA_VERSION,
+        "schema_version": schema,
         "package": metadata.package,
         "version": WORKSPACE_EXPORT_VERSION,
         "dem_runtime": f">={dem_version},<{major}.{minor + 1}.0",
@@ -733,6 +767,7 @@ def write_workspace_export(
 ) -> WorkspaceExportResult:
     """Write one portable, deterministic, disk-streamed workspace archive."""
     _require_export_schema(session)
+    schema = workspace_archive_schema(session)
     destination.parent.mkdir(parents=True, exist_ok=True)
     row_counts: dict[str, int] = {}
     hidden_formula_public_ids = _exploration_only_formula_public_ids(session)
@@ -746,12 +781,12 @@ def write_workspace_export(
         imported_licenses = _imported_licenses(session)
         archive.writestr(
             _zip_info("manifest.json"),
-            _json_bytes(_manifest(metadata, imported_licenses)),
+            _json_bytes(_manifest(metadata, imported_licenses, schema=schema)),
         )
         notice = _notice(session)
         if notice is not None:
             archive.writestr(_zip_info("NOTICE"), notice.encode("utf-8"))
-        for item in _JSONL_EXPORTS:
+        for item in _workspace_exports(schema):
             count = 0
             with archive.open(_zip_info(item.filename), mode="w", force_zip64=True) as member:
                 for record in _iter_rows(session, item, hidden_formula_public_ids):

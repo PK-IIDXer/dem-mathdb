@@ -1,13 +1,11 @@
 """Public definitions shared by the three relations and maps packages."""
 
-from sqlalchemy import select
-
-from dem.db.models import Symbol
+from dem.db.seeds._variable_pool import ensure_variable, get_variable
 from dem.services.definition import DefinitionPublicIdKeys, DefinitionService
 from dem.services.formula import FormulaService
 from dem.services.symbol import SymbolService
 from dem.types import FunctionDefinitionInput, PredicateDefinitionInput
-from dem.types import QuantPropDefinitionInput, SymbolTypeName
+from dem.types import QuantPropDefinitionInput
 
 
 DEFINITIONS = {
@@ -55,12 +53,10 @@ def register_definitions(session, package):
     symbols = SymbolService(session)
     formulas = FormulaService(session)
     definitions = DefinitionService(session, authoring_via="seed")
-    variable_type = symbols.get_symbol_type_by_name(SymbolTypeName.FREE_TERM_VAR.value)
     for name in VARIABLES[package]:
-        if session.scalar(select(Symbol.id).where(Symbol.name == name)) is None:
-            symbols.register(name, variable_type.id, 0, public_id_key=f"dem.foundation.logic::{name}")
+        ensure_variable(session, name)
     for name, kind, params, body, latex, precedence in DEFINITIONS[package]:
-        ids = tuple(symbols.get_by_name(param).id for param in params)
+        ids = tuple(get_variable(session, param).id for param in params)
         formula_id = formulas.register(formulas.parse_text(body)[0]).id
         key = f"dem.public.{package}::{name}"
         definition = definitions.register(

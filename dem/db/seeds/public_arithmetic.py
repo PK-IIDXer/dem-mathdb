@@ -1,3 +1,4 @@
+from dem.db.seeds._variable_pool import get_variable
 from dem.db.seeds.public_arithmetic_data import PACKAGE, DEFINITIONS, STATEMENTS as REQUESTED
 from dem.db.seeds.public_natural_numbers import NaturalProofs, RECURSION_STATEMENTS
 from dem.db.seeds.public_set_tools import completed
@@ -57,7 +58,7 @@ def register_definitions(session):
     for name, params, body, latex, precedence in DEFINITIONS:
         key = f"dem.public.arithmetic::{name}"
         definition = definitions.register(
-            FunctionDefinitionInput(name, tuple(symbols.get_by_name(p).id for p in params),
+            FunctionDefinitionInput(name, tuple(get_variable(session, p).id for p in params),
                                     formulas.register(formulas.parse_text(body)[0]).id,
                                     latex_template=latex),
             public_id_keys=DefinitionPublicIdKeys(key, key, key),
@@ -743,44 +744,93 @@ class ArithmeticProofs(NaturalProofs):
             argument = self.prod_mem(self.omega, self.omega, sz, sz, mn, mm)
             equality = self.graph_value(domain, self.omega, sx, sz, self.at(f"G{index}"),
                                         argument, closure(mn, mm), edge)
-            self.trans(self.definition("op", operation, n, m), equality)
+            structure = self.op("mag", self.omega, operation)
+            graph_set = self.left(self.iff_out(self.definition("IsRelation", operation, domain, self.omega),
+                                              self.named(16, self.at(f"G{index}"),
+                                                         f=operation, X=domain, Y=self.omega)))
+            projection = self.cite("構造:演算", terms={"X": self.omega, "m": operation}, args=(sz, graph_set))
+            evaluated = self.op("ev", self.op("Opr", structure), input_term)
+            same = self.subst_into(projection, self.refl(evaluated), self.eq(evaluated, self.op("ev", self.v, input_term)))
+            self.chain(self.definition("op", structure, n, m), same, equality)
             self.end_arithmetic(code)
 
     def seed_arithmetic_monoids(self):
-        x, y, z = map(self.atom, ("x", "y", "z"))
         for name, code, identity, associativity, left_identity, right_identity in (
             ("Add", 1, self.zero, "A4", "A1", "D1"), ("Mul", 2, self.one, "M6", "M2", "M3"),
         ):
+            operation = self.atom(name)
+            structure = self.op("mag", self.omega, operation)
             final = f"G{code + 4}"
             self.begin_arithmetic(final)
-            operation = self.atom(name)
-            symbol = "+" if name == "Add" else "·"
-            def op(a, b):
-                return self.op("op", operation, a, b)
-            def arithmetic(a, b):
-                return self.op(symbol, a, b)
-            def value(a, b):
-                return self.at(f"G{code + 2}", self.natural(a), self.natural(b), n=a, m=b)
-
-            nx, ny, nz = [self.assume(self.nat(t)) for t in (x, y, z)]
-            self.natural_lines.update((tuple(t), line) for t, line in zip((x, y, z), (nx, ny, nz)))
-            xy, yz = arithmetic(x, y), arithmetic(y, z)
-            left = self.subst_into(value(x, y), self.refl(op(op(x, y), z)),
-                                   self.eq(op(op(x, y), z), op(self.v, z)))
-            right = self.subst_into(value(y, z), self.refl(op(x, op(y, z))),
-                                    self.eq(op(x, op(y, z)), op(x, self.v)))
-            result = self.chain(left, value(xy, z), self.law(associativity, x, y, z),
-                                self.sym(value(x, yz)), self.sym(right))
-            assoc = self.close_over(("x", "y", "z"), (nx, ny, nz), result)
-            semigroup = self.cite("半群:導入", terms={"S": self.omega, "m": operation},
-                                  args=(self.nt(4), self.at(f"G{code}"), assoc))
-
-            self.natural_lines = {}
-            nx = self.assume(self.nat(x))
-            self.natural_lines[tuple(x)] = nx
-            lhs = self.trans(value(identity, x), self.law(left_identity, x))
-            rhs = self.trans(value(x, identity), self.law(right_identity, x))
-            unit = self.close_over(("x",), (nx,), self.pair(lhs, rhs))
-            self.cite("モノイド:導入", terms={"S": self.omega, "m": operation, "e": identity},
-                      args=(semigroup, self.natural(identity), unit))
+            carrier = self.structure_carrier(operation, code)
+            associative = self.arithmetic_associativity(structure, carrier, name, code, associativity)
+            sz, graph_set = self.arithmetic_structure_sets(operation, code)
+            operator = self.cite("構造:演算", terms={"X": self.omega, "m": operation}, args=(sz, graph_set))
+            s_carrier = self.subst_into(self.sym(carrier), sz, self.isset(self.v))
+            original_map = self.at(f"G{code}")
+            adjusted_map = self.subst_into(self.sym(operator), original_map,
+                                           self.op("IsMap", self.v, self.op("×", self.omega, self.omega), self.omega))
+            adjusted_map = self.subst_into(self.sym(carrier), adjusted_map, self.op(
+                "IsMap", self.op("Opr", structure), self.op("×", self.v, self.v), self.v))
+            semigroup = self.cite("半群:導入", terms={"G": structure},
+                                  args=(s_carrier, adjusted_map, associative))
+            self.finish_arithmetic_structure("モノイド:導入", structure, semigroup, carrier, identity, code,
+                                             left_identity, right_identity)
             self.end_arithmetic(final)
+
+            final = f"G{code + 6}"
+            self.begin_arithmetic(final)
+            carrier = self.structure_carrier(operation, code)
+            monoid = self.at(f"G{code + 4}")
+            semigroup = self.cite("モノイド:半群である", terms={"G": structure}, args=(monoid,))
+            self.finish_arithmetic_structure("単位元:特徴づけ", structure, semigroup, carrier, identity, code,
+                                             left_identity, right_identity)
+            self.end_arithmetic(final)
+
+    def arithmetic_structure_sets(self, operation, code):
+        domain = self.op("×", self.omega, self.omega)
+        map_ = self.at(f"G{code}")
+        relation = self.named(16, map_, f=operation, X=domain, Y=self.omega)
+        graph_set = self.left(self.iff_out(self.definition("IsRelation", operation, domain, self.omega), relation))
+        return self.nt(4), graph_set
+
+    def structure_carrier(self, operation, code):
+        return self.cite("構造:台", terms={"X": self.omega, "m": operation},
+                         args=self.arithmetic_structure_sets(operation, code))
+
+    def arithmetic_value(self, code, a, b):
+        return self.at(f"G{code + 2}", self.natural(a), self.natural(b), n=a, m=b)
+
+    def remember_carrier_members(self, carrier, structure, names):
+        terms = tuple(map(self.atom, names))
+        assumptions = tuple(self.assume(self.member(t, self.op("Car", structure))) for t in terms)
+        self.natural_lines.update((tuple(t), self.subst_into(carrier, i, self.member(t, self.v)))
+                                  for t, i in zip(terms, assumptions, strict=True))
+        return terms, assumptions
+
+    def arithmetic_associativity(self, structure, carrier, name, code, associativity):
+        (x, y, z), premises = self.remember_carrier_members(carrier, structure, ("x", "y", "z"))
+        symbol = "+" if name == "Add" else "·"
+
+        def op(a, b):
+            return self.op("op", structure, a, b)
+
+        xy, yz = self.op(symbol, x, y), self.op(symbol, y, z)
+        left, right = op(op(x, y), z), op(x, op(y, z))
+        left = self.subst_into(self.arithmetic_value(code, x, y), self.refl(left),
+                               self.eq(left, op(self.v, z)))
+        right = self.subst_into(self.arithmetic_value(code, y, z), self.refl(right),
+                                self.eq(right, op(x, self.v)))
+        result = self.chain(left, self.arithmetic_value(code, xy, z), self.law(associativity, x, y, z),
+                            self.sym(self.arithmetic_value(code, x, yz)), self.sym(right))
+        return self.close_over(("x", "y", "z"), premises, result)
+
+    def finish_arithmetic_structure(self, theorem, structure, semigroup, carrier, identity, code,
+                                    left_identity, right_identity):
+        self.natural_lines = {}
+        (x,), premises = self.remember_carrier_members(carrier, structure, ("x",))
+        lhs = self.trans(self.arithmetic_value(code, identity, x), self.law(left_identity, x))
+        rhs = self.trans(self.arithmetic_value(code, x, identity), self.law(right_identity, x))
+        unit_laws = self.close_over(("x",), premises, self.pair(lhs, rhs))
+        identity_in = self.subst_into(self.sym(carrier), self.natural(identity), self.member(identity, self.v))
+        self.cite(theorem, terms={"G": structure, "u": identity}, args=(semigroup, identity_in, unit_laws))

@@ -20,10 +20,11 @@ from sqlalchemy.inspection import _inspects
 from sqlalchemy.orm import Session
 
 from dem.db.engine import make_engine
-from dem.db.models import Base, Package, PackageRelease
+from dem.db.models import Base, Package, PackageRelease, SharedVariable, Symbol
 from dem.db import triggers
 from dem.db.package_triggers import create_published_triggers
 from dem.services.package import ENTITY_TABLES, dependency_closure, publish_release
+from dem.services.shared_variable import is_shared_variable
 from webapi.management.schema_revision import content_schema_head, upgrade_content_schema
 from webapi.package_export import write_package_export
 
@@ -198,6 +199,9 @@ def verify(engine, *, live_releases=None):
                 PackageRelease, table.c.release_id == PackageRelease.id).where(
                     PackageRelease.published_at.is_(None)).order_by(table.c.id)))
         if live_releases is None:
+            marked_symbols = session.scalars(select(Symbol).join(SharedVariable, SharedVariable.symbol_id == Symbol.id))
+            shared_ids = {symbol.id for symbol in marked_symbols if is_shared_variable(session, symbol)}
+            ownership["symbol"] = [symbol_id for symbol_id in ownership["symbol"] if symbol_id not in shared_ids]
             checks["ownership"] = {"ok": not any(ownership.values()), "unfrozen": ownership}
         digests = archive_digests(session)
         mismatches = [release.id for release in session.scalars(select(PackageRelease).where(

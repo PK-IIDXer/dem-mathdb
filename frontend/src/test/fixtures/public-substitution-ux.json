@@ -696,8 +696,8 @@
       "namespace_name": "dem.foundation.logic",
       "notation_kind": "prefix",
       "precedence": null,
-      "latex_template": "x",
-      "remarks": "シード用自由項変数",
+      "latex_template": null,
+      "remarks": null,
       "created_at": "2026-11-15T09:45:47Z",
       "usage_count": null
     },
@@ -722,8 +722,8 @@
       "namespace_name": "dem.foundation.logic",
       "notation_kind": "prefix",
       "precedence": null,
-      "latex_template": "y",
-      "remarks": "シード用自由項変数",
+      "latex_template": null,
+      "remarks": null,
       "created_at": "2026-11-15T09:45:47Z",
       "usage_count": null
     },
@@ -748,8 +748,8 @@
       "namespace_name": "dem.foundation.logic",
       "notation_kind": "prefix",
       "precedence": null,
-      "latex_template": "t",
-      "remarks": "シード用自由項変数",
+      "latex_template": null,
+      "remarks": null,
       "created_at": "2026-11-15T09:45:47Z",
       "usage_count": null
     },

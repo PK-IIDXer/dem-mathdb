@@ -1,5 +1,5 @@
 """Public beta fixture policy: independently verified demonstrations."""
-def base_phase(): return "public_arithmetic"
+def base_phase(): return "public_rings"
 def definition_phase(): return "public_demo"
 def response_reference(): return None
 def response_name_length(): return 120

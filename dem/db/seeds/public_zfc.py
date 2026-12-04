@@ -1,8 +1,10 @@
 """Public ZF/ZFC data and independently constructed short proofs."""
 from sqlalchemy import select
-from dem.db.models import AxiomSystemMember, Symbol
+from dem.db.seeds._variable_pool import ensure_variable, get_variable
+from dem.db.models import AxiomSystemMember
 from dem.errors import ValidationError
 from dem.identity import public_id_from_key
+from dem.services.shared_variable import ensure_shared_variable
 from dem.services.symbol import SymbolService
 from dem.services.formula import FormulaService
 from dem.services.axiom import AxiomService
@@ -55,16 +57,14 @@ def seed_public_zfc(session):
         ('∈', 'PREDICATE', 2, 'dem.foundation.logic::∈', 'infix', 50, r'#1 \in #2', True),
         ('IsSet', 'PREDICATE', 1, 'dem.lean.foundation::IsSet[zf]', 'prefix', None, r'\operatorname{IsSet}(#1)', True),
         ('{|}', 'QUANT_TERM', 1, 'dem.lean.foundation::{|}[zf]', 'prefix', None, r'\{#1 \mid #2\}', True),
-        ('φ²', 'FREE_PROP_VAR', 2, 'dem.foundation.logic::φ²', 'prefix', None, None, False),
     ):
         row = ss.register(name, ss.get_symbol_type_by_name(SymbolTypeName[kind].value).id, arity,
                           is_primitive=primitive, notation_kind=notation, precedence=precedence,
                           public_id_key=key, latex_template=latex)
         if row.public_id != public_id_from_key('symbol', key): raise ValidationError('Shared symbol ID mismatch')
+    ensure_shared_variable(session, 'φ²', SymbolTypeName.FREE_PROP_VAR.value, 2)
     for name in ('a', 'b', 'c', 'd', 'w', 'u', 'z', 'v', 'q', 'g', 'Z', 'r', 's', 'h', 'k'):
-        if session.scalar(select(Symbol).where(Symbol.name == name)) is None:
-            ss.register(name, ss.get_symbol_type_by_name(SymbolTypeName.FREE_TERM_VAR.value).id, 0,
-                        public_id_key='dem.foundation.logic::'+name)
+        ensure_variable(session, name)
     defs = DefinitionService(session, authoring_via='seed')
     _register_empty_set(ss, fs, defs)
     for name, text, pid, digest in AXIOMS:
@@ -85,7 +85,7 @@ def seed_public_zfc(session):
         ('⟨,⟩', ('a', 'b'), '{,}({}(a), {,}(a, b))', r'\langle #1,#2\rangle'),
     ):
         key = 'dem.public.zfc::'+name
-        defs.register(FunctionDefinitionInput(name, tuple(ss.get_by_name(p).id for p in params),
+        defs.register(FunctionDefinitionInput(name, tuple(get_variable(session, p).id for p in params),
                                               fs.register(fs.parse_text(text)[0]).id,
                                               remarks='Explicit term abbreviation.', latex_template=latex),
                       public_id_keys=DefinitionPublicIdKeys(key, key, key))

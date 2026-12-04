@@ -12,7 +12,8 @@ from sqlalchemy import and_, select, union
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.sql.selectable import Join
 
-from dem.db.models import Base, PackageRelease, ReleaseDependency, ReleaseLockEntry
+from dem.db.models import Base, PackageRelease, ReleaseDependency, ReleaseLockEntry, SharedVariable, Symbol
+from dem.services.shared_variable import SHARED_VARIABLE_SCHEMA, is_shared_variable, release_archive_schema
 
 ENTITY_TABLES = ("symbol", "definition", "axiom", "axiom_system", "theorem", "proof")
 # Detail rows travel with their parent. Formulas are shared values, not owned.
@@ -155,22 +156,44 @@ def _dependency_query(owner, source, target, predicate, release_id, allowed, *, 
     )
 
 
-def check_release_dependencies(session, release_id: int) -> list[DependencyViolation]:
-    """Return references outside the release's declared, exactly pinned closure.
-
-    Includes all symbol references in formulas, substitutions and parameters,
-    pinned proofs, their theorems, defining axioms and axiom-system members.
-    NULL ownership is external too; it is never a wildcard permission.
-    """
-    allowed = dependency_closure(session, release_id)
-    violations = set()
+def _release_dependency_violations(session, release_id, allowed):
     sqlite = session.get_bind().dialect.name == "sqlite"
     for reason, owner, source, target, predicate in _dependency_references():
         target = target.alias("dependency_target")
         query = _dependency_query(owner, source, target, predicate, release_id, allowed, sqlite=sqlite)
         for src, dst, release in session.execute(query):
-            violations.add(DependencyViolation(owner.name, src, reason, target.original.name, dst, release))
-    return sorted(violations)
+            yield DependencyViolation(owner.name, src, reason, target.original.name, dst, release)
+
+
+def release_dependencies_and_shared_variables(session, release_id):
+    """Return closure violations and the exact shared symbols referenced by this release."""
+    allowed = dependency_closure(session, release_id)
+    release = session.get(PackageRelease, release_id)
+    schema = release_archive_schema(release.manifest)
+    violations = set(_release_dependency_violations(session, release_id, allowed))
+    shared = {}
+    if schema == SHARED_VARIABLE_SCHEMA:
+        candidates = {v.target_public_id for v in violations
+                      if v.target_kind == "symbol" and v.target_release_id is None}
+        if candidates:
+            marked = session.scalars(select(Symbol).join(SharedVariable, SharedVariable.symbol_id == Symbol.id)
+                                     .where(Symbol.public_id.in_(candidates)).order_by(Symbol.public_id))
+            shared = {symbol.public_id: symbol for symbol in marked if is_shared_variable(session, symbol)}
+            violations = {v for v in violations
+                          if not (v.target_kind == "symbol" and v.target_public_id in shared)}
+    return sorted(violations), shared
+
+
+def check_release_dependencies(session, release_id: int) -> list[DependencyViolation]:
+    """Return references outside the release's declared, exactly pinned closure.
+
+    Includes all symbol references in formulas, substitutions and parameters,
+    pinned proofs, their theorems, defining axioms and axiom-system members.
+    NULL ownership is external too, except for marked canonical shared
+    variables referenced by a schema 3 release.
+    """
+    violations, _ = release_dependencies_and_shared_variables(session, release_id)
+    return violations
 
 
 def publish_release(session, release_id: int):

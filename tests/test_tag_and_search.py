@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from dem.db.models import Base
 from dem.db.models.definition import Definition
 from dem.db.models.inference import Axiom
-from dem.db.models.language import SymbolAlias
+from dem.db.models.language import SharedVariable, SymbolAlias
 from dem.db.models.theorem import Theorem
 from dem.db.ordering import utf8_sort_key
 from dem.db.seed import seed_inference_rules, seed_language
@@ -61,10 +61,14 @@ def test_tag_and_alias_names_use_utf8_byte_order_in_sqlite() -> None:
         tags = TagService(session)
         symbols = SymbolService(session)
 
-        for name in (r"\review-tag", "日本語タグ"):
+        symbol = symbols.get_by_role("implication")
+        assert session.get(SharedVariable, symbol.id) is None
+
+        # Insert in reverse byte order so sorting by row ID cannot pass.
+        for name in ("日本語タグ", r"\review-tag"):
             tags.get_or_create(name)
-        for alias in (r"\review-alias", "日本語別名"):
-            symbols.add_alias(_phi_id(session), alias)
+        for alias in ("日本語別名", r"\review-alias"):
+            symbols.add_alias(symbol.id, alias)
 
         listed_tags = tags.list_all()
         assert {r"\review-tag", "日本語タグ"} <= {

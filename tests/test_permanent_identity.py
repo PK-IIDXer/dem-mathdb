@@ -211,7 +211,7 @@ def test_existing_workspace_receives_identity_migration(tmp_path):
     workspace = _copy_legacy(tmp_path)
     management_url, _ = _register_workspace(tmp_path / 'management.db', workspace)
     assert upgrade_all_workspaces(management_url)[0].outcome == 'upgraded'
-    assert inspect_sqlite_workspace(workspace).revision == '20261019_0002'
+    assert inspect_sqlite_workspace(workspace).revision == '20261130_0001'
     engine = create_engine(_sqlite_url(workspace))
     try:
         with engine.connect() as connection:

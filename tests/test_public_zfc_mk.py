@@ -22,6 +22,7 @@ from dem.services.symbol import SymbolService
 from dem.services.package import publish_release, check_release_dependencies
 from dem.errors import ProofValidationError, ValidationError
 from dem.types import AxiomStepInput, SymbolTypeName
+from test_public_shared_variables import assert_ownership
 
 SEED_PHASE = 'public_mk'
 MODELS = (Symbol, Definition, Axiom, AxiomSystem, Theorem, Proof)
@@ -36,19 +37,6 @@ def empty_session(tmp_path):
     try:
         with Session(engine) as session: yield session
     finally: engine.dispose()
-
-
-def assert_ownership(session):
-    for model in MODELS:
-        rows = list(session.scalars(select(model)))
-        expected = {}
-        for phase in PACKAGE_ENTITIES.values():
-            from dem.db.seeds.public_packages import package_name
-            release = session.scalar(select(PackageRelease).join(Package).where(Package.name == package_name(phase['package'])))
-            if release is not None:
-                for pid in phase['entities'][model.__tablename__]: expected[pid] = release.id
-        assert set(expected) == {r.public_id for r in rows}
-        assert all(r.release_id == expected[r.public_id] for r in rows)
 
 
 SPEC = json.loads((Path(__file__).parent / 'fixtures/public-zfc-mk-spec.json').read_text(encoding='utf-8'))
@@ -89,7 +77,7 @@ def test_proposition_variable_attributes_match(fresh_seeded_session):
 
 def test_ownership_dependency_closure_and_freeze(fresh_seeded_session):
     s = fresh_seeded_session
-    assert_ownership(s)
+    assert_ownership(s, SEED_PHASE)
     releases = list(s.scalars(select(PackageRelease).order_by(PackageRelease.id)))
     assert len(releases) == 6
     for r in releases:
@@ -197,7 +185,7 @@ def test_mutation_missing_catalog_owner_fails(fresh_seeded_session,monkeypatch):
     row.release_id = None
     s.flush()
     assign_public_releases(s)
-    with pytest.raises(AssertionError): assert_ownership(s)
+    with pytest.raises(AssertionError): assert_ownership(s, SEED_PHASE)
 
 
 def test_existing_digest_members_and_validity_unchanged(empty_session):

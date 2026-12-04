@@ -1,10 +1,10 @@
 """Class existence from the requested MK schemas, with checked finite proofs."""
 from sqlalchemy import select
-from dem.db.models import AxiomSystemMember, Symbol
+from dem.db.models import AxiomSystemMember
 from dem.errors import ValidationError
 from dem.services.axiom import AxiomService
 from dem.services.formula import FormulaService
-from dem.services.symbol import SymbolService
+from dem.services.shared_variable import ensure_shared_variable
 from dem.types import SymbolTypeName
 from dem.db.seeds.public_mk_data import AXIOMS
 from dem.db.seeds.public_set_tools import completed
@@ -40,9 +40,8 @@ THEOREM_NAMES = (*(name for name, _, _ in (*HELPERS, *STATEMENTS)), EMPTY_CLASS)
 
 def seed_public_mk(session):
     if completed(session, THEOREM_NAMES, [a[0] for a in AXIOMS], ('MK',)): return
-    ss, fs, axs = SymbolService(session), FormulaService(session), AxiomService(session)
-    ss.register('φ³',ss.get_symbol_type_by_name(SymbolTypeName.FREE_PROP_VAR.value).id,3,
-                public_id_key='dem.foundation.logic::φ³',latex_template=None)
+    fs, axs = FormulaService(session), AxiomService(session)
+    ensure_shared_variable(session, 'φ³', SymbolTypeName.FREE_PROP_VAR.value, 3)
     for name,text,pid,digest in AXIOMS:
         formula=fs.register(fs.parse_text(text)[0])
         axiom=axs.register(name,formula.id,public_id_key='dem.lean.mk::'+name,

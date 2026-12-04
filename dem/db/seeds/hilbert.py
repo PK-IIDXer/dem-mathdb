@@ -20,6 +20,7 @@ from dem.errors import ValidationError
 from dem.services.axiom import AxiomService
 from dem.services.formula import FormulaService
 from dem.db.seeds._variable_pool import SeedSymbolService as SymbolService
+from dem.services.shared_variable import ensure_shared_variable
 from dem.types import SymbolTypeName, Token
 
 
@@ -108,17 +109,7 @@ class _HilbertSeeder:
         symbol_type_name: SymbolTypeName,
         arity: int,
     ) -> Symbol:
-        if symbol_type_name == SymbolTypeName.FREE_TERM_VAR:
-            from dem.db.seeds._variable_pool import ensure_variable
-            return ensure_variable(self.session, name)
-        existing = self.session.scalar(select(Symbol).where(Symbol.name == name))
-        if existing is not None:
-            if existing.symbol_type.name != symbol_type_name.value or existing.arity != arity:
-                raise ValidationError(f"existing symbol {name!r} does not match Hilbert seed shape")
-            return existing
-
-        symbol_type = self.symbols.get_symbol_type_by_name(symbol_type_name.value)
-        return self.symbols.register(name=name, symbol_type_id=symbol_type.id, arity=arity)
+        return ensure_shared_variable(self.session, name, symbol_type_name.value, arity)
 
     def _seed_axioms(self) -> dict[str, Axiom]:
         phi = self.atom(self.phi)
