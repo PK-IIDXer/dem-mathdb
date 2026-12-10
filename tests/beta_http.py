@@ -2,7 +2,7 @@
 import asyncio
 import json
 
-async def asgi_request(application, method, path, body=None, *, host="127.0.0.1", headers=None, chunks=None, raise_app_exceptions=True):
+async def asgi_request(application, method, path, body=None, *, host="127.0.0.1", headers=None, chunks=None, raise_app_exceptions=True, timeout=30):
     payload = json.dumps(body).encode() if body is not None else b""
     pieces = iter(enumerate(chunks if chunks is not None else [payload]))
     scope = {"type": "http", "asgi": {"version": "3.0", "spec_version": "2.4"},
@@ -23,7 +23,7 @@ async def asgi_request(application, method, path, body=None, *, host="127.0.0.1"
         messages.append(message)
 
     try:
-        await asyncio.wait_for(application(scope, receive, send), 30)
+        await asyncio.wait_for(application(scope, receive, send), timeout)
     except Exception:
         if raise_app_exceptions:
             raise

@@ -78,6 +78,16 @@ def test_catalog_phases_owners_and_order_match_table():
         assert catalog[package["phase"]]["package"] == package["key"]
 
 
+def test_integer_release_depends_on_arithmetic_and_rings():
+    by_key = {row["key"]: row for row in public_packages.PACKAGES}
+    assert by_key["public-integers"]["name"] == "dem.public.integers"
+    assert by_key["public-integers"]["depends"] == ("public-arithmetic", "public-rings")
+    assert by_key["public-fields"]["name"] == "dem.public.fields"
+    assert by_key["public-fields"]["depends"] == ("public-rings",)
+    assert by_key["public-rationals"]["name"] == "dem.public.rationals"
+    assert by_key["public-rationals"]["depends"] == ("public-integers", "public-fields")
+
+
 def test_snapshot_phases_are_declared_in_table():
     phases = {package["phase"] for package in public_packages.PACKAGES}
     assert {phase for phase, _ in _phase_entries()} <= phases

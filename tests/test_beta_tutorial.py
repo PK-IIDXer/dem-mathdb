@@ -1,6 +1,7 @@
 """Real API tutorial, display boundaries and anonymous reserved-tag probes."""
 import asyncio
 import json
+from urllib.parse import quote
 
 import pytest
 from sqlalchemy import select
@@ -16,19 +17,48 @@ from beta_fixture import base_phase
 SEED_PHASE = base_phase()
 
 
-def request(method, path, body=None):
+def request(method, path, body=None, *, timeout=30):
     if '?' not in path:
-        return plain_request(method, path, body)
+        return plain_request(method, path, body, timeout=timeout)
     clean, _, query = path.partition('?')
     async def routed(scope, receive, send):
         await app(dict(scope, path=clean, raw_path=clean.encode(), query_string=query.encode()), receive, send)
-    return asyncio.run(asgi_request(routed, method, clean, body, raise_app_exceptions=False))
+    return asyncio.run(asgi_request(routed, method, clean, body, raise_app_exceptions=False, timeout=timeout))
 
 
-def ok(method, path, body=None):
-    status, value, _ = request(method, path, body)
+def ok(method, path, body=None, *, timeout=30):
+    status, value, _ = request(method, path, body, timeout=timeout)
     assert status in (200, 201, 204), (method, path, status, value)
     return value
+
+
+def all_pages(path, *, max_pages=100):
+    rows = []
+    last_id = None
+    seen_cursors = set()
+    current_path = path
+    separator = '&' if '?' in path else '?'
+    for _ in range(max_pages):
+        status, page, headers = request('GET', current_path)
+        assert status == 200, (current_path, status, page)
+        for row in page:
+            row_id = row['id']
+            assert last_id is None or row_id > last_id, (
+                f'{current_path}: IDs must be strictly increasing ({last_id}, {row_id})'
+            )
+            last_id = row_id
+        rows.extend(page)
+        cursor = next(
+            (value.decode('ascii') for key, value in headers.items()
+             if key.lower() == b'x-next-cursor'),
+            None,
+        )
+        if cursor is None:
+            return rows
+        assert cursor not in seen_cursors, f'{current_path}: repeated cursor {cursor!r}'
+        seen_cursors.add(cursor)
+        current_path = f'{path}{separator}cursor={quote(cursor, safe="")}'
+    raise AssertionError(f'{path}: exceeded {max_pages} pages')
 
 
 @pytest.fixture
@@ -75,7 +105,10 @@ def test_tutorial_discovery_surfaces(hidden_example, surface):
                     'theorem-used': f"/theorems/{e['shown']}/used-in-theorems", 'graph': f"/proofs/{e['shown_proof']}/direct-dependencies",
                     'exploration-graph': f"/explorations/{e['note']}/steps/0/dependencies",
                     'system': f"/axiom-systems/{e['system']}/theorems", 'formula-names': f"/formulas/{e['formula']}/named-conclusions"})
-    value = ok('GET', paths[surface])
+    if surface in {'page', 'tags-page'}:
+        value = all_pages(paths[surface])
+    else:
+        value = ok('GET', paths[surface])
     assert 'tutorial-hidden' not in json.dumps(value)
     if surface == 'applicable-one':
         assert len(value) == 1
@@ -120,7 +153,7 @@ def test_direct_urls_formula_interning_and_mathematical_use_stay_available(base_
     assert ok('POST', '/formulas', {'tokens': detail['tokens']})['id'] == e['formula']
     assert e['formula'] in {row['id'] for row in ok('GET', '/formulas?limit=500')}
     printed = ok('POST', '/formulas/print', {'tokens': detail['tokens']})
-    found = ok('POST', '/formulas/search', {'pattern': printed['text'], 'limit': 100})
+    found = ok('POST', '/formulas/search', {'pattern': printed['text'], 'limit': 100}, timeout=120)
     assert e['formula'] in {row['formula_id'] for row in found['items']}
     # Explicit mathematical references are not discovery candidates and must work.
     theorem = ok('POST', '/theorems', dict(name='tutorial-explicit-use', conclusion_formula_id=e['formula']))

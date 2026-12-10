@@ -37,7 +37,29 @@ DEFINITIONS = (
      r"\operatorname{Ker}\left(#1 \colon #2 \to #3\right)"),
 )
 
+ABELIAN_DEFINITIONS = (
+    ('IsAbelianGroup', PredicateDefinitionInput, ('G',),
+     'IsGroup(G) ∧ (∀ x. ∀ y. (x ∈ Car(G) → (y ∈ Car(G) → op(G, x, y) = op(G, y, x))))', r"#1 \mathrel{\mathsf{IsAbelianGroup}}"),
+)
+
 RELATION_AT_S = RELATION.replace("Car(G)", "Car(S)").replace("op(G,", "op(S,").replace("unit(G)", "unit(S)")
+
+ABELIAN_STATEMENTS = {
+    'AG1': ('可換群:群である',
+        ('IsAbelianGroup(G)',),
+        'IsGroup(G)'),
+    'AG2': ('可換群:可換律',
+        ('IsAbelianGroup(G)', 'x ∈ Car(G)', 'y ∈ Car(G)'),
+        'op(G, x, y) = op(G, y, x)'),
+    'AG3': ('可換群:導入',
+        ('IsGroup(G)', '(∀ x. ∀ y. (x ∈ Car(G) → (y ∈ Car(G) → op(G, x, y) = op(G, y, x))))'),
+        'IsAbelianGroup(G)'),
+    'AG4': ('可換群:一点群',
+        ('IsSet(a)',),
+        'IsAbelianGroup(mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a))))'),
+    "AG5": ("可換群:部分群は正規部分群", ("IsAbelianGroup(G)", "IsSubgroup(S, G)"),
+            "IsNormalSubgroup(S, G)"),
+}
 
 STATEMENTS = {
     1: ("可逆元:元である", ("IsInvertible(S, g)",), "g ∈ Car(S)"),

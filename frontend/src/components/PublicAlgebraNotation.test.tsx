@@ -70,7 +70,7 @@ it('offers the algebra symbols for input and recognizes the definition kinds', (
 
 it.each(['ja', 'en'] as const)('shows the algebra names and explanatory copy in %s', language => {
   setLanguage(language)
-  expect(fixture.copy).toHaveLength(32)
+  expect(fixture.copy).toHaveLength(58)
   for (const row of fixture.copy) {
     const copy = publicSetCopy(row.id)
     expect(copy?.name).toBe(row[language])

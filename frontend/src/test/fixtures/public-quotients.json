@@ -1,0 +1,1921 @@
+{
+  "symbols": [
+    {
+      "id": 4,
+      "public_id": "473e2256-e6c2-5c2a-b45b-7c39f69519e1",
+      "name": "∧",
+      "symbol_type_id": 3,
+      "symbol_type": {
+        "id": 3,
+        "name": "論理記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 2,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "¬, ∨, ∧, →, ↔ など。",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 40,
+      "latex_template": "\\wedge",
+      "remarks": "連言",
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 5,
+      "public_id": "e72831d9-19bc-5094-abd7-359f275f87a1",
+      "name": "→",
+      "symbol_type_id": 3,
+      "symbol_type": {
+        "id": 3,
+        "name": "論理記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 2,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "¬, ∨, ∧, →, ↔ など。",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 20,
+      "latex_template": "\\implies",
+      "remarks": "含意",
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 6,
+      "public_id": "f4243ce5-6563-52e2-ac75-15de5e49cdec",
+      "name": "↔",
+      "symbol_type_id": 3,
+      "symbol_type": {
+        "id": 3,
+        "name": "論理記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 2,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "¬, ∨, ∧, →, ↔ など。",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 10,
+      "latex_template": "\\iff",
+      "remarks": "同値",
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 7,
+      "public_id": "893f7c1c-3e22-564f-a976-0a8e8e241f62",
+      "name": "∀",
+      "symbol_type_id": 4,
+      "symbol_type": {
+        "id": 4,
+        "name": "命題型量化記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 2,
+        "fixed_arity": 1,
+        "is_quantifier": true,
+        "remarks": "命題を束縛して命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\forall",
+      "remarks": "整形式な項すべてを走る全称量化",
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 9,
+      "public_id": "9c6f5697-7475-52bd-b600-b981e924af62",
+      "name": "=",
+      "symbol_type_id": 2,
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 50,
+      "latex_template": "=",
+      "remarks": "等号",
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 15,
+      "public_id": "58f571b2-5a2d-51ed-8fbf-7e5e6494d147",
+      "name": "x",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 16,
+      "public_id": "28ffc497-17bf-56b0-b792-3b4f3882539a",
+      "name": "y",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 19,
+      "public_id": "2267b6f1-547f-5692-a001-4f67db673389",
+      "name": "∈",
+      "symbol_type_id": 2,
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 50,
+      "latex_template": "#1 \\in #2",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 23,
+      "public_id": "5df58ce0-bf65-52d8-9e75-14398116b027",
+      "name": "a",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 24,
+      "public_id": "cb820b83-7e20-577a-8743-618ea45f6d2e",
+      "name": "b",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 41,
+      "public_id": "bb704705-6c35-5d92-8ece-e460b123ee8f",
+      "name": "⟨,⟩",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\langle #1,#2\\rangle",
+      "remarks": "Explicit term abbreviation.",
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 45,
+      "public_id": "5a5db6b4-230a-592f-9048-17197b0657c4",
+      "name": "∃!",
+      "symbol_type_id": 4,
+      "symbol_type": {
+        "id": 4,
+        "name": "命題型量化記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 2,
+        "fixed_arity": 1,
+        "is_quantifier": true,
+        "remarks": "命題を束縛して命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\exists!",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 46,
+      "public_id": "0103f25e-2ff9-5a5a-99eb-c53f4dba4a4b",
+      "name": "f",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 47,
+      "public_id": "dab10caa-8f2e-5030-a75d-7a5819ddf9b4",
+      "name": "R",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 49,
+      "public_id": "7be22637-bffc-52c8-b5ed-8258d98f599f",
+      "name": "X",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 50,
+      "public_id": "74597602-9932-549f-ade3-1e1e6a8d1d41",
+      "name": "Y",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 53,
+      "public_id": "b596d30a-d16a-58b2-a13f-0d045a7cf0b5",
+      "name": "×",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "infix",
+      "precedence": 70,
+      "latex_template": "#1 \\times #2",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 55,
+      "public_id": "b85af76c-da58-5392-85d7-cdf99906d3fc",
+      "name": "IsMap",
+      "symbol_type_id": 2,
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#1 \\mathrel{\\mathsf{IsMapFrom}} #2 \\mathrel{\\mathsf{To}} #3",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 56,
+      "public_id": "69ccebb1-6c28-5da0-ad78-926c3218e9c8",
+      "name": "ev",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#1\\left(#2\\right)",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 60,
+      "public_id": "b6206828-3e48-5028-99a5-d919890fa407",
+      "name": "IsEquivRel",
+      "symbol_type_id": 2,
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#1 \\mathrel{\\mathsf{IsEquivalenceRelationOn}} #2",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 61,
+      "public_id": "3e152027-0302-514f-ae4c-19b95449408c",
+      "name": "EqClass",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\left[#2\\right]_{#1}",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 62,
+      "public_id": "dc006708-c275-5d92-93f2-78f8369c6eef",
+      "name": "Quot",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#1 / {\\sim} #2",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 63,
+      "public_id": "2dad3d9b-8a73-5782-8f13-021879316e5d",
+      "name": "QuotMap",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\pi_{#1, #2}",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 64,
+      "public_id": "3aadd956-4999-5293-a6b9-330b825dfecd",
+      "name": "IsCongruence",
+      "symbol_type_id": 2,
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#1 \\mathrel{\\mathsf{IsCongruenceFor}} #2 \\mathrel{\\mathsf{On}} #3",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 65,
+      "public_id": "c29b019a-5d97-59a1-b045-efb2de0985e0",
+      "name": "QuotOp",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\overline{#1}_{#2, #3}",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 66,
+      "public_id": "2a2105c5-de07-5aec-965e-2d6007ea019e",
+      "name": "Image",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\operatorname{Image}\\left(#1, #2\\right)",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 67,
+      "public_id": "2fd43b2f-fb92-51f6-9ff5-b522e96d752d",
+      "name": "IsInjection",
+      "symbol_type_id": 2,
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#1 \\mathrel{\\mathsf{IsInjectionFrom}} #2 \\mathrel{\\mathsf{To}} #3",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 68,
+      "public_id": "45717ae3-f26d-5ccb-9b69-f9a9b1cac1fa",
+      "name": "IsSurjection",
+      "symbol_type_id": 2,
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#1 \\mathrel{\\mathsf{IsSurjectionFrom}} #2 \\mathrel{\\mathsf{To}} #3",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 69,
+      "public_id": "005e0199-9d04-57b5-a52c-a25f6d56a5c4",
+      "name": "IsBijection",
+      "symbol_type_id": 2,
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#1 \\mathrel{\\mathsf{IsBijectionFrom}} #2 \\mathrel{\\mathsf{To}} #3",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 70,
+      "public_id": "a00e09f6-6fa5-55cc-9fd4-136a614dda01",
+      "name": "KerRel",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Eq}_{#1, #2}",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 74,
+      "public_id": "905686cf-e612-5b22-acc6-98e4f2151a21",
+      "name": "G",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 80,
+      "public_id": "6cfc1992-8834-577a-a55a-66b20901e42d",
+      "name": "Car",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\left\\|#1\\right\\|",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 81,
+      "public_id": "05a1d5a4-7c76-59ae-bb4b-3a1b209fa11b",
+      "name": "Opr",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\cdot_{#1}",
+      "remarks": null,
+      "namespace_name": "dem.foundation.logic",
+      "created_at": "2000-01-01T00:00:00Z"
+    }
+  ],
+  "samples": [
+    {
+      "text": "IsEquivRel(R, X)",
+      "tokens": [
+        {
+          "symbol_id": 60,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "EqClass(R, x) = EqClass(R, y)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 61,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 61,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "EqClass(R, ev(f, ⟨,⟩(x, y)))",
+      "tokens": [
+        {
+          "symbol_id": 61,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 41,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "Quot(X, R) × Quot(X, R)",
+      "tokens": [
+        {
+          "symbol_id": 53,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 62,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 62,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "Quot(X × Y, R)",
+      "tokens": [
+        {
+          "symbol_id": 62,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 53,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 50,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "Quot(X, KerRel(f, X))",
+      "tokens": [
+        {
+          "symbol_id": 62,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(QuotMap(X, R), x)",
+      "tokens": [
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(QuotOp(f, X, R), ⟨,⟩(a, b))",
+      "tokens": [
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 65,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 41,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 24,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "QuotOp(Opr(G), Car(G), R)",
+      "tokens": [
+        {
+          "symbol_id": 65,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 81,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 80,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "Quot(Quot(X, R), R)",
+      "tokens": [
+        {
+          "symbol_id": 62,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 62,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "QuotMap(X × Y, R)",
+      "tokens": [
+        {
+          "symbol_id": 63,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 53,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 50,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "(EqClass(R, x) = EqClass(R, y) ↔ ⟨,⟩(x, y) ∈ R)",
+      "tokens": [
+        {
+          "symbol_id": 6,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 61,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 61,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 41,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "(∃! g. (IsMap(g, Quot(X, R), Y) ∧ (∀ x. (x ∈ X → ev(g, EqClass(R, x)) = ev(f, x)))))",
+      "tokens": [
+        {
+          "symbol_id": 45,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 4,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 55,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 62,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 50,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": 61,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        }
+      ]
+    },
+    {
+      "text": "ev(QuotOp(f, X, R), ⟨,⟩(EqClass(R, x), EqClass(R, y))) = EqClass(R, ev(f, ⟨,⟩(x, y)))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 65,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 41,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 61,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 61,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 61,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 47,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 41,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "(∃! g. (IsBijection(g, Quot(X, KerRel(f, X)), Image(f, X)) ∧ (∀ x. (x ∈ X → ev(g, EqClass(KerRel(f, X), x)) = ev(f, x)))))",
+      "tokens": [
+        {
+          "symbol_id": 45,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 4,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 69,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 62,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 66,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 7,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 5,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 1
+        },
+        {
+          "symbol_id": 61,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 70,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 49,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        }
+      ]
+    }
+  ],
+  "display": [
+    "IsEquivRel(R, X)",
+    "EqClass(R, x) = EqClass(R, y)",
+    "EqClass(R, ev(f, ⟨,⟩(x, y)))",
+    "Quot(X, R) × Quot(X, R)",
+    "Quot(X × Y, R)",
+    "Quot(X, KerRel(f, X))",
+    "ev(QuotMap(X, R), x)",
+    "ev(QuotOp(f, X, R), ⟨,⟩(a, b))",
+    "QuotOp(Opr(G), Car(G), R)",
+    "Quot(Quot(X, R), R)",
+    "QuotMap(X × Y, R)"
+  ],
+  "editor": [
+    "(EqClass(R, x) = EqClass(R, y) ↔ ⟨,⟩(x, y) ∈ R)",
+    "(∃! g. (IsMap(g, Quot(X, R), Y) ∧ (∀ x. (x ∈ X → ev(g, EqClass(R, x)) = ev(f, x)))))",
+    "ev(QuotOp(f, X, R), ⟨,⟩(EqClass(R, x), EqClass(R, y))) = EqClass(R, ev(f, ⟨,⟩(x, y)))",
+    "(∃! g. (IsBijection(g, Quot(X, KerRel(f, X)), Image(f, X)) ∧ (∀ x. (x ∈ X → ev(g, EqClass(KerRel(f, X), x)) = ev(f, x)))))"
+  ],
+  "copy": [
+    {
+      "id": "6badab74-e493-5d8e-9717-69ba2b2d6be9",
+      "ja": "同値関係",
+      "en": "Equivalence relation"
+    },
+    {
+      "id": "6b3a354d-a14b-55ab-a636-6c1b377c21df",
+      "ja": "同値類",
+      "en": "Equivalence class"
+    },
+    {
+      "id": "841945de-eec5-5d7e-aacd-6e2371285c8d",
+      "ja": "商集合",
+      "en": "Quotient set"
+    },
+    {
+      "id": "3003ae9a-455b-535f-9803-15a36aa30538",
+      "ja": "標準射影",
+      "en": "Canonical projection"
+    },
+    {
+      "id": "a0c90eb4-abd5-5caa-a831-e6a0e4e1422e",
+      "ja": "合同関係",
+      "en": "Congruence"
+    },
+    {
+      "id": "cd7d7f82-7361-5584-ad1b-877406b1ad4c",
+      "ja": "商の演算",
+      "en": "Operation on the quotient"
+    },
+    {
+      "id": "7db5408f-e5dc-5198-b7a4-950305f71ab0",
+      "ja": "像",
+      "en": "Image"
+    },
+    {
+      "id": "0a52a9f6-e069-5038-90ab-c9cd50cdffe4",
+      "ja": "単射",
+      "en": "Injection"
+    },
+    {
+      "id": "188f967a-50d0-520e-9cd3-bb8d5b178707",
+      "ja": "全射",
+      "en": "Surjection"
+    },
+    {
+      "id": "8b974c6a-1728-5a0a-bc59-7e1562951ab2",
+      "ja": "全単射",
+      "en": "Bijection"
+    },
+    {
+      "id": "153bc815-25fe-5da8-93cd-cc409560813e",
+      "ja": "写像の定める同値関係",
+      "en": "Equivalence relation induced by a map"
+    },
+    {
+      "id": "3c9b91de-a46b-5c7c-9aa2-5f4701b74d3d",
+      "ja": "同値関係:台の集合性",
+      "en": "Equivalence relations: The carrier is a set"
+    },
+    {
+      "id": "62866e8b-b7d0-52eb-9fb3-899638e9bc92",
+      "ja": "同値関係:関係である",
+      "en": "Equivalence relations: The underlying relation"
+    },
+    {
+      "id": "b3abd000-a966-54e0-bd24-6c8838bf929b",
+      "ja": "同値関係:反射律",
+      "en": "Equivalence relations: Reflexivity"
+    },
+    {
+      "id": "432834bf-87a9-522b-907c-fd056d774469",
+      "ja": "同値関係:対称律",
+      "en": "Equivalence relations: Symmetry"
+    },
+    {
+      "id": "2c7496b1-6e1a-556a-a93c-a9cfaebe43b9",
+      "ja": "同値関係:推移律",
+      "en": "Equivalence relations: Transitivity"
+    },
+    {
+      "id": "f594aa1a-0822-55b3-a57e-485ec316ae48",
+      "ja": "同値関係:導入",
+      "en": "Equivalence relations: Introduction"
+    },
+    {
+      "id": "9b8db870-2351-5fcf-b71c-80db21e60575",
+      "ja": "同値関係:恒等写像のグラフ",
+      "en": "Equivalence relations: The identity graph"
+    },
+    {
+      "id": "6dc41189-c58a-5c96-8a89-ce63f312b2eb",
+      "ja": "同値関係:全体",
+      "en": "Equivalence relations: The full relation"
+    },
+    {
+      "id": "c3042b00-0205-5568-94b5-0bb300a2999f",
+      "ja": "同値類:集合性",
+      "en": "Equivalence classes: A class is a set"
+    },
+    {
+      "id": "048c27ce-07cf-5643-8e1d-2495c8515c06",
+      "ja": "同値類:所属",
+      "en": "Equivalence classes: Membership"
+    },
+    {
+      "id": "8938e652-26a5-552b-a8f7-d630590837cb",
+      "ja": "同値類:代表元の所属",
+      "en": "Equivalence classes: Membership of the representative"
+    },
+    {
+      "id": "12b651b7-d17c-5ed9-a20b-d9ba14e4ceb0",
+      "ja": "同値類:台に含まれる",
+      "en": "Equivalence classes: Containment in the carrier"
+    },
+    {
+      "id": "12828f5e-b438-5392-8927-affc01d25b3c",
+      "ja": "同値類:等しい条件",
+      "en": "Equivalence classes: Equality of classes"
+    },
+    {
+      "id": "d80cfb4e-cf04-55fe-aab7-18d876be2e50",
+      "ja": "同値類:交われば等しい",
+      "en": "Equivalence classes: Intersecting classes coincide"
+    },
+    {
+      "id": "e5ffffe7-e821-5504-826f-0e1b64d32fd3",
+      "ja": "商集合:集合性",
+      "en": "Quotient sets: The quotient is a set"
+    },
+    {
+      "id": "e9df824f-53c0-5d25-a348-5555ae61e717",
+      "ja": "商集合:所属",
+      "en": "Quotient sets: Membership"
+    },
+    {
+      "id": "aeabf28c-7be6-5b6c-a898-3980ee95ed6f",
+      "ja": "商集合:同値類の所属",
+      "en": "Quotient sets: Membership of a represented class"
+    },
+    {
+      "id": "022e33e5-6574-5554-8135-65efb2d6ac1b",
+      "ja": "商集合:元はただ 1 つの同値類に属する",
+      "en": "Quotient sets: A unique class contains each element"
+    },
+    {
+      "id": "d65ac23b-a3a9-55d3-bbb2-2ac1b5e3a8d2",
+      "ja": "写像:条件による構成",
+      "en": "Maps: Construction from a condition"
+    },
+    {
+      "id": "edf3e827-ba35-5562-a3c6-55ab0af76363",
+      "ja": "写像:条件で作った写像の値",
+      "en": "Maps: Values of a map defined by a condition"
+    },
+    {
+      "id": "b7b4b14f-bb24-5d49-b970-bcdc97b7a64c",
+      "ja": "写像:値がすべて等しければ等しい",
+      "en": "Maps: Equality from pointwise equality"
+    },
+    {
+      "id": "d9be9d85-9d3e-5ff3-96b2-2b5024ef26c0",
+      "ja": "標準射影:写像である",
+      "en": "Canonical projections: The projection is a map"
+    },
+    {
+      "id": "a89e2615-3053-57dd-8cca-710527302fec",
+      "ja": "標準射影:値",
+      "en": "Canonical projections: The value of the projection"
+    },
+    {
+      "id": "7c575cb2-ee56-544a-98db-589290856ab1",
+      "ja": "商集合:両立する写像の分解",
+      "en": "Quotient sets: Unique factorization of a compatible map"
+    },
+    {
+      "id": "512a0886-2f3d-5a61-8ac7-f466511a4920",
+      "ja": "商集合:標準射影との合成",
+      "en": "Quotient sets: Composition with the canonical projection"
+    },
+    {
+      "id": "98433126-35e6-58ad-a8cf-424a7769c0e5",
+      "ja": "合同関係:同値関係である",
+      "en": "Congruences: The underlying equivalence relation"
+    },
+    {
+      "id": "60f38599-5ce4-5159-b512-a98868b42157",
+      "ja": "合同関係:演算は写像",
+      "en": "Congruences: The operation is a map"
+    },
+    {
+      "id": "700836a9-810b-54cf-be07-061ee88a68e0",
+      "ja": "合同関係:演算と両立する",
+      "en": "Congruences: Compatibility with the operation"
+    },
+    {
+      "id": "cba3fce8-38e6-5176-926c-b2975f8a9194",
+      "ja": "合同関係:導入",
+      "en": "Congruences: Introduction"
+    },
+    {
+      "id": "8c03fcf7-98d7-5069-b814-79c991f1ee55",
+      "ja": "商の演算:写像である",
+      "en": "Quotient operations: The operation is a map"
+    },
+    {
+      "id": "3cdf996d-f5ee-51c5-af0f-de61d11474cb",
+      "ja": "商の演算:値",
+      "en": "Quotient operations: Evaluation on classes"
+    },
+    {
+      "id": "8e0dad3f-a78e-5f7c-9eae-e47066da8cbe",
+      "ja": "写像:条件で作ったグラフは関係",
+      "en": "Maps: A graph defined by a condition is a relation"
+    },
+    {
+      "id": "84675fb4-2b0f-58a8-b0ad-9d70b91315f3",
+      "ja": "写像:条件で作ったグラフの所属",
+      "en": "Maps: Membership in a graph defined by a condition"
+    },
+    {
+      "id": "f67fc36b-b622-5d4c-8430-917f60323d1c",
+      "ja": "標準射影:グラフは関係",
+      "en": "Canonical projections: The graph is a relation"
+    },
+    {
+      "id": "90d46cfd-1c00-548d-9113-82d4d6761707",
+      "ja": "標準射影:順序対の所属",
+      "en": "Canonical projections: Pairs in the graph"
+    },
+    {
+      "id": "c4b8829a-7682-57e1-8af6-9a5c32678f75",
+      "ja": "商集合:各同値類に対応する値",
+      "en": "Quotient sets: A unique value for each class"
+    },
+    {
+      "id": "41e85d36-1b4d-5416-a973-22a39523b4a7",
+      "ja": "商集合:両立する写像の分解のグラフ",
+      "en": "Quotient sets: The graph of the descended map"
+    },
+    {
+      "id": "887c0dfe-66bc-525d-a1a9-ab98703690ce",
+      "ja": "商集合:分解のグラフの値",
+      "en": "Quotient sets: Values of the descended graph"
+    },
+    {
+      "id": "3d077801-bdc1-5f00-80fb-ecf3bd713d3c",
+      "ja": "商集合:同値類での値が一致する写像は等しい",
+      "en": "Quotient sets: Equality from agreement on classes"
+    },
+    {
+      "id": "afe200a2-d183-5253-8486-e01e7d47c992",
+      "ja": "商の演算:グラフは関係",
+      "en": "Quotient operations: The graph is a relation"
+    },
+    {
+      "id": "695565e4-6a45-5eb3-a456-a8d8bf38722b",
+      "ja": "商の演算:代表元で計算した順序対の所属",
+      "en": "Quotient operations: Graph pair from representatives"
+    },
+    {
+      "id": "1c16ced4-aa9a-58ff-b3e2-368bdde512e6",
+      "ja": "商の演算:引数の同値類が等しいときの値",
+      "en": "Quotient operations: Independence of representatives"
+    },
+    {
+      "id": "74b212ab-3405-58b0-addb-3614ec8c0c0c",
+      "ja": "商の演算:グラフの値の一意性",
+      "en": "Quotient operations: Graph value is unique"
+    },
+    {
+      "id": "25bf1e7a-fa51-5ed9-a390-9795180211db",
+      "ja": "商の演算:代表元の組ごとの値の一意存在",
+      "en": "Quotient operations: A unique graph output for represented inputs"
+    },
+    {
+      "id": "3c2104d4-5da2-534c-ad0a-6cfa17ce05f7",
+      "ja": "単射:写像である",
+      "en": "Injections: The underlying map"
+    },
+    {
+      "id": "0a691f96-a429-5fa1-b4bf-9cc1f30228fe",
+      "ja": "単射:値が等しければ等しい",
+      "en": "Injections: Equality from equal values"
+    },
+    {
+      "id": "51019baf-4321-5d55-b7cb-89746f0a64a4",
+      "ja": "単射:導入",
+      "en": "Injections: Introduction"
+    },
+    {
+      "id": "15d1cf6c-abaa-5321-90df-f8d6c62e0bfa",
+      "ja": "全射:写像である",
+      "en": "Surjections: The underlying map"
+    },
+    {
+      "id": "be0e2975-fb04-546a-9e98-119a1926ef1b",
+      "ja": "全射:値をとる元の存在",
+      "en": "Surjections: Every value is attained"
+    },
+    {
+      "id": "6f97e3cf-abb6-5d58-9b7a-1524687a56db",
+      "ja": "全射:導入",
+      "en": "Surjections: Introduction"
+    },
+    {
+      "id": "e576126b-e5a9-5924-bd9f-fd87689d2b41",
+      "ja": "全単射:単射である",
+      "en": "Bijections: Injectivity"
+    },
+    {
+      "id": "d45ea212-2590-5978-8d19-e25a710d96af",
+      "ja": "全単射:全射である",
+      "en": "Bijections: Surjectivity"
+    },
+    {
+      "id": "48bb2976-0aa7-531a-9c2d-55025effbf9c",
+      "ja": "全単射:導入",
+      "en": "Bijections: Introduction"
+    },
+    {
+      "id": "a75c5ea5-e9df-5d96-b063-1706dd2991a5",
+      "ja": "全単射:恒等写像",
+      "en": "Bijections: The identity"
+    },
+    {
+      "id": "b552cf5f-1533-5f48-8851-4f04a95e5cfe",
+      "ja": "単射:合成",
+      "en": "Injections: Composition"
+    },
+    {
+      "id": "2bceb521-1c53-58e6-b379-cf2a05a20283",
+      "ja": "全射:合成",
+      "en": "Surjections: Composition"
+    },
+    {
+      "id": "a0bc9871-f95e-5183-b12c-acf89c1a60a9",
+      "ja": "全単射:合成",
+      "en": "Bijections: Composition"
+    },
+    {
+      "id": "e9b48071-2f69-5d38-bd59-d2274d1b471d",
+      "ja": "標準射影:全射である",
+      "en": "Canonical projections: Surjectivity"
+    },
+    {
+      "id": "4368a50f-971c-549b-bb4e-c118e70a478f",
+      "ja": "写像:像の集合性",
+      "en": "Maps: The image is a set"
+    },
+    {
+      "id": "8a13754a-4010-54bb-91c3-725bfbef2b33",
+      "ja": "写像:像の所属",
+      "en": "Maps: Membership in the image"
+    },
+    {
+      "id": "561134da-8c40-500d-a14c-9f2e81795f89",
+      "ja": "写像:像は行き先に含まれる",
+      "en": "Maps: The image lies in the codomain"
+    },
+    {
+      "id": "c51a4eea-e1cb-5209-90e0-b4447f37a6da",
+      "ja": "写像:像への全射",
+      "en": "Maps: Surjection onto the image"
+    },
+    {
+      "id": "d01e0444-0c85-5e54-b7e6-d940dc61da1f",
+      "ja": "全射:像は行き先全体",
+      "en": "Surjections: The image is the codomain"
+    },
+    {
+      "id": "da075c1a-5652-5118-bb1c-69c81d323c95",
+      "ja": "写像の定める同値関係:同値関係である",
+      "en": "Equivalence relations induced by a map: An equivalence relation"
+    },
+    {
+      "id": "4942216d-e213-5e9b-9868-abd41cdf2bc7",
+      "ja": "写像の定める同値関係:所属",
+      "en": "Equivalence relations induced by a map: Membership"
+    },
+    {
+      "id": "7c0d3b56-bda5-56df-85e1-540a75b3e23c",
+      "ja": "写像:商から像への全単射",
+      "en": "Maps: The quotient is in bijection with the image"
+    },
+    {
+      "id": "0cf6aa95-cc22-5c6f-b507-9bb9e2ebbe44",
+      "ja": "写像:値は像に属する",
+      "en": "Maps: Values lie in the image"
+    },
+    {
+      "id": "4bb83562-5789-56b8-827f-9b91e1ae939f",
+      "ja": "写像:像へのグラフは関係",
+      "en": "Maps: The graph is a relation to its image"
+    },
+    {
+      "id": "f9e83571-fca8-59c7-a063-f62c7eaeb56c",
+      "ja": "写像の定める同値関係:グラフは関係",
+      "en": "Equivalence relations induced by a map: The underlying relation"
+    },
+    {
+      "id": "b899d0b9-e920-5b01-b096-7b3c337a5d62",
+      "ja": "写像:商から像への写像は単射",
+      "en": "Maps: The map from the quotient to the image is injective"
+    },
+    {
+      "id": "dd9d60c0-6d46-52ff-b568-dd536ab0068c",
+      "ja": "写像:商から像への写像は全射",
+      "en": "Maps: The map from the quotient to the image is surjective"
+    }
+  ]
+}

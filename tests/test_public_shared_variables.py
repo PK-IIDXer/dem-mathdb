@@ -27,10 +27,12 @@ SEED_PHASE = base_phase()
 LOGIC_VARIABLES = frozenset("t x y φ ψ χ φ¹ ψ¹".split())
 MK_VARIABLES = LOGIC_VARIABLES | frozenset("Z a b c d g h k q r s u v w z φ² φ³".split())
 CLASS_RELATIONS_VARIABLES = MK_VARIABLES | frozenset("i j l R S W X Y f".split())
-ALGEBRA_VARIABLES = CLASS_RELATIONS_VARIABLES | {"G", "e", "m"}
+ALGEBRA_VARIABLES = CLASS_RELATIONS_VARIABLES | {"G", "e", "m", "H", "K", "f′"}
 NATURAL_NUMBERS_VARIABLES = ALGEBRA_VARIABLES | {"n"}
-GROUP_VARIABLES = NATURAL_NUMBERS_VARIABLES | {"H", "K", "N", "f′"}
-SEED_VARIABLES = GROUP_VARIABLES | {"T"}
+GROUP_VARIABLES = NATURAL_NUMBERS_VARIABLES | {"N", "M"}
+RINGS_VARIABLES = GROUP_VARIABLES | {"T", "I"}
+FIELDS_VARIABLES = RINGS_VARIABLES | {"F"}
+SEED_VARIABLES = FIELDS_VARIABLES | {"p"}
 PHASE_VARIABLES = {
     "public_demo": LOGIC_VARIABLES,
     "public_natural_deduction": LOGIC_VARIABLES,
@@ -40,7 +42,10 @@ PHASE_VARIABLES = {
     "public_natural_numbers": NATURAL_NUMBERS_VARIABLES,
     "public_arithmetic": NATURAL_NUMBERS_VARIABLES,
     "public_groups": GROUP_VARIABLES,
-    "public_rings": SEED_VARIABLES,
+    "public_rings": RINGS_VARIABLES,
+    "public_integers": RINGS_VARIABLES,
+    "public_fields": FIELDS_VARIABLES,
+    "public_rationals": SEED_VARIABLES,
 }
 FREE_TYPES = {SymbolTypeName.FREE_TERM_VAR.value, SymbolTypeName.FREE_PROP_VAR.value}
 
@@ -123,7 +128,7 @@ def _expected_references(session, release_id, shared):
 
 
 def test_seed_free_variables_are_canonical_and_unowned(fresh_seeded_session):
-    assert len(SEED_VARIABLES) == 43
+    assert len(SEED_VARIABLES) == 47
     assert_ownership(fresh_seeded_session, SEED_PHASE)
 
 
@@ -131,7 +136,7 @@ def test_public_seed_releases_use_schema_three(fresh_seeded_session):
     root = Path(__file__).resolve().parents[1]
     check_archive_schema(lambda path: (root / path).read_text(encoding="utf-8"))
     releases = _releases(fresh_seeded_session)
-    assert len(releases) == 14
+    assert len(releases) == 17
     assert all(type(row.manifest.get("schema_version")) is int and row.manifest["schema_version"] == 3
                for row in releases)
 
@@ -150,7 +155,7 @@ def test_public_archives_have_exact_shared_variables(fresh_seeded_session, tmp_p
                           (Definition, Definition.new_symbol_id)):
         assert session.scalar(select(column).select_from(model).where(column.in_(shared)).limit(1)) is None
     releases = _releases(session)
-    assert len(releases) == 14
+    assert len(releases) == 17
     for release in releases:
         expected = {}
         for symbol_id in _expected_references(session, release.id, shared):

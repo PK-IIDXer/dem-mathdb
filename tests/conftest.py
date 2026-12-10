@@ -44,7 +44,8 @@ from dem.db.seed import seed_inference_rules, seed_language
 from dem.db.seeds import (seed_public_algebra_layer, seed_public_core, seed_public_demos, seed_all, seed_public_class_relations_layer,
                           seed_public_natural_deductions, seed_public_equivalences, seed_public_sets,
                           seed_public_classes, seed_public_natural_numbers_layer, seed_public_arithmetic_layer,
-                          seed_public_groups_layer)
+                          seed_public_groups_layer, seed_public_rings_layer, seed_public_integers_layer,
+                          seed_public_fields_layer)
 
 SeedFunction = Callable[[Session], object]
 
@@ -77,7 +78,10 @@ _PHASES: tuple[tuple[str, SeedFunction], ...] = (
     ("public_natural_numbers", seed_public_natural_numbers_layer),
     ("public_arithmetic", seed_public_arithmetic_layer),
     ("public_groups", seed_public_groups_layer),
-    ("public_rings", seed_all),
+    ("public_rings", seed_public_rings_layer),
+    ("public_integers", seed_public_integers_layer),
+    ("public_fields", seed_public_fields_layer),
+    ("public_rationals", seed_all),
 )
 _BRANCHES: tuple[tuple[str, str, SeedFunction], ...] = ()
 
@@ -98,6 +102,10 @@ def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line(
         "markers",
         "timing_sensitive: wall-clock threshold test that must run without xdist",
+    )
+    config.addinivalue_line(
+        "markers",
+        "content_mutation: definition-condition mutation test checking non-vacuous content",
     )
     configured_database = os.environ.get(_TEST_DATABASE_ENV, "sqlite").lower()
     if configured_database == "postgresql":
@@ -325,6 +333,8 @@ class PostgreSQLSeedSnapshotFactory:
     worker_names: dict[str, str] = field(default_factory=dict)
     clone_metrics: list[dict[str, object]] = field(default_factory=list)
     template_build_metrics: list[dict[str, object]] = field(default_factory=list)
+    peak_worker_databases: int = 0
+    dropped_worker_count: int = 0
     admin_engine: Engine = field(init=False)
     run_lock_connection: object = field(init=False, default=None)
 
@@ -344,10 +354,11 @@ class PostgreSQLSeedSnapshotFactory:
         self._drop_stale_generations()
 
     def close(self) -> None:
+        remaining_at_close = len(self.worker_names)
         for name in reversed(list(self.worker_names.values())):
             self._drop_database_best_effort(name, "worker shutdown")
         try:
-            self._write_clone_metrics()
+            self._write_clone_metrics(remaining_at_close=remaining_at_close)
         except BaseException as error:
             warnings.warn(
                 f"could not write PostgreSQL clone metrics: {error!r}",
@@ -518,9 +529,20 @@ class PostgreSQLSeedSnapshotFactory:
             }
         )
         self.worker_names[phase] = name
+        self.peak_worker_databases = max(self.peak_worker_databases, len(self.worker_names))
         return name
 
-    def _write_clone_metrics(self) -> None:
+    def drop_worker_database(self, phase: str) -> bool:
+        name = self.worker_names.get(phase)
+        if name is None:
+            return False
+        dropped = self._drop_database_best_effort(name, f"worker database {phase!r} teardown")
+        if dropped:
+            self.worker_names.pop(phase)
+            self.dropped_worker_count += 1
+        return dropped
+
+    def _write_clone_metrics(self, *, remaining_at_close: int) -> None:
         metrics_root = os.environ.get(_POSTGRES_METRICS_DIR_ENV)
         if not metrics_root:
             return
@@ -541,6 +563,9 @@ class PostgreSQLSeedSnapshotFactory:
                 float(item["seconds"]) for item in self.template_build_metrics
             ),
             "template_builds": self.template_build_metrics,
+            "peak_worker_databases": self.peak_worker_databases,
+            "dropped_worker_count": self.dropped_worker_count,
+            "active_worker_databases_at_close": remaining_at_close,
         }
         destination = root / f"{self.run_id}-{self.worker_id}-{os.getpid()}.json"
         destination.write_text(
@@ -713,7 +738,7 @@ class PostgreSQLSeedSnapshotFactory:
                 f"DROP DATABASE {_quote_postgres_database(name)} WITH (FORCE)"
             )
 
-    def _drop_database_best_effort(self, name: str, purpose: str) -> None:
+    def _drop_database_best_effort(self, name: str, purpose: str) -> bool:
         from psycopg.errors import InvalidCatalogName
 
         try:
@@ -722,7 +747,7 @@ class PostgreSQLSeedSnapshotFactory:
             if isinstance(error, InvalidCatalogName) or isinstance(
                 getattr(error, "orig", None), InvalidCatalogName
             ):
-                return
+                return True
             blockers = self._database_blockers(name)
             warnings.warn(
                 f"could not drop PostgreSQL database {name!r} during {purpose}: "
@@ -730,6 +755,8 @@ class PostgreSQLSeedSnapshotFactory:
                 RuntimeWarning,
                 stacklevel=2,
             )
+            return False
+        return True
 
     def _database_blockers(self, name: str) -> list[tuple[object, ...]]:
         try:
@@ -813,11 +840,17 @@ class SeedSnapshotFactory:
                 yield urls
         elif database == "postgresql" and self.postgresql is not None:
             factory = self.postgresql
-            first = factory._worker_database("guard_a_" + uuid.uuid4().hex[:8], factory.get("public_demo"))
-            second = factory._worker_database("guard_b_" + uuid.uuid4().hex[:8], factory.get_model_l2())
-            urls = tuple(factory.admin_url.set(database=name).render_as_string(hide_password=False) for name in (first, second))
-            _populate_public_guard_origins(urls)
-            yield urls
+            first_phase = "guard_a_" + uuid.uuid4().hex[:8]
+            second_phase = "guard_b_" + uuid.uuid4().hex[:8]
+            try:
+                first = factory._worker_database(first_phase, factory.get("public_demo"))
+                second = factory._worker_database(second_phase, factory.get_model_l2())
+                urls = tuple(factory.admin_url.set(database=name).render_as_string(hide_password=False) for name in (first, second))
+                _populate_public_guard_origins(urls)
+                yield urls
+            finally:
+                factory.drop_worker_database(second_phase)
+                factory.drop_worker_database(first_phase)
         else:
             raise RuntimeError("Unsupported public guard database")
 
@@ -959,7 +992,7 @@ def all_seeded_session(
     seed_snapshot_factory: SeedSnapshotFactory,
 ) -> Iterator[Session]:
     with seed_snapshot_factory.session(
-        "public_rings", _database_for(request)
+        _PHASES[-1][0], _database_for(request)
     ) as session:
         yield session
 

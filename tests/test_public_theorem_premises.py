@@ -19,6 +19,7 @@ from dem.api import DemServices
 from dem.db.models import Axiom, AxiomSystem, Formula, Proof, Symbol, Theorem
 from dem.db.seeds import public_set_tools
 from dem.db.seeds.public_mk import STATEMENTS as MK_EXISTENCE
+from dem.db.seeds.public_quotients_data import MAP_PROPERTY_STATEMENTS, QUOTIENT_STATEMENTS
 from dem.db.seeds.public_relations_data import CLASS_VALUES, COMPOSITION_STATEMENTS, PREIMAGE_STATEMENTS
 from dem.db.seeds.public_relations_data import IDENTITY_STATEMENTS, RELATION_VALUES
 from dem.errors import ProofValidationError, ValidationError
@@ -126,10 +127,11 @@ def assert_migration(before, after):
 
 def test_preserves_old_proof_and_statement_boundaries(seeded_session):
     after = snapshot(seeded_session)
-    # The value, preimage, composition and identity theorems were added after the migration.
+    # The value, preimage, composition, identity and quotient-stage theorems were added after the migration.
     added = {name for name, _, _ in (
         *RELATION_VALUES, *CLASS_VALUES, *PREIMAGE_STATEMENTS, *COMPOSITION_STATEMENTS, *IDENTITY_STATEMENTS,
     )}
+    added |= {row[0] for row in (*QUOTIENT_STATEMENTS.values(), *MAP_PROPERTY_STATEMENTS.values())}
     assert after.keys() - BASELINE['theorems'].keys() == added
     assert_migration(BASELINE['theorems'], {name: after[name] for name in BASELINE['theorems']})
 

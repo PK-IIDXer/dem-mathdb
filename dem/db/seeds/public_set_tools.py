@@ -226,13 +226,13 @@ class Builder:
     def start(self, premises=()):
         self.lines = []
         return tuple(self.line(PremiseStepInput(i), tokens) for i, tokens in enumerate(premises))
-    def finish(self, name, expected=None, description='', premises=()):
+    def finish(self, name, expected=None, description='', premises=(), *, public_id_key=None):
         if not self.lines or len(self.lines) > 200:
             raise ValidationError(f'Public proof step limit: {name}: {len(self.lines)}')
         target = self.tokens(len(self.lines)-1)
         if expected is not None and target != expected: raise ValidationError(f'Wrong public statement: {name}')
         theorem = self.ts.register(name, self.fid(target), [self.fid(p) for p in premises], description=description,
-                                   public_id_key=f'dem.public.{self.package}::{name}')
+                                   public_id_key=public_id_key if public_id_key is not None else f'dem.public.{self.package}::{name}')
         proof = self.ps.create_proof(theorem.id, name=name+'の証明')
         for spec, tokens in self.lines: self.ps.add_step(proof.id, spec, self.fid(tokens))
         self.ps.validate(proof.id)

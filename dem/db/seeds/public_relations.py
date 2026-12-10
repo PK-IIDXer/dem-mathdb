@@ -1,5 +1,6 @@
 """Public relations and maps with set-valued graphs."""
 
+from dem.db.seeds.public_quotients_data import MAP_PROPERTY_STATEMENTS, QUOTIENT_STATEMENTS
 from dem.db.seeds.public_product import ProductProofs, SLICE, SLICES
 from dem.db.seeds.public_relation_definitions import DEFINITIONS, register_definitions
 from dem.db.seeds.public_relations_data import COMPOSITION_STATEMENTS, IDENTITY_STATEMENTS, PREIMAGE_STATEMENTS
@@ -11,7 +12,10 @@ from dem.db.seeds.public_zfc import THEOREM_NAMES as ZF
 PACKAGE = "relations"
 THEOREM_NAMES = (*(name for name, _, _ in (
     *STATEMENTS[4:20], *RELATION_VALUES, *PREIMAGE_STATEMENTS, *COMPOSITION_STATEMENTS, *IDENTITY_STATEMENTS,
-)), SLICE, SLICES)
+)), SLICE, SLICES,
+    *(name for name, _, _ in QUOTIENT_STATEMENTS.values()),
+    *(name for name, _, _ in MAP_PROPERTY_STATEMENTS.values()),
+)
 COMPREHENSION = "ZF内包項所属公理図式"
 COMPREHENSION_EXTENSIONALITY = "ZF内包項外延性公理図式"
 
@@ -21,23 +25,31 @@ def seed_public_relations(session):
     if completed(session, THEOREM_NAMES, tuple(f"{name} 定義公理" for name in names), (), names):
         return
     register_definitions(session, PACKAGE)
-    proofs = SetRelationProofs(session, PACKAGE)
-    proofs.seed_subset()
-    proofs.seed_product()
-    proofs.seed_set_relations()
-    proofs.seed_maps(16, "IsMap")
-    proofs.seed_maximality(False)
-    proofs.seed_empty_map()
-    proofs.seed_values()
-    proofs.seed_map_values()
-    proofs.seed_preimages()
-    proofs.seed_compositions()
-    proofs.seed_identities()
+    SetRelationProofs(session, PACKAGE).seed()
+
+    from dem.db.seeds.public_quotients import QuotientProofs
+    from dem.db.seeds.public_map_properties import MapPropertyProofs
+
+    QuotientProofs(session, PACKAGE).seed()
+    MapPropertyProofs(session, PACKAGE).seed()
 
 
 class SetRelationProofs(ProductProofs):
     # 値:集合性 splits on whether the value is defined, by Peirce's law.
     extra_logic = {"peirce": PEIRCE}
+
+    def seed(self):
+        self.seed_subset()
+        self.seed_product()
+        self.seed_set_relations()
+        self.seed_maps(16, "IsMap")
+        self.seed_maximality(False)
+        self.seed_empty_map()
+        self.seed_values()
+        self.seed_map_values()
+        self.seed_preimages()
+        self.seed_compositions()
+        self.seed_identities()
 
     def seed_subset(self):
         a,b,c,x = map(self.atom, ("a", "b", "c", "x"))

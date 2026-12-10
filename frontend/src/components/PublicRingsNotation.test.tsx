@@ -72,7 +72,7 @@ it('offers addition, negation, zero and ring homomorphisms with their argument s
 
 it.each(['ja', 'en'] as const)('shows the ring names and explanatory copy in %s', language => {
   setLanguage(language)
-  expect(fixture.copy).toHaveLength(65)
+  expect(fixture.copy).toHaveLength(161)
   for (const row of fixture.copy) {
     const copy = publicSetCopy(row.id)
     expect(copy?.name).toBe(row[language])
@@ -85,7 +85,7 @@ it.each(['ja', 'en'] as const)('shows the ring names and explanatory copy in %s'
   }
 })
 
-it.each([fixture.display[1], fixture.display[2], fixture.display[8], ...fixture.premises])('round-trips %s through the formula editor', async text => {
+it.each([fixture.display[1], fixture.display[2], fixture.display[8], ...fixture.premises, ...fixture.kernelInput])('round-trips %s through the formula editor', async text => {
   const sample = fixture.samples.find(candidate => candidate.text === text)!
   const parse = vi.spyOn(formulasApi, 'parse').mockResolvedValue({ tokens: sample.tokens, formula_id: null })
   const print = vi.spyOn(formulasApi, 'print').mockResolvedValue({ text: sample.text })
@@ -106,4 +106,25 @@ it.each([fixture.display[1], fixture.display[2], fixture.display[8], ...fixture.
   await waitFor(() => expect(print).toHaveBeenCalledWith(sample.tokens))
   await waitFor(() => expect(view.container.querySelector('.katex')).not.toBeNull())
   expect(screen.queryByRole('alert')).toBeNull()
+})
+
+it('distinguishes ring notation from the group notation and groups nested terms', () => {
+  const cases = fixture.kernelNotation.map(latexOf)
+  expect(cases[0]).toBe(String.raw`I \mathrel{\mathsf{IsIdealOf}} R`)
+  expect(cases[1]).toContain(String.raw`\operatorname{Ker}`)
+  expect(cases[1]).toContain(String.raw`\mathrel{\mathsf{IsIdealOf}} R`)
+  expect(cases[2]).toContain(String.raw`\mathrel{\mathsf{IsSubringOf}} S`)
+  expect(cases[3]).toBe(String.raw`R /_{\mathrm{ring}} I`)
+  expect(cases[4]).toBe(String.raw`\left\|R /_{\mathrm{ring}} I\right\|`)
+  expect(cases[5]).toContain(String.raw`+_{R /_{\mathrm{ring}} I}`)
+  expect(cases[6]).toBe(String.raw`0_{R /_{\mathrm{ring}} I}`)
+  expect(cases[7]).toBe(String.raw`\mathrm{e}_{R /_{\mathrm{ring}} I}`)
+  expect(cases[8]).toBe(String.raw`\left(R /_{\mathrm{ring}} I\right) /_{\mathrm{ring}} N`)
+  expect(cases[9]).toContain(String.raw`\mathrel{\mathsf{IsRingIsoFrom}}`)
+  expect(cases[9]).toContain(String.raw`\mathrel{\mathsf{To}} \left(S \restriction_{\mathrm{ring}}`)
+  expect(cases[10]).toBe(String.raw`\left\|R \restriction_{\mathrm{ring}} S\right\|`)
+  expect(cases[11]).toBe(String.raw`G /_{\mathrm{group}} N`)
+  expect(cases[12]).toBe(String.raw`H \restriction_{\mathrm{group}} S`)
+  expect(cases[13]).toBe(String.raw`\left(G /_{\mathrm{group}} N\right) /_{\mathrm{group}} N`)
+  expect(cases[14]).toBe(String.raw`\left(R \restriction_{\mathrm{ring}} S\right) \restriction_{\mathrm{ring}} I`)
 })

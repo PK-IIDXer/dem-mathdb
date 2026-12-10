@@ -97,6 +97,27 @@ def _describe(result: StageResult) -> str:
     )
 
 
+def _timing_arguments(pytest_arguments: list[str]) -> tuple[list[str], set[str]]:
+    """Identify pytest options and omit xdist scheduling options from the serial stage."""
+    timing_arguments = []
+    option_names = set()
+    skip_value = False
+    for index, argument in enumerate(pytest_arguments):
+        if argument == "--":
+            timing_arguments.extend(pytest_arguments[index:])
+            break
+        if skip_value:
+            skip_value = False
+            continue
+        option, equals, _ = argument.partition("=")
+        option_names.add(option)
+        if option in {"--dist", "--maxschedchunk"}:
+            skip_value = not equals
+        else:
+            timing_arguments.append(argument)
+    return timing_arguments, option_names
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Run parallel-safe tests, then timing-sensitive tests serially.",
@@ -114,6 +135,18 @@ def main() -> int:
     basetemp.mkdir(parents=True, exist_ok=True)
 
     common = [str(PYTHON), "-m", "pytest"]
+    timing_arguments, option_names = _timing_arguments(pytest_arguments)
+    scheduling = []
+    if "--dist" not in option_names:
+        scheduling.extend(["--dist", "load"])
+    if "--maxschedchunk" not in option_names:
+        scheduling.extend(["--maxschedchunk", "1"])
+    parallel_junit = []
+    timing_junit = []
+    if option_names.isdisjoint({"--junitxml", "--junit-xml"}):
+        parallel_junit = [f"--junitxml={basetemp / 'junit-parallel-safe.xml'}"]
+        timing_junit = [f"--junitxml={basetemp / 'junit-timing-sensitive.xml'}"]
+
     parallel = _run_stage(
         "parallel-safe",
         [
@@ -122,7 +155,9 @@ def main() -> int:
             "not timing_sensitive",
             "-n",
             str(arguments.workers),
+            *scheduling,
             f"--basetemp={basetemp / 'parallel-safe'}",
+            *parallel_junit,
             *pytest_arguments,
         ],
         accept_no_tests=True,
@@ -136,7 +171,8 @@ def main() -> int:
             "-p",
             "no:xdist",
             f"--basetemp={basetemp / 'timing-sensitive'}",
-            *pytest_arguments,
+            *timing_junit,
+            *timing_arguments,
         ],
         accept_no_tests=True,
     )

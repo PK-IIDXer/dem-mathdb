@@ -54,9 +54,9 @@ class Limits:
     formula_tokens: int = 2000
     proof_steps: int = 500
     theorem_premises: int = 20
-    formulas: int = 20_000
-    theorems: int = 2000
-    steps: int = 40_000
+    formulas: int = 50_000
+    theorems: int = 4000
+    steps: int = 100_000
     database_bytes: int = 1024 ** 3
     capacity_interval: float = 60
     read_per_minute: int = 600

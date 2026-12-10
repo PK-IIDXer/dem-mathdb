@@ -1376,7 +1376,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 60,
+      "id": 71,
       "public_id": "c48df6a0-94f9-55d3-ab4f-7201c98acb45",
       "name": "φ³",
       "symbol_type_id": 7,
@@ -1401,7 +1401,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 61,
+      "id": 72,
       "public_id": "ad785183-ec25-5475-9161-f5756379d645",
       "name": "IsClassRelation",
       "symbol_type_id": 2,
@@ -1426,7 +1426,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 62,
+      "id": 73,
       "public_id": "f6c93212-ff3b-506e-8481-0a177fb2a32c",
       "name": "IsClassMap",
       "symbol_type_id": 2,
@@ -1451,7 +1451,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 63,
+      "id": 74,
       "public_id": "905686cf-e612-5b22-acc6-98e4f2151a21",
       "name": "G",
       "symbol_type_id": 6,
@@ -1476,7 +1476,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 64,
+      "id": 75,
       "public_id": "eaeda6c1-f57b-5811-9251-8719980bf2b9",
       "name": "m",
       "symbol_type_id": 6,
@@ -1501,7 +1501,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 65,
+      "id": 76,
       "public_id": "882880fb-0244-5ecf-b982-f36306fc0cae",
       "name": "e",
       "symbol_type_id": 6,
@@ -1526,7 +1526,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 66,
+      "id": 77,
       "public_id": "795632da-9d11-5628-bbe8-138bc9bd6e8c",
       "name": "ℓcar",
       "symbol_type_id": 1,
@@ -1551,7 +1551,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 67,
+      "id": 78,
       "public_id": "60950d74-f413-5d40-b182-7eb1660c6f1c",
       "name": "ℓop",
       "symbol_type_id": 1,
@@ -1576,7 +1576,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 68,
+      "id": 79,
       "public_id": "3e324e9e-2a27-57bf-9b79-0647d6cd6a6d",
       "name": "mag",
       "symbol_type_id": 1,
@@ -1601,7 +1601,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 69,
+      "id": 80,
       "public_id": "6cfc1992-8834-577a-a55a-66b20901e42d",
       "name": "Car",
       "symbol_type_id": 1,
@@ -1626,7 +1626,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 70,
+      "id": 81,
       "public_id": "05a1d5a4-7c76-59ae-bb4b-3a1b209fa11b",
       "name": "Opr",
       "symbol_type_id": 1,
@@ -1651,7 +1651,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 71,
+      "id": 82,
       "public_id": "f3b82f4c-dc34-53ca-807f-fe35fc1bfdee",
       "name": "op",
       "symbol_type_id": 1,
@@ -1676,7 +1676,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 72,
+      "id": 83,
       "public_id": "43706214-2518-5bad-b7a3-e96cb54562c0",
       "name": "unit",
       "symbol_type_id": 1,
@@ -1701,7 +1701,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 73,
+      "id": 84,
       "public_id": "2481be8e-8b29-55ba-9524-97de6235e89d",
       "name": "IsSemigroup",
       "symbol_type_id": 2,
@@ -1726,7 +1726,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 74,
+      "id": 85,
       "public_id": "09faf206-b0a6-575c-ace8-bec6619011aa",
       "name": "IsMonoid",
       "symbol_type_id": 2,
@@ -1751,7 +1751,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 78,
+      "id": 89,
       "public_id": "89686750-1d4d-5a48-b62c-f5a2f88e34ed",
       "name": "ω",
       "symbol_type_id": 1,
@@ -1776,7 +1776,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 85,
+      "id": 96,
       "public_id": "92e0851b-b34a-5e93-9171-bf21392aec03",
       "name": "Mul",
       "symbol_type_id": 1,
@@ -1799,6 +1799,181 @@
       "latex_template": "\\mathrm{mul}",
       "remarks": null,
       "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 97,
+      "public_id": "2b3b8f54-2d37-51b0-acd1-2a658a1ca726",
+      "name": "IsCommMonoid",
+      "symbol_type_id": 2,
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#1 \\mathrel{\\mathsf{IsCommMonoid}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 98,
+      "public_id": "75bbe1fc-6113-5223-8dc4-bc994fe380e1",
+      "name": "IsMonoidHom",
+      "symbol_type_id": 2,
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#1 \\mathrel{\\mathsf{IsMonoidHomFrom}} #2 \\mathrel{\\mathsf{To}} #3",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 99,
+      "public_id": "578deeb3-570f-53d2-ba78-da1d8664c2f3",
+      "name": "H",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 100,
+      "public_id": "2baac1ac-339b-559e-9dc3-d73a4ed66426",
+      "name": "∘",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "infix",
+      "precedence": 70,
+      "latex_template": "#1 \\circ #2",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 101,
+      "public_id": "08d11984-91b2-5915-9717-be474c03babf",
+      "name": "f′",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 102,
+      "public_id": "7b7b0a2c-870d-5353-a33c-27e1920d6b28",
+      "name": "K",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 103,
+      "public_id": "58929cd7-accd-52f0-8c3f-0fe7b49a8ca3",
+      "name": "id",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\operatorname{id}_{#1}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
     }
   ],
   "samples": [
@@ -1810,11 +1985,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 80,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 79,
           "de_bruijn_index": null
         },
         {
@@ -1822,7 +1997,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 64,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
@@ -1839,11 +2014,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 81,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 79,
           "de_bruijn_index": null
         },
         {
@@ -1851,11 +2026,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 64,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 64,
+          "symbol_id": 75,
           "de_bruijn_index": null
         }
       ]
@@ -1868,11 +2043,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -1884,11 +2059,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 80,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         }
       ]
@@ -1925,11 +2100,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 81,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -1937,11 +2112,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -1966,11 +2141,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 80,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         }
       ]
@@ -1983,11 +2158,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 81,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -1995,27 +2170,27 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 80,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 80,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 80,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         }
       ]
@@ -2028,19 +2203,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -2056,11 +2231,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -2068,11 +2243,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -2089,11 +2264,11 @@
       "text": "IsSemigroup(G)",
       "tokens": [
         {
-          "symbol_id": 73,
+          "symbol_id": 84,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         }
       ]
@@ -2102,11 +2277,11 @@
       "text": "IsSemigroup(mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a))))",
       "tokens": [
         {
-          "symbol_id": 73,
+          "symbol_id": 84,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 79,
           "de_bruijn_index": null
         },
         {
@@ -2147,11 +2322,11 @@
       "text": "IsSemigroup(mag(∅, ∅))",
       "tokens": [
         {
-          "symbol_id": 73,
+          "symbol_id": 84,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 79,
           "de_bruijn_index": null
         },
         {
@@ -2172,19 +2347,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 72,
+          "symbol_id": 83,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 80,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         }
       ]
@@ -2197,19 +2372,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 72,
+          "symbol_id": 83,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -2230,11 +2405,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -2242,11 +2417,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 72,
+          "symbol_id": 83,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -2263,11 +2438,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 72,
+          "symbol_id": 83,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -2280,11 +2455,11 @@
       "text": "IsMonoid(G)",
       "tokens": [
         {
-          "symbol_id": 74,
+          "symbol_id": 85,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         }
       ]
@@ -2293,11 +2468,11 @@
       "text": "IsMonoid(mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a))))",
       "tokens": [
         {
-          "symbol_id": 74,
+          "symbol_id": 85,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 79,
           "de_bruijn_index": null
         },
         {
@@ -2342,11 +2517,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 72,
+          "symbol_id": 83,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 79,
           "de_bruijn_index": null
         },
         {
@@ -2395,11 +2570,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 85,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         }
       ]
@@ -2416,11 +2591,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 66,
+          "symbol_id": 77,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 67,
+          "symbol_id": 78,
           "de_bruijn_index": null
         }
       ]
@@ -2506,11 +2681,11 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 80,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 79,
           "de_bruijn_index": null
         },
         {
@@ -2554,11 +2729,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 79,
           "de_bruijn_index": null
         },
         {
@@ -2610,11 +2785,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 79,
           "de_bruijn_index": null
         },
         {
@@ -2667,11 +2842,11 @@
       "text": "Car(G)",
       "tokens": [
         {
-          "symbol_id": 69,
+          "symbol_id": 80,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         }
       ]
@@ -2680,11 +2855,11 @@
       "text": "unit(G)",
       "tokens": [
         {
-          "symbol_id": 72,
+          "symbol_id": 83,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         }
       ]
@@ -2693,19 +2868,19 @@
       "text": "op(G, op(G, x, y), z)",
       "tokens": [
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -2726,11 +2901,11 @@
       "text": "op(G, x, op(G, y, z))",
       "tokens": [
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -2738,11 +2913,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -2759,19 +2934,19 @@
       "text": "op(G, unit(G), x)",
       "tokens": [
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 72,
+          "symbol_id": 83,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -2784,7 +2959,7 @@
       "text": "mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a)))",
       "tokens": [
         {
-          "symbol_id": 68,
+          "symbol_id": 79,
           "de_bruijn_index": null
         },
         {
@@ -2825,19 +3000,19 @@
       "text": "op(mag(ω, Mul), x, y)",
       "tokens": [
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 79,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 78,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 85,
+          "symbol_id": 96,
           "de_bruijn_index": null
         },
         {
@@ -2862,11 +3037,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 80,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         }
       ]
@@ -2891,11 +3066,11 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 80,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -2907,11 +3082,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -2931,11 +3106,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 82,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 74,
           "de_bruijn_index": null
         },
         {
@@ -2949,6 +3124,429 @@
         {
           "symbol_id": null,
           "de_bruijn_index": 0
+        }
+      ]
+    },
+    {
+      "text": "IsCommMonoid(G)",
+      "tokens": [
+        {
+          "symbol_id": 97,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsMonoidHom(f, G, H)",
+      "tokens": [
+        {
+          "symbol_id": 98,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 99,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsMonoidHom(f′ ∘ f, G, K)",
+      "tokens": [
+        {
+          "symbol_id": 98,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 100,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 101,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 102,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "op(G, x, y) = op(G, y, x)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 82,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 82,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "op(G, op(G, x, y), op(G, z, w)) = op(G, op(G, x, z), op(G, y, w))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 82,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 82,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 82,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 29,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 27,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 82,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 82,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 29,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 82,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 27,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsCommMonoid(mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a))))",
+      "tokens": [
+        {
+          "symbol_id": 97,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 79,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 39,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 39,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 41,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 41,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsMap(f, Car(G), Car(H))",
+      "tokens": [
+        {
+          "symbol_id": 55,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 80,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 80,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 99,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(f, unit(G)) = unit(H)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 83,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 83,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 99,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(f, op(G, x, y)) = op(H, ev(f, x), ev(f, y))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 82,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 82,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 99,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(f, x) ∈ Car(H)",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 56,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 80,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 99,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsMonoidHom(id(Car(G)), G, G)",
+      "tokens": [
+        {
+          "symbol_id": 98,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 103,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 80,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 74,
+          "de_bruijn_index": null
         }
       ]
     }
@@ -3145,6 +3743,162 @@
       "kind": "theorem",
       "ja": "単位元:一点半群の台の元は単位元",
       "en": "Identity elements: The carrier point is an identity"
+    },
+    {
+      "id": "b50d7076-9f44-50a6-a4d0-0e343e484487",
+      "ja": "可換モノイド",
+      "en": "Commutative monoid",
+      "kind": "definition"
+    },
+    {
+      "id": "f96032c0-2900-59d0-b9b7-4a2403d8e9b3",
+      "ja": "モノイド準同型",
+      "en": "Monoid homomorphism",
+      "kind": "definition"
+    },
+    {
+      "id": "fa3d047c-0f09-5965-a15a-3639a581669c",
+      "ja": "可換モノイド:モノイドである",
+      "en": "Commutative monoids: Underlying monoid",
+      "kind": "theorem"
+    },
+    {
+      "id": "be447082-516c-5910-a6ae-42fed55cb9b5",
+      "ja": "可換モノイド:モノイドである",
+      "en": "Commutative monoids: Underlying monoid",
+      "kind": "theorem"
+    },
+    {
+      "id": "2bc442a5-e868-5789-9d14-ce2971a9283e",
+      "ja": "可換モノイド:可換律",
+      "en": "Commutative monoids: Commutativity",
+      "kind": "theorem"
+    },
+    {
+      "id": "5b2e8f56-4a79-514d-81ac-4f4759d4c9aa",
+      "ja": "可換モノイド:可換律",
+      "en": "Commutative monoids: Commutativity",
+      "kind": "theorem"
+    },
+    {
+      "id": "3801dfdb-f089-551d-b4b0-c97d6d60b426",
+      "ja": "可換モノイド:導入",
+      "en": "Commutative monoids: Introduction",
+      "kind": "theorem"
+    },
+    {
+      "id": "21652bd4-a742-5ced-b3ad-40a57d8a4317",
+      "ja": "可換モノイド:導入",
+      "en": "Commutative monoids: Introduction",
+      "kind": "theorem"
+    },
+    {
+      "id": "321ea3a7-f995-59a9-ba8c-86e6c4cffde2",
+      "ja": "可換モノイド:四元の入れ替え",
+      "en": "Commutative monoids: Interchanging the middle factors",
+      "kind": "theorem"
+    },
+    {
+      "id": "eda249ed-2d54-55fb-9ab6-8a0264d831aa",
+      "ja": "可換モノイド:四元の入れ替え",
+      "en": "Commutative monoids: Interchanging the middle factors",
+      "kind": "theorem"
+    },
+    {
+      "id": "e475c2d0-aaa6-530c-a41f-b9257e221135",
+      "ja": "可換モノイド:一点モノイド",
+      "en": "Commutative monoids: One-element monoid",
+      "kind": "theorem"
+    },
+    {
+      "id": "1b7b4ec9-8ea6-58bb-aff0-b666cc632111",
+      "ja": "可換モノイド:一点モノイド",
+      "en": "Commutative monoids: One-element monoid",
+      "kind": "theorem"
+    },
+    {
+      "id": "55f986e9-be56-5c94-a1ea-d95247c0d163",
+      "ja": "モノイド準同型:写像である",
+      "en": "Monoid homomorphisms: Underlying map",
+      "kind": "theorem"
+    },
+    {
+      "id": "d072cce2-5867-5d16-b925-25ac6cd55e61",
+      "ja": "モノイド準同型:写像である",
+      "en": "Monoid homomorphisms: Underlying map",
+      "kind": "theorem"
+    },
+    {
+      "id": "26085428-fa40-5ed7-a432-574c05958a7f",
+      "ja": "モノイド準同型:単位元を保つ",
+      "en": "Monoid homomorphisms: Preservation of the identity",
+      "kind": "theorem"
+    },
+    {
+      "id": "c4666855-55ff-59e6-925a-d9dbd88423fd",
+      "ja": "モノイド準同型:単位元を保つ",
+      "en": "Monoid homomorphisms: Preservation of the identity",
+      "kind": "theorem"
+    },
+    {
+      "id": "a48073ed-9a43-5e5a-aa3f-5173d2bd8210",
+      "ja": "モノイド準同型:積を保つ",
+      "en": "Monoid homomorphisms: Preservation of multiplication",
+      "kind": "theorem"
+    },
+    {
+      "id": "9344ecbf-38c2-5ae1-b092-16f6ed16ec66",
+      "ja": "モノイド準同型:積を保つ",
+      "en": "Monoid homomorphisms: Preservation of multiplication",
+      "kind": "theorem"
+    },
+    {
+      "id": "f661e194-5c63-57a9-a9c8-08322c7678ae",
+      "ja": "モノイド準同型:導入",
+      "en": "Monoid homomorphisms: Introduction",
+      "kind": "theorem"
+    },
+    {
+      "id": "5e86c195-b3b6-5b53-b88a-6080df2c3300",
+      "ja": "モノイド準同型:導入",
+      "en": "Monoid homomorphisms: Introduction",
+      "kind": "theorem"
+    },
+    {
+      "id": "b4ff6497-ebc8-5e51-bc79-141ba6ef5702",
+      "ja": "モノイド準同型:値の所属",
+      "en": "Monoid homomorphisms: Values lie in the target carrier",
+      "kind": "theorem"
+    },
+    {
+      "id": "cec324f4-aab8-5c7f-98fe-7636b2d20b0c",
+      "ja": "モノイド準同型:値の所属",
+      "en": "Monoid homomorphisms: Values lie in the target carrier",
+      "kind": "theorem"
+    },
+    {
+      "id": "664066d6-dd7d-546f-8d10-22d650ab7494",
+      "ja": "モノイド準同型:恒等写像",
+      "en": "Monoid homomorphisms: Identity map",
+      "kind": "theorem"
+    },
+    {
+      "id": "816154f6-a15e-53e0-859a-0d76a82e28b8",
+      "ja": "モノイド準同型:恒等写像",
+      "en": "Monoid homomorphisms: Identity map",
+      "kind": "theorem"
+    },
+    {
+      "id": "2a8be5e1-8e63-5d8a-8088-de916f2c44ad",
+      "ja": "モノイド準同型:合成",
+      "en": "Monoid homomorphisms: Composition",
+      "kind": "theorem"
+    },
+    {
+      "id": "e8d37cc7-398b-5f5c-8b28-008155aad69b",
+      "ja": "モノイド準同型:合成",
+      "en": "Monoid homomorphisms: Composition",
+      "kind": "theorem"
     }
   ]
 }

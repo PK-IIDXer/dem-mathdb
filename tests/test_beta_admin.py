@@ -42,7 +42,7 @@ def snapshot_dump(seed_snapshot_factory, tmp_path_factory, pg_bin):
     path = tmp_path_factory.mktemp("beta3a-source") / "snapshot.dump"
     env = dict(os.environ, PGHOST="localhost", PGPORT="5432", PGUSER="dem_dev", PGDATABASE=name)
     pg_dump = pg_bin / ("pg_dump.exe" if os.name == "nt" else "pg_dump")
-    result = subprocess.run([str(pg_dump), "--no-password", "-Fc", "--file", str(path)], env=env, capture_output=True, timeout=60)
+    result = subprocess.run([str(pg_dump), "--no-password", "-Fc", "--file", str(path)], env=env, capture_output=True, timeout=180)
     assert result.returncode == 0
     return path
 
@@ -130,7 +130,7 @@ def test_build_reset_backup_restore_and_readonly_status(operator, tmp_path):
         assert not any(s.lstrip().split()[0] in {"CREATE", "ALTER", "DROP", "INSERT", "UPDATE", "DELETE"} for s in statements)
         reference_path = tmp_path / "base.json"
         reference_path.write_text(json.dumps(reference))
-        result = subprocess.run([sys.executable, "-m", "scripts.beta_base", "verify", "--database-url", engine.url.render_as_string(hide_password=False), "--live", "--base-json", str(reference_path)], capture_output=True, text=True, timeout=60)
+        result = subprocess.run([sys.executable, "-m", "scripts.beta_base", "verify", "--database-url", engine.url.render_as_string(hide_password=False), "--live", "--base-json", str(reference_path)], capture_output=True, text=True, timeout=180)
         assert result.returncode == 0 and json.loads(result.stdout)["ok"]
     finally:
         engine.dispose()

@@ -142,6 +142,138 @@
       "notation": "prefix",
       "precedence": null,
       "latex": "\\operatorname{id}_{#1}"
+    },
+    {
+      "name": "IsEquivRel",
+      "id": "6badab74-e493-5d8e-9717-69ba2b2d6be9",
+      "symbol_id": "b6206828-3e48-5028-99a5-d919890fa407",
+      "axiom_id": "154b7df6-d1c0-505d-8530-6046e563a7cd",
+      "kind": "predicate",
+      "hash": "ce5d8cc035a7916d3b1cd5f231fbabbb0e3a486c5efd415ba9a111805b375b56",
+      "dss": "∀ x. ∀ y. (IsEquivRel(x, y)) ↔ ((IsSet(y)) ∧ (IsRelation(x, y, y)) ∧ (∀ z. (z ∈ y) → ((⟨,⟩(z, z)) ∈ x)) ∧ (∀ z. ∀ x_1. (z ∈ y) → (x_1 ∈ y) → ((⟨,⟩(z, x_1)) ∈ x) → ((⟨,⟩(x_1, z)) ∈ x)) ∧ (∀ z. ∀ x_1. ∀ y_1. (z ∈ y) → (x_1 ∈ y) → (y_1 ∈ y) → ((⟨,⟩(z, x_1)) ∈ x) → ((⟨,⟩(x_1, y_1)) ∈ x) → ((⟨,⟩(z, y_1)) ∈ x)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsEquivalenceRelationOn}} #2"
+    },
+    {
+      "name": "EqClass",
+      "id": "6b3a354d-a14b-55ab-a636-6c1b377c21df",
+      "symbol_id": "3e152027-0302-514f-ae4c-19b95449408c",
+      "axiom_id": "64a168d5-30aa-5daf-836e-600d746a701b",
+      "kind": "function",
+      "hash": "93dcc36fdd020b027d8e0966873f8429e7059382d08ff3f33c4b4706951b334b",
+      "dss": "∀ x. ∀ y. (EqClass(x, y)) = ({|} z. (IsSet(z)) ∧ ((⟨,⟩(y, z)) ∈ x))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\left[#2\\right]_{#1}"
+    },
+    {
+      "name": "Quot",
+      "id": "841945de-eec5-5d7e-aacd-6e2371285c8d",
+      "symbol_id": "dc006708-c275-5d92-93f2-78f8369c6eef",
+      "axiom_id": "e2895eb0-dbbb-5383-9dd9-d0f2381c87cd",
+      "kind": "function",
+      "hash": "073ff95174b47fc89588020f6a2a8e09fc8dfbc49d989238f79f2c83374e5b44",
+      "dss": "∀ x. ∀ y. (Quot(x, y)) = ({|} z. ∃ x_1. (x_1 ∈ x) ∧ (z = (EqClass(y, x_1))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 / {\\sim} #2"
+    },
+    {
+      "name": "QuotMap",
+      "id": "3003ae9a-455b-535f-9803-15a36aa30538",
+      "symbol_id": "2dad3d9b-8a73-5782-8f13-021879316e5d",
+      "axiom_id": "1992804b-cf28-55ef-9481-07b7bf2238f5",
+      "kind": "function",
+      "hash": "e7c7f182698ffab039154a449ded0ba858e86bb6d677908f99db447a077f3963",
+      "dss": "∀ x. ∀ y. (QuotMap(x, y)) = ({|} z. ∃ x_1. (x_1 ∈ x) ∧ (z = (⟨,⟩(x_1, EqClass(y, x_1)))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\pi_{#1, #2}"
+    },
+    {
+      "name": "IsCongruence",
+      "id": "a0c90eb4-abd5-5caa-a831-e6a0e4e1422e",
+      "symbol_id": "3aadd956-4999-5293-a6b9-330b825dfecd",
+      "axiom_id": "b4b35750-89e4-520f-9590-bf44175891b9",
+      "kind": "predicate",
+      "hash": "9199d7f5f7d45f6d07adb28e47c6bd002b05c5895562404f896fc0babdaee356",
+      "dss": "∀ x. ∀ y. ∀ z. (IsCongruence(x, y, z)) ↔ ((IsEquivRel(x, z)) ∧ (IsMap(y, z × z, z)) ∧ (∀ x_1. ∀ y_1. ∀ z_1. ∀ x_2. (x_1 ∈ z) → (y_1 ∈ z) → (z_1 ∈ z) → (x_2 ∈ z) → ((⟨,⟩(x_1, y_1)) ∈ x) → ((⟨,⟩(z_1, x_2)) ∈ x) → ((⟨,⟩(ev(y, ⟨,⟩(x_1, z_1)), ev(y, ⟨,⟩(y_1, x_2)))) ∈ x)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsCongruenceFor}} #2 \\mathrel{\\mathsf{On}} #3"
+    },
+    {
+      "name": "QuotOp",
+      "id": "cd7d7f82-7361-5584-ad1b-877406b1ad4c",
+      "symbol_id": "c29b019a-5d97-59a1-b045-efb2de0985e0",
+      "axiom_id": "ca7455c2-70e9-5c8b-a20d-c5c7a70f9e7a",
+      "kind": "function",
+      "hash": "3df5d566419f75116506f6c485c88e298586462c683d38c8b6302bf889a4b0f6",
+      "dss": "∀ x. ∀ y. ∀ z. (QuotOp(x, y, z)) = ({|} x_1. ∃ y_1. ∃ z_1. (y_1 ∈ y) ∧ (z_1 ∈ y) ∧ (x_1 = (⟨,⟩(⟨,⟩(EqClass(z, y_1), EqClass(z, z_1)), EqClass(z, ev(x, ⟨,⟩(y_1, z_1)))))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\overline{#1}_{#2, #3}"
+    },
+    {
+      "name": "Image",
+      "id": "7db5408f-e5dc-5198-b7a4-950305f71ab0",
+      "symbol_id": "2a2105c5-de07-5aec-965e-2d6007ea019e",
+      "axiom_id": "689ea61f-227c-5d7d-ada2-be79f3ef9a28",
+      "kind": "function",
+      "hash": "cb423d3adf87c8bb479c9bd1a881cae642676e56cb8ce09c7c45cf6f7b9eec54",
+      "dss": "∀ x. ∀ y. (Image(x, y)) = ({|} z. (IsSet(z)) ∧ (∃ x_1. (x_1 ∈ y) ∧ ((⟨,⟩(x_1, z)) ∈ x)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\operatorname{Image}\\left(#1, #2\\right)"
+    },
+    {
+      "name": "IsInjection",
+      "id": "0a52a9f6-e069-5038-90ab-c9cd50cdffe4",
+      "symbol_id": "2fd43b2f-fb92-51f6-9ff5-b522e96d752d",
+      "axiom_id": "7891e9ae-c8f0-53ec-abed-88410231b04c",
+      "kind": "predicate",
+      "hash": "78257095c39a459beab2fce7859686a9912dc10e0ee24383c8ecd2eaf092780e",
+      "dss": "∀ x. ∀ y. ∀ z. (IsInjection(x, y, z)) ↔ ((IsMap(x, y, z)) ∧ (∀ x_1. ∀ y_1. (x_1 ∈ y) → (y_1 ∈ y) → ((ev(x, x_1)) = (ev(x, y_1))) → (x_1 = y_1)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsInjectionFrom}} #2 \\mathrel{\\mathsf{To}} #3"
+    },
+    {
+      "name": "IsSurjection",
+      "id": "188f967a-50d0-520e-9cd3-bb8d5b178707",
+      "symbol_id": "45717ae3-f26d-5ccb-9b69-f9a9b1cac1fa",
+      "axiom_id": "e34f81c3-5c0d-57f2-99b3-7133b7d752b4",
+      "kind": "predicate",
+      "hash": "cefc3ae4de3579513e63274afc10c3d62c51dda4192c5ba04c32465effe66928",
+      "dss": "∀ x. ∀ y. ∀ z. (IsSurjection(x, y, z)) ↔ ((IsMap(x, y, z)) ∧ (∀ x_1. (x_1 ∈ z) → (∃ y_1. (y_1 ∈ y) ∧ ((ev(x, y_1)) = x_1))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsSurjectionFrom}} #2 \\mathrel{\\mathsf{To}} #3"
+    },
+    {
+      "name": "IsBijection",
+      "id": "8b974c6a-1728-5a0a-bc59-7e1562951ab2",
+      "symbol_id": "005e0199-9d04-57b5-a52c-a25f6d56a5c4",
+      "axiom_id": "a0eb4ccd-0409-5bc9-9548-14ba3abaab06",
+      "kind": "predicate",
+      "hash": "8a4e493c86a249ade4d0a3b4a2ebb5db6218c4d3ba573f467de0bdb495285651",
+      "dss": "∀ x. ∀ y. ∀ z. (IsBijection(x, y, z)) ↔ ((IsInjection(x, y, z)) ∧ (IsSurjection(x, y, z)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsBijectionFrom}} #2 \\mathrel{\\mathsf{To}} #3"
+    },
+    {
+      "name": "KerRel",
+      "id": "153bc815-25fe-5da8-93cd-cc409560813e",
+      "symbol_id": "a00e09f6-6fa5-55cc-9fd4-136a614dda01",
+      "axiom_id": "06ccacf0-025c-528f-b4e2-3500bbeebd8d",
+      "kind": "function",
+      "hash": "06ad14a4c2264bd48cdead542270887a6d27d23b6762d7bf73c60aa9a3f1ace3",
+      "dss": "∀ x. ∀ y. (KerRel(x, y)) = ({|} z. ∃ x_1. ∃ y_1. (x_1 ∈ y) ∧ (y_1 ∈ y) ∧ ((ev(x, x_1)) = (ev(x, y_1))) ∧ (z = (⟨,⟩(x_1, y_1))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\mathsf{Eq}_{#1, #2}"
     }
   ],
   "theorems": [
@@ -2552,6 +2684,3873 @@
           "dss": "IsMap(f, X, Y)"
         }
       ]
+    },
+    {
+      "key": "ER1",
+      "name": "同値関係:台の集合性",
+      "id": "3c9b91de-a46b-5c7c-9aa2-5f4701b74d3d",
+      "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02",
+      "dss": "IsSet(X)",
+      "steps": 11,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsEquivRel 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        }
+      ]
+    },
+    {
+      "key": "ER2",
+      "name": "同値関係:関係である",
+      "id": "62866e8b-b7d0-52eb-9fb3-899638e9bc92",
+      "hash": "5e1f3cb06a17cd68144c37a4f01e4fca031708036e74d4f6d10eb33d0c501bc6",
+      "dss": "IsRelation(R, X, X)",
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsEquivRel 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        }
+      ]
+    },
+    {
+      "key": "ER3",
+      "name": "同値関係:反射律",
+      "id": "b3abd000-a966-54e0-bd24-6c8838bf929b",
+      "hash": "f48c3a612557b07f75fc0340b4b401aff255487ca41b8c881e8c74ff65e39f79",
+      "dss": "(⟨,⟩(x, x)) ∈ R",
+      "steps": 19,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsEquivRel 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        }
+      ]
+    },
+    {
+      "key": "ER4",
+      "name": "同値関係:対称律",
+      "id": "432834bf-87a9-522b-907c-fd056d774469",
+      "hash": "5e822c4bc98b682dc4c85ad86d7df078cb4291165a9c1d9ab9827b256d88ba73",
+      "dss": "(⟨,⟩(y, x)) ∈ R",
+      "steps": 27,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsEquivRel 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ X",
+          "hash": "d3e746a639bc53eb754db9cb77f8b9e2d7c45b64625ace0c99626f7a4acc5a60"
+        },
+        {
+          "dss": "(⟨,⟩(x, y)) ∈ R",
+          "hash": "6202fa077f7e8438d34ef7904bddc2fc4d5303a7a5bd97959cf979406b4a3cbd"
+        }
+      ]
+    },
+    {
+      "key": "ER5",
+      "name": "同値関係:推移律",
+      "id": "2c7496b1-6e1a-556a-a93c-a9cfaebe43b9",
+      "hash": "04471383aa933c23f5d0e0ebce10358d3cb0da452707835854f1bb6c9b445335",
+      "dss": "(⟨,⟩(x, z)) ∈ R",
+      "steps": 33,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsEquivRel 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ X",
+          "hash": "d3e746a639bc53eb754db9cb77f8b9e2d7c45b64625ace0c99626f7a4acc5a60"
+        },
+        {
+          "dss": "z ∈ X",
+          "hash": "e0e53c9febe4949337ed726998c57a131c6e257e996c6c67672c209214728075"
+        },
+        {
+          "dss": "(⟨,⟩(x, y)) ∈ R",
+          "hash": "6202fa077f7e8438d34ef7904bddc2fc4d5303a7a5bd97959cf979406b4a3cbd"
+        },
+        {
+          "dss": "(⟨,⟩(y, z)) ∈ R",
+          "hash": "883fd4e36d50639ee7e68a9b2a3b133b356ba9f83a33956788e58ff63ee59028"
+        }
+      ]
+    },
+    {
+      "key": "ER6",
+      "name": "同値関係:導入",
+      "id": "f594aa1a-0822-55b3-a57e-485ec316ae48",
+      "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def",
+      "dss": "IsEquivRel(R, X)",
+      "steps": 25,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsEquivRel 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsRelation(R, X, X)",
+          "hash": "5e1f3cb06a17cd68144c37a4f01e4fca031708036e74d4f6d10eb33d0c501bc6"
+        },
+        {
+          "dss": "∀ x. (x ∈ X) → ((⟨,⟩(x, x)) ∈ R)",
+          "hash": "8f8f16e635f97658c118ddf5b4e79ebe78b5750e2380b0fa87bb3d4ca6accff1"
+        },
+        {
+          "dss": "∀ x. ∀ y. (x ∈ X) → (y ∈ X) → ((⟨,⟩(x, y)) ∈ R) → ((⟨,⟩(y, x)) ∈ R)",
+          "hash": "9372c2a2d6d02ff824903776f14f5e879a9aae7b40bc315fc64053f2e5e9850a"
+        },
+        {
+          "dss": "∀ x. ∀ y. ∀ z. (x ∈ X) → (y ∈ X) → (z ∈ X) → ((⟨,⟩(x, y)) ∈ R) → ((⟨,⟩(y, z)) ∈ R) → ((⟨,⟩(x, z)) ∈ R)",
+          "hash": "c8d418f15b15b22541ce959c28dc647e4a2fb29b0da950ae0b5ecceb77b493e9"
+        }
+      ]
+    },
+    {
+      "key": "ER7",
+      "name": "同値関係:恒等写像のグラフ",
+      "id": "9b8db870-2351-5fcf-b71c-80db21e60575",
+      "hash": "b79f72dd0a167634f4e26f343fe494a694ecf2e74b7a37a4cbf15064c073db04",
+      "dss": "IsEquivRel(id(X), X)",
+      "steps": 82,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsEquivRel 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "id 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        }
+      ]
+    },
+    {
+      "key": "ER8",
+      "name": "同値関係:全体",
+      "id": "6dc41189-c58a-5c96-8a89-ce63f312b2eb",
+      "hash": "366993086f759ff922aa94b545f96b882808c744609d270734a804d8978190bb",
+      "dss": "IsEquivRel(X × X, X)",
+      "steps": 80,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsEquivRel 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        }
+      ]
+    },
+    {
+      "key": "EC1",
+      "name": "同値類:集合性",
+      "id": "c3042b00-0205-5568-94b5-0bb300a2999f",
+      "hash": "8df39cf62afdd4863cf2745ce9d55d8f3351e9c936b94f4046cd38b50c33eb37",
+      "dss": "IsSet(EqClass(R, x))",
+      "steps": 81,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        }
+      ]
+    },
+    {
+      "key": "EC2",
+      "name": "同値類:所属",
+      "id": "048c27ce-07cf-5643-8e1d-2495c8515c06",
+      "hash": "ba2f8e9e9e5652d64e001e3246a6d2e18cea67607565032193f9b2cd04d06653",
+      "dss": "(y ∈ (EqClass(R, x))) ↔ ((y ∈ X) ∧ ((⟨,⟩(x, y)) ∈ R))",
+      "steps": 103,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        }
+      ]
+    },
+    {
+      "key": "EC3",
+      "name": "同値類:代表元の所属",
+      "id": "8938e652-26a5-552b-a8f7-d630590837cb",
+      "hash": "fe393a9fe9153fd04c8e0ad83154144306b043602d05d9cda532589cb4eb2993",
+      "dss": "x ∈ (EqClass(R, x))",
+      "steps": 10,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        }
+      ]
+    },
+    {
+      "key": "EC4",
+      "name": "同値類:台に含まれる",
+      "id": "12b651b7-d17c-5ed9-a20b-d9ba14e4ceb0",
+      "hash": "dba2213e3cf0189eb1a0ae6851c2c9da57e8ea85ec6e803e30548c588f9ebd9e",
+      "dss": "(EqClass(R, x)) ⊂ X",
+      "steps": 19,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        }
+      ]
+    },
+    {
+      "key": "EC5",
+      "name": "同値類:等しい条件",
+      "id": "12828f5e-b438-5392-8927-affc01d25b3c",
+      "hash": "1faa1b62e2d910043bc6dd55dbbb955eefd628e37490741d04145f546661500d",
+      "dss": "((EqClass(R, x)) = (EqClass(R, y))) ↔ ((⟨,⟩(x, y)) ∈ R)",
+      "steps": 137,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ X",
+          "hash": "d3e746a639bc53eb754db9cb77f8b9e2d7c45b64625ace0c99626f7a4acc5a60"
+        }
+      ]
+    },
+    {
+      "key": "EC6",
+      "name": "同値類:交われば等しい",
+      "id": "d80cfb4e-cf04-55fe-aab7-18d876be2e50",
+      "hash": "030462b3a8c1780d32163681af84331d148bf5fb1ac11edabd705e3393ca3cc7",
+      "dss": "(EqClass(R, x)) = (EqClass(R, y))",
+      "steps": 25,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ X",
+          "hash": "d3e746a639bc53eb754db9cb77f8b9e2d7c45b64625ace0c99626f7a4acc5a60"
+        },
+        {
+          "dss": "z ∈ (EqClass(R, x))",
+          "hash": "662df1bdebeb68f5504ab6d40894188c9eafd69726bca06bfcd5d3f781fb6f68"
+        },
+        {
+          "dss": "z ∈ (EqClass(R, y))",
+          "hash": "4c3d2d95756d093dafb3e80e1edf7f95955c266b781161dbbbfd483c429b654d"
+        }
+      ]
+    },
+    {
+      "key": "QT1",
+      "name": "商集合:集合性",
+      "id": "e5ffffe7-e821-5504-826f-0e1b64d32fd3",
+      "hash": "a75e9b7f462dc9606b696d60d4d960ed77f9c95a454cd48c50834c510ad74ec9",
+      "dss": "IsSet(Quot(X, R))",
+      "steps": 41,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        }
+      ]
+    },
+    {
+      "key": "QT2",
+      "name": "商集合:所属",
+      "id": "e9df824f-53c0-5d25-a348-5555ae61e717",
+      "hash": "eb5598328e83feab84e2eff65938b0d51453fa1bb3cec75ba0fe8ab94e42bf44",
+      "dss": "(c ∈ (Quot(X, R))) ↔ (∃ x. (x ∈ X) ∧ (c = (EqClass(R, x))))",
+      "steps": 61,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        }
+      ]
+    },
+    {
+      "key": "QT3",
+      "name": "商集合:同値類の所属",
+      "id": "aeabf28c-7be6-5b6c-a898-3980ee95ed6f",
+      "hash": "6680091171bdae2014b827bb81cdf574f3ab2b7cc95781a9c708d716a43f2050",
+      "dss": "(EqClass(R, x)) ∈ (Quot(X, R))",
+      "steps": 12,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        }
+      ]
+    },
+    {
+      "key": "QT4",
+      "name": "商集合:元はただ 1 つの同値類に属する",
+      "id": "022e33e5-6574-5554-8135-65efb2d6ac1b",
+      "hash": "12992d9cc3db3e5af63be7010d5f3bcfb2e060b159fa878cc8f6f9079c3093a7",
+      "dss": "∃! x′. (x′ ∈ (Quot(X, R))) ∧ (x ∈ x′)",
+      "steps": 37,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        }
+      ]
+    },
+    {
+      "key": "MPa",
+      "name": "写像:条件で作ったグラフは関係",
+      "id": "8e0dad3f-a78e-5f7c-9eae-e47066da8cbe",
+      "hash": "1bf7295d3cda78dcb6082facdf51b0875045601b5adaf0d57b7a006890a33c11",
+      "dss": "IsRelation({|} x. ∃ y. ∃ z. (y ∈ X) ∧ (z ∈ Y) ∧ (φ²(y, z)) ∧ (x = (⟨,⟩(y, z))), X, Y)",
+      "steps": 116,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        }
+      ]
+    },
+    {
+      "key": "MPb",
+      "name": "写像:条件で作ったグラフの所属",
+      "id": "84675fb4-2b0f-58a8-b0ad-9d70b91315f3",
+      "hash": "e55b30ad4ea84b65da324f38ab1a9dc7fa4fe5c6d99e5c6682a397ff941e8ae1",
+      "dss": "((⟨,⟩(x, y)) ∈ ({|} x′. ∃ y′. ∃ z. (y′ ∈ X) ∧ (z ∈ Y) ∧ (φ²(y′, z)) ∧ (x′ = (⟨,⟩(y′, z))))) ↔ (φ²(x, y))",
+      "steps": 131,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ Y",
+          "hash": "3404c6c9fd41ccfc9dc48c3c4a97013abc5858a3d05ed71456ac7bcc05944973"
+        }
+      ]
+    },
+    {
+      "key": "MP1",
+      "name": "写像:条件による構成",
+      "id": "d65ac23b-a3a9-55d3-bbb2-2ac1b5e3a8d2",
+      "hash": "a501827c325f503ca14ad2deead1153152e6fd55be5ce915f01f9dd8172ded9f",
+      "dss": "IsMap({|} x. ∃ y. ∃ z. (y ∈ X) ∧ (z ∈ Y) ∧ (φ²(y, z)) ∧ (x = (⟨,⟩(y, z))), X, Y)",
+      "steps": 57,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "∀ x. (x ∈ X) → (∃! y. (y ∈ Y) ∧ (φ²(x, y)))",
+          "hash": "b7170427afea9954b13f77667b9b311fd2d797562163abee996d4dbd4147d7df"
+        }
+      ]
+    },
+    {
+      "key": "MP2",
+      "name": "写像:条件で作った写像の値",
+      "id": "edf3e827-ba35-5562-a3c6-55ab0af76363",
+      "hash": "e6d449901a116668082947e9b7163282928f38f19ccac049946fd6ae08500fd6",
+      "dss": "(ev({|} x′. ∃ y′. ∃ z. (y′ ∈ X) ∧ (z ∈ Y) ∧ (φ²(y′, z)) ∧ (x′ = (⟨,⟩(y′, z))), x)) = y",
+      "steps": 18,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "∀ x. (x ∈ X) → (∃! y. (y ∈ Y) ∧ (φ²(x, y)))",
+          "hash": "b7170427afea9954b13f77667b9b311fd2d797562163abee996d4dbd4147d7df"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ Y",
+          "hash": "3404c6c9fd41ccfc9dc48c3c4a97013abc5858a3d05ed71456ac7bcc05944973"
+        },
+        {
+          "dss": "φ²(x, y)",
+          "hash": "fe7c562d2173f1c8bd7ceeebb106a96fb5bf2fd563a57ff85279bc80d1219f64"
+        }
+      ]
+    },
+    {
+      "key": "MP3",
+      "name": "写像:値がすべて等しければ等しい",
+      "id": "b7b4b14f-bb24-5d49-b970-bcdc97b7a64c",
+      "hash": "ef82a03d80bfb375af665331256d5e63f13d89079f90c72be423dec5f5425343",
+      "dss": "f = g",
+      "steps": 58,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        },
+        {
+          "dss": "IsMap(g, X, Y)",
+          "hash": "f64034e3d41c2a8771e08997fb5ee540835bf112575b2ac11b6de3ae04e93c2b"
+        },
+        {
+          "dss": "∀ x. (x ∈ X) → ((ev(f, x)) = (ev(g, x)))",
+          "hash": "a6e1144d9d0749043b592679848eff1c635024255cf07aaf01f62e8e904d3aa2"
+        }
+      ]
+    },
+    {
+      "key": "PRa",
+      "name": "標準射影:グラフは関係",
+      "id": "f67fc36b-b622-5d4c-8430-917f60323d1c",
+      "hash": "4d879fd2bd686139c9b2e54ebf5074a0cfcd778d589f12a2b24658f225ca7a45",
+      "dss": "IsRelation(QuotMap(X, R), X, Quot(X, R))",
+      "steps": 123,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "QuotMap 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        }
+      ]
+    },
+    {
+      "key": "PRb",
+      "name": "標準射影:順序対の所属",
+      "id": "90d46cfd-1c00-548d-9113-82d4d6761707",
+      "hash": "041964283e75014561d90525dfbbe9758651c8e701e8cb70c65ef1f200ccfc66",
+      "dss": "((⟨,⟩(x, y)) ∈ (QuotMap(X, R))) ↔ (y = (EqClass(R, x)))",
+      "steps": 108,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "QuotMap 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ (Quot(X, R))",
+          "hash": "5a914551d618068d3a28a236c8cf70806528126a0f0d9b034f34e6ac893f780b"
+        }
+      ]
+    },
+    {
+      "key": "PR1",
+      "name": "標準射影:写像である",
+      "id": "d9be9d85-9d3e-5ff3-96b2-2b5024ef26c0",
+      "hash": "b497b00dc93848e8943ef72ee2d8955e3898100ebc54817915df2429eefba856",
+      "dss": "IsMap(QuotMap(X, R), X, Quot(X, R))",
+      "steps": 39,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "QuotMap 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        }
+      ]
+    },
+    {
+      "key": "PR2",
+      "name": "標準射影:値",
+      "id": "a89e2615-3053-57dd-8cca-710527302fec",
+      "hash": "670a5e0ce37022a229d2781404f4b9992990a2734864040cefad574e0c19a75e",
+      "dss": "(ev(QuotMap(X, R), x)) = (EqClass(R, x))",
+      "steps": 18,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "QuotMap 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        }
+      ]
+    },
+    {
+      "key": "UPa",
+      "name": "商集合:各同値類に対応する値",
+      "id": "c4b8829a-7682-57e1-8af6-9a5c32678f75",
+      "hash": "1d90b9e90bd0945b8c9b1a79cb559326bf98eb526d4dfab2e8b7fded24032f3c",
+      "dss": "∃! x. (x ∈ Y) ∧ (∃ y. (y ∈ X) ∧ (c = (EqClass(R, y))) ∧ ((ev(f, y)) = x))",
+      "steps": 86,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        },
+        {
+          "dss": "∀ x. ∀ y. (x ∈ X) → (y ∈ X) → ((⟨,⟩(x, y)) ∈ R) → ((ev(f, x)) = (ev(f, y)))",
+          "hash": "039816025b8cc77a65209143c5edee6c46e4bb68515a2b422be18f012df647c6"
+        },
+        {
+          "dss": "c ∈ (Quot(X, R))",
+          "hash": "5b9358fd7d7e28493e7b01046c002b537d3ea0c20b88ccee8f21fb77a7ddd1c0"
+        }
+      ]
+    },
+    {
+      "key": "UPb",
+      "name": "商集合:両立する写像の分解のグラフ",
+      "id": "41e85d36-1b4d-5416-a973-22a39523b4a7",
+      "hash": "b0a69ff0383c902cfe91649ccbae2864f8df931c53816f56d6937a12ae23646d",
+      "dss": "IsMap({|} x. ∃ y. ∃ z. (y ∈ (Quot(X, R))) ∧ (z ∈ Y) ∧ (∃ x_1. (x_1 ∈ X) ∧ (y = (EqClass(R, x_1))) ∧ ((ev(f, x_1)) = z)) ∧ (x = (⟨,⟩(y, z))), Quot(X, R), Y)",
+      "steps": 10,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        },
+        {
+          "dss": "∀ x. ∀ y. (x ∈ X) → (y ∈ X) → ((⟨,⟩(x, y)) ∈ R) → ((ev(f, x)) = (ev(f, y)))",
+          "hash": "039816025b8cc77a65209143c5edee6c46e4bb68515a2b422be18f012df647c6"
+        }
+      ]
+    },
+    {
+      "key": "UPc",
+      "name": "商集合:分解のグラフの値",
+      "id": "887c0dfe-66bc-525d-a1a9-ab98703690ce",
+      "hash": "580441095579e76a64d30382a4c022d64a51202a29c75216df65e719cacc9bea",
+      "dss": "(ev({|} x′. ∃ y. ∃ z. (y ∈ (Quot(X, R))) ∧ (z ∈ Y) ∧ (∃ x_1. (x_1 ∈ X) ∧ (y = (EqClass(R, x_1))) ∧ ((ev(f, x_1)) = z)) ∧ (x′ = (⟨,⟩(y, z))), EqClass(R, x))) = (ev(f, x))",
+      "steps": 34,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        },
+        {
+          "dss": "∀ x. ∀ y. (x ∈ X) → (y ∈ X) → ((⟨,⟩(x, y)) ∈ R) → ((ev(f, x)) = (ev(f, y)))",
+          "hash": "039816025b8cc77a65209143c5edee6c46e4bb68515a2b422be18f012df647c6"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        }
+      ]
+    },
+    {
+      "key": "UPd",
+      "name": "商集合:同値類での値が一致する写像は等しい",
+      "id": "3d077801-bdc1-5f00-80fb-ecf3bd713d3c",
+      "hash": "ef82a03d80bfb375af665331256d5e63f13d89079f90c72be423dec5f5425343",
+      "dss": "f = g",
+      "steps": 34,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, Quot(X, R), Y)",
+          "hash": "24fab1d9700edf0a80e3ed93f7bd51b56ca54e2fb305eb25514644a222217c5f"
+        },
+        {
+          "dss": "IsMap(g, Quot(X, R), Y)",
+          "hash": "cc6b823f576ebd925d4285e1982909e135542f1465a1b71d6f65ebba51e6d848"
+        },
+        {
+          "dss": "∀ x. (x ∈ X) → ((ev(f, EqClass(R, x))) = (ev(g, EqClass(R, x))))",
+          "hash": "1bddae2d3bac820568b771150b7c6e22d3b51bca025114ebe10a776634809657"
+        }
+      ]
+    },
+    {
+      "key": "UP1",
+      "name": "商集合:両立する写像の分解",
+      "id": "7c575cb2-ee56-544a-98db-589290856ab1",
+      "hash": "c6043dd38316a20807ee1bbdd255abac310eac2f1971df2656ac4ba49e89a255",
+      "dss": "∃! x. (IsMap(x, Quot(X, R), Y)) ∧ (∀ y. (y ∈ X) → ((ev(x, EqClass(R, y))) = (ev(f, y))))",
+      "steps": 36,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        },
+        {
+          "dss": "∀ x. ∀ y. (x ∈ X) → (y ∈ X) → ((⟨,⟩(x, y)) ∈ R) → ((ev(f, x)) = (ev(f, y)))",
+          "hash": "039816025b8cc77a65209143c5edee6c46e4bb68515a2b422be18f012df647c6"
+        }
+      ]
+    },
+    {
+      "key": "UP2",
+      "name": "商集合:標準射影との合成",
+      "id": "512a0886-2f3d-5a61-8ac7-f466511a4920",
+      "hash": "97a6a98fe702aea6e3d7ffcbf54204cf8fb216b33f768a501fe66da85fc7a210",
+      "dss": "(g ∘ (QuotMap(X, R))) = f",
+      "steps": 24,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "QuotMap 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "∘ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        },
+        {
+          "dss": "IsMap(g, Quot(X, R), Y)",
+          "hash": "cc6b823f576ebd925d4285e1982909e135542f1465a1b71d6f65ebba51e6d848"
+        },
+        {
+          "dss": "∀ x. (x ∈ X) → ((ev(g, EqClass(R, x))) = (ev(f, x)))",
+          "hash": "92931a64293584797f2787ef3a2396bcc79f530cf2f914ac37af9216028afea4"
+        }
+      ]
+    },
+    {
+      "key": "CG1",
+      "name": "合同関係:同値関係である",
+      "id": "98433126-35e6-58ad-a8cf-424a7769c0e5",
+      "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def",
+      "dss": "IsEquivRel(R, X)",
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsCongruence 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ],
+      "premises": [
+        {
+          "dss": "IsCongruence(R, f, X)",
+          "hash": "d0fb23e0e25a1e971d256d5ef92560bafb8de2221942f0c91b20a471b8efaf4d"
+        }
+      ]
+    },
+    {
+      "key": "CG2",
+      "name": "合同関係:演算は写像",
+      "id": "60f38599-5ce4-5159-b512-a98868b42157",
+      "hash": "be9d6c03b2b3375dd4c01d6f8cbf7e6361840574692146b79442923e372c8983",
+      "dss": "IsMap(f, X × X, X)",
+      "steps": 15,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsCongruence 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ],
+      "premises": [
+        {
+          "dss": "IsCongruence(R, f, X)",
+          "hash": "d0fb23e0e25a1e971d256d5ef92560bafb8de2221942f0c91b20a471b8efaf4d"
+        }
+      ]
+    },
+    {
+      "key": "CG3",
+      "name": "合同関係:演算と両立する",
+      "id": "700836a9-810b-54cf-be07-061ee88a68e0",
+      "hash": "c396f0794b1525de4336c398b1069aad7d455f6d2a4e9557969a8338c008972e",
+      "dss": "(⟨,⟩(ev(f, ⟨,⟩(x, z)), ev(f, ⟨,⟩(y, w)))) ∈ R",
+      "steps": 35,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsCongruence 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ],
+      "premises": [
+        {
+          "dss": "IsCongruence(R, f, X)",
+          "hash": "d0fb23e0e25a1e971d256d5ef92560bafb8de2221942f0c91b20a471b8efaf4d"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ X",
+          "hash": "d3e746a639bc53eb754db9cb77f8b9e2d7c45b64625ace0c99626f7a4acc5a60"
+        },
+        {
+          "dss": "z ∈ X",
+          "hash": "e0e53c9febe4949337ed726998c57a131c6e257e996c6c67672c209214728075"
+        },
+        {
+          "dss": "w ∈ X",
+          "hash": "110be089573414900650d2539bcca53cbb91fa71f874c0366a174a590f53248b"
+        },
+        {
+          "dss": "(⟨,⟩(x, y)) ∈ R",
+          "hash": "6202fa077f7e8438d34ef7904bddc2fc4d5303a7a5bd97959cf979406b4a3cbd"
+        },
+        {
+          "dss": "(⟨,⟩(z, w)) ∈ R",
+          "hash": "cf1ce722eaeb885bcbfe98f82c9457b7fe992c462ce6f244b8833a9a03ee248c"
+        }
+      ]
+    },
+    {
+      "key": "CG4",
+      "name": "合同関係:導入",
+      "id": "cba3fce8-38e6-5176-926c-b2975f8a9194",
+      "hash": "d0fb23e0e25a1e971d256d5ef92560bafb8de2221942f0c91b20a471b8efaf4d",
+      "dss": "IsCongruence(R, f, X)",
+      "steps": 19,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsCongruence 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        },
+        {
+          "dss": "IsMap(f, X × X, X)",
+          "hash": "be9d6c03b2b3375dd4c01d6f8cbf7e6361840574692146b79442923e372c8983"
+        },
+        {
+          "dss": "∀ x. ∀ y. ∀ z. ∀ x_1. (x ∈ X) → (y ∈ X) → (z ∈ X) → (x_1 ∈ X) → ((⟨,⟩(x, y)) ∈ R) → ((⟨,⟩(z, x_1)) ∈ R) → ((⟨,⟩(ev(f, ⟨,⟩(x, z)), ev(f, ⟨,⟩(y, x_1)))) ∈ R)",
+          "hash": "2bc7cf62fdbfbf60ab72eae5599b2eb9fdd877b57f7a4083d5972922fe689384"
+        }
+      ]
+    },
+    {
+      "key": "QOa",
+      "name": "商の演算:グラフは関係",
+      "id": "afe200a2-d183-5253-8486-e01e7d47c992",
+      "hash": "e3d6607bfa6344071105dab4047569df8ecc6f1e40f5ba6bb35a80965161afd7",
+      "dss": "IsRelation(QuotOp(f, X, R), (Quot(X, R)) × (Quot(X, R)), Quot(X, R))",
+      "steps": 186,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsCongruence 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "QuotOp 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsCongruence(R, f, X)",
+          "hash": "d0fb23e0e25a1e971d256d5ef92560bafb8de2221942f0c91b20a471b8efaf4d"
+        }
+      ]
+    },
+    {
+      "key": "QOb",
+      "name": "商の演算:代表元で計算した順序対の所属",
+      "id": "695565e4-6a45-5eb3-a456-a8d8bf38722b",
+      "hash": "5d89fc36bdf618681532b6824a9987acf938fa46b4a1456caa4f3e65b01bed41",
+      "dss": "(⟨,⟩(⟨,⟩(EqClass(R, x), EqClass(R, y)), EqClass(R, ev(f, ⟨,⟩(x, y))))) ∈ (QuotOp(f, X, R))",
+      "steps": 59,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsCongruence 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "QuotOp 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsCongruence(R, f, X)",
+          "hash": "d0fb23e0e25a1e971d256d5ef92560bafb8de2221942f0c91b20a471b8efaf4d"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ X",
+          "hash": "d3e746a639bc53eb754db9cb77f8b9e2d7c45b64625ace0c99626f7a4acc5a60"
+        }
+      ]
+    },
+    {
+      "key": "QOc",
+      "name": "商の演算:引数の同値類が等しいときの値",
+      "id": "1c16ced4-aa9a-58ff-b3e2-368bdde512e6",
+      "hash": "f4acb02f4e9beee83588998770c706deef4d6a16147373e02dab9636a789217c",
+      "dss": "(EqClass(R, ev(f, ⟨,⟩(x, y)))) = (EqClass(R, ev(f, ⟨,⟩(a, b))))",
+      "steps": 81,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsCongruence 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsCongruence(R, f, X)",
+          "hash": "d0fb23e0e25a1e971d256d5ef92560bafb8de2221942f0c91b20a471b8efaf4d"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ X",
+          "hash": "d3e746a639bc53eb754db9cb77f8b9e2d7c45b64625ace0c99626f7a4acc5a60"
+        },
+        {
+          "dss": "a ∈ X",
+          "hash": "3c0d9fd5bef368b21057ab5b5ecc2a0a5bbb677bf312f44ad5fbcd45ec035ca0"
+        },
+        {
+          "dss": "b ∈ X",
+          "hash": "9386ee723c63ad690e28c8e39e304242bf9441439c59704c99ec4f64f9e53634"
+        },
+        {
+          "dss": "(⟨,⟩(EqClass(R, x), EqClass(R, y))) = (⟨,⟩(EqClass(R, a), EqClass(R, b)))",
+          "hash": "9d66017293cfc66bb5f3fed746d5bad96513097e5052e1622ca50cce16fbb19b"
+        }
+      ]
+    },
+    {
+      "key": "QOd",
+      "name": "商の演算:グラフの値の一意性",
+      "id": "74b212ab-3405-58b0-addb-3614ec8c0c0c",
+      "hash": "59a9ebd598745d2df91939659fc13d43a76d44f641b9251e1d19fd817925277e",
+      "dss": "c = (EqClass(R, ev(f, ⟨,⟩(x, y))))",
+      "steps": 115,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsCongruence 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "QuotOp 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsCongruence(R, f, X)",
+          "hash": "d0fb23e0e25a1e971d256d5ef92560bafb8de2221942f0c91b20a471b8efaf4d"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ X",
+          "hash": "d3e746a639bc53eb754db9cb77f8b9e2d7c45b64625ace0c99626f7a4acc5a60"
+        },
+        {
+          "dss": "c ∈ (Quot(X, R))",
+          "hash": "5b9358fd7d7e28493e7b01046c002b537d3ea0c20b88ccee8f21fb77a7ddd1c0"
+        },
+        {
+          "dss": "(⟨,⟩(⟨,⟩(EqClass(R, x), EqClass(R, y)), c)) ∈ (QuotOp(f, X, R))",
+          "hash": "4d4ef3be8d3ddfde34830fa33e103e697812af6cf687418448f2bf5f6fb34299"
+        }
+      ]
+    },
+    {
+      "key": "QOe",
+      "name": "商の演算:代表元の組ごとの値の一意存在",
+      "id": "25bf1e7a-fa51-5ed9-a390-9795180211db",
+      "hash": "e2ee1b6ac1b2a2d605d3eb3b862e1261ac1aa4846b2fb699ca8caa5bf99f7fab",
+      "dss": "∃! x′. (x′ ∈ (Quot(X, R))) ∧ ((⟨,⟩(⟨,⟩(EqClass(R, x), EqClass(R, y)), x′)) ∈ (QuotOp(f, X, R)))",
+      "steps": 46,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsCongruence 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "QuotOp 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsCongruence(R, f, X)",
+          "hash": "d0fb23e0e25a1e971d256d5ef92560bafb8de2221942f0c91b20a471b8efaf4d"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ X",
+          "hash": "d3e746a639bc53eb754db9cb77f8b9e2d7c45b64625ace0c99626f7a4acc5a60"
+        }
+      ]
+    },
+    {
+      "key": "QO1",
+      "name": "商の演算:写像である",
+      "id": "8c03fcf7-98d7-5069-b814-79c991f1ee55",
+      "hash": "14fb5c6cc368f77f99521b2004c0b2fe700cc587e919fcef84cbbd92d1574fc1",
+      "dss": "IsMap(QuotOp(f, X, R), (Quot(X, R)) × (Quot(X, R)), Quot(X, R))",
+      "steps": 90,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsCongruence 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "QuotOp 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsCongruence(R, f, X)",
+          "hash": "d0fb23e0e25a1e971d256d5ef92560bafb8de2221942f0c91b20a471b8efaf4d"
+        }
+      ]
+    },
+    {
+      "key": "QO2",
+      "name": "商の演算:値",
+      "id": "3cdf996d-f5ee-51c5-af0f-de61d11474cb",
+      "hash": "91377b4e9ad6c42137b52cdc724e2d67fdbcb2cc45dd3e61585e1c6f48ef1866",
+      "dss": "(ev(QuotOp(f, X, R), ⟨,⟩(EqClass(R, x), EqClass(R, y)))) = (EqClass(R, ev(f, ⟨,⟩(x, y))))",
+      "steps": 64,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsCongruence 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "Quot 定義公理",
+        "QuotOp 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsCongruence(R, f, X)",
+          "hash": "d0fb23e0e25a1e971d256d5ef92560bafb8de2221942f0c91b20a471b8efaf4d"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ X",
+          "hash": "d3e746a639bc53eb754db9cb77f8b9e2d7c45b64625ace0c99626f7a4acc5a60"
+        }
+      ]
+    },
+    {
+      "key": "IJ1",
+      "name": "単射:写像である",
+      "id": "3c2104d4-5da2-534c-ad0a-6cfa17ce05f7",
+      "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db",
+      "dss": "IsMap(f, X, Y)",
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsInjection 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ],
+      "premises": [
+        {
+          "dss": "IsInjection(f, X, Y)",
+          "hash": "8950024d3dfa0b8615bd5459a9bff9f3c7987fe1759f3ac9f48d79a4669863bd"
+        }
+      ]
+    },
+    {
+      "key": "IJ2",
+      "name": "単射:値が等しければ等しい",
+      "id": "0a691f96-a429-5fa1-b4bf-9cc1f30228fe",
+      "hash": "96c1855c435c54d4e4c5af1cfdb0d2e9686b0c328e6898ae7ddb05b8a71e6ac8",
+      "dss": "x = y",
+      "steps": 23,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsInjection 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ],
+      "premises": [
+        {
+          "dss": "IsInjection(f, X, Y)",
+          "hash": "8950024d3dfa0b8615bd5459a9bff9f3c7987fe1759f3ac9f48d79a4669863bd"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ X",
+          "hash": "d3e746a639bc53eb754db9cb77f8b9e2d7c45b64625ace0c99626f7a4acc5a60"
+        },
+        {
+          "dss": "(ev(f, x)) = (ev(f, y))",
+          "hash": "f7423ed43fd5fdd95af2b548d5f8154168bc3057ef26adb90c9f29d9faaf55ec"
+        }
+      ]
+    },
+    {
+      "key": "IJ3",
+      "name": "単射:導入",
+      "id": "51019baf-4321-5d55-b7cb-89746f0a64a4",
+      "hash": "8950024d3dfa0b8615bd5459a9bff9f3c7987fe1759f3ac9f48d79a4669863bd",
+      "dss": "IsInjection(f, X, Y)",
+      "steps": 15,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsInjection 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        },
+        {
+          "dss": "∀ x. ∀ y. (x ∈ X) → (y ∈ X) → ((ev(f, x)) = (ev(f, y))) → (x = y)",
+          "hash": "ee3b4d1391d6fd75327815d12d26ec99b6b46ecd356a684274bd2fa8f137a05c"
+        }
+      ]
+    },
+    {
+      "key": "SJ1",
+      "name": "全射:写像である",
+      "id": "15d1cf6c-abaa-5321-90df-f8d6c62e0bfa",
+      "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db",
+      "dss": "IsMap(f, X, Y)",
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsSurjection 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ],
+      "premises": [
+        {
+          "dss": "IsSurjection(f, X, Y)",
+          "hash": "167b9fc2f321f8d8241014dc21b0fb6c758ec36e2b850f98d34737c5d5948a32"
+        }
+      ]
+    },
+    {
+      "key": "SJ2",
+      "name": "全射:値をとる元の存在",
+      "id": "be0e2975-fb04-546a-9e98-119a1926ef1b",
+      "hash": "c23434d913a744ed38c0697f003eb2653eeb690b720f8e484d9e62fe2047a9bd",
+      "dss": "∃ x. (x ∈ X) ∧ ((ev(f, x)) = y)",
+      "steps": 17,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsSurjection 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ],
+      "premises": [
+        {
+          "dss": "IsSurjection(f, X, Y)",
+          "hash": "167b9fc2f321f8d8241014dc21b0fb6c758ec36e2b850f98d34737c5d5948a32"
+        },
+        {
+          "dss": "y ∈ Y",
+          "hash": "3404c6c9fd41ccfc9dc48c3c4a97013abc5858a3d05ed71456ac7bcc05944973"
+        }
+      ]
+    },
+    {
+      "key": "SJ3",
+      "name": "全射:導入",
+      "id": "6f97e3cf-abb6-5d58-9b7a-1524687a56db",
+      "hash": "167b9fc2f321f8d8241014dc21b0fb6c758ec36e2b850f98d34737c5d5948a32",
+      "dss": "IsSurjection(f, X, Y)",
+      "steps": 15,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsSurjection 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        },
+        {
+          "dss": "∀ x. (x ∈ Y) → (∃ y. (y ∈ X) ∧ ((ev(f, y)) = x))",
+          "hash": "33f1cf5152f6c413400ec27beec46eadbd6bc7692864b78742e0a75dc1c9f260"
+        }
+      ]
+    },
+    {
+      "key": "BJ1",
+      "name": "全単射:単射である",
+      "id": "e576126b-e5a9-5924-bd9f-fd87689d2b41",
+      "hash": "8950024d3dfa0b8615bd5459a9bff9f3c7987fe1759f3ac9f48d79a4669863bd",
+      "dss": "IsInjection(f, X, Y)",
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsBijection 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ],
+      "premises": [
+        {
+          "dss": "IsBijection(f, X, Y)",
+          "hash": "076c34a193475893aeaa63f68330653526cf03f5879034f29e9ac7343b5a10f8"
+        }
+      ]
+    },
+    {
+      "key": "BJ2",
+      "name": "全単射:全射である",
+      "id": "d45ea212-2590-5978-8d19-e25a710d96af",
+      "hash": "167b9fc2f321f8d8241014dc21b0fb6c758ec36e2b850f98d34737c5d5948a32",
+      "dss": "IsSurjection(f, X, Y)",
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsBijection 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ],
+      "premises": [
+        {
+          "dss": "IsBijection(f, X, Y)",
+          "hash": "076c34a193475893aeaa63f68330653526cf03f5879034f29e9ac7343b5a10f8"
+        }
+      ]
+    },
+    {
+      "key": "BJ3",
+      "name": "全単射:導入",
+      "id": "48bb2976-0aa7-531a-9c2d-55025effbf9c",
+      "hash": "076c34a193475893aeaa63f68330653526cf03f5879034f29e9ac7343b5a10f8",
+      "dss": "IsBijection(f, X, Y)",
+      "steps": 15,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsBijection 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsInjection(f, X, Y)",
+          "hash": "8950024d3dfa0b8615bd5459a9bff9f3c7987fe1759f3ac9f48d79a4669863bd"
+        },
+        {
+          "dss": "IsSurjection(f, X, Y)",
+          "hash": "167b9fc2f321f8d8241014dc21b0fb6c758ec36e2b850f98d34737c5d5948a32"
+        }
+      ]
+    },
+    {
+      "key": "BJ4",
+      "name": "全単射:恒等写像",
+      "id": "a75c5ea5-e9df-5d96-b063-1706dd2991a5",
+      "hash": "0d486939161c2d25a1221b5161d09702802a341e3e310af26311b6419ec8f5cf",
+      "dss": "IsBijection(id(X), X, X)",
+      "steps": 33,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsBijection 定義公理",
+        "IsInjection 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "IsSurjection 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "id 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        }
+      ]
+    },
+    {
+      "key": "CO1",
+      "name": "単射:合成",
+      "id": "b552cf5f-1533-5f48-8851-4f04a95e5cfe",
+      "hash": "e60414c0635d85d4a6ea70f17f1f80cb8ba4ba6b479e88e85b3dd5f1968005f5",
+      "dss": "IsInjection(g ∘ f, X, Z)",
+      "steps": 37,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsInjection 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "∘ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsSet(Z)",
+          "hash": "ee17014186d1349e37a372cb7ba185056ec0be52a316f6109ab3b40dd2247774"
+        },
+        {
+          "dss": "IsInjection(f, X, Y)",
+          "hash": "8950024d3dfa0b8615bd5459a9bff9f3c7987fe1759f3ac9f48d79a4669863bd"
+        },
+        {
+          "dss": "IsInjection(g, Y, Z)",
+          "hash": "564664a5313222aade137a272e9db378b0a2d154bece089040c73a5d9a0a2a9e"
+        }
+      ]
+    },
+    {
+      "key": "CO2",
+      "name": "全射:合成",
+      "id": "2bceb521-1c53-58e6-b379-cf2a05a20283",
+      "hash": "03be0bc834fee8e9016248fad3fbc623e61e1bb162a26ba6d221e5f177225b2c",
+      "dss": "IsSurjection(g ∘ f, X, Z)",
+      "steps": 46,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "IsSurjection 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "∘ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsSet(Z)",
+          "hash": "ee17014186d1349e37a372cb7ba185056ec0be52a316f6109ab3b40dd2247774"
+        },
+        {
+          "dss": "IsSurjection(f, X, Y)",
+          "hash": "167b9fc2f321f8d8241014dc21b0fb6c758ec36e2b850f98d34737c5d5948a32"
+        },
+        {
+          "dss": "IsSurjection(g, Y, Z)",
+          "hash": "19688208d6b03d49c852f7978be2d5a26e52230705d288cdb584421b67d86df1"
+        }
+      ]
+    },
+    {
+      "key": "CO3",
+      "name": "全単射:合成",
+      "id": "a0bc9871-f95e-5183-b12c-acf89c1a60a9",
+      "hash": "450458a89f375e3c42d80fda5c997ca52a6738e7d482923cdf2c6959039de70a",
+      "dss": "IsBijection(g ∘ f, X, Z)",
+      "steps": 12,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsBijection 定義公理",
+        "IsInjection 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "IsSurjection 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "∘ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsSet(Z)",
+          "hash": "ee17014186d1349e37a372cb7ba185056ec0be52a316f6109ab3b40dd2247774"
+        },
+        {
+          "dss": "IsBijection(f, X, Y)",
+          "hash": "076c34a193475893aeaa63f68330653526cf03f5879034f29e9ac7343b5a10f8"
+        },
+        {
+          "dss": "IsBijection(g, Y, Z)",
+          "hash": "f7ca481df10b32ea08bc79a25344c2e5bd830db7764c68550735a6f277137ab7"
+        }
+      ]
+    },
+    {
+      "key": "PR3",
+      "name": "標準射影:全射である",
+      "id": "e9b48071-2f69-5d38-bd59-d2274d1b471d",
+      "hash": "ec15195883edd219672ef3aee8c6f19e7085ffdd65a4ed0b1691b87cdcf01540",
+      "dss": "IsSurjection(QuotMap(X, R), X, Quot(X, R))",
+      "steps": 33,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "IsSurjection 定義公理",
+        "Quot 定義公理",
+        "QuotMap 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsEquivRel(R, X)",
+          "hash": "9a16752cd685fd8883a270a452cfbfb3980e0c8ff82cd8b6acf00b62eea23def"
+        }
+      ]
+    },
+    {
+      "key": "IM1",
+      "name": "写像:像の集合性",
+      "id": "4368a50f-971c-549b-bb4e-c118e70a478f",
+      "hash": "b4911745fd44689dafc438eef0d90027009e5359f8289d195ea96d63ce1916c7",
+      "dss": "IsSet(Image(f, a))",
+      "steps": 91,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Image 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        }
+      ]
+    },
+    {
+      "key": "IM2",
+      "name": "写像:像の所属",
+      "id": "8a13754a-4010-54bb-91c3-725bfbef2b33",
+      "hash": "7f749915cd94641c6d3c406e2e1fe95318c2c1a207cb465966ad37a998b8473a",
+      "dss": "(y ∈ (Image(f, a))) ↔ (∃ x. (x ∈ X) ∧ (x ∈ a) ∧ ((ev(f, x)) = y))",
+      "steps": 154,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Image 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        }
+      ]
+    },
+    {
+      "key": "IM3",
+      "name": "写像:像は行き先に含まれる",
+      "id": "561134da-8c40-500d-a14c-9f2e81795f89",
+      "hash": "aebff3506b28bab82ff3f6cad1230a8e974ecfe67aba7bf1028ad0bb638905c1",
+      "dss": "(Image(f, a)) ⊂ Y",
+      "steps": 36,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Image 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        }
+      ]
+    },
+    {
+      "key": "IMa",
+      "name": "写像:値は像に属する",
+      "id": "0cf6aa95-cc22-5c6f-b507-9bb9e2ebbe44",
+      "hash": "77c9c03cc608f4f05c5c98d7a8ea4b325b38964a3567fad166ed7e350c1040c9",
+      "dss": "(ev(f, x)) ∈ (Image(f, X))",
+      "steps": 17,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Image 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        }
+      ]
+    },
+    {
+      "key": "IMb",
+      "name": "写像:像へのグラフは関係",
+      "id": "4bb83562-5789-56b8-827f-9b91e1ae939f",
+      "hash": "e35ffca554befc55bb6c12231b9eee25ee00a914de7462f1bf111a7c63f6322a",
+      "dss": "IsRelation(f, X, Image(f, X))",
+      "steps": 107,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Image 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        }
+      ]
+    },
+    {
+      "key": "IM4",
+      "name": "写像:像への全射",
+      "id": "c51a4eea-e1cb-5209-90e0-b4447f37a6da",
+      "hash": "47443b70ca9272a7e034378686be4380e4ddcc1529451b310ef302c5439a3de8",
+      "dss": "IsSurjection(f, X, Image(f, X))",
+      "steps": 141,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Image 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "IsSurjection 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        }
+      ]
+    },
+    {
+      "key": "IM5",
+      "name": "全射:像は行き先全体",
+      "id": "d01e0444-0c85-5e54-b7e6-d940dc61da1f",
+      "hash": "60b4563b2e60b6806e4cf779a1868af4b5855204719d8440576d5da5efa44a76",
+      "dss": "(Image(f, X)) = Y",
+      "steps": 33,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Image 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "IsSurjection 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsSurjection(f, X, Y)",
+          "hash": "167b9fc2f321f8d8241014dc21b0fb6c758ec36e2b850f98d34737c5d5948a32"
+        }
+      ]
+    },
+    {
+      "key": "KRa",
+      "name": "写像の定める同値関係:グラフは関係",
+      "id": "f9e83571-fca8-59c7-a063-f62c7eaeb56c",
+      "hash": "b56d47a53159054cc8931935cc6224098fcde5c3b4b67ea7ca2a1ca0447ae807",
+      "dss": "IsRelation(KerRel(f, X), X, X)",
+      "steps": 14,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsRelation 定義公理",
+        "KerRel 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        }
+      ]
+    },
+    {
+      "key": "KR2",
+      "name": "写像の定める同値関係:所属",
+      "id": "4942216d-e213-5e9b-9868-abd41cdf2bc7",
+      "hash": "37ba11d11d647fbd686e4b6c8ea47701d4aa74855cba70b415e0169bdef905a7",
+      "dss": "((⟨,⟩(x, y)) ∈ (KerRel(f, X))) ↔ ((ev(f, x)) = (ev(f, y)))",
+      "steps": 16,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsRelation 定義公理",
+        "KerRel 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ X",
+          "hash": "d3e746a639bc53eb754db9cb77f8b9e2d7c45b64625ace0c99626f7a4acc5a60"
+        }
+      ]
+    },
+    {
+      "key": "KR1",
+      "name": "写像の定める同値関係:同値関係である",
+      "id": "da075c1a-5652-5118-bb1c-69c81d323c95",
+      "hash": "4f73754821545cfaf09bfc295ad4473f14b5dad9c5dbf92d886bf72010203ba8",
+      "dss": "IsEquivRel(KerRel(f, X), X)",
+      "steps": 51,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsEquivRel 定義公理",
+        "IsRelation 定義公理",
+        "KerRel 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        }
+      ]
+    },
+    {
+      "key": "HTa",
+      "name": "写像:商から像への写像は単射",
+      "id": "b899d0b9-e920-5b01-b096-7b3c337a5d62",
+      "hash": "cbae7722e61ca5036fa1b63747c23f5690fa9058e3d4925d7b3d77ee837674c2",
+      "dss": "IsInjection(g, Quot(X, KerRel(f, X)), Image(f, X))",
+      "steps": 91,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "IsEquivRel 定義公理",
+        "IsInjection 定義公理",
+        "IsRelation 定義公理",
+        "KerRel 定義公理",
+        "Quot 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        },
+        {
+          "dss": "IsMap(g, Quot(X, KerRel(f, X)), Image(f, X))",
+          "hash": "f61442f77005c3f8c1e8098bdae825be60827558fbf3472b6ddedce78a946132"
+        },
+        {
+          "dss": "∀ x. (x ∈ X) → ((ev(g, EqClass(KerRel(f, X), x))) = (ev(f, x)))",
+          "hash": "c12dee1d003eaaf292e22f9e36027edd2759a01ce8d0681fac6c5f9ce22375d1"
+        }
+      ]
+    },
+    {
+      "key": "HTb",
+      "name": "写像:商から像への写像は全射",
+      "id": "dd9d60c0-6d46-52ff-b568-dd536ab0068c",
+      "hash": "0e4e5bfb00d60fc3194304a33d4fd8427dbc9836265bb4e00d2e9fbf9e74c680",
+      "dss": "IsSurjection(g, Quot(X, KerRel(f, X)), Image(f, X))",
+      "steps": 38,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "Image 定義公理",
+        "IsEquivRel 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "IsSurjection 定義公理",
+        "KerRel 定義公理",
+        "Quot 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        },
+        {
+          "dss": "IsMap(g, Quot(X, KerRel(f, X)), Image(f, X))",
+          "hash": "f61442f77005c3f8c1e8098bdae825be60827558fbf3472b6ddedce78a946132"
+        },
+        {
+          "dss": "∀ x. (x ∈ X) → ((ev(g, EqClass(KerRel(f, X), x))) = (ev(f, x)))",
+          "hash": "c12dee1d003eaaf292e22f9e36027edd2759a01ce8d0681fac6c5f9ce22375d1"
+        }
+      ]
+    },
+    {
+      "key": "HT1",
+      "name": "写像:商から像への全単射",
+      "id": "7c0d3b56-bda5-56df-85e1-540a75b3e23c",
+      "hash": "2d4441ec24f07163a9836e3661821eb6069b7570eaf6dad76af7b28fdd7f50fb",
+      "dss": "∃! x. (IsBijection(x, Quot(X, KerRel(f, X)), Image(f, X))) ∧ (∀ y. (y ∈ X) → ((ev(x, EqClass(KerRel(f, X), y))) = (ev(f, y))))",
+      "steps": 51,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "EqClass 定義公理",
+        "Image 定義公理",
+        "IsBijection 定義公理",
+        "IsEquivRel 定義公理",
+        "IsInjection 定義公理",
+        "IsMap 定義公理",
+        "IsRelation 定義公理",
+        "IsSurjection 定義公理",
+        "KerRel 定義公理",
+        "Quot 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ],
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(Y)",
+          "hash": "739ed44395d9f58467a3ea8b5bd101339eae3f1aaeebe4d6c53e57df36d12e5c"
+        },
+        {
+          "dss": "IsMap(f, X, Y)",
+          "hash": "f82b549ffe57dc889142de3c6ede913e6b4da96cdf0ced187480a67018fb21db"
+        }
+      ]
     }
   ],
   "digests": {
@@ -2561,9 +6560,9 @@
     "dem.public.equivalence@1.0.2": "df14cfef1c3cda9aa2d3d56715061f297a0c03b40240225725b12f316b729109",
     "dem.public.zfc@2.0.2": "db55676de324f55a5e9ceadd3c61ae993dead15f8bcb35a196759ef15b7676d8",
     "dem.public.unique-existence@2.0.2": "0e36307c74bcdf7bf62656c8f5a7b288beec4da2ef14eaf7b0de83138026c368",
-    "dem.public.relations@2.1.1": "d1f9433855c13cd6bdf32fe0b475ce7e45f57e46c74be2c7559e40897fc54b63",
+    "dem.public.relations@2.2.0": "610e2926ac46237ee81623624f26cbde0038ddea87ff1d644c4b11637854a22d",
     "dem.public.mk@2.0.2": "de3dc6c7ee0a1a0fbdb568ca0ec9b119ebed179ebef2956c6201763272680ec4",
-    "dem.public.class-relations@2.0.2": "41fd6fa463b080076808a3b4b516307a55cef53d5777e29f60cdde5c475ed5f2"
+    "dem.public.class-relations@2.0.3": "11b10fb07b2367dcaa1d4e46fac4fe89e565b90c2bd1e8c2ae84d15b52f8642b"
   },
   "counts": {
     "before": {

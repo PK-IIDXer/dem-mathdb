@@ -27,9 +27,19 @@ function latexOf(text: string) {
   return renderLatex(parsed.tree, byId)
 }
 
-it.each(['ja', 'en'] as const)('renders the group conclusions and serializes their input in %s', language => {
+const quotientSymbols = new Set(symbols.filter(symbol =>
+  ['Cos', 'QuotGroup', 'IsGroupIso', 'Res'].includes(symbol.name),
+).map(symbol => symbol.id))
+const hasQuotientSymbol = (sample: (typeof fixture.samples)[number]) =>
+  sample.tokens.some(token => token.symbol_id !== null && quotientSymbols.has(token.symbol_id))
+const renderingCases = (['ja', 'en'] as const).flatMap(language => [
+  { language, branch: 'group', samples: fixture.samples.filter(sample => !hasQuotientSymbol(sample)) },
+  { language, branch: 'quotient group', samples: fixture.samples.filter(hasQuotientSymbol) },
+])
+
+it.each(renderingCases)('renders $branch conclusions and serializes their input in $language', ({ language, samples }) => {
   setLanguage(language)
-  for (const sample of fixture.samples) {
+  for (const sample of samples) {
     const parsed = tokensToTree(sample.tokens, byId)
     expect(parsed.ok, sample.text).toBe(true)
     expect(serialize(parsed.tree)?.tokens.map(token => ({
@@ -43,7 +53,7 @@ it.each(['ja', 'en'] as const)('renders the group conclusions and serializes the
     expect(view.container.querySelector('.katex'), sample.text).not.toBeNull()
     view.unmount()
   }
-})
+}, 30_000)
 
 it('groups nested products and inverses and displays homomorphisms', () => {
   expect(latexOf('inv(G, g)')).toBe('g^{-1}_{G}')
@@ -77,7 +87,7 @@ it('offers inv, IsGroupHom and Ker with their argument slots', () => {
 
 it.each(['ja', 'en'] as const)('shows the group names and explanatory copy in %s', language => {
   setLanguage(language)
-  expect(fixture.copy).toHaveLength(76)
+  expect(fixture.copy).toHaveLength(223)
   for (const row of fixture.copy) {
     const copy = publicSetCopy(row.id)
     expect(copy?.name).toBe(row[language])
@@ -91,6 +101,12 @@ it.each(['ja', 'en'] as const)('shows the group names and explanatory copy in %s
 })
 
 it.each([
+  'ev(GrMap(M), x)',
+  'EqClass(GrRel(M), ⟨,⟩(a, b))',
+  "y ∈ EqClass(Cos(N, G), x) ↔ (∃ n. (n ∈ N ∧ y = op(G, x, n)))",
+  "op(QuotGroup(G, N), EqClass(Cos(N, G), x), EqClass(Cos(N, G), y)) = EqClass(Cos(N, G), op(G, x, y))",
+  "∃! g. (IsGroupIso(g, QuotGroup(G, Ker(f, G, H)), H) ∧ (∀ x. (x ∈ Car(G) → ev(g, EqClass(Cos(Ker(f, G, H), G), x)) = ev(f, x))))",
+  "∃! g. (IsGroupIso(g, QuotGroup(G, Ker(f, G, H)), Res(H, Image(f, Car(G)))) ∧ (∀ x. (x ∈ Car(G) → ev(g, EqClass(Cos(Ker(f, G, H), G), x)) = ev(f, x))))",
   'ev(f, inv(G, g)) = inv(H, ev(f, g))',
   'IsGroupHom(f′ ∘ f, G, K)',
   'inv(G, op(G, g, h)) = op(G, inv(G, h), inv(G, g))',
@@ -119,4 +135,42 @@ it.each([
   await waitFor(() => expect(print).toHaveBeenCalledWith(sample.tokens))
   await waitFor(() => expect(view.container.querySelector('.katex')).not.toBeNull())
   expect(screen.queryByRole('alert')).toBeNull()
+})
+
+it('shows the quotient, its operations, the projection, and the restricted target', () => {
+  expect(latexOf('QuotGroup(G, N)')).toBe(String.raw`G /_{\mathrm{group}} N`)
+  expect(latexOf('Car(QuotGroup(G, N))')).toBe(String.raw`\left\|G /_{\mathrm{group}} N\right\|`)
+  expect(latexOf('QuotGroup(QuotGroup(G, N), S)')).toBe(String.raw`\left(G /_{\mathrm{group}} N\right) /_{\mathrm{group}} S`)
+  expect(latexOf('QuotGroup(G, N × S)')).toBe(String.raw`G /_{\mathrm{group}} \left(N \times S\right)`)
+  expect(latexOf('QuotGroup(G, Ker(f, G, H))')).toBe(String.raw`G /_{\mathrm{group}} \operatorname{Ker}\left(f \colon G \to H\right)`)
+  expect(latexOf('QuotGroup(G, {}(unit(G)))')).toBe(String.raw`G /_{\mathrm{group}} \{\mathrm{e}_{G}\}`)
+  expect(latexOf('op(QuotGroup(G, N), EqClass(Cos(N, G), x), EqClass(Cos(N, G), y))')).toBe(
+    String.raw`\left[x\right]_{{\equiv}_{N}^{G}} \cdot_{G /_{\mathrm{group}} N} \left[y\right]_{{\equiv}_{N}^{G}}`,
+  )
+  expect(latexOf('unit(QuotGroup(G, N))')).toBe(String.raw`\mathrm{e}_{G /_{\mathrm{group}} N}`)
+  expect(latexOf('inv(QuotGroup(G, N), c)')).toBe(String.raw`c^{-1}_{G /_{\mathrm{group}} N}`)
+  expect(latexOf('Quot(Car(G), Cos(N, G))')).toBe(String.raw`\left\|G\right\| / {\sim} {\equiv}_{N}^{G}`)
+  expect(latexOf('ev(QuotMap(Car(G), Cos(N, G)), x)')).toBe(String.raw`\pi_{\left\|G\right\|, {\equiv}_{N}^{G}}\left(x\right)`)
+  expect(latexOf('Car(Res(H, S))')).toBe(String.raw`\left\|H \restriction_{\mathrm{group}} S\right\|`)
+  expect(latexOf('IsGroupIso(g, QuotGroup(G, Ker(f, G, H)), Res(H, Image(f, Car(G))))')).toContain(
+    String.raw`\mathrel{\mathsf{To}} \left(H \restriction_{\mathrm{group}} \operatorname{Image}\left(f, \left\|G\right\|\right)\right)`,
+  )
+})
+
+
+it('renders the group completion notation with nested arguments', () => {
+  expect(latexOf('GrRel(M)')).toBe('{\\approx}_{M}')
+  expect(latexOf('GrOp(M)')).toBe('{\\cdot}_{M \\times M}')
+  expect(latexOf('Groth(M)')).toBe('\\operatorname{Gr}\\left(M\\right)')
+  expect(latexOf('ev(GrMap(M), x)')).toBe('\\iota_{M}\\left(x\\right)')
+  expect(latexOf('EqClass(GrRel(M), ⟨,⟩(a, b))')).toContain('_{{\\approx}_{M}}')
+})
+
+it('offers the completion symbols in the formula editor', () => {
+  const completion = buildSymbolCompletionItems(symbols, new Map(), {})
+  for (const spelling of ['GrRel', 'GrOp', 'Groth', 'GrMap']) {
+    const item = completion.find(candidate => candidate.insertionSpelling === spelling)
+    expect(item).toBeDefined()
+    expect(createSymbolNode(item!.symbol).children).toHaveLength(1)
+  }
 })

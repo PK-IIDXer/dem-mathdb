@@ -651,7 +651,7 @@
       "namespace_name": "dem.foundation.logic"
     },
     {
-      "id": 63,
+      "id": 75,
       "public_id": "eaeda6c1-f57b-5811-9251-8719980bf2b9",
       "name": "m",
       "symbol_type_id": 6,
@@ -726,7 +726,7 @@
       "namespace_name": "dem.foundation.logic"
     },
     {
-      "id": 68,
+      "id": 86,
       "public_id": "ef8ae7a6-9ba1-56de-952f-737e21a9a410",
       "name": "n",
       "symbol_type_id": 6,
@@ -751,7 +751,7 @@
       "namespace_name": "dem.foundation.logic"
     },
     {
-      "id": 69,
+      "id": 87,
       "public_id": "ee4067dd-d508-578d-8731-d6f74edf0272",
       "name": "0",
       "symbol_type_id": 1,
@@ -776,7 +776,7 @@
       "namespace_name": "dem.foundation.logic"
     },
     {
-      "id": 70,
+      "id": 88,
       "public_id": "9fc37576-b44f-548a-8b6d-8996e00d6c7c",
       "name": "succ",
       "symbol_type_id": 1,
@@ -801,7 +801,7 @@
       "namespace_name": "dem.foundation.logic"
     },
     {
-      "id": 71,
+      "id": 89,
       "public_id": "89686750-1d4d-5a48-b62c-f5a2f88e34ed",
       "name": "ω",
       "symbol_type_id": 1,
@@ -826,7 +826,7 @@
       "namespace_name": "dem.foundation.logic"
     },
     {
-      "id": 72,
+      "id": 90,
       "public_id": "e6109b23-ada2-5eff-b35e-9dd81bb664b4",
       "name": "rec",
       "symbol_type_id": 1,
@@ -851,7 +851,7 @@
       "namespace_name": "dem.foundation.logic"
     },
     {
-      "id": 73,
+      "id": 91,
       "public_id": "7cdbf0d3-921e-5ce8-adee-bb5627a843a7",
       "name": "1",
       "symbol_type_id": 1,
@@ -876,7 +876,7 @@
       "namespace_name": "dem.foundation.logic"
     },
     {
-      "id": 74,
+      "id": 92,
       "public_id": "5912f986-5435-523e-9da2-3ae2035f11a0",
       "name": "+",
       "symbol_type_id": 1,
@@ -901,7 +901,7 @@
       "namespace_name": "dem.foundation.logic"
     },
     {
-      "id": 75,
+      "id": 93,
       "public_id": "ed8797cc-cdf7-5a98-8b3c-69f73158a583",
       "name": "·",
       "symbol_type_id": 1,
@@ -926,7 +926,7 @@
       "namespace_name": "dem.foundation.logic"
     },
     {
-      "id": 76,
+      "id": 94,
       "public_id": "dfff1f75-f440-5cce-a8ee-fb85c32b1885",
       "name": "^",
       "symbol_type_id": 1,
@@ -951,7 +951,7 @@
       "namespace_name": "dem.foundation.logic"
     },
     {
-      "id": 77,
+      "id": 95,
       "public_id": "fd58fc69-d5ef-58fe-8b27-5f5901d025cb",
       "name": "Add",
       "symbol_type_id": 1,
@@ -976,7 +976,7 @@
       "namespace_name": "dem.foundation.logic"
     },
     {
-      "id": 78,
+      "id": 96,
       "public_id": "92e0851b-b34a-5e93-9171-bf21392aec03",
       "name": "Mul",
       "symbol_type_id": 1,
@@ -1007,7 +1007,7 @@
       "printed": "0",
       "tokens": [
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         }
       ]
@@ -1017,11 +1017,11 @@
       "printed": "succ(n)",
       "tokens": [
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -1031,7 +1031,7 @@
       "printed": "ω",
       "tokens": [
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         }
       ]
@@ -1045,7 +1045,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
@@ -1123,7 +1123,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -1309,7 +1309,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -1331,7 +1331,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -1361,7 +1361,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -1411,7 +1411,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -1429,7 +1429,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         }
       ]
@@ -1455,7 +1455,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
@@ -1519,7 +1519,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -1605,7 +1605,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -1627,11 +1627,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         }
       ]
@@ -1645,11 +1645,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         }
       ]
@@ -1663,15 +1663,15 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         }
       ]
@@ -1685,7 +1685,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -1699,7 +1699,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         }
       ]
@@ -1725,7 +1725,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
@@ -1745,7 +1745,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -1775,7 +1775,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
@@ -1801,15 +1801,15 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         }
       ]
@@ -1827,11 +1827,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         },
         {
@@ -1851,7 +1851,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
@@ -1859,11 +1859,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -1913,7 +1913,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -1925,7 +1925,7 @@
           "de_bruijn_index": 1
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -1943,11 +1943,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -1965,7 +1965,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         }
       ]
@@ -1979,7 +1979,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -1987,11 +1987,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -2009,7 +2009,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -2023,11 +2023,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         }
       ]
@@ -2045,11 +2045,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         },
         {
@@ -2057,11 +2057,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -2079,7 +2079,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -2097,7 +2097,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -2105,7 +2105,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -2113,7 +2113,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -2121,7 +2121,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -2143,7 +2143,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -2159,7 +2159,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -2167,7 +2167,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -2197,7 +2197,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
@@ -2263,7 +2263,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
@@ -2297,7 +2297,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
@@ -2351,7 +2351,7 @@
       "printed": "rec(X, a, g)",
       "tokens": [
         {
-          "symbol_id": 72,
+          "symbol_id": 90,
           "de_bruijn_index": null
         },
         {
@@ -2377,7 +2377,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 72,
+          "symbol_id": 90,
           "de_bruijn_index": null
         },
         {
@@ -2393,11 +2393,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -2423,7 +2423,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
@@ -2447,7 +2447,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         },
         {
@@ -2471,7 +2471,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
@@ -2487,7 +2487,7 @@
           "de_bruijn_index": 1
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -2525,7 +2525,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 72,
+          "symbol_id": 90,
           "de_bruijn_index": null
         },
         {
@@ -2541,7 +2541,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
@@ -2563,7 +2563,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 72,
+          "symbol_id": 90,
           "de_bruijn_index": null
         },
         {
@@ -2579,7 +2579,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         },
         {
@@ -2601,7 +2601,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 72,
+          "symbol_id": 90,
           "de_bruijn_index": null
         },
         {
@@ -2617,11 +2617,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -2637,7 +2637,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 72,
+          "symbol_id": 90,
           "de_bruijn_index": null
         },
         {
@@ -2653,7 +2653,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -2671,7 +2671,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 72,
+          "symbol_id": 90,
           "de_bruijn_index": null
         },
         {
@@ -2755,7 +2755,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
@@ -2785,7 +2785,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         },
         {
@@ -2809,7 +2809,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
@@ -2825,7 +2825,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -2863,11 +2863,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 73,
+          "symbol_id": 91,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         }
       ]
@@ -2881,19 +2881,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         }
       ]
@@ -2907,19 +2907,19 @@
           "de_bruijn_index": null
         },
         {
+          "symbol_id": 93,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 86,
+          "de_bruijn_index": null
+        },
+        {
           "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 63,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         }
       ]
@@ -2933,19 +2933,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 76,
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         }
       ]
@@ -2959,19 +2959,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -2985,35 +2985,35 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         }
       ]
@@ -3027,19 +3027,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 75,
+          "symbol_id": 93,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         }
       ]
@@ -3053,23 +3053,15 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 75,
+          "symbol_id": 93,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 63,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 74,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -3077,15 +3069,23 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 93,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -3099,19 +3099,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 76,
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 73,
+          "symbol_id": 91,
           "de_bruijn_index": null
         }
       ]
@@ -3125,19 +3125,15 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 76,
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 63,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -3145,19 +3141,23 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 76,
+          "symbol_id": 93,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -3171,19 +3171,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -3197,35 +3197,35 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -3239,23 +3239,23 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 73,
+          "symbol_id": 91,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -3269,19 +3269,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
@@ -3289,19 +3289,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
@@ -3319,27 +3319,27 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -3353,11 +3353,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         }
       ]
@@ -3371,19 +3371,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 75,
+          "symbol_id": 93,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         }
       ]
@@ -3397,19 +3397,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 75,
+          "symbol_id": 93,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 73,
+          "symbol_id": 91,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -3423,19 +3423,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 75,
+          "symbol_id": 93,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 73,
+          "symbol_id": 91,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -3449,19 +3449,19 @@
           "de_bruijn_index": null
         },
         {
+          "symbol_id": 93,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 86,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 92,
+          "de_bruijn_index": null
+        },
+        {
           "symbol_id": 75,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 68,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 74,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 63,
           "de_bruijn_index": null
         },
         {
@@ -3469,7 +3469,15 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 93,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -3477,19 +3485,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 93,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 75,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -3507,19 +3507,19 @@
           "de_bruijn_index": null
         },
         {
+          "symbol_id": 93,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 92,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 86,
+          "de_bruijn_index": null
+        },
+        {
           "symbol_id": 75,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 74,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 68,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 63,
           "de_bruijn_index": null
         },
         {
@@ -3527,15 +3527,15 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 75,
+          "symbol_id": 93,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -3543,11 +3543,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 75,
+          "symbol_id": 93,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
@@ -3565,19 +3565,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 75,
+          "symbol_id": 93,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 93,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
           "symbol_id": 75,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 68,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 63,
           "de_bruijn_index": null
         },
         {
@@ -3585,19 +3585,19 @@
           "de_bruijn_index": null
         },
         {
+          "symbol_id": 93,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 86,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 93,
+          "de_bruijn_index": null
+        },
+        {
           "symbol_id": 75,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 68,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 75,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 63,
           "de_bruijn_index": null
         },
         {
@@ -3615,15 +3615,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 75,
+          "symbol_id": 93,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 63,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -3631,11 +3627,15 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 93,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -3653,11 +3653,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         },
         {
@@ -3665,11 +3665,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         }
       ]
@@ -3683,19 +3683,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 76,
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 73,
+          "symbol_id": 91,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ]
@@ -3709,23 +3709,15 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 76,
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 63,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 37,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
@@ -3733,23 +3725,31 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 76,
+          "symbol_id": 37,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 93,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 76,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 75,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 94,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -3767,7 +3767,15 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 76,
+          "symbol_id": 94,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 93,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -3775,39 +3783,31 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 37,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 93,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 94,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
           "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
           "symbol_id": 75,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 76,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 68,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 37,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 76,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 63,
           "de_bruijn_index": null
         },
         {
@@ -3825,31 +3825,15 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 76,
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 76,
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 63,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 37,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 76,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -3857,7 +3841,23 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 37,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 94,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 86,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 93,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
@@ -3879,11 +3879,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -3903,7 +3903,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
@@ -3911,19 +3911,19 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
@@ -3941,11 +3941,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
@@ -3953,11 +3953,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -3975,7 +3975,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 77,
+          "symbol_id": 95,
           "de_bruijn_index": null
         },
         {
@@ -3983,15 +3983,15 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         }
       ]
@@ -4005,7 +4005,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 78,
+          "symbol_id": 96,
           "de_bruijn_index": null
         },
         {
@@ -4013,15 +4013,15 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         }
       ]
@@ -4039,27 +4039,27 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 77,
+          "symbol_id": 95,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 74,
+          "symbol_id": 92,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         }
       ]
@@ -4077,15 +4077,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 78,
+          "symbol_id": 96,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 63,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
@@ -4093,11 +4089,15 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 93,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 86,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 75,
           "de_bruijn_index": null
         }
       ]
@@ -4111,15 +4111,15 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 77,
+          "symbol_id": 95,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 69,
+          "symbol_id": 87,
           "de_bruijn_index": null
         }
       ]
@@ -4133,15 +4133,15 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 71,
+          "symbol_id": 89,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 78,
+          "symbol_id": 96,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 73,
+          "symbol_id": 91,
           "de_bruijn_index": null
         }
       ]
@@ -4153,15 +4153,15 @@
       "printed": "n ^ m",
       "tokens": [
         {
-          "symbol_id": 76,
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         }
       ],
@@ -4172,19 +4172,19 @@
       "printed": "(n ^ m) ^ k",
       "tokens": [
         {
-          "symbol_id": 76,
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 76,
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
@@ -4199,19 +4199,19 @@
       "printed": "n ^ (m ^ k)",
       "tokens": [
         {
-          "symbol_id": 76,
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 76,
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
@@ -4226,19 +4226,19 @@
       "printed": "(n · m) ^ k",
       "tokens": [
         {
-          "symbol_id": 76,
+          "symbol_id": 94,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 93,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
           "symbol_id": 75,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 68,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 63,
           "de_bruijn_index": null
         },
         {
@@ -4253,19 +4253,19 @@
       "printed": "(succ(n)) ^ m",
       "tokens": [
         {
-          "symbol_id": 76,
+          "symbol_id": 94,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 70,
+          "symbol_id": 88,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 63,
+          "symbol_id": 75,
           "de_bruijn_index": null
         }
       ],
@@ -4276,23 +4276,23 @@
       "printed": "(n ^ m) · n",
       "tokens": [
         {
+          "symbol_id": 93,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 94,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 86,
+          "de_bruijn_index": null
+        },
+        {
           "symbol_id": 75,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 76,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 68,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 63,
-          "de_bruijn_index": null
-        },
-        {
-          "symbol_id": 68,
+          "symbol_id": 86,
           "de_bruijn_index": null
         }
       ],

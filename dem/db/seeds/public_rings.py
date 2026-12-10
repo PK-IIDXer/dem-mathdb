@@ -2,18 +2,26 @@
 
 from dem.db.seeds._variable_pool import ensure_variable, get_variable
 from dem.db.seeds.public_groups import GroupProofs
-from dem.db.seeds.public_rings_data import DEFINITIONS, STATEMENTS, THEOREM_NAMES
+from dem.db.seeds import public_quotient_rings_data, public_ring_ideals_data, public_ring_restrictions_data
+from dem.db.seeds.public_rings_data import DEFINITIONS, STATEMENTS, THEOREM_NAMES as RING_THEOREM_NAMES
 from dem.db.seeds.public_set_tools import completed
 from dem.db.seeds.public_zfc import THEOREM_NAMES as ZF
 from dem.services.definition import DefinitionPublicIdKeys, DefinitionService
 from dem.services.formula import FormulaService
 
 
-def register_definitions(session):
+EXTENSION_DATA = (public_ring_ideals_data, public_quotient_rings_data, public_ring_restrictions_data)
+THEOREM_NAMES = (*RING_THEOREM_NAMES,
+                 *(name for section in EXTENSION_DATA for name, _, _ in section.STATEMENTS.values()))
+
+
+def register_definitions(session, entries=None):
     formulas = FormulaService(session)
     definitions = DefinitionService(session, authoring_via="seed")
-    ensure_variable(session, "T")
-    for name, kind, parameters, body, latex in DEFINITIONS:
+    if entries is None:
+        ensure_variable(session, "T")
+        entries = DEFINITIONS
+    for name, kind, parameters, body, latex in entries:
         ids = tuple(get_variable(session, parameter).id for parameter in parameters)
         key = f"dem.public.rings::{name}"
         formula = formulas.register(formulas.parse_text(body)[0])
@@ -24,11 +32,22 @@ def register_definitions(session):
 
 
 def seed_public_rings(session):
-    names = tuple(name for name, *_ in DEFINITIONS)
+    from dem.db.seeds.public_quotient_rings import QuotientRingProofs
+    from dem.db.seeds.public_ring_ideals import RingIdealProofs
+    from dem.db.seeds.public_ring_restrictions import RingRestrictionProofs
+
+    extensions = (RingIdealProofs, QuotientRingProofs, RingRestrictionProofs)
+    names = tuple(name for definitions in (DEFINITIONS, *(section.DEFINITIONS for section in EXTENSION_DATA))
+                  for name, *_ in definitions)
     if completed(session, THEOREM_NAMES, tuple(f"{name} 定義公理" for name in names), (), names):
         return
     register_definitions(session)
     RingProofs(session, "rings").seed()
+
+    ensure_variable(session, "I")
+    for section, builder in zip(EXTENSION_DATA, extensions, strict=True):
+        register_definitions(session, section.DEFINITIONS)
+        builder(session, "rings").seed()
 
 
 class RingProofs(GroupProofs):
@@ -43,9 +62,6 @@ class RingProofs(GroupProofs):
         self.finish(name, self.parse(conclusion), premises=tuple(map(self.parse, premises)))
         self.start()
 
-    def carrier(self, structure):
-        return self.op("Car", structure)
-
     def additive_structure(self, ring):
         return self.op("mag", self.carrier(ring), self.op("AddOpr", ring))
 
@@ -58,14 +74,10 @@ class RingProofs(GroupProofs):
     def zero(self, ring):
         return self.op("zero", ring)
 
-    def replace_equal(self, equality, fact, context):
-        return self.transport(equality, fact, "v", context(self.atom("v")))
-
     def seed(self):
         self.seed_labels()
         self.seed_projections()
         self.seed_reduct()
-        self.seed_abelian_groups()
         self.seed_ring_rules()
         self.seed_additive_laws()
         self.seed_multiplication()
@@ -122,44 +134,6 @@ class RingProofs(GroupProofs):
         set_carrier, = self.begin_ring("AD2")
         self.algebra(1, set_carrier, addition_is_set(), X=carrier, m=addition)
         self.finish_ring("AD2")
-
-    def seed_abelian_groups(self):
-        G, x, y, a = map(self.atom, ("G", "x", "y", "a"))
-        given, = self.begin_ring("AG1")
-        self.left(self.iff_out(self.definition("IsAbelianGroup", G), given))
-        self.finish_ring("AG1")
-
-        given, mx, my = self.begin_ring("AG2")
-        commutativity = self.right(self.iff_out(self.definition("IsAbelianGroup", G), given))
-        self.apply(self.uis(commutativity, x, y), mx, my)
-        self.finish_ring("AG2")
-
-        group, commutativity = self.begin_ring("AG3")
-        self.iff_out(self.definition("IsAbelianGroup", G), self.pair(group, commutativity), True)
-        self.finish_ring("AG3")
-
-        sa, = self.begin_ring("AG4")
-        singleton, graph = self.parts(self.parse("mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a)))"))
-        point = self.op("mag", singleton, graph)
-        singleton_carrier = self.algebra(1, self.set_single(a), self.set_single(self.parts(graph)[0]),
-                                         X=singleton, m=graph)
-        commutativity = self.on_product(self.carrier(point), lambda mx, my: self.singleton_commutes(
-            point, a, sa, singleton_carrier, x, y, mx, my))
-        self.ring("AG3", self.group(27, sa), commutativity, G=point)
-        self.finish_ring("AG4")
-
-    def singleton_commutes(self, structure, a, sa, singleton_carrier, x, y, mx, my):
-        ex = self.singleton_member(sa, singleton_carrier, x, mx)
-        ey = self.singleton_member(sa, singleton_carrier, y, my)
-        forward = self.chain(self.congruence(ex, lambda t: self.multiply(structure, t, y)),
-                             self.congruence(ey, lambda t: self.multiply(structure, a, t)))
-        reverse = self.chain(self.congruence(ey, lambda t: self.multiply(structure, t, x)),
-                             self.congruence(ex, lambda t: self.multiply(structure, a, t)))
-        return self.trans(forward, self.sym(reverse))
-
-    def singleton_member(self, sa, singleton_carrier, term, membership):
-        membership = self.replace_equal(singleton_carrier, membership, lambda t: self.member(term, t))
-        return self.iff_out(self.smem(sa, term), membership)
 
     def seed_ring_rules(self):
         R, x, y, z = map(self.atom, ("R", "x", "y", "z"))
@@ -327,7 +301,7 @@ class RingProofs(GroupProofs):
         for key in (f"R{index}" for index in range(6, 18)):
             given, *premises = self.begin_ring(key)
             abelian = self.ring("R1", given)
-            group = self.ring("AG1", abelian, G=reduct)
+            group = self.abelian("AG1", abelian, G=reduct)
             monoid = self.group(16, group, G=reduct)
             s_carrier = self.carrier_is_set(R)
             same_carrier = self.ring("AD2", s_carrier)
@@ -356,7 +330,7 @@ class RingProofs(GroupProofs):
                 self.chain(self.sym(left), middle, right)
             elif key == "R8":
                 mx, my = (in_reduct(member, term) for member, term in zip(premises, (x, y), strict=True))
-                self.chain(self.sym(operation(x, y)), self.ring("AG2", abelian, mx, my, G=reduct), operation(y, x))
+                self.chain(self.sym(operation(x, y)), self.abelian("AG2", abelian, mx, my, G=reduct), operation(y, x))
             elif key == "R9":
                 self.zero_membership(R, reduct, monoid, same_carrier)
             elif key in ("R10", "R11"):
@@ -390,7 +364,7 @@ class RingProofs(GroupProofs):
                 mx, my = (in_reduct(member, term) for member, term in zip(premises[:2], (x, y), strict=True))
                 zero_value = self.definition("zero", R)
                 right = self.chain(operation(x, y), premises[-1], zero_value)
-                left = self.chain(self.sym(self.ring("AG2", abelian, mx, my, G=reduct)), right)
+                left = self.chain(self.sym(self.abelian("AG2", abelian, mx, my, G=reduct)), right)
                 inverse = self.group(5, monoid, mx, my, right, left, S=reduct, g=x, h=y)
                 self.trans(self.definition("neg", R, x), inverse)
             else:
@@ -559,7 +533,7 @@ class RingProofs(GroupProofs):
         to_singleton = self.congruence(same_carrier, lambda t: self.op("mag", t, self.op("AddOpr", sr)))
         to_graph = self.congruence(addition, lambda t: self.op("mag", singleton, t))
         reduct_is_point = self.trans(to_singleton, to_graph)
-        abelian = self.replace_equal(self.sym(reduct_is_point), self.ring("AG4", sa),
+        abelian = self.replace_equal(self.sym(reduct_is_point), self.abelian("AG4", sa),
                                       lambda t: self.op("IsAbelianGroup", t))
         monoid = self.ring("zero_monoid", sa)
         a_in = self.replace_equal(self.sym(same_carrier), self.iff_out(self.smem(sa, a), self.refl(a), True),
@@ -648,8 +622,8 @@ class RingProofs(GroupProofs):
         self.finish_ring("RH6")
 
         ring_R, ring_S, given = self.begin_ring("RH7")
-        group_R = self.ring("AG1", self.ring("R1", ring_R), G=reduct_R)
-        group_S = self.ring("AG1", self.ring("R1", ring_S, R=S), G=reduct_S)
+        group_R = self.abelian("AG1", self.ring("R1", ring_R), G=reduct_R)
+        group_S = self.abelian("AG1", self.ring("R1", ring_S, R=S), G=reduct_S)
         sX, sY = self.carrier_is_set(R), self.carrier_is_set(S)
         same_R, same_S = self.ring("AD2", sX), self.ring("AD2", sY, R=S)
         f_map = self.ring("RH1", given)
@@ -678,8 +652,8 @@ class RingProofs(GroupProofs):
         self.finish_ring("RH8")
 
         ring_R, ring_S, given, mx = self.begin_ring("RH9")
-        group_R = self.ring("AG1", self.ring("R1", ring_R), G=reduct_R)
-        group_S = self.ring("AG1", self.ring("R1", ring_S, R=S), G=reduct_S)
+        group_R = self.abelian("AG1", self.ring("R1", ring_R), G=reduct_R)
+        group_S = self.abelian("AG1", self.ring("R1", ring_S, R=S), G=reduct_S)
         reduct_hom = self.ring("RH7", ring_R, ring_S, given)
         same_R = self.ring("AD2", self.carrier_is_set(R))
         mx = self.replace_equal(self.sym(same_R), mx, lambda t: self.member(x, t))

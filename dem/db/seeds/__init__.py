@@ -173,9 +173,24 @@ def seed_public_groups_layer(session):
     return _extend(session, seed_public_arithmetic_layer(session), seed_public_groups, (), (), THEOREM_NAMES)
 
 
+def seed_public_rings_layer(session):
+    from dem.db.seeds.public_rings import THEOREM_NAMES, seed_public_rings
+    return _extend(session, seed_public_groups_layer(session), seed_public_rings, (), (), THEOREM_NAMES)
+
+
+def seed_public_integers_layer(session):
+    from dem.db.seeds.public_integers import THEOREM_NAMES, seed_public_integers
+    return _extend(session, seed_public_rings_layer(session), seed_public_integers, (), (), THEOREM_NAMES)
+
+
+def seed_public_fields_layer(session):
+    from dem.db.seeds.public_fields import THEOREM_NAMES, seed_public_fields
+    return _extend(session, seed_public_integers_layer(session), seed_public_fields, (), (), THEOREM_NAMES)
+
+
 def seed_all(session):
     from dem.db.seeds._notation import validate_display_shapes
-    from dem.db.seeds.public_rings import THEOREM_NAMES, seed_public_rings
-    summary = _extend(session, seed_public_groups_layer(session), seed_public_rings, (), (), THEOREM_NAMES)
+    from dem.db.seeds.public_rationals import THEOREM_NAMES, seed_public_rationals
+    summary = _extend(session, seed_public_fields_layer(session), seed_public_rationals, (), (), THEOREM_NAMES)
     validate_display_shapes(session)
     return summary

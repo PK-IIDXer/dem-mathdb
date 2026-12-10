@@ -2,7 +2,12 @@
 
 from dem.db.seeds._variable_pool import ensure_variable, get_variable
 from dem.db.seeds.public_algebra import AlgebraProofs, ONE_POINT
-from dem.db.seeds.public_groups_data import DEFINITIONS, RELATION_AT_S, STATEMENTS, THEOREM_NAMES
+from dem.db.seeds.public_groups_data import (
+    ABELIAN_DEFINITIONS, ABELIAN_STATEMENTS, DEFINITIONS, RELATION_AT_S, STATEMENTS,
+    THEOREM_NAMES as LEGACY_THEOREM_NAMES,
+)
+from dem.db.seeds.public_grothendieck_data import GROTH_DEFINITIONS, GROUPS_STATEMENTS
+from dem.db.seeds.public_quotient_groups_data import A_PROOFS, B_PROOFS, DEFINITIONS_A, DEFINITIONS_B
 from dem.db.seeds.public_zfc import THEOREM_NAMES as ZF
 from dem.db.seeds.public_set_tools import completed
 from dem.errors import ValidationError
@@ -10,14 +15,21 @@ from dem.services.definition import DefinitionPublicIdKeys, DefinitionService
 from dem.services.formula import FormulaService
 
 
-def register_definitions(session):
+THEOREM_NAMES = LEGACY_THEOREM_NAMES + tuple(
+    row[0] for row in (ABELIAN_STATEMENTS | A_PROOFS | B_PROOFS | GROUPS_STATEMENTS).values()
+)
+
+
+def register_definitions(session, rows=None):
     formulas = FormulaService(session)
     definitions = DefinitionService(session, authoring_via="seed")
-    for name in ("H", "K", "N", "f′", "n"):
+    for name in ("N", "n", "M"):
         ensure_variable(session, name)
-    for name, kind, parameters, body, latex in DEFINITIONS:
+    rows = DEFINITIONS if rows is None else rows
+    for name, kind, parameters, body, latex in rows:
         ids = tuple(get_variable(session, parameter).id for parameter in parameters)
-        key = f"dem.public.groups::{name}"
+        birth_package = "rings" if name == "IsAbelianGroup" else "groups"
+        key = f"dem.public.{birth_package}::{name}"
         formula = formulas.register(formulas.parse_text(body)[0])
         definitions.register(
             kind(name, ids, formula.id, latex_template=latex),
@@ -26,11 +38,21 @@ def register_definitions(session):
 
 
 def seed_public_groups(session):
-    names = tuple(name for name, *_ in DEFINITIONS)
+    from dem.db.seeds.public_grothendieck import GrothendieckProofs
+    from dem.db.seeds.public_quotient_groups import QuotientGroupProofs
+
+    quotient_definitions = DEFINITIONS_A + DEFINITIONS_B
+    names = tuple(name for name, *_ in DEFINITIONS + ABELIAN_DEFINITIONS + quotient_definitions + GROTH_DEFINITIONS)
     if completed(session, THEOREM_NAMES, tuple(f"{name} 定義公理" for name in names), (), names):
         return
     register_definitions(session)
-    GroupProofs(session, "groups").seed()
+    register_definitions(session, ABELIAN_DEFINITIONS + quotient_definitions + GROTH_DEFINITIONS)
+    proofs = GroupProofs(session, "groups")
+    proofs.seed()
+    proofs.seed_abelian_groups()
+    proofs.seed_abelian_normal_subgroup()
+    QuotientGroupProofs(session, "groups").seed()
+    GrothendieckProofs(session, "groups").seed()
 
 
 class GroupProofs(AlgebraProofs):
@@ -47,24 +69,11 @@ class GroupProofs(AlgebraProofs):
         self.finish(name, self.parse(conclusion), premises=tuple(map(self.parse, premises)))
         self.start()
 
-    def multiply(self, structure, x, y):
-        return self.op("op", structure, x, y)
-
     def inverse(self, S, g):
         return self.op("inv", S, g)
 
     def invertible(self, S, g):
         return self.op("IsInvertible", S, g)
-
-    def congruence(self, equality, context):
-        left, _ = self.parts(self.tokens(equality))
-        return self.transport(equality, self.refl(context(left)), "v",
-                              self.eq(context(left), context(self.atom("v"))))
-
-    def chain(self, first, *rest):
-        for equality in rest:
-            first = self.trans(first, equality)
-        return first
 
     def seed(self):
         self.seed_basic()
@@ -81,6 +90,66 @@ class GroupProofs(AlgebraProofs):
         self.seed_kernel_closure()
         self.seed_kernel_injectivity()
         self.seed_kernel_examples()
+
+    def abelian(self, key, *args, **terms):
+        return self.cite(ABELIAN_STATEMENTS[key][0], terms=terms, args=args)
+
+    def begin_abelian(self, key):
+        return self.start(tuple(map(self.parse, ABELIAN_STATEMENTS[key][1])))
+
+    def finish_abelian(self, key):
+        name, premises, conclusion = ABELIAN_STATEMENTS[key]
+        self.finish(name, self.parse(conclusion), premises=tuple(map(self.parse, premises)),
+                    public_id_key=f"dem.public.rings::{name}")
+        self.start()
+
+    def seed_abelian_groups(self):
+        G, x, y, a = map(self.atom, ("G", "x", "y", "a"))
+        given, = self.begin_abelian("AG1")
+        self.left(self.iff_out(self.definition("IsAbelianGroup", G), given))
+        self.finish_abelian("AG1")
+
+        given, mx, my = self.begin_abelian("AG2")
+        commutativity = self.right(self.iff_out(self.definition("IsAbelianGroup", G), given))
+        self.apply(self.uis(commutativity, x, y), mx, my)
+        self.finish_abelian("AG2")
+
+        group, commutativity = self.begin_abelian("AG3")
+        self.iff_out(self.definition("IsAbelianGroup", G), self.pair(group, commutativity), True)
+        self.finish_abelian("AG3")
+
+        sa, = self.begin_abelian("AG4")
+        singleton, graph = self.parts(self.parse("mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a)))"))
+        point = self.op("mag", singleton, graph)
+        singleton_carrier = self.algebra(1, self.set_single(a), self.set_single(self.parts(graph)[0]),
+                                         X=singleton, m=graph)
+        commutativity = self.on_product(self.carrier(point), lambda mx, my: self.singleton_commutes(
+            point, a, sa, singleton_carrier, x, y, mx, my))
+        self.abelian("AG3", self.group(27, sa), commutativity, G=point)
+        self.finish_abelian("AG4")
+
+    def seed_abelian_normal_subgroup(self):
+        G, S, g, n = map(self.atom, ("G", "S", "g", "n"))
+        abelian, subgroup = self.begin_abelian("AG5")
+        group = self.abelian("AG1", abelian)
+        monoid = self.group(16, group)
+        semigroup = self.algebra(12, monoid)
+
+        def normal(mg, mn):
+            in_carrier = self.group("SG6", subgroup, mn, x=n)
+            inverse = self.inverse(G, g)
+            inv_member = self.group(19, group, mg)
+            value = self.chain(
+                self.congruence(self.abelian("AG2", abelian, mg, in_carrier, x=g, y=n),
+                                lambda t: self.multiply(G, t, inverse)),
+                self.algebra(8, semigroup, in_carrier, mg, inv_member, x=n, y=g, z=inverse),
+                self.congruence(self.group(20, group, mg), lambda t: self.multiply(G, n, t)),
+                self.algebra(15, monoid, in_carrier, x=n),
+            )
+            return self.replace_equal(self.sym(value), mn, lambda t: self.member(t, S))
+
+        self.group("NS3", subgroup, self.on_conjugates(G, S, normal), N=S)
+        self.finish_abelian("AG5")
 
     def seed_basic(self):
         G, g, h, k = map(self.atom, ("S", "g", "h", "k"))
@@ -484,16 +553,6 @@ class GroupProofs(AlgebraProofs):
         every = self.gen(self.by_assumption(self.member(g, carrier), at_member), "g")
         self.group("invertible_intro", monoid, every, G=G)
         self.finish_group(27)
-
-    def carrier_is_set(self, G):
-        value = self.named(33, f=G, x=self.atom("ℓcar"))
-        return self.transport(self.sym(self.definition("Car", G)), value, "v", self.isset(self.atom("v")))
-
-    def on_product(self, carrier, result):
-        x, y = map(self.atom, ("x", "y"))
-        mx = self.assume(self.member(x, carrier))
-        my = self.assume(self.member(y, carrier))
-        return self.gen(self.gen(self.close_many((mx, my), result(mx, my)), "y"), "x")
 
     def seed_homomorphisms(self):
         G, H, K, f, fp, g, x, y = map(self.atom, ("G", "H", "K", "f", "f′", "g", "x", "y"))

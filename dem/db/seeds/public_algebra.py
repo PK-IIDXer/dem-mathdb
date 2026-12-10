@@ -30,9 +30,47 @@ DEFINITIONS = (
     ("IsMonoid", PredicateDefinitionInput, ("G",),
      f"IsSemigroup(G) ∧ (unit(G) ∈ Car(G) ∧ {MONOID_LAWS})", r"#1 \mathrel{\mathsf{IsMonoid}}"),
 )
-VARIABLES = ("G", "m", "e", "u")
+VARIABLES = ("G", "m", "e", "u", "H", "K", "f′")
 BUNDLED_KEYS = {"op", "IsSemigroup", "IsMonoid"}
 ONE_POINT = "mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a)))"
+def forall_in(names, carrier, body):
+    """∀ x. ∀ y. (x ∈ C → (y ∈ C → body)) in the public seed's style."""
+    binders = " ".join(f"∀ {n}." for n in names)
+    guarded = body
+    for n in reversed(names):
+        guarded = f"({n} ∈ {carrier} → {guarded})"
+    return f"({binders} {guarded})"
+
+
+COMM_G = forall_in(("x", "y"), "Car(G)", "op(G, x, y) = op(G, y, x)")
+MAP_GH = "IsMap(f, Car(G), Car(H))"
+UNIT_GH = "ev(f, unit(G)) = unit(H)"
+MULTIPLICATIVE_LAW = forall_in(("x", "y"), "Car(G)", "ev(f, op(G, x, y)) = op(H, ev(f, x), ev(f, y))")
+MHOM = "IsMonoidHom(f, G, H)"
+
+MONOID_DEFINITIONS = (
+    ("IsCommMonoid", PredicateDefinitionInput, ("G",), f"IsMonoid(G) ∧ {COMM_G}",
+     r"#1 \mathrel{\mathsf{IsCommMonoid}}"),
+    ("IsMonoidHom", PredicateDefinitionInput, ("f", "G", "H"), f"{MAP_GH} ∧ ({UNIT_GH} ∧ {MULTIPLICATIVE_LAW})",
+     r"#1 \mathrel{\mathsf{IsMonoidHomFrom}} #2 \mathrel{\mathsf{To}} #3"),
+)
+X4 = tuple(f"{v} ∈ Car(G)" for v in ("x", "y", "z", "w"))
+MONOID_STATEMENTS = {
+    "CM1": ("可換モノイド:モノイドである", ("IsCommMonoid(G)",), "IsMonoid(G)"),
+    "CM2": ("可換モノイド:可換律", ("IsCommMonoid(G)", X4[0], X4[1]), "op(G, x, y) = op(G, y, x)"),
+    "CM3": ("可換モノイド:導入", ("IsMonoid(G)", COMM_G), "IsCommMonoid(G)"),
+    "CM4": ("可換モノイド:四元の入れ替え", ("IsCommMonoid(G)", *X4),
+            "op(G, op(G, x, y), op(G, z, w)) = op(G, op(G, x, z), op(G, y, w))"),
+    "CM5": ("可換モノイド:一点モノイド", ("IsSet(a)",), f"IsCommMonoid({ONE_POINT})"),
+    "MH1": ("モノイド準同型:写像である", (MHOM,), MAP_GH),
+    "MH2": ("モノイド準同型:単位元を保つ", (MHOM,), UNIT_GH),
+    "MH3": ("モノイド準同型:積を保つ", (MHOM, X4[0], X4[1]), "ev(f, op(G, x, y)) = op(H, ev(f, x), ev(f, y))"),
+    "MH4": ("モノイド準同型:導入", (MAP_GH, UNIT_GH, MULTIPLICATIVE_LAW), MHOM),
+    "MH5": ("モノイド準同型:値の所属", (MHOM, X4[0]), "ev(f, x) ∈ Car(H)"),
+    "MH6": ("モノイド準同型:恒等写像", ("IsMonoid(G)",), "IsMonoidHom(id(Car(G)), G, G)"),
+    "MH7": ("モノイド準同型:合成", ("IsMonoid(G)", MHOM, "IsMonoidHom(f′, H, K)"), "IsMonoidHom(f′ ∘ f, G, K)"),
+}
+
 UNIT_PREMISES = ("IsSemigroup(G)", "u ∈ Car(G)", IDENTITY)
 STATEMENTS = (
     ("構造:台", ("IsSet(X)", "IsSet(m)"), "Car(mag(X, m)) = X"),
@@ -63,15 +101,16 @@ STATEMENTS = (
     ("単位元:一点半群の台の元は単位元", ("IsSet(a)",),
      f"(∀ x. (x ∈ Car({ONE_POINT}) → (op({ONE_POINT}, a, x) = x ∧ op({ONE_POINT}, x, a) = x)))"),
 )
-THEOREM_NAMES = tuple(name for name, _, _ in STATEMENTS)
+THEOREM_NAMES = tuple(name for name, _, _ in (*STATEMENTS, *MONOID_STATEMENTS.values()))
 
 
-def register_definitions(session):
+def register_definitions(session, rows=None):
     formulas = FormulaService(session)
     definitions = DefinitionService(session, authoring_via="seed")
     for name in VARIABLES:
         ensure_variable(session, name)
-    for name, kind, params, body, latex in DEFINITIONS:
+    rows = DEFINITIONS + MONOID_DEFINITIONS if rows is None else rows
+    for name, kind, params, body, latex in rows:
         ids = tuple(get_variable(session, param).id for param in params)
         formula_id = formulas.register(formulas.parse_text(body)[0]).id
         birth_name = f"bundled.{name}" if name in BUNDLED_KEYS else name
@@ -81,7 +120,7 @@ def register_definitions(session):
 
 
 def seed_public_algebra(session):
-    names = tuple(name for name, *_ in DEFINITIONS)
+    names = tuple(name for name, *_ in DEFINITIONS + MONOID_DEFINITIONS)
     if completed(session, THEOREM_NAMES, tuple(f"{name} 定義公理" for name in names), (), names):
         return
     register_definitions(session)
@@ -91,11 +130,13 @@ def seed_public_algebra(session):
     proofs.seed_semigroups()
     proofs.seed_examples()
     proofs.seed_monoids()
+    proofs.seed_commutative_monoids()
+    proofs.seed_monoid_homomorphisms()
 
 
 class AlgebraProofs(SetRelationProofs):
     def statement(self, index):
-        return STATEMENTS[index - 1]
+        return STATEMENTS[index - 1] if isinstance(index, int) else MONOID_STATEMENTS[index]
 
     def algebra(self, index, *args, **terms):
         return self.cite(self.statement(index)[0], terms=terms, args=args)
@@ -107,6 +148,48 @@ class AlgebraProofs(SetRelationProofs):
         name, premises, conclusion = self.statement(index)
         self.finish(name, self.parse(conclusion), premises=tuple(map(self.parse, premises)))
         self.start()
+
+    def multiply(self, structure, x, y):
+        return self.op("op", structure, x, y)
+
+    def congruence(self, equality, context):
+        left, _ = self.parts(self.tokens(equality))
+        return self.transport(equality, self.refl(context(left)), "v",
+                              self.eq(context(left), context(self.atom("v"))))
+
+    def chain(self, first, *rest):
+        for equality in rest:
+            first = self.trans(first, equality)
+        return first
+
+    def carrier(self, structure):
+        return self.op("Car", structure)
+
+    def replace_equal(self, equality, fact, context):
+        return self.transport(equality, fact, "v", context(self.atom("v")))
+
+    def singleton_commutes(self, structure, a, sa, singleton_carrier, x, y, mx, my):
+        ex = self.singleton_member(sa, singleton_carrier, x, mx)
+        ey = self.singleton_member(sa, singleton_carrier, y, my)
+        forward = self.chain(self.congruence(ex, lambda t: self.multiply(structure, t, y)),
+                             self.congruence(ey, lambda t: self.multiply(structure, a, t)))
+        reverse = self.chain(self.congruence(ey, lambda t: self.multiply(structure, t, x)),
+                             self.congruence(ex, lambda t: self.multiply(structure, a, t)))
+        return self.trans(forward, self.sym(reverse))
+
+    def singleton_member(self, sa, singleton_carrier, term, membership):
+        membership = self.replace_equal(singleton_carrier, membership, lambda t: self.member(term, t))
+        return self.iff_out(self.smem(sa, term), membership)
+
+    def carrier_is_set(self, G):
+        value = self.named(33, f=G, x=self.atom("ℓcar"))
+        return self.transport(self.sym(self.definition("Car", G)), value, "v", self.isset(self.atom("v")))
+
+    def on_product(self, carrier, result):
+        x, y = map(self.atom, ("x", "y"))
+        mx = self.assume(self.member(x, carrier))
+        my = self.assume(self.member(y, carrier))
+        return self.gen(self.gen(self.close_many((mx, my), result(mx, my)), "y"), "x")
 
     def square(self, S):
         return self.op("×", S, S)
@@ -457,3 +540,142 @@ class AlgebraProofs(SetRelationProofs):
         contradiction = self.not_out(self.ui(no_element, unit), e_in)
         self.not_in(self.close(given, contradiction))
         self.close_statement(20)
+
+    def seed_commutative_monoids(self):
+        G, a, x, y, z, w = map(self.atom, ("G", "a", "x", "y", "z", "w"))
+
+        given, = self.open_statement("CM1")
+        self.left(self.iff_out(self.definition("IsCommMonoid", G), given))
+        self.close_statement("CM1")
+
+        given, mx, my = self.open_statement("CM2")
+        law = self.right(self.iff_out(self.definition("IsCommMonoid", G), given))
+        self.apply(self.uis(law, x, y), mx, my)
+        self.close_statement("CM2")
+
+        monoid, law = self.open_statement("CM3")
+        self.iff_out(self.definition("IsCommMonoid", G), self.pair(monoid, law), True)
+        self.close_statement("CM3")
+
+        given, mx, my, mz, mw = self.open_statement("CM4")
+        semigroup = self.algebra(12, self.algebra("CM1", given))
+
+        def op(left, right):
+            return self.multiply(G, left, right)
+
+        def belongs(left, right, ml, mr):
+            return self.algebra(7, semigroup, ml, mr, x=left, y=right)
+
+        zw, yw = op(z, w), op(y, w)
+        mzw = belongs(z, w, mz, mw)
+        myw = belongs(y, w, my, mw)
+        self.chain(
+            self.algebra(8, semigroup, mx, my, mzw, z=zw),
+            self.congruence(
+                self.sym(self.algebra(8, semigroup, my, mz, mw, x=y, y=z, z=w)),
+                lambda t: op(x, t),
+            ),
+            self.congruence(self.algebra("CM2", given, my, mz, x=y, y=z),
+                            lambda t: op(x, op(t, w))),
+            self.congruence(self.algebra(8, semigroup, mz, my, mw, x=z, y=y, z=w),
+                            lambda t: op(x, t)),
+            self.sym(self.algebra(8, semigroup, mx, mz, myw, y=z, z=yw)),
+        )
+        self.close_statement("CM4")
+
+        sa, = self.open_statement("CM5")
+        singleton, graph = self.parts(self.parse(ONE_POINT))
+        point = self.op("mag", singleton, graph)
+        singleton_carrier = self.algebra(1, self.set_single(a), self.set_single(self.parts(graph)[0]),
+                                         X=singleton, m=graph)
+        law = self.on_product(self.carrier(point), lambda mx, my: self.singleton_commutes(
+            point, a, sa, singleton_carrier, x, y, mx, my))
+        self.algebra("CM3", self.algebra(18, sa), law, G=point)
+        self.close_statement("CM5")
+
+    def seed_monoid_homomorphisms(self):
+        G, H, K, f, fp, x, y = map(self.atom, ("G", "H", "K", "f", "f′", "x", "y"))
+        X, Y, Z = (self.op("Car", structure) for structure in (G, H, K))
+        eG, eH, eK = (self.op("unit", structure) for structure in (G, H, K))
+        def ev(graph, term):
+            return self.op("ev", graph, term)
+
+        for key in ("MH1", "MH2", "MH3"):
+            given, *members = self.open_statement(key)
+            expanded = self.iff_out(self.definition("IsMonoidHom", f, G, H), given)
+            if key == "MH1":
+                self.left(expanded)
+            else:
+                laws = self.right(expanded)
+                if key == "MH2":
+                    self.left(laws)
+                else:
+                    self.apply(self.uis(self.right(laws), x, y), *members)
+            self.close_statement(key)
+
+        map_, unit, multiplicative = self.open_statement("MH4")
+        self.iff_out(self.definition("IsMonoidHom", f, G, H), self.pair(map_, self.pair(unit, multiplicative)), True)
+        self.close_statement("MH4")
+
+        given, mx = self.open_statement("MH5")
+        map_ = self.algebra("MH1", given)
+        self.left(self.named(34, self.carrier_is_set(G), self.carrier_is_set(H), map_, mx, X=X, Y=Y))
+        self.close_statement("MH5")
+
+        monoid, = self.open_statement("MH6")
+        semigroup = self.algebra(12, monoid)
+        sX = self.algebra(5, semigroup)
+        identity = self.op("id", X)
+        map_ = self.named(47, sX, X=X)
+
+        def identity_at(belongs, term):
+            return self.named(48, sX, belongs, X=X, x=term)
+
+        unit = identity_at(self.algebra(13, monoid), eG)
+
+        def identity_product(mx, my):
+            pair = self.multiply(G, x, y)
+            at_pair = identity_at(self.algebra(7, semigroup, mx, my), pair)
+            at_x, at_y = identity_at(mx, x), identity_at(my, y)
+            first = self.congruence(self.sym(at_x), lambda t: self.multiply(G, t, y))
+            second = self.congruence(self.sym(at_y), lambda t: self.multiply(G, ev(identity, x), t))
+            return self.chain(at_pair, first, second)
+
+        multiplicative = self.on_product(X, identity_product)
+        self.algebra("MH4", map_, unit, multiplicative, f=identity, H=G)
+        self.close_statement("MH6")
+
+        monoid, first, second = self.open_statement("MH7")
+        semigroup = self.algebra(12, monoid)
+        sX, sY, sZ = self.algebra(5, semigroup), self.carrier_is_set(H), self.carrier_is_set(K)
+        map_f = self.algebra("MH1", first)
+        map_fp = self.algebra("MH1", second, f=fp, G=H, H=K)
+        composite = self.op("∘", fp, f)
+        substitutions = {"X": X, "Y": Y, "Z": Z, "g": fp}
+        maps = (sX, sY, sZ, map_f, map_fp)
+        map_ = self.named(42, *maps, **substitutions)
+
+        def composite_at(belongs, term):
+            return self.named(43, *maps, belongs, x=term, **substitutions)
+
+        unit_f = self.algebra("MH2", first)
+        unit_fp = self.algebra("MH2", second, f=fp, G=H, H=K)
+        unit = self.chain(composite_at(self.algebra(13, monoid), eG),
+                          self.congruence(unit_f, lambda t: ev(fp, t)), unit_fp)
+
+        def composite_product(mx, my):
+            source_product = self.multiply(G, x, y)
+            at_product = composite_at(self.algebra(7, semigroup, mx, my), source_product)
+            product_f = self.algebra("MH3", first, mx, my)
+            fx = self.algebra("MH5", first, mx)
+            fy = self.algebra("MH5", first, my, x=y)
+            product_fp = self.algebra("MH3", second, fx, fy, f=fp, G=H, H=K, x=ev(f, x), y=ev(f, y))
+            at_x, at_y = composite_at(mx, x), composite_at(my, y)
+            first_coordinate = self.congruence(self.sym(at_x), lambda t: self.multiply(K, t, ev(fp, ev(f, y))))
+            second_coordinate = self.congruence(self.sym(at_y), lambda t: self.multiply(K, ev(composite, x), t))
+            return self.chain(at_product, self.congruence(product_f, lambda t: ev(fp, t)),
+                              product_fp, first_coordinate, second_coordinate)
+
+        multiplicative = self.on_product(X, composite_product)
+        self.algebra("MH4", map_, unit, multiplicative, f=composite, H=K)
+        self.close_statement("MH7")

@@ -53,7 +53,7 @@ def test_round_trip_all_formulas(all_seeded_session: Session) -> None:
         assert parse_core(rendered, table) == tokens, formula_id
         assert parse_convenience(rendered, table) == tokens, formula_id
         formula_count += 1
-    assert formula_count == 11541
+    assert formula_count == 34516
 
 
 @pytest.mark.parametrize("parser", (parse_core, parse_convenience))
@@ -226,10 +226,23 @@ def test_lexer_longest_match(all_seeded_session: Session) -> None:
         if short != long and long.startswith(short)
     ]
     assert set(prefix_pairs) == {
+        ("K", "KerRel"), ("Ker", "KerRel"), ("Quot", "QuotMap"), ("Quot", "QuotOp"), ("Quot", "QuotGroup"), ("R", "Res"),
         ("Add", "AddOpr"), ("IsRing", "IsRingHom"), ("a", "add"),
+        ("IsRing", "IsRingIso"), ("Quot", "QuotRing"), ("R", "RingRes"),
+        *(("I", long) for long in (
+            "Image", "IsAbelianGroup", "IsBijection", "IsClassMap", "IsClassRelation", "IsCommMonoid", "IsCommRing",
+            "IsCongruence", "IsEquivRel", "IsField", "IsGroup", "IsGroupHom", "IsGroupIso", "IsIdeal",
+            "IsInjection", "IsIntegralDomain", "IsInvertible", "IsMap", "IsMonoid", "IsMonoidHom",
+            "IsMultSubset", "IsNormalSubgroup", "IsRelation",
+            "IsRing", "IsRingHom", "IsRingIso", "IsSemigroup", "IsSet", "IsSubgroup",
+            "IsSubring", "IsSurjection",
+        )),
         ("n", "neg"), ("r", "ringStr"), ("z", "zero"),
         ("φ", "φ¹"), ("φ", "φ²"), ("φ", "φ³"), ("ψ", "ψ¹"),
-        ("∃", "∃!"), ("e", "ev"), ("f", "f′"), ("u", "unit"), ("IsGroup", "IsGroupHom"), ("K", "Ker"), ("i", "id"), ("i", "inv"), ("m", "mag"), ("r", "rec"), ("s", "succ"),
+        ("∃", "∃!"), ("e", "ev"), ("f", "f′"), ("u", "unit"), ("IsGroup", "IsGroupHom"), ("IsGroup", "IsGroupIso"), ("K", "Ker"), ("i", "id"), ("i", "inv"), ("m", "mag"), ("r", "rec"), ("s", "succ"),
+        ("G", "GrRel"), ("G", "GrOp"), ("G", "Groth"), ("G", "GrMap"),
+        ("IsMonoid", "IsMonoidHom"), ("M", "Mul"), ("Z", "ZPairMul"),
+        ("F", "Frac"), ("Loc", "LocAdd"), ("Loc", "LocMap"), ("Loc", "LocMul"), ("Loc", "LocRel"), ("N", "NonZero"),
     }
     for _short, long in prefix_pairs:
         lexemes = lexer.tokenize(long)
@@ -286,7 +299,7 @@ def test_builtin_aliases_and_public_variables(all_seeded_session: Session) -> No
         )
     }
     assert variable_names == {"t", "x", "y", "a", "b", "c", "d", "w", "u", "z",
-                              "v", "q", "g", "Z", "r", "s", "h", "k", "f", "R", "S", "X", "Y", "W", "i", "j", "l", "m", "e", "n", "G", "H", "K", "N", "T", "f′"}
+                              "v", "q", "g", "Z", "r", "s", "h", "k", "f", "R", "S", "X", "Y", "W", "i", "j", "l", "m", "e", "n", "G", "H", "K", "N", "M", "T", "I", "F", "p", "f′"}
 
 
 @pytest.fixture(scope="module", autouse=True)

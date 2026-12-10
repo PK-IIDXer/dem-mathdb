@@ -1250,7 +1250,7 @@
     }
   ],
   "digests": {
-    "dem.public.algebra@2.0.0": "e80ad59cd0ecc9a480a35e7f7e0258541674aa74f755e84152f9642312b3af10"
+    "dem.public.algebra@2.1.0": "6ef7d590b5e45f1176b5fc2c81a989bd8ec256850760a7cb2f9810210a528234"
   },
   "counts": {
     "before": {
@@ -1269,5 +1269,614 @@
       "theorem": 119,
       "proof": 120
     }
-  }
+  },
+  "monoid_definitions": [
+    {
+      "name": "IsCommMonoid",
+      "id": "b50d7076-9f44-50a6-a4d0-0e343e484487",
+      "symbol_id": "2b3b8f54-2d37-51b0-acd1-2a658a1ca726",
+      "axiom_id": "550df0eb-33c3-5439-aaa3-bf79f184a678",
+      "kind": "predicate",
+      "hash": "4ca8571a52ad5c5d2e4ffbd7924a1c1f88abe9c1be57b7c54ea9a496f43ea35c",
+      "dss": "∀ x. (IsCommMonoid(x)) ↔ ((IsMonoid(x)) ∧ (∀ y. ∀ z. (y ∈ (Car(x))) → (z ∈ (Car(x))) → ((op(x, y, z)) = (op(x, z, y)))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsCommMonoid}}"
+    },
+    {
+      "name": "IsMonoidHom",
+      "id": "f96032c0-2900-59d0-b9b7-4a2403d8e9b3",
+      "symbol_id": "75bbe1fc-6113-5223-8dc4-bc994fe380e1",
+      "axiom_id": "0e3c993a-2ab3-5cd5-8162-d6c4dfd55faf",
+      "kind": "predicate",
+      "hash": "931ff5cb0da34bb5a64ddb1647a9e8f66c77fcd13116d07e2ec605e760f4c672",
+      "dss": "∀ x. ∀ y. ∀ z. (IsMonoidHom(x, y, z)) ↔ ((IsMap(x, Car(y), Car(z))) ∧ ((ev(x, unit(y))) = (unit(z))) ∧ (∀ x_1. ∀ y_1. (x_1 ∈ (Car(y))) → (y_1 ∈ (Car(y))) → ((ev(x, op(y, x_1, y_1))) = (op(z, ev(x, x_1), ev(x, y_1))))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsMonoidHomFrom}} #2 \\mathrel{\\mathsf{To}} #3"
+    }
+  ],
+  "monoid_theorems": [
+    {
+      "key": "CM1",
+      "name": "可換モノイド:モノイドである",
+      "id": "fa3d047c-0f09-5965-a15a-3639a581669c",
+      "proof_id": "be447082-516c-5910-a6ae-42fed55cb9b5",
+      "hash": "2814e69a2659b9080251eca7a3fef639a9649133cc7920d2f559719f0b11c5db",
+      "dss": "IsMonoid(G)",
+      "premises": [
+        {
+          "dss": "IsCommMonoid(G)",
+          "hash": "8379b289fbb44b485a3cb284595ea382fe0890970e96e6d0b38312d47f9c69c7"
+        }
+      ],
+      "steps": 9,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsCommMonoid 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "CM2",
+      "name": "可換モノイド:可換律",
+      "id": "2bc442a5-e868-5789-9d14-ce2971a9283e",
+      "proof_id": "5b2e8f56-4a79-514d-81ac-4f4759d4c9aa",
+      "hash": "309faa8a6087565a03a2b3b509c716dcae06c72f0552f99f2c4a4c3de1aa5f1b",
+      "dss": "op(G, x, y) = op(G, y, x)",
+      "premises": [
+        {
+          "dss": "IsCommMonoid(G)",
+          "hash": "8379b289fbb44b485a3cb284595ea382fe0890970e96e6d0b38312d47f9c69c7"
+        },
+        {
+          "dss": "x ∈ Car(G)",
+          "hash": "560438566518a162e4ac50e982bdcb20ad434e4160283731ac94c397a8def803"
+        },
+        {
+          "dss": "y ∈ Car(G)",
+          "hash": "5ad6dfb787fe11b525d645a9878974fce7104b84ace9860e18dd80aa89590c66"
+        }
+      ],
+      "steps": 17,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsCommMonoid 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ]
+    },
+    {
+      "key": "CM3",
+      "name": "可換モノイド:導入",
+      "id": "3801dfdb-f089-551d-b4b0-c97d6d60b426",
+      "proof_id": "21652bd4-a742-5ced-b3ad-40a57d8a4317",
+      "hash": "8379b289fbb44b485a3cb284595ea382fe0890970e96e6d0b38312d47f9c69c7",
+      "dss": "IsCommMonoid(G)",
+      "premises": [
+        {
+          "dss": "IsMonoid(G)",
+          "hash": "2814e69a2659b9080251eca7a3fef639a9649133cc7920d2f559719f0b11c5db"
+        },
+        {
+          "dss": "(∀ x. ∀ y. (x ∈ Car(G) → (y ∈ Car(G) → op(G, x, y) = op(G, y, x))))",
+          "hash": "cc7ac5e3cead2a80621055e61f452630ab9b4ac1d1614a8a8f51da4147f832af"
+        }
+      ],
+      "steps": 11,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsCommMonoid 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ]
+    },
+    {
+      "key": "CM4",
+      "name": "可換モノイド:四元の入れ替え",
+      "id": "321ea3a7-f995-59a9-ba8c-86e6c4cffde2",
+      "proof_id": "eda249ed-2d54-55fb-9ab6-8a0264d831aa",
+      "hash": "00967d2661ff8d831b180b4296b450fe785ce753b1cfd43603d1084b194ed5b4",
+      "dss": "op(G, op(G, x, y), op(G, z, w)) = op(G, op(G, x, z), op(G, y, w))",
+      "premises": [
+        {
+          "dss": "IsCommMonoid(G)",
+          "hash": "8379b289fbb44b485a3cb284595ea382fe0890970e96e6d0b38312d47f9c69c7"
+        },
+        {
+          "dss": "x ∈ Car(G)",
+          "hash": "560438566518a162e4ac50e982bdcb20ad434e4160283731ac94c397a8def803"
+        },
+        {
+          "dss": "y ∈ Car(G)",
+          "hash": "5ad6dfb787fe11b525d645a9878974fce7104b84ace9860e18dd80aa89590c66"
+        },
+        {
+          "dss": "z ∈ Car(G)",
+          "hash": "a4bd629dfa2e6d88d8423f960c44063b9bce855e9ade1ff1bdb8afa35c45987e"
+        },
+        {
+          "dss": "w ∈ Car(G)",
+          "hash": "a9140d1fbef681cd30f9fa551e1475e962841141662d534534cc0986d0dd3282"
+        }
+      ],
+      "steps": 46,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsCommMonoid 定義公理",
+        "IsMap 定義公理",
+        "IsMonoid 定義公理",
+        "IsRelation 定義公理",
+        "IsSemigroup 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "op 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "CM5",
+      "name": "可換モノイド:一点モノイド",
+      "id": "e475c2d0-aaa6-530c-a41f-b9257e221135",
+      "proof_id": "1b7b4ec9-8ea6-58bb-aff0-b666cc632111",
+      "hash": "fcdba894e23a944ad9b2881eaf915726255651667c3c06bbb585cb1bcc7b09d5",
+      "dss": "IsCommMonoid(mag({}(a), {}(⟨,⟩(⟨,⟩(a, a), a))))",
+      "premises": [
+        {
+          "dss": "IsSet(a)",
+          "hash": "7c0c71b0b576cda1c56510926ce4ae6a027a8748f7c9c58c11591e73d47f484f"
+        }
+      ],
+      "steps": 55,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Car 定義公理",
+        "IsCommMonoid 定義公理",
+        "IsMap 定義公理",
+        "IsMonoid 定義公理",
+        "IsRelation 定義公理",
+        "IsSemigroup 定義公理",
+        "Opr 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "mag 定義公理",
+        "op 定義公理",
+        "unit 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∃! 定義公理",
+        "∅ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MH1",
+      "name": "モノイド準同型:写像である",
+      "id": "55f986e9-be56-5c94-a1ea-d95247c0d163",
+      "proof_id": "d072cce2-5867-5d16-b925-25ac6cd55e61",
+      "hash": "1709fb7fdfcb2d85660384994d49d561aa7e01aefbb4b7ff566974d8f634c98f",
+      "dss": "IsMap(f, Car(G), Car(H))",
+      "premises": [
+        {
+          "dss": "IsMonoidHom(f, G, H)",
+          "hash": "dfc4e4299e544de18b5dbfcebbf00ee128d7c58dd02d892741bdc4d8e0bb7a90"
+        }
+      ],
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsMonoidHom 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "MH2",
+      "name": "モノイド準同型:単位元を保つ",
+      "id": "26085428-fa40-5ed7-a432-574c05958a7f",
+      "proof_id": "c4666855-55ff-59e6-925a-d9dbd88423fd",
+      "hash": "82c9f5f66b300fa1387be5fd30bb2880af09dffbb07ab66d957337a7bcaa4ffe",
+      "dss": "ev(f, unit(G)) = unit(H)",
+      "premises": [
+        {
+          "dss": "IsMonoidHom(f, G, H)",
+          "hash": "dfc4e4299e544de18b5dbfcebbf00ee128d7c58dd02d892741bdc4d8e0bb7a90"
+        }
+      ],
+      "steps": 15,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsMonoidHom 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "MH3",
+      "name": "モノイド準同型:積を保つ",
+      "id": "a48073ed-9a43-5e5a-aa3f-5173d2bd8210",
+      "proof_id": "9344ecbf-38c2-5ae1-b092-16f6ed16ec66",
+      "hash": "7a5602d80b3cf9539ee78c4fe5006ba7eb36498005dacb9d3cabec2022eb5ed6",
+      "dss": "ev(f, op(G, x, y)) = op(H, ev(f, x), ev(f, y))",
+      "premises": [
+        {
+          "dss": "IsMonoidHom(f, G, H)",
+          "hash": "dfc4e4299e544de18b5dbfcebbf00ee128d7c58dd02d892741bdc4d8e0bb7a90"
+        },
+        {
+          "dss": "x ∈ Car(G)",
+          "hash": "560438566518a162e4ac50e982bdcb20ad434e4160283731ac94c397a8def803"
+        },
+        {
+          "dss": "y ∈ Car(G)",
+          "hash": "5ad6dfb787fe11b525d645a9878974fce7104b84ace9860e18dd80aa89590c66"
+        }
+      ],
+      "steps": 23,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsMonoidHom 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ]
+    },
+    {
+      "key": "MH4",
+      "name": "モノイド準同型:導入",
+      "id": "f661e194-5c63-57a9-a9c8-08322c7678ae",
+      "proof_id": "5e86c195-b3b6-5b53-b88a-6080df2c3300",
+      "hash": "dfc4e4299e544de18b5dbfcebbf00ee128d7c58dd02d892741bdc4d8e0bb7a90",
+      "dss": "IsMonoidHom(f, G, H)",
+      "premises": [
+        {
+          "dss": "IsMap(f, Car(G), Car(H))",
+          "hash": "1709fb7fdfcb2d85660384994d49d561aa7e01aefbb4b7ff566974d8f634c98f"
+        },
+        {
+          "dss": "ev(f, unit(G)) = unit(H)",
+          "hash": "82c9f5f66b300fa1387be5fd30bb2880af09dffbb07ab66d957337a7bcaa4ffe"
+        },
+        {
+          "dss": "(∀ x. ∀ y. (x ∈ Car(G) → (y ∈ Car(G) → ev(f, op(G, x, y)) = op(H, ev(f, x), ev(f, y)))))",
+          "hash": "bcbe91d051d759985e1536200847645531d5977570a9a944446d804b3a152514"
+        }
+      ],
+      "steps": 19,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsMonoidHom 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ]
+    },
+    {
+      "key": "MH5",
+      "name": "モノイド準同型:値の所属",
+      "id": "b4ff6497-ebc8-5e51-bc79-141ba6ef5702",
+      "proof_id": "cec324f4-aab8-5c7f-98fe-7636b2d20b0c",
+      "hash": "65d9a305744ebe6a7503d76d5252d35b4e506b2cfaa2868ef23e6cfc4f1d471c",
+      "dss": "ev(f, x) ∈ Car(H)",
+      "premises": [
+        {
+          "dss": "IsMonoidHom(f, G, H)",
+          "hash": "dfc4e4299e544de18b5dbfcebbf00ee128d7c58dd02d892741bdc4d8e0bb7a90"
+        },
+        {
+          "dss": "x ∈ Car(G)",
+          "hash": "560438566518a162e4ac50e982bdcb20ad434e4160283731ac94c397a8def803"
+        }
+      ],
+      "steps": 28,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Car 定義公理",
+        "IsMap 定義公理",
+        "IsMonoidHom 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "∅ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MH6",
+      "name": "モノイド準同型:恒等写像",
+      "id": "664066d6-dd7d-546f-8d10-22d650ab7494",
+      "proof_id": "816154f6-a15e-53e0-859a-0d76a82e28b8",
+      "hash": "486a7c705f2949dd3a443927cbe954a46583f4c8be1de81aa4d43211c50810ef",
+      "dss": "IsMonoidHom(id(Car(G)), G, G)",
+      "premises": [
+        {
+          "dss": "IsMonoid(G)",
+          "hash": "2814e69a2659b9080251eca7a3fef639a9649133cc7920d2f559719f0b11c5db"
+        }
+      ],
+      "steps": 39,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsMap 定義公理",
+        "IsMonoid 定義公理",
+        "IsMonoidHom 定義公理",
+        "IsRelation 定義公理",
+        "IsSemigroup 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "id 定義公理",
+        "op 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MH7",
+      "name": "モノイド準同型:合成",
+      "id": "2a8be5e1-8e63-5d8a-8088-de916f2c44ad",
+      "proof_id": "e8d37cc7-398b-5f5c-8b28-008155aad69b",
+      "hash": "dbf094d62edc1731b9901a261849017635d2b711921d560bfe75e10bc5503e3a",
+      "dss": "IsMonoidHom(f′ ∘ f, G, K)",
+      "premises": [
+        {
+          "dss": "IsMonoid(G)",
+          "hash": "2814e69a2659b9080251eca7a3fef639a9649133cc7920d2f559719f0b11c5db"
+        },
+        {
+          "dss": "IsMonoidHom(f, G, H)",
+          "hash": "dfc4e4299e544de18b5dbfcebbf00ee128d7c58dd02d892741bdc4d8e0bb7a90"
+        },
+        {
+          "dss": "IsMonoidHom(f′, H, K)",
+          "hash": "7797e260e43e77663c7ff0e1b8ef0f1bed7339e5c5a6600bef4e866681342340"
+        }
+      ],
+      "steps": 91,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Car 定義公理",
+        "IsMap 定義公理",
+        "IsMonoid 定義公理",
+        "IsMonoidHom 定義公理",
+        "IsRelation 定義公理",
+        "IsSemigroup 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "op 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "∅ 定義公理",
+        "∘ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    }
+  ],
+  "new_variables": [
+    {
+      "name": "H",
+      "id": "578deeb3-570f-53d2-ba78-da1d8664c2f3"
+    },
+    {
+      "name": "K",
+      "id": "7b7b0a2c-870d-5353-a33c-27e1920d6b28"
+    },
+    {
+      "name": "f′",
+      "id": "08d11984-91b2-5915-9717-be474c03babf"
+    }
+  ]
 }

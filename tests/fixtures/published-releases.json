@@ -42,10 +42,24 @@
         ]
       }
     },
+    "dem.public.algebra@2.0.0": {
+      "digests": {
+        "e80ad59cd0ecc9a480a35e7f7e0258541674aa74f755e84152f9642312b3af10": [
+          "beta-2026-12.1"
+        ]
+      }
+    },
     "dem.public.arithmetic@1.0.0": {
       "digests": {
         "ef3710e349d942bfaf820a57b1750d430c04a1c03ddbd5eae158f42176744a36": [
           "beta-2026-11.23"
+        ]
+      }
+    },
+    "dem.public.arithmetic@2.0.0": {
+      "digests": {
+        "daa81b2a68de65ff86d10e2441add8afb92109d6aaa1753c902dd767b30ccab6": [
+          "beta-2026-12.1"
         ]
       }
     },
@@ -64,6 +78,13 @@
         ]
       }
     },
+    "dem.public.class-relations@2.0.2": {
+      "digests": {
+        "41fd6fa463b080076808a3b4b516307a55cef53d5777e29f60cdde5c475ed5f2": [
+          "beta-2026-12.1"
+        ]
+      }
+    },
     "dem.public.demos@1.0.0": {
       "digests": {
         "786d874a331e7cb223bd9f045bd4c6355ec77d23d6beddb3fe2a8cafd69c901c": [
@@ -78,6 +99,13 @@
       "digests": {
         "bc1b9c5bbc6afebb5d02c771a81059fd85acdbf14be5675ce19044958de3b025": [
           "beta-2026-11.23"
+        ]
+      }
+    },
+    "dem.public.demos@1.0.2": {
+      "digests": {
+        "12c0d5a2a71e786cde910fc5e81805e4437a99c12776b60c5b30498355c9f543": [
+          "beta-2026-12.1"
         ]
       }
     },
@@ -100,6 +128,20 @@
         ]
       }
     },
+    "dem.public.equivalence@1.0.2": {
+      "digests": {
+        "df14cfef1c3cda9aa2d3d56715061f297a0c03b40240225725b12f316b729109": [
+          "beta-2026-12.1"
+        ]
+      }
+    },
+    "dem.public.groups@1.0.0": {
+      "digests": {
+        "c7f3f6e4bf9bd81900264ffaa8cd8e088131ec615613ae5d56a05f90c77443ce": [
+          "beta-2026-12.1"
+        ]
+      }
+    },
     "dem.public.logic@1.0.0": {
       "digests": {
         "1e3c9f079c1e3b68f534366419d2f2b656bc997a12c4031ef5d627df52fb3bb6": [
@@ -114,6 +156,13 @@
       "digests": {
         "9d8f765088daa06cd1458501e9584b2b5a792e6037232603ee14edd333eeddc7": [
           "beta-2026-11.23"
+        ]
+      }
+    },
+    "dem.public.logic@1.0.2": {
+      "digests": {
+        "6bae19352fcb21ca7b26cae71890747f2c719c4e91a4e177a2dd958b1b73b666": [
+          "beta-2026-12.1"
         ]
       }
     },
@@ -140,6 +189,13 @@
         ]
       }
     },
+    "dem.public.mk@2.0.2": {
+      "digests": {
+        "de3dc6c7ee0a1a0fbdb568ca0ec9b119ebed179ebef2956c6201763272680ec4": [
+          "beta-2026-12.1"
+        ]
+      }
+    },
     "dem.public.natural-deduction@1.0.0": {
       "digests": {
         "f44ec7bc5d0ceb27ac71075c26d81ffd714cb795a69f453d420358b08d9fe0a8": [
@@ -155,10 +211,24 @@
         ]
       }
     },
+    "dem.public.natural-deduction@1.0.2": {
+      "digests": {
+        "2740ec102a5e40390b8d947acd2de9ccad9a7d4343a01a0b1c57d84ea5f3016b": [
+          "beta-2026-12.1"
+        ]
+      }
+    },
     "dem.public.natural-numbers@1.0.0": {
       "digests": {
         "ed79dd76cb46cc5b3c9f984e25521a42626a211cebd74c032d55e3eecb5fa1cb": [
           "beta-2026-11.23"
+        ]
+      }
+    },
+    "dem.public.natural-numbers@1.0.1": {
+      "digests": {
+        "7a6410536c1a3f9ae1dac3d38092cbd2cb0b5829adad2459ef661a84fe8bfe16": [
+          "beta-2026-12.1"
         ]
       }
     },
@@ -187,6 +257,20 @@
         ]
       }
     },
+    "dem.public.relations@2.1.1": {
+      "digests": {
+        "d1f9433855c13cd6bdf32fe0b475ce7e45f57e46c74be2c7559e40897fc54b63": [
+          "beta-2026-12.1"
+        ]
+      }
+    },
+    "dem.public.rings@1.0.0": {
+      "digests": {
+        "5f9123dde83fdb5878697e25b990c70d87bc1175fe83cd6dbfb30f340e365cab": [
+          "beta-2026-12.1"
+        ]
+      }
+    },
     "dem.public.unique-existence@2.0.0": {
       "digests": {
         "1b0596e6a1274a178f3fa3928faae9f62124a0111df92392ce51504735df2086": [
@@ -199,6 +283,13 @@
       "digests": {
         "385dde409858035b11d8c6fcd254dc3048b50cfb5481ad56ab6324e535f323b0": [
           "beta-2026-11.23"
+        ]
+      }
+    },
+    "dem.public.unique-existence@2.0.2": {
+      "digests": {
+        "0e36307c74bcdf7bf62656c8f5a7b288beec4da2ef14eaf7b0de83138026c368": [
+          "beta-2026-12.1"
         ]
       }
     },
@@ -222,6 +313,13 @@
       "digests": {
         "a0d0a4978b45f06b30ef3294fb9d6bbfac21e246373582733016a0a8a7f37268": [
           "beta-2026-11.23"
+        ]
+      }
+    },
+    "dem.public.zfc@2.0.2": {
+      "digests": {
+        "db55676de324f55a5e9ceadd3c61ae993dead15f8bcb35a196759ef15b7676d8": [
+          "beta-2026-12.1"
         ]
       }
     }
@@ -251,7 +349,8 @@
     "beta-2026-11.20",
     "beta-2026-11.21",
     "beta-2026-11.22",
-    "beta-2026-11.23"
+    "beta-2026-11.23",
+    "beta-2026-12.1"
   ],
   "unfixed_releases": {
     "dem.public.demos@1.0.0": {

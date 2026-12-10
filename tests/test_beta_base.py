@@ -34,7 +34,7 @@ def test_publish_verify_and_cli(published_api):
     assert result["checks"]["digests"]["actual"] == before
     assert not any(s.lstrip().split()[0].upper() in {"INSERT", "UPDATE", "DELETE", "CREATE", "DROP", "ALTER"} for s in statements)
     url = api.engine.url.render_as_string(hide_password=False)
-    completed = subprocess.run([sys.executable, "-m", "scripts.beta_base", "verify", "--database-url", url], capture_output=True, text=True, timeout=60)
+    completed = subprocess.run([sys.executable, "-m", "scripts.beta_base", "verify", "--database-url", url], capture_output=True, text=True, timeout=180)
     assert completed.returncode == 0, completed.stdout + completed.stderr
     cli = json.loads(completed.stdout)
     assert cli["ok"] and cli["checks"]["digests"]["actual"] == {str(key): value for key, value in before.items()}

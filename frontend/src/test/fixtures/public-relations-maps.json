@@ -1251,7 +1251,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 51,
+      "id": 52,
       "public_id": "e1d98c45-ba59-57a9-a450-86cbce243e6f",
       "name": "⊂",
       "symbol_type_id": 2,
@@ -1276,7 +1276,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 52,
+      "id": 53,
       "public_id": "b596d30a-d16a-58b2-a13f-0d045a7cf0b5",
       "name": "×",
       "symbol_type_id": 1,
@@ -1301,7 +1301,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 53,
+      "id": 54,
       "public_id": "244ae0e5-63cb-53f1-a4ea-3c165b8c675e",
       "name": "IsRelation",
       "symbol_type_id": 2,
@@ -1326,7 +1326,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 54,
+      "id": 55,
       "public_id": "b85af76c-da58-5392-85d7-cdf99906d3fc",
       "name": "IsMap",
       "symbol_type_id": 2,
@@ -1351,7 +1351,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 55,
+      "id": 71,
       "public_id": "c48df6a0-94f9-55d3-ab4f-7201c98acb45",
       "name": "φ³",
       "symbol_type_id": 7,
@@ -1376,7 +1376,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 56,
+      "id": 72,
       "public_id": "ad785183-ec25-5475-9161-f5756379d645",
       "name": "IsClassRelation",
       "symbol_type_id": 2,
@@ -1401,7 +1401,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 57,
+      "id": 73,
       "public_id": "f6c93212-ff3b-506e-8481-0a177fb2a32c",
       "name": "IsClassMap",
       "symbol_type_id": 2,
@@ -1426,7 +1426,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 58,
+      "id": 56,
       "public_id": "69ccebb1-6c28-5da0-ad78-926c3218e9c8",
       "name": "ev",
       "symbol_type_id": 1,
@@ -1451,7 +1451,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 59,
+      "id": 57,
       "public_id": "92d5c2c7-6b18-5e1a-84b2-152f4c57982a",
       "name": "Preimage",
       "symbol_type_id": 1,
@@ -1476,7 +1476,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 60,
+      "id": 51,
       "public_id": "2f5318b3-d300-5ed2-94b4-3c7a16402b0c",
       "name": "W",
       "symbol_type_id": 6,
@@ -1501,7 +1501,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 61,
+      "id": 58,
       "public_id": "2baac1ac-339b-559e-9dc3-d73a4ed66426",
       "name": "∘",
       "symbol_type_id": 1,
@@ -1526,7 +1526,7 @@
       "created_at": "2000-01-01T00:00:00Z"
     },
     {
-      "id": 62,
+      "id": 59,
       "public_id": "58929cd7-accd-52f0-8c3f-0fe7b49a8ca3",
       "name": "id",
       "symbol_type_id": 1,
@@ -1560,7 +1560,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 54,
+          "symbol_id": 55,
           "de_bruijn_index": null
         },
         {
@@ -1588,7 +1588,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 57,
+          "symbol_id": 73,
           "de_bruijn_index": null
         },
         {
@@ -1686,7 +1686,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 51,
+          "symbol_id": 52,
           "de_bruijn_index": null
         },
         {
@@ -1747,7 +1747,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 52,
+          "symbol_id": 53,
           "de_bruijn_index": null
         },
         {
@@ -1844,7 +1844,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 53,
+          "symbol_id": 54,
           "de_bruijn_index": null
         },
         {
@@ -1872,7 +1872,7 @@
           "de_bruijn_index": 2
         },
         {
-          "symbol_id": 51,
+          "symbol_id": 52,
           "de_bruijn_index": null
         },
         {
@@ -1880,7 +1880,7 @@
           "de_bruijn_index": 2
         },
         {
-          "symbol_id": 52,
+          "symbol_id": 53,
           "de_bruijn_index": null
         },
         {
@@ -1913,7 +1913,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 54,
+          "symbol_id": 55,
           "de_bruijn_index": null
         },
         {
@@ -1933,7 +1933,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 53,
+          "symbol_id": 54,
           "de_bruijn_index": null
         },
         {
@@ -2030,7 +2030,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 56,
+          "symbol_id": 72,
           "de_bruijn_index": null
         },
         {
@@ -2046,7 +2046,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 51,
+          "symbol_id": 52,
           "de_bruijn_index": null
         },
         {
@@ -2054,7 +2054,7 @@
           "de_bruijn_index": 2
         },
         {
-          "symbol_id": 52,
+          "symbol_id": 53,
           "de_bruijn_index": null
         },
         {
@@ -2087,7 +2087,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 57,
+          "symbol_id": 73,
           "de_bruijn_index": null
         },
         {
@@ -2107,7 +2107,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 56,
+          "symbol_id": 72,
           "de_bruijn_index": null
         },
         {
@@ -2290,7 +2290,7 @@
           "de_bruijn_index": 0
         },
         {
-          "symbol_id": 52,
+          "symbol_id": 53,
           "de_bruijn_index": null
         },
         {
@@ -2367,7 +2367,7 @@
       "text": "IsMap(f, X, Y)",
       "tokens": [
         {
-          "symbol_id": 54,
+          "symbol_id": 55,
           "de_bruijn_index": null
         },
         {
@@ -2453,7 +2453,7 @@
       "text": "IsMap(g, X, Y)",
       "tokens": [
         {
-          "symbol_id": 54,
+          "symbol_id": 55,
           "de_bruijn_index": null
         },
         {
@@ -2474,7 +2474,7 @@
       "text": "f ⊂ g",
       "tokens": [
         {
-          "symbol_id": 51,
+          "symbol_id": 52,
           "de_bruijn_index": null
         },
         {
@@ -2508,7 +2508,7 @@
       "text": "IsClassMap(f, X, Y)",
       "tokens": [
         {
-          "symbol_id": 57,
+          "symbol_id": 73,
           "de_bruijn_index": null
         },
         {
@@ -2541,7 +2541,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 58,
+          "symbol_id": 56,
           "de_bruijn_index": null
         },
         {
@@ -2794,7 +2794,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 58,
+          "symbol_id": 56,
           "de_bruijn_index": null
         },
         {
@@ -2876,7 +2876,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 58,
+          "symbol_id": 56,
           "de_bruijn_index": null
         },
         {
@@ -2901,7 +2901,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 58,
+          "symbol_id": 56,
           "de_bruijn_index": null
         },
         {
@@ -2943,7 +2943,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 58,
+          "symbol_id": 56,
           "de_bruijn_index": null
         },
         {
@@ -2971,7 +2971,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 58,
+          "symbol_id": 56,
           "de_bruijn_index": null
         },
         {
@@ -3036,7 +3036,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 58,
+          "symbol_id": 56,
           "de_bruijn_index": null
         },
         {
@@ -3069,7 +3069,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 59,
+          "symbol_id": 57,
           "de_bruijn_index": null
         },
         {
@@ -3146,7 +3146,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 59,
+          "symbol_id": 57,
           "de_bruijn_index": null
         },
         {
@@ -3175,7 +3175,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 59,
+          "symbol_id": 57,
           "de_bruijn_index": null
         },
         {
@@ -3207,7 +3207,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 58,
+          "symbol_id": 56,
           "de_bruijn_index": null
         },
         {
@@ -3228,11 +3228,11 @@
       "text": "(Preimage(f, a)) ⊂ X",
       "tokens": [
         {
-          "symbol_id": 51,
+          "symbol_id": 52,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 59,
+          "symbol_id": 57,
           "de_bruijn_index": null
         },
         {
@@ -3265,7 +3265,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 61,
+          "symbol_id": 58,
           "de_bruijn_index": null
         },
         {
@@ -3415,7 +3415,7 @@
       "text": "IsMap(g, Y, Z)",
       "tokens": [
         {
-          "symbol_id": 54,
+          "symbol_id": 55,
           "de_bruijn_index": null
         },
         {
@@ -3436,11 +3436,11 @@
       "text": "IsRelation(g ∘ f, X, Z)",
       "tokens": [
         {
-          "symbol_id": 53,
+          "symbol_id": 54,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 61,
+          "symbol_id": 58,
           "de_bruijn_index": null
         },
         {
@@ -3498,7 +3498,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 61,
+          "symbol_id": 58,
           "de_bruijn_index": null
         },
         {
@@ -3579,11 +3579,11 @@
       "text": "IsMap(g ∘ f, X, Z)",
       "tokens": [
         {
-          "symbol_id": 54,
+          "symbol_id": 55,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 61,
+          "symbol_id": 58,
           "de_bruijn_index": null
         },
         {
@@ -3612,11 +3612,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 58,
+          "symbol_id": 56,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 61,
+          "symbol_id": 58,
           "de_bruijn_index": null
         },
         {
@@ -3632,7 +3632,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 58,
+          "symbol_id": 56,
           "de_bruijn_index": null
         },
         {
@@ -3640,7 +3640,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 58,
+          "symbol_id": 56,
           "de_bruijn_index": null
         },
         {
@@ -3661,7 +3661,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 60,
+          "symbol_id": 51,
           "de_bruijn_index": null
         }
       ]
@@ -3670,7 +3670,7 @@
       "text": "IsMap(h, Z, W)",
       "tokens": [
         {
-          "symbol_id": 54,
+          "symbol_id": 55,
           "de_bruijn_index": null
         },
         {
@@ -3682,7 +3682,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 60,
+          "symbol_id": 51,
           "de_bruijn_index": null
         }
       ]
@@ -3695,7 +3695,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 61,
+          "symbol_id": 58,
           "de_bruijn_index": null
         },
         {
@@ -3703,7 +3703,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 61,
+          "symbol_id": 58,
           "de_bruijn_index": null
         },
         {
@@ -3715,11 +3715,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 61,
+          "symbol_id": 58,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 61,
+          "symbol_id": 58,
           "de_bruijn_index": null
         },
         {
@@ -3748,7 +3748,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 62,
+          "symbol_id": 59,
           "de_bruijn_index": null
         },
         {
@@ -3805,11 +3805,11 @@
       "text": "IsRelation(id(X), X, X)",
       "tokens": [
         {
-          "symbol_id": 53,
+          "symbol_id": 54,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 62,
+          "symbol_id": 59,
           "de_bruijn_index": null
         },
         {
@@ -3850,7 +3850,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 62,
+          "symbol_id": 59,
           "de_bruijn_index": null
         },
         {
@@ -3891,11 +3891,11 @@
       "text": "IsMap(id(X), X, X)",
       "tokens": [
         {
-          "symbol_id": 54,
+          "symbol_id": 55,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 62,
+          "symbol_id": 59,
           "de_bruijn_index": null
         },
         {
@@ -3920,11 +3920,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 58,
+          "symbol_id": 56,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 62,
+          "symbol_id": 59,
           "de_bruijn_index": null
         },
         {
@@ -3949,11 +3949,11 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 61,
+          "symbol_id": 58,
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 62,
+          "symbol_id": 59,
           "de_bruijn_index": null
         },
         {
@@ -3978,7 +3978,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 61,
+          "symbol_id": 58,
           "de_bruijn_index": null
         },
         {
@@ -3986,7 +3986,7 @@
           "de_bruijn_index": null
         },
         {
-          "symbol_id": 62,
+          "symbol_id": 59,
           "de_bruijn_index": null
         },
         {
