@@ -29,3 +29,28 @@ The bundled seed is one foundation, not DEM's foundation. Axioms, definitions, a
 - Keep this repository free of credentials, private deployment details, business plans, personal data, and material copied from private development history.
 - Update `THIRD_PARTY_NOTICES.md` when adding third-party material.
 - Do not publish bundled source-derived content until its redistribution status is documented.
+
+## Tests for new public content packages
+
+- Add a spec fixture at `tests/fixtures/public-<name>-spec.json` pinning definitions, formulas, verified proofs, and valid axiom systems.
+- Add a definition mutation table marked `@pytest.mark.content_mutation`; optional mathematical probes need an explicit mathematical reason.
+- Register packages in `PACKAGES` so `test_public_workspace_roundtrip.py`, `test_public_package_invariants.py`, and `test_beta_writes.py` cover them. Extend generic suites for new entity kinds, notation mechanisms, or archive schemas instead of duplicating their checks.
+- Keep generic infrastructure seed-agnostic by reading package identities from the registry and spec fixtures.
+
+## Parallel test entry point
+
+- Use `python -X utf8 scripts/run_parallel_tests.py -n auto --basetemp=.pytest-tmp` with `DEM_TEST_DATABASE=postgresql` for the full suite. The wrapper runs parallel-safe tests first and timing-sensitive tests serially.
+
+## Stage checks and CI policy (SR-D18)
+
+- Every push and PR runs the full CI suite: `leak-guard`, `collect-union`, `python-postgresql`, `python`, and `frontend`.
+- Release tags (`beta-*`) additionally run `serial-beta` with `-p no:xdist`.
+- Production deployment requires the tagged commit's CI to be completely green.
+- Validation-path changes require old/new adversarial accept/reject matrices and mutation checks demonstrating detection of weakened guards.
+- Run targeted tests twice locally with `--durations` to confirm warm snapshot reuse. Every generated proof must still be validated.
+
+## Local pre-push leak guard
+
+- Enable the hook with `git config core.hooksPath .githooks`.
+- Keep `forbidden-terms.txt` outside the repository and set `DEM_FORBIDDEN_TERMS_FILE` to its location. The hook also discovers the standard platform configuration location.
+- A readable, non-empty terms file is mandatory locally and in CI. Never commit its contents or print matched terms.

@@ -10,7 +10,7 @@ tool = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 
 
-@pytest.mark.parametrize("value", ["198.51.100.1/32", "localhost", "::1", "1.2.3.4;id", " 1.2.3.4", "1.2.3.4\n", "01.2.3.4"])
+@pytest.mark.parametrize("value", ["198.51.100.1/32", "localhost", "::1", "192.0.2.34;id", " 192.0.2.34", "192.0.2.34\n", "0192.0.2.34"])
 def test_block_argv_rejects_non_ipv4(value):
     with pytest.raises(ValueError):
         tool.firewall_argv(value, "eth0")

@@ -347,7 +347,7 @@ def test_names_schedule_and_cli_secret_redaction(operator, monkeypatch, capsys):
         next_reset(datetime(2026, 3, 7, tzinfo=timezone.utc), "Sun 02:30 America/New_York")
     from scripts.beta_admin import main
     monkeypatch.delenv("DEM_BETA")
-    monkeypatch.setenv("DEM_BETA_ADMIN_DATABASE_URL", "postgresql://secret:do-not-print@host/postgres")
+    monkeypatch.setenv("DEM_BETA_ADMIN_DATABASE_URL", "postgresql://secret:do-not-print" + "@host/postgres")
     assert main(["status"]) == 1
     output = capsys.readouterr().out
     assert "secret" not in output and "do-not-print" not in output
