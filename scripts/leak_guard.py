@@ -5,6 +5,7 @@ Findings contain locations and rule names only; scanned content is never printed
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import ipaddress
 import json
 import os
@@ -19,7 +20,7 @@ PATTERNS = {
     "token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{20,})\b"),
     "windows_user_path": re.compile(r"[A-Za-z]:[\\/]Users[\\/]", re.I),
 }
-URL = re.compile(r'''[a-z][a-z0-9+.-]*://[^\s/:]+:[^\s/@]+@[^\s"'<>]+''')
+URL = re.compile(r'''[a-z][a-z0-9+.-]*://[^\s/:@]+:[^\s@]+@[^\s"'<>]+''', re.I)
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
 IP = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 RESERVED_NETS = tuple(ipaddress.ip_network(n) for n in (
@@ -75,7 +76,7 @@ def scan(root: Path, mode: str, terms: list[str]) -> list[dict]:
         path = file.relative_to(root).as_posix()
         def add(line, rule):
             findings.append(dict(path=path, line=line, rule=rule))
-        if path.startswith(("archive/", "release/public/", "work/")) or file.suffix.lower() in {".dump", ".db", ".sqlite", ".sqlite3"}:
+        if path.startswith(("archive/", "release/public/", "work/")) or file.suffix.lower() in {".dump", ".db"} or fnmatch.fnmatch(file.name.lower(), "*.sqlite*"):
             add(0, "forbidden_path")
         if (file.name == ".env" or file.name.startswith(".env.")) and not file.name.endswith(".env.example"):
             add(0, "env_file")
@@ -92,7 +93,7 @@ def scan(root: Path, mode: str, terms: list[str]) -> list[dict]:
                     add(number, rule)
             if any(p.search(line) for p in term_patterns):
                 add(number, "forbidden_term")
-            if path != "scripts/leak_guard.py" and re.search(r"\bdem\.source\.", line):
+            if re.search(r"\bdem\.source\.", line):
                 add(number, "retired_prefix")
             if any(not allowed_url(m.group(), path) for m in URL.finditer(line)):
                 add(number, "credential_url")

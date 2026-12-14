@@ -67,6 +67,9 @@ def test_unreadable_terms(tree, monkeypatch, capsys):
     ("a.txt", "-----BEGIN " + "PRIVATE KEY-----", "pem"),
     ("a.txt", "-----BEGIN " + "CERTIFICATE-----", "pem"),
     ("a.txt", "https://alice:secret" + "@host.invalid/x", "credential_url"),
+    ("a.txt", "postgresql://u:ab/cd" + "@localhost/x", "credential_url"),
+    ("a.txt", "POSTGRESQL://u:secret" + "@localhost/x", "credential_url"),
+    ("a.txt", "driver://user:pass" + "@localhost/dbname", "credential_url"),
     (".env", "", "env_file"),
     (".env.production", "", "env_file"),
     ("archive/a.txt", "", "forbidden_path"),
@@ -76,9 +79,12 @@ def test_unreadable_terms(tree, monkeypatch, capsys):
     ("a.db", "", "forbidden_path"),
     ("a.sqlite", "", "forbidden_path"),
     ("a.sqlite3", "", "forbidden_path"),
+    ("a.sqlite-wal", "", "forbidden_path"),
+    ("a.sqlite.bak", "", "forbidden_path"),
     ("a.txt", "dem." + "source." + "module", "retired_prefix"),
     ("a.txt", "alice" + "@mail.test", "email"),
     ("a.txt", "8.8." + "8.8", "ipv4"),
+    ("a.txt", "172.30." + "42.2", "ipv4"),
     ("a.txt", "C:" + chr(92) + "Users" + chr(92) + "fixture", "windows_user_path"),
     ("a.txt", "(ForbiddenDummy)", "forbidden_term"),
     ("a.txt", "前秘密語後", "forbidden_term"),
@@ -117,6 +123,25 @@ def test_ci_url_scope(tree):
     root, terms = tree
     (root / "a.txt").write_text("postgresql://postgres:ci-postgres" + "@localhost/postgres")
     assert run(root, terms).returncode == 1
+
+
+def test_symlink_rejected(tree, monkeypatch):
+    root, terms = tree
+    target = root / "target.txt"
+    target.write_text("ok\n", encoding="utf-8")
+    link = root / "link.txt"
+    try:
+        link.symlink_to(target)
+    except OSError:
+        link.write_text("ok\n", encoding="utf-8")
+        orig = Path.is_symlink
+        monkeypatch.setattr(Path, "is_symlink", lambda self: self.name == "link.txt" or orig(self))
+        findings = leak_guard.scan(root, "fs", ["ForbiddenDummy"])
+        assert any(f["path"] == "link.txt" and f["rule"] == "symlink" for f in findings)
+        return
+    result = run(root, terms, "--json")
+    assert result.returncode == 1
+    assert any(f["path"] == "link.txt" and f["rule"] == "symlink" for f in json.loads(result.stdout)["findings"])
 
 
 def test_terms_env_and_required(tree, monkeypatch, capsys):

@@ -43,7 +43,7 @@ The bundled seed is one foundation, not DEM's foundation. Axioms, definitions, a
 
 ## Stage checks and CI policy (SR-D18)
 
-- Every push and PR runs the full CI suite: `leak-guard`, `collect-union`, `python-postgresql`, `python`, and `frontend`.
+- Every push to `main`, release tag (`beta-*`), and PR to `main` runs the full CI suite: `leak-guard`, `collect-union`, `python-postgresql`, `python`, and `frontend`.
 - Release tags (`beta-*`) additionally run `serial-beta` with `-p no:xdist`.
 - Production deployment requires the tagged commit's CI to be completely green.
 - Validation-path changes require old/new adversarial accept/reject matrices and mutation checks demonstrating detection of weakened guards.
