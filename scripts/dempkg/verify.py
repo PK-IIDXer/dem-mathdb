@@ -1,8 +1,5 @@
 """Report archive consistency, installed integrity, or full reconstruction."""
 
-from pathlib import Path
-from tempfile import TemporaryDirectory
-
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -13,6 +10,7 @@ from scripts import beta_base
 
 from . import lockfile
 from .install import _installed_database
+from .scratch_db import temporary_postgres_database
 
 
 def verify_archives(lock, repository):
@@ -97,11 +95,10 @@ def verify_installed(engine, lock):
     return report
 
 
-def verify_full(lock, repository):
-    """Revalidate proofs through installation and check the temporary SQLite DB."""
+def verify_full(lock, repository, *, scratch_admin_url=None):
+    """Revalidate proofs through installation and check a disposable PostgreSQL DB."""
     lock, archives, order = lockfile._checked_lock(lock, repository)
-    with TemporaryDirectory(prefix="dempkg-verify-") as directory:
-        url = "sqlite:///" + (Path(directory) / "workspace.db").as_posix()
+    with temporary_postgres_database(scratch_admin_url, prefix="dempkg_verify_") as url:
         with _installed_database(url, lock, archives) as (engine, _):
             report = verify_installed(engine, lock)
-    return {**report, "level": "full", "proofs_revalidated": True, "order": order, "dialect": "sqlite"}
+    return {**report, "level": "full", "proofs_revalidated": True, "order": order, "dialect": "postgresql"}

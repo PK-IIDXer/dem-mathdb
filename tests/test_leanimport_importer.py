@@ -432,15 +432,14 @@ def test_boundary_failure_rolls_back_the_savepoint_on_each_dialect(
     assert snapshot_database(fresh_seeded_session) == before
 
 
-def test_importer_database_url_keeps_sqlite_shorthand_and_accepts_sqlalchemy_urls(
-    tmp_path: Path,
-) -> None:
-    database = tmp_path / "workspace.db"
-    assert _database_url(database, None) == (
-        f"sqlite+pysqlite:///{database.resolve().as_posix()}"
-    )
+def test_importer_database_url_requires_postgres_url() -> None:
     postgres_url = "postgresql+psycopg://dem_dev@localhost/example"
-    assert _database_url(None, postgres_url) == postgres_url
+    assert _database_url(postgres_url) == postgres_url
+    assert _database_url("postgresql://dem_dev@localhost/example") == postgres_url
+    with pytest.raises(ValueError, match="PostgreSQL"):
+        _database_url("sqlite:///workspace.db")
+    with pytest.raises(ValueError, match="required"):
+        _database_url(None)
 
 @pytest.mark.parametrize('axioms', [['propext', 'sorryAx'], ['demLeakAx'], 'missing', None, 'propext', {}, [None], ['']])
 def test_import_rejects_untrusted_or_missing_axioms_without_any_write(

@@ -103,16 +103,30 @@ def empty_database_url(tmp_path):
         yield url
 
 
-def _track_temporary_directories(monkeypatch, root):
-    directories = []
+def _database_exists(url: str) -> bool:
+    from sqlalchemy.engine import make_url
 
-    def tracked(**kwargs):
-        directory = TemporaryDirectory(dir=root, **kwargs)
-        directories.append(Path(directory.name))
-        return directory
+    parsed = make_url(url)
+    admin = make_engine(parsed.set(database="postgres").render_as_string(hide_password=False))
+    try:
+        with admin.connect() as conn:
+            return bool(conn.scalar(text("SELECT 1 FROM pg_database WHERE datname = :name"), {"name": parsed.database}))
+    finally:
+        admin.dispose()
 
-    monkeypatch.setattr(verify, "TemporaryDirectory", tracked)
-    return directories
+
+def _track_scratch_databases(monkeypatch):
+    created = []
+    original = verify.temporary_postgres_database
+
+    @contextmanager
+    def tracked(*args, **kwargs):
+        with original(*args, **kwargs) as url:
+            created.append(url)
+            yield url
+
+    monkeypatch.setattr(verify, "temporary_postgres_database", tracked)
+    return created
 
 
 @pytest.fixture(scope="module")
@@ -120,10 +134,10 @@ def full_report(tmp_path_factory, repository_lock):
     repository, lock = repository_lock
     directory = tmp_path_factory.mktemp("verify-full")
     with pytest.MonkeyPatch.context() as patch:
-        tracked = _track_temporary_directories(patch, directory)
+        tracked = _track_scratch_databases(patch)
         code, report = _cli("verify", "full", _lock_path(directory, lock), "--repo", repository.root)
     assert code == 0 and report["ok"] is True, report
-    assert len(tracked) == 1 and not tracked[0].exists()
+    assert len(tracked) == 1 and not _database_exists(tracked[0])
     return report
 
 
@@ -140,9 +154,6 @@ def test_verify_installed_is_read_only(installed, tmp_path):
     baseline = beta_base.verify(engine)
     with Session(engine) as session:
         before = snapshot(session)
-    path = Path(engine.url.database) if engine.dialect.name == "sqlite" else None
-    if path is not None:
-        bytes_before = path.read_bytes()
     lock_path = _lock_path(tmp_path, lock)
     with _record_writes(engine) as writes:
         report = verify.verify_installed(engine, lock)
@@ -158,18 +169,15 @@ def test_verify_installed_is_read_only(installed, tmp_path):
     )
     with Session(engine) as session:
         assert snapshot(session) == before
-    if path is not None:
-        assert path.read_bytes() == bytes_before
 
 
 def test_full_matches_cli_install_then_installed_report(full_report, installed):
     engine, lock, _ = installed
-    assert full_report["level"] == "full" and full_report["dialect"] == "sqlite"
+    assert full_report["level"] == "full" and full_report["dialect"] == "postgresql"
     assert full_report["proofs_revalidated"] is True
     assert full_report["order"] == [BASE, LEAF]
-    if engine.dialect.name == "sqlite":
-        report = verify.verify_installed(engine, lock)
-        assert full_report["checks"] == json.loads(json.dumps(report["checks"]))
+    report = verify.verify_installed(engine, lock)
+    assert full_report["checks"] == json.loads(json.dumps(report["checks"]))
 
 
 def _check_failed(report, name):
@@ -384,20 +392,20 @@ def test_full_l2_rejection_cleans_up(releases, tmp_path, monkeypatch):
                     lambda data: data["theorems.jsonl"][0].update(status="conjecture"))
     repository, lock = _repo_and_lock(tmp_path, (base, broken))
     assert verify.verify_archives(lock, repository)["ok"] is True
-    tracked = _track_temporary_directories(monkeypatch, tmp_path)
+    tracked = _track_scratch_databases(monkeypatch)
     with pytest.raises(DempkgError, match="^theorem status mismatch after L2$"):
         verify.verify_full(lock, repository)
-    assert len(tracked) == 1 and not tracked[0].exists()
+    assert len(tracked) == 1 and not _database_exists(tracked[0])
 
 
-def test_installed_cli_does_not_create_missing_database(repository_lock, tmp_path):
+def test_installed_cli_rejects_non_postgres_url_without_creating_file(repository_lock, tmp_path):
     _, lock = repository_lock
     path = tmp_path / "missing.db"
     code, report = _cli("verify", "installed", _lock_path(tmp_path, lock),
                         "--database-url", "sqlite:///" + path.as_posix())
     assert code == 1
     assert report == {"ok": False, "level": "installed", "proofs_revalidated": False,
-                      "error": "SQLite destination must be an existing database file"}
+                      "error": "Only PostgreSQL databases are supported"}
     assert not path.exists()
 
 
@@ -433,14 +441,14 @@ def test_full_reports_role_catalog_drift_after_install(
         failed = {name for name, item in report["checks"].items() if item.get("ok") is False}
         assert failed == {"digests", "lock_digests"}
 
-        tracked = _track_temporary_directories(monkeypatch, tmp_path)
+        tracked = _track_scratch_databases(monkeypatch)
         code, full = _cli("verify", "full", _lock_path(tmp_path, lock), "--repo", repository.root)
         assert code == 1 and full["ok"] is False and full["proofs_revalidated"] is True
-        assert full["level"] == "full" and full["dialect"] == "sqlite"
+        assert full["level"] == "full" and full["dialect"] == "postgresql"
         assert full["order"] == [EARLY, BASE, LEAF]
         assert _check_failed(full, "lock_digests")["mismatches"] == [EARLY]
         assert {name for name, item in full["checks"].items() if item.get("ok") is False} == failed
-        assert len(tracked) == 1 and not tracked[0].exists()
+        assert len(tracked) == 1 and not _database_exists(tracked[0])
 
         del lock["packages"][EARLY]
         assert lock == original_lock

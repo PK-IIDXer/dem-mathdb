@@ -63,13 +63,13 @@ def _parser():
         "installed", description="Compare the installed database with the lock without revalidating proofs.",
     )
     full = verify_commands.add_parser(
-        "full", description="Revalidate proofs in temporary SQLite and check the installed state. "
-        "For PostgreSQL, install into an empty database and then run verify installed.",
+        "full", description="Revalidate proofs in a disposable PostgreSQL database and check the installed state.",
     )
     for command in (archive, installed, full):
         command.add_argument("lock", type=Path)
     for command in (archive, full):
         command.add_argument("--repo", type=Path, required=True)
+    full.add_argument("--scratch-admin-url")
     installed.add_argument("--database-url", required=True)
 
     build = commands.add_parser("build")
@@ -89,6 +89,7 @@ def _parser():
     package_build.add_argument("--archives", type=Path)
     package_build.add_argument("--output", type=Path, required=True)
     package_build.add_argument("--child-timeout", type=float, default=1800)
+    package_build.add_argument("--scratch-admin-url")
     package_build.add_argument("--prepare-only", action="store_true")
     return parser
 
@@ -115,7 +116,7 @@ def _run_verify(args):
     repository = Repository(args.repo)
     if args.level == "archive":
         return verify_archives(args.lock, repository)
-    return verify_full(args.lock, repository)
+    return verify_full(args.lock, repository, scratch_admin_url=args.scratch_admin_url)
 
 
 def _run_build_or_export(args, repository):

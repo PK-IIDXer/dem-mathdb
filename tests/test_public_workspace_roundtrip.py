@@ -6,9 +6,10 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from dem.db.engine import make_engine
-from dem.db.models import Base, Proof, Theorem
+from dem.db.models import Namespace, Proof, Theorem
 from dem.services.theorem import TheoremService
 from scripts.workspace_import import import_workspace
+from webapi.schema_revision import upgrade_content_schema
 from webapi.workspace_export import WorkspaceExportMetadata, write_workspace_export
 
 SEED_PHASE = base_phase()
@@ -32,30 +33,40 @@ def _spec_theorem_ids(source_theorems):
             yield path.name, name, source_theorems.get_by_name(name).public_id
 
 
-def test_workspace_roundtrip(fresh_seeded_session, tmp_path):
+def test_workspace_roundtrip(fresh_seeded_session, seed_snapshot_factory, tmp_path):
     archive = tmp_path / "workspace.dem"
     restored = tmp_path / "restored.dem"
     write_workspace_export(
         fresh_seeded_session, archive, WorkspaceExportMetadata("test.seed", SEED_PHASE)
     )
-    engine = make_engine("sqlite:///" + (tmp_path / "restored.db").as_posix())
-    try:
-        Base.metadata.create_all(engine)
-        with Session(engine) as target:
-            result = import_workspace(target, archive)
-            for statement in (
-                select(func.count()).select_from(Theorem),
-                select(func.count()).select_from(Proof).where(Proof.status == "verified"),
-            ):
-                assert target.scalar(statement) == fresh_seeded_session.scalar(statement) > 0
+    with seed_snapshot_factory.empty_database_url() as target_url:
+        upgrade_content_schema(target_url)
+        engine = make_engine(target_url)
+        try:
+            with Session(engine) as preparation, preparation.begin():
+                pending = {row.id: row for row in preparation.scalars(select(Namespace))}
+                while pending:
+                    parents = {row.parent_id for row in pending.values()}
+                    leaves = [key for key in pending if key not in parents]
+                    assert leaves, "cycle in migration-created namespaces"
+                    for key in leaves:
+                        preparation.delete(pending.pop(key))
+                    preparation.flush()
+            with Session(engine) as target:
+                result = import_workspace(target, archive)
+                for statement in (
+                    select(func.count()).select_from(Theorem),
+                    select(func.count()).select_from(Proof).where(Proof.status == "verified"),
+                ):
+                    assert target.scalar(statement) == fresh_seeded_session.scalar(statement) > 0
 
-            source_theorems = TheoremService(fresh_seeded_session)
-            target_theorems = TheoremService(target)
-            for fixture, name, expected_id in _spec_theorem_ids(source_theorems):
-                actual_id = target_theorems.get_by_name(name).public_id
-                assert actual_id == expected_id, f"{fixture}: {name} public_id mismatch"
+                source_theorems = TheoremService(fresh_seeded_session)
+                target_theorems = TheoremService(target)
+                for fixture, name, expected_id in _spec_theorem_ids(source_theorems):
+                    actual_id = target_theorems.get_by_name(name).public_id
+                    assert actual_id == expected_id, f"{fixture}: {name} public_id mismatch"
 
-            write_workspace_export(target, restored, result.metadata)
-    finally:
-        engine.dispose()
+                write_workspace_export(target, restored, result.metadata)
+        finally:
+            engine.dispose()
     assert restored.read_bytes() == archive.read_bytes()

@@ -328,41 +328,40 @@ def test_empty_workspace(engines, tmp_path):
     assert not repository.root.exists()
 
 
-def test_build_and_export_cli(tmp_path, capsys):
-    database = tmp_path / "workspace.db"
-    url = f"sqlite:///{database.as_posix()}"
-    engine = make_engine(url)
-    try:
-        Base.metadata.create_all(engine)
-        write_example_releases(tmp_path / "source", engine)
-    finally:
-        engine.dispose()
+def test_build_and_export_cli(seed_snapshot_factory, tmp_path, capsys):
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = make_engine(url)
+        try:
+            Base.metadata.create_all(engine)
+            write_example_releases(tmp_path / "source", engine)
+        finally:
+            engine.dispose()
 
-    def cli(command, repo, *extra, code=0, database_url=url):
-        assert main([command, "--database-url", database_url, "--repo", str(repo), *map(str, extra)]) == code
-        payload = json.loads(capsys.readouterr().out)
-        assert payload["ok"] is (code == 0)
-        return payload
+        def cli(command, repo, *extra, code=0, database_url=url):
+            assert main([command, "--database-url", database_url, "--repo", str(repo), *map(str, extra)]) == code
+            payload = json.loads(capsys.readouterr().out)
+            assert payload["ok"] is (code == 0)
+            return payload
 
-    root = tmp_path / "repo"
-    lock_path = tmp_path / "lock.json"
-    assert cli("build", root)["frozen"] is False
-    assert cli("build", root, "--lock-output", lock_path, code=1)["error"] == "--lock-output requires --freeze"
-    assert cli("export", root, "--package", BASE, code=1)["error"] == "--package and --version must be specified together"
-    assert cli("export", root, code=1)["error"] == f"release is not frozen: {BASE}@{VERSION}"
-    missing = tmp_path / "missing.db"
-    assert cli("build", root, code=1, database_url=f"sqlite:///{missing.as_posix()}")["error"] == (
-        "SQLite destination must be an existing database file"
-    )
-    assert not missing.exists()
-    assert not root.exists()
-    assert not lock_path.exists()
+        root = tmp_path / "repo"
+        lock_path = tmp_path / "lock.json"
+        assert cli("build", root)["frozen"] is False
+        assert cli("build", root, "--lock-output", lock_path, code=1)["error"] == "--lock-output requires --freeze"
+        assert cli("export", root, "--package", BASE, code=1)["error"] == "--package and --version must be specified together"
+        assert cli("export", root, code=1)["error"] == f"release is not frozen: {BASE}@{VERSION}"
+        missing = tmp_path / "missing.db"
+        assert cli("build", root, code=1, database_url=f"sqlite:///{missing.as_posix()}")["error"] == (
+            "Only PostgreSQL databases are supported"
+        )
+        assert not missing.exists()
+        assert not root.exists()
+        assert not lock_path.exists()
 
-    result = cli("build", root, "--freeze", "--lock-output", lock_path)
-    assert result["frozen"] is True
-    assert lock_path.read_bytes() == _json_bytes(result["lock"])
-    assert cli("export", tmp_path / "all")["releases"] == result["releases"]
-    assert cli("export", tmp_path / "single", "--package", LEAF, "--version", VERSION)["releases"] == result["releases"][1:]
+        result = cli("build", root, "--freeze", "--lock-output", lock_path)
+        assert result["frozen"] is True
+        assert lock_path.read_bytes() == _json_bytes(result["lock"])
+        assert cli("export", tmp_path / "all")["releases"] == result["releases"]
+        assert cli("export", tmp_path / "single", "--package", LEAF, "--version", VERSION)["releases"] == result["releases"][1:]
 
 
 def _add_warning_dependencies(engine, case):
@@ -479,21 +478,20 @@ def test_dependency_warnings_use_shared_reference_joins(engines, tmp_path, monke
     assert preview["warnings"] == [_warning(LEAF, BASE)]
 
 
-def test_build_cli_reports_warning_and_succeeds(tmp_path, capsys):
-    database = tmp_path / "workspace.db"
-    url = f"sqlite:///{database.as_posix()}"
-    engine = make_engine(url)
-    try:
-        Base.metadata.create_all(engine)
-        write_example_releases(tmp_path / "source", engine)
-        _add_warning_dependencies(engine, "unused")
-    finally:
-        engine.dispose()
+def test_build_cli_reports_warning_and_succeeds(seed_snapshot_factory, tmp_path, capsys):
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = make_engine(url)
+        try:
+            Base.metadata.create_all(engine)
+            write_example_releases(tmp_path / "source", engine)
+            _add_warning_dependencies(engine, "unused")
+        finally:
+            engine.dispose()
 
-    repository = tmp_path / "repo"
-    assert main(["build", "--database-url", url, "--repo", str(repository)]) == 0
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["ok"] is True
-    assert payload["frozen"] is False
-    assert payload["warnings"] == [_warning(LEAF, UNUSED)]
-    assert not repository.exists()
+        repository = tmp_path / "repo"
+        assert main(["build", "--database-url", url, "--repo", str(repository)]) == 0
+        payload = json.loads(capsys.readouterr().out)
+        assert payload["ok"] is True
+        assert payload["frozen"] is False
+        assert payload["warnings"] == [_warning(LEAF, UNUSED)]
+        assert not repository.exists()

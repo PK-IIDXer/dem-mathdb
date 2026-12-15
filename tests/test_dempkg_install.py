@@ -231,53 +231,48 @@ def test_cli_prepare_only_checks_lock_without_database(releases, tmp_path, capsy
     repository, lock = _repository(tmp_path / "repo", releases[0])
     path = tmp_path / "lock.json"
     path.write_text(json.dumps(lock), encoding="utf-8")
-    database = tmp_path / "unopened.db"
     args = ["install", str(path), "--repo", str(repository.root),
-            "--database-url", f"sqlite:///{database.as_posix()}", "--prepare-only"]
+            "--database-url", "postgresql+psycopg://localhost:5432/unused_prepare_only", "--prepare-only"]
     assert main(args) == 0
     assert json.loads(capsys.readouterr().out) == {"ok": True, "order": [BASE, LEAF]}
     lock["runtime"]["export_schema_version"] += 1
     path.write_text(json.dumps(lock), encoding="utf-8")
     assert main(args) == 1
     assert json.loads(capsys.readouterr().out) == {"ok": False, "error": _REASONS["runtime"]}
-    assert not database.exists()
 
 
-def test_cli_install_persists_verified_lock(releases, tmp_path, capsys):
+def test_cli_install_persists_verified_lock(releases, seed_snapshot_factory, tmp_path, capsys):
     sources, expected_workspace, metadata = releases
     repository, lock = _repository(tmp_path / "repo", sources)
     path = tmp_path / "lock.json"
     path.write_text(json.dumps(lock), encoding="utf-8")
-    database = tmp_path / "install.db"
-    url = f"sqlite:///{database.as_posix()}"
     args = ["install", str(path), "--repo", str(repository.root), "--database-url"]
 
-    assert main([*args, url]) == 0
-    report = json.loads(capsys.readouterr().out)
-    assert report["ok"] is True
-    assert [(row["package"], row["content_digest"]) for row in report["releases"]] == [
-        (name, lock["packages"][name]["sha256"]) for name in (BASE, LEAF)
-    ]
-    engine = make_engine(url)
-    try:
-        with Session(engine) as session:
-            actual = tmp_path / "installed.dempkg"
-            write_workspace_export(session, actual, metadata)
-            assert actual.read_bytes() == expected_workspace.read_bytes()
-            before = snapshot(session)
-        assert main([*args, url]) == 1
-        assert json.loads(capsys.readouterr().out)["error"].startswith("destination is not empty: ")
-        with Session(engine) as session:
-            assert snapshot(session) == before
-    finally:
-        engine.dispose()
+    with seed_snapshot_factory.empty_database_url() as url:
+        assert main([*args, url]) == 0
+        report = json.loads(capsys.readouterr().out)
+        assert report["ok"] is True
+        assert [(row["package"], row["content_digest"]) for row in report["releases"]] == [
+            (name, lock["packages"][name]["sha256"]) for name in (BASE, LEAF)
+        ]
+        engine = make_engine(url)
+        try:
+            with Session(engine) as session:
+                actual = tmp_path / "installed.dempkg"
+                write_workspace_export(session, actual, metadata)
+                assert actual.read_bytes() == expected_workspace.read_bytes()
+                before = snapshot(session)
+            assert main([*args, url]) == 1
+            assert json.loads(capsys.readouterr().out)["error"].startswith("destination is not empty: ")
+            with Session(engine) as session:
+                assert snapshot(session) == before
+        finally:
+            engine.dispose()
 
     digest = lock["packages"][BASE]["sha256"]
     lock["packages"][BASE]["sha256"] = ("0" if digest[0] != "0" else "1") + digest[1:]
     path.write_text(json.dumps(lock), encoding="utf-8")
-    unopened = tmp_path / "unopened.db"
-    assert main([*args, f"sqlite:///{unopened.as_posix()}"]) == 1
+    assert main([*args, "postgresql+psycopg://localhost:5432/unused_unopened"]) == 1
     assert json.loads(capsys.readouterr().out) == {
         "ok": False, "error": f"archive SHA-256 does not match lock: {BASE}",
     }
-    assert not unopened.exists()

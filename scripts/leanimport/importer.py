@@ -435,25 +435,27 @@ def import_all(
     return {"imported": imported, "rejected": rejected}
 
 
-def _database_url(database: Path | None, database_url: str | None) -> str:
-    if database_url is not None:
-        return database_url
-    if database is None:
-        raise ValueError("either a SQLite database path or a database URL is required")
-    return f"sqlite+pysqlite:///{database.resolve().as_posix()}"
+def _database_url(database_url: str | None) -> str:
+    if not database_url:
+        raise ValueError("a PostgreSQL --database-url is required")
+    from sqlalchemy.engine import make_url
+
+    parsed = make_url(database_url)
+    if parsed.get_backend_name() != "postgresql":
+        raise ValueError(
+            f"Only PostgreSQL databases are supported (got {parsed.get_backend_name()!r})"
+        )
+    if parsed.drivername == "postgresql":
+        parsed = parsed.set(drivername="postgresql+psycopg")
+    return parsed.render_as_string(hide_password=False)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    database = parser.add_mutually_exclusive_group(required=True)
-    database.add_argument(
-        "--db",
-        type=Path,
-        help="SQLite database path (legacy shorthand)",
-    )
-    database.add_argument(
+    parser.add_argument(
         "--database-url",
-        help="SQLAlchemy database URL, including PostgreSQL URLs",
+        required=True,
+        help="PostgreSQL SQLAlchemy database URL",
     )
     parser.add_argument("--translations", required=True, type=Path)
     parser.add_argument("--checks", required=True, type=Path)
@@ -471,7 +473,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args(argv)
-    database_url = _database_url(args.db, args.database_url)
+    database_url = _database_url(args.database_url)
     engine = create_engine(database_url)
     with Session(engine) as session:
         result = import_all(

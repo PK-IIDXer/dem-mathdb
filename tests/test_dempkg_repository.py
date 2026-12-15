@@ -17,13 +17,14 @@ from test_package_import import tamper, write_example_releases
 
 
 @pytest.fixture(scope="module")
-def releases(tmp_path_factory):
-    engine = make_engine("sqlite://")
-    try:
-        Base.metadata.create_all(engine)
-        return write_example_releases(tmp_path_factory.mktemp("dempkg-releases"), engine)
-    finally:
-        engine.dispose()
+def releases(tmp_path_factory, seed_snapshot_factory):
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = make_engine(url)
+        try:
+            Base.metadata.create_all(engine)
+            return write_example_releases(tmp_path_factory.mktemp("dempkg-releases"), engine)
+        finally:
+            engine.dispose()
 
 
 def _files(root):

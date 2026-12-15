@@ -72,67 +72,55 @@ def _normalized(sql):
 
 
 def check_triggers(connection):
+    if connection.dialect.name != "postgresql":
+        raise BaseCheckError("Only PostgreSQL databases are supported")
     expected = expected_ddl(connection)
     failures = []
     checked = 0
-    if connection.dialect.name == "sqlite":
-        actual = dict(connection.execute(text("SELECT name, sql FROM sqlite_master WHERE type='trigger'")).all())
-        for ddl in expected:
-            match = re.search(r"CREATE TRIGGER IF NOT EXISTS (\w+)", ddl)
-            if not match:
-                raise BaseCheckError("unrecognized shared SQLite trigger DDL")
-            name = match[1]
-            canonical = ddl.replace(" IF NOT EXISTS", "", 1)
-            if name not in actual or _normalized(actual[name]) != _normalized(canonical):
-                failures.append(name)
-            checked += 1
-    elif connection.dialect.name == "postgresql":
-        schema = connection.scalar(text("SELECT current_schema()"))
-        rows = connection.execute(text("""
-            SELECT t.tgname, pg_get_triggerdef(t.oid), t.tgenabled
-            FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
-            JOIN pg_namespace n ON n.oid=c.relnamespace
-            WHERE NOT t.tgisinternal AND n.nspname=current_schema()
-        """))
-        actual = {name: (ddl, enabled) for name, ddl, enabled in rows}
-        functions = {}
-        for row in connection.execute(text("""
-            SELECT p.proname, pg_get_function_identity_arguments(p.oid), p.prosrc,
-                   l.lanname, pg_get_function_result(p.oid), p.prosecdef,
-                   p.proconfig, p.provolatile, p.proisstrict
-            FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
-            JOIN pg_language l ON l.oid=p.prolang
-            WHERE n.nspname=current_schema()
-        """)):
-            functions[(row[0], row[1])] = tuple(row[2:])
-        for ddl in expected:
-            if ddl.lstrip().startswith("DROP "):
-                continue
-            # Installers group several CREATE FUNCTION statements in one call.
-            matches = list(re.finditer(
-                r"CREATE OR REPLACE FUNCTION (\w+)\((.*?)\)\s+RETURNS (\w+)\s+LANGUAGE (\w+)\s+(STABLE\s+)?AS \$\$(.*?)\$\$",
-                ddl, re.S | re.I))
-            if matches:
-                for match in matches:
-                    name, args, result, language, stable, body = match.groups()
-                    row = functions.get((name, args))
-                    wanted = (_normalized(body), language.lower(), result.lower(), False, None, "s" if stable else "v", False)
-                    found = (_normalized(row[0]), *row[1:]) if row else None
-                    if found != wanted:
-                        failures.append("function:" + name)
-                    checked += 1
-                continue
-            match = re.search(r"CREATE (?:CONSTRAINT )?TRIGGER (\w+).*?EXECUTE FUNCTION \w+\(\)", ddl, re.S)
-            if not match:
-                raise BaseCheckError("unrecognized shared PostgreSQL trigger DDL")
-            name = match[1]
-            row = actual.get(name)
-            found = row[0].replace(schema + ".", "") if row else ""
-            if not row or row[1] != "O" or _normalized(found) != _normalized(match[0]):
-                failures.append(name)
-            checked += 1
-    else:
-        raise BaseCheckError("unsupported database dialect")
+    schema = connection.scalar(text("SELECT current_schema()"))
+    rows = connection.execute(text("""
+        SELECT t.tgname, pg_get_triggerdef(t.oid), t.tgenabled
+        FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
+        JOIN pg_namespace n ON n.oid=c.relnamespace
+        WHERE NOT t.tgisinternal AND n.nspname=current_schema()
+    """))
+    actual = {name: (ddl, enabled) for name, ddl, enabled in rows}
+    functions = {}
+    for row in connection.execute(text("""
+        SELECT p.proname, pg_get_function_identity_arguments(p.oid), p.prosrc,
+               l.lanname, pg_get_function_result(p.oid), p.prosecdef,
+               p.proconfig, p.provolatile, p.proisstrict
+        FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+        JOIN pg_language l ON l.oid=p.prolang
+        WHERE n.nspname=current_schema()
+    """)):
+        functions[(row[0], row[1])] = tuple(row[2:])
+    for ddl in expected:
+        if ddl.lstrip().startswith("DROP "):
+            continue
+        # Installers group several CREATE FUNCTION statements in one call.
+        matches = list(re.finditer(
+            r"CREATE OR REPLACE FUNCTION (\w+)\((.*?)\)\s+RETURNS (\w+)\s+LANGUAGE (\w+)\s+(STABLE\s+)?AS \$\$(.*?)\$\$",
+            ddl, re.S | re.I))
+        if matches:
+            for match in matches:
+                name, args, result, language, stable, body = match.groups()
+                row = functions.get((name, args))
+                wanted = (_normalized(body), language.lower(), result.lower(), False, None, "s" if stable else "v", False)
+                found = (_normalized(row[0]), *row[1:]) if row else None
+                if found != wanted:
+                    failures.append("function:" + name)
+                checked += 1
+            continue
+        match = re.search(r"CREATE (?:CONSTRAINT )?TRIGGER (\w+).*?EXECUTE FUNCTION \w+\(\)", ddl, re.S)
+        if not match:
+            raise BaseCheckError("unrecognized shared PostgreSQL trigger DDL")
+        name = match[1]
+        row = actual.get(name)
+        found = row[0].replace(schema + ".", "") if row else ""
+        if not row or row[1] != "O" or _normalized(found) != _normalized(match[0]):
+            failures.append(name)
+        checked += 1
     return {"ok": not failures, "checked": checked, "mismatches": failures}
 
 
@@ -162,20 +150,16 @@ def _missing_roles(session):
 
 @contextmanager
 def readonly_session(engine):
+    if engine.dialect.name != "postgresql":
+        raise BaseCheckError("Only PostgreSQL databases are supported")
     with engine.connect() as connection:
-        if engine.dialect.name == "postgresql":
-            connection = connection.execution_options(isolation_level="REPEATABLE READ")
-            connection.exec_driver_sql("SET TRANSACTION READ ONLY")
-        else:
-            connection.exec_driver_sql("PRAGMA query_only=ON")
+        connection = connection.execution_options(isolation_level="REPEATABLE READ")
+        connection.exec_driver_sql("SET TRANSACTION READ ONLY")
         try:
             with Session(bind=connection, autoflush=False) as session:
                 yield session
         finally:
             connection.rollback()
-            if engine.dialect.name == "sqlite":
-                connection.exec_driver_sql("PRAGMA query_only=OFF")
-                connection.rollback()
 
 
 def release_snapshot(session, digests):
@@ -269,8 +253,8 @@ def build(database_url):
 
 def existing_engine(database_url):
     url = make_url(database_url)
-    if url.get_backend_name() == "sqlite" and (not url.database or url.database == ":memory:" or not Path(url.database).is_file()):
-        raise BaseCheckError("SQLite destination must be an existing database file")
+    if url.get_backend_name() != "postgresql":
+        raise BaseCheckError("Only PostgreSQL databases are supported")
     return make_engine(database_url)
 
 

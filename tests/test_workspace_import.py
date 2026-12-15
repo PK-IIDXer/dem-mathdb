@@ -27,28 +27,25 @@ SEED_PHASE = "public_core"
 
 
 @pytest.fixture
-def engines():
+def engines(seed_snapshot_factory):
+    from contextlib import ExitStack
+
+    stack = ExitStack()
     made = []
+
     def create():
-        if os.environ.get('DEM_TEST_DATABASE') == 'postgresql':
-            name = 'import_test_' + uuid.uuid4().hex
-            admin = make_engine('postgresql+psycopg://dem_dev@localhost:5432/postgres', isolation_level='AUTOCOMMIT')
-            with admin.connect() as conn:
-                conn.execute(text('CREATE DATABASE ' + name))
-            engine = make_engine('postgresql+psycopg://dem_dev@localhost:5432/' + name)
-            made.append((engine, admin, name))
-        else:
-            engine = make_engine('sqlite://')
-            made.append((engine, None, None))
+        url = stack.enter_context(seed_snapshot_factory.empty_database_url())
+        engine = make_engine(url)
+        made.append(engine)
         Base.metadata.create_all(engine)
         return engine
-    yield create
-    for engine, admin, name in reversed(made):
-        engine.dispose()
-        if admin:
-            with admin.connect() as conn:
-                conn.execute(text('DROP DATABASE ' + name))
-            admin.dispose()
+
+    try:
+        yield create
+    finally:
+        for engine in reversed(made):
+            engine.dispose()
+        stack.close()
 
 
 @pytest.fixture

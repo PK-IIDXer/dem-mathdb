@@ -123,9 +123,9 @@ def test_tampered_content_changes_rebuilt_digest(published_api):
     assert not result["checks"]["digests"]["ok"], result
 
 
-def test_missing_sqlite_file_is_not_created(tmp_path):
+def test_non_postgres_url_is_rejected_without_creating_file(tmp_path):
     target = tmp_path / "absent.db"
-    with pytest.raises(beta_base.BaseCheckError):
+    with pytest.raises(beta_base.BaseCheckError, match="PostgreSQL"):
         beta_base.existing_engine("sqlite:///" + target.as_posix())
     assert not target.exists()
 

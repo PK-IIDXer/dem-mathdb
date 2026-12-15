@@ -12,7 +12,6 @@ import json
 from pathlib import Path
 import re
 import shutil
-import sqlite3
 import sys
 from time import perf_counter
 from urllib.parse import urlsplit
@@ -52,27 +51,17 @@ FIXED = (
 
 @contextmanager
 def readonly_session(database_url: str):
-    """Enforce read-only access in the database, not merely by convention."""
+    """Enforce read-only access in the PostgreSQL database, not merely by convention."""
     url = make_url(database_url)
-    if url.get_backend_name() == "sqlite":
-        if not url.database or url.database == ":memory:" or url.query:
-            raise ValueError("Use a SQLite file URL without query parameters")
-        uri = Path(url.database).resolve().as_uri() + "?mode=ro"
-        engine = create_engine("sqlite://", creator=lambda: sqlite3.connect(uri, uri=True, check_same_thread=False))
-    elif url.get_backend_name() == "postgresql":
-        if url.drivername == "postgresql":
-            url = url.set(drivername="postgresql+psycopg")
-        engine = create_engine(url, isolation_level="REPEATABLE READ")
-    else:
-        raise ValueError("Only SQLite and PostgreSQL are supported")
+    if url.get_backend_name() != "postgresql":
+        raise ValueError("Only PostgreSQL databases are supported")
+    if url.drivername == "postgresql":
+        url = url.set(drivername="postgresql+psycopg")
+    engine = create_engine(url, isolation_level="REPEATABLE READ")
     try:
         with engine.connect() as connection:
             with connection.begin():
-                if engine.dialect.name == "postgresql":
-                    connection.exec_driver_sql("SET TRANSACTION READ ONLY")
-                else:
-                    # Explicit BEGIN also makes SQLite reads a consistent snapshot.
-                    connection.exec_driver_sql("BEGIN")
+                connection.exec_driver_sql("SET TRANSACTION READ ONLY")
                 with Session(bind=connection, autoflush=False) as session:
                     yield session
                 connection.rollback()

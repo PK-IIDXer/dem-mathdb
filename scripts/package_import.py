@@ -12,14 +12,14 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 from zipfile import ZipFile, BadZipFile
 
-from sqlalchemy import select
+from sqlalchemy import create_engine, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from dem.db.models import (Base, Symbol, Formula, Definition, Axiom, AxiomSystem,
-                           Theorem, Proof, Package, PackageRelease, ReleaseDependency,
-                           ReleaseLockEntry, InstalledRelease, SharedVariable)
-from dem.db.engine import make_engine
+from dem.db.models import (Base, FormulaType, SymbolType, InferenceRule, Symbol, Formula,
+                           Definition, Axiom, AxiomSystem, Theorem, Proof, Package,
+                           PackageRelease, ReleaseDependency, ReleaseLockEntry,
+                           InstalledRelease, SharedVariable)
 from dem.db.seed import seed_language_catalog, seed_inference_rules
 from dem.errors import DemError
 from dem.services.package import dependency_closure, publish_release
@@ -110,11 +110,14 @@ def read_release(source):
 
 @lru_cache(maxsize=1)
 def _runtime_catalog():
-    # Read the runtime's own catalog through its ordinary initialization path.
-    # No writes to the import destination occur during this L1 comparison.
-    engine = make_engine("sqlite://")
+    # Non-persistent in-memory scratchpad solely for rendering the runtime's
+    # catalog rows (formula_type, symbol_type, inference_rule) for L1 comparison
+    # (SR-D10). No persistent SQLite database is supported; target writes always
+    # go to PostgreSQL.
+    engine = create_engine("sqlite://")
     try:
-        Base.metadata.create_all(engine)
+        for table in (FormulaType.__table__, SymbolType.__table__, InferenceRule.__table__):
+            table.create(engine)
         with Session(engine) as session:
             seed_language_catalog(session)
             seed_inference_rules(session)

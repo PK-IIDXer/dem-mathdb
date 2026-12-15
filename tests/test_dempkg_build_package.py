@@ -1,4 +1,4 @@
-"""Isolated orchestration, pure guards and a tiny SQLite regression; no DEM snapshots."""
+"""Isolated orchestration, pure guards and transaction-count checks; no DEM snapshots."""
 import argparse
 import copy
 import importlib.util
@@ -164,25 +164,22 @@ def test_empty_target_archive_pins_match_root_lock():
     worker.check_target_archive({}, {'dem_runtime': RUNTIME['dem_runtime'], 'schema_version': 1}, value)
 
 
-def test_counts_use_writing_transaction_during_sqlite_spill(tmp_path):
+def test_counts_use_writing_transaction_inside_uncommitted_tx(seed_snapshot_factory):
     from sqlalchemy import create_engine, text
     from sqlalchemy.orm import Session
 
-    engine = create_engine('sqlite+pysqlite:///' + (tmp_path/'spill.db').as_posix(),
-                           connect_args={'timeout': 0.05})
-    try:
-        with engine.begin() as connection:
-            connection.exec_driver_sql('PRAGMA journal_mode=DELETE')
-            connection.exec_driver_sql('CREATE TABLE payload (id INTEGER PRIMARY KEY, data TEXT NOT NULL)')
-            connection.exec_driver_sql('CREATE TABLE other (value INTEGER)')
-            connection.exec_driver_sql('INSERT INTO other VALUES (1), (2), (3)')
-        with Session(engine) as session, session.begin():
-            session.execute(text('PRAGMA cache_size=4'))
-            session.execute(text('PRAGMA cache_spill=ON'))
-            session.execute(text('INSERT INTO payload (data) VALUES (:data)'), [{'data': 'x'*4096} for _ in range(128)])
-            assert worker.counts(session) == {'other': 3, 'payload': 128}
-    finally:
-        engine.dispose()
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = create_engine(url)
+        try:
+            with engine.begin() as connection:
+                connection.exec_driver_sql('CREATE TABLE payload (id SERIAL PRIMARY KEY, data TEXT NOT NULL)')
+                connection.exec_driver_sql('CREATE TABLE other (value INTEGER)')
+                connection.exec_driver_sql('INSERT INTO other VALUES (1), (2), (3)')
+            with Session(engine) as session, session.begin():
+                session.execute(text('INSERT INTO payload (data) VALUES (:data)'), [{'data': 'x'*4096} for _ in range(128)])
+                assert worker.counts(session) == {'other': 3, 'payload': 128}
+        finally:
+            engine.dispose()
 
 
 def test_repeat_and_tree_mismatch(tmp_path):

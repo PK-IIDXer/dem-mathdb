@@ -504,15 +504,17 @@ def measurement_payload(
 
 
 def _main() -> int:
+    from scripts.leanimport.importer import _database_url
+
     parser = argparse.ArgumentParser()
-    parser.add_argument("database", type=Path)
+    parser.add_argument("--database-url", required=True)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--include-optional", action="store_true")
     parser.add_argument("--analysis", type=Path)
     parser.add_argument("--extract", type=Path)
     parser.add_argument("--depth", type=Path)
     args = parser.parse_args()
-    engine = create_engine(f"sqlite:///{args.database.resolve().as_posix()}")
+    engine = create_engine(_database_url(args.database_url))
     declarations = MANDATORY + OPTIONAL if args.include_optional else MANDATORY
     with Session(engine) as session, session.begin():
         results = rebuild_imported(session, declarations)

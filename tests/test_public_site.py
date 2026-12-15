@@ -209,21 +209,16 @@ def test_generated_pages(content_session, frontend, tmp_path):
 
 def test_readonly_and_deterministic(seeded_session, frontend, tmp_path):
     url = db_url(seeded_session)
-    db = make_url(url)
-    before = sha256(Path(db.database).read_bytes()).digest() if db.get_backend_name() == "sqlite" else None
     for statement in ("CREATE TABLE public_build_write_probe (id INTEGER)",
                       "UPDATE theorem SET name = name WHERE 1 = 0"):
         with readonly_session(url) as session:
-            if db.get_backend_name() == "postgresql":
-                assert session.scalar(text("SHOW transaction_read_only")) == "on"
+            assert session.scalar(text("SHOW transaction_read_only")) == "on"
             with pytest.raises(DBAPIError) as exc:
                 session.execute(text(statement))
             assert "read" in str(exc.value).lower()
     build_site(url, frontend, BASE, tmp_path / "one")
     build_site(url, frontend, BASE, tmp_path / "two")
     assert file_bytes(tmp_path / "one") == file_bytes(tmp_path / "two")
-    if before is not None:
-        assert sha256(Path(db.database).read_bytes()).digest() == before
 
 
 def test_server(frontend, tmp_path, seeded_session):
@@ -253,7 +248,7 @@ def test_server(frontend, tmp_path, seeded_session):
 
 
 def test_cli_requires_base_url():
-    result = subprocess.run([sys.executable, "scripts/build_public_site.py", "--database-url", "sqlite:///unused",
+    result = subprocess.run([sys.executable, "scripts/build_public_site.py", "--database-url", "postgresql+psycopg://localhost/unused",
                              "--frontend", "unused", "--output", "unused"], capture_output=True, text=True)
     assert result.returncode == 2
     assert "--base-url" in result.stderr
@@ -278,9 +273,9 @@ def test_output_and_template_preconditions(frontend, tmp_path, seeded_session):
         render_page('<title>x</title><div id="root">old</div>', Page("/", "", "", "fixed"), BASE)
 
 
-def test_sqlite_missing_file_is_not_created(tmp_path):
+def test_non_postgres_url_is_rejected_without_creating_file(tmp_path):
     path = tmp_path / "missing.db"
-    with pytest.raises(DBAPIError):
+    with pytest.raises(ValueError, match="PostgreSQL"):
         with readonly_session("sqlite:///" + path.as_posix()):
             pass
     assert not path.exists()

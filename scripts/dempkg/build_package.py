@@ -11,6 +11,7 @@ import time
 
 from .lockfile import read_lock_v2, to_v1
 from .repository import DempkgError
+from .scratch_db import planned_scratch_url, resolve_scratch_admin_url, temporary_postgres_database
 
 
 def require(condition, message):
@@ -183,16 +184,17 @@ def build_package(args):
                 check_archive(name, lock['packages'][name], infos[destination], lock)
         report['selected_archives'] = {name: {'source': str(selected[name]), 'copy': str(path), 'sha256': sha256(path)}
                                        for name, path in copies.items()}
+        scratch_admin_url = resolve_scratch_admin_url(getattr(args, 'scratch_admin_url', None))
         report['tree_hash'] = tree_digest(tree)
         report['planned_children'] = []
         for number in (1, 2):
             run = output/f'run-{number}'
-            url = 'sqlite:///'+(run/'build.db').as_posix()
+            planned_url = planned_scratch_url(scratch_admin_url, f'dempkg_build_{number}_ephemeral')
             if closure:
                 report['planned_children'].append([str(sys.executable), '-X', 'utf8', '-m', 'scripts.import_packages',
-                    'reconstruct', str(run/'v1.lock'), '--archives', str(run/'deps'), '--database-url', url, '--report', str(run/'install.json')])
+                    'reconstruct', str(run/'v1.lock'), '--archives', str(run/'deps'), '--database-url', planned_url, '--report', str(run/'install.json')])
             report['planned_children'].append([str(sys.executable), '-X', 'utf8', str(worker), 'seed', '--package-table', args.package_table,
-                '--key', spec['key'], '--database-url', url, '--lock', str(output/'input.lock'), '--result', str(run/'worker.json')])
+                '--key', spec['key'], '--database-url', planned_url, '--lock', str(output/'input.lock'), '--result', str(run/'worker.json')])
         if args.prepare_only:
             report.update(ok=True, stage='prepared', prepared_only=True)
             save()
@@ -208,18 +210,22 @@ def build_package(args):
                 shutil.copyfile(source, destination)
                 require(sha256(destination) == lock['packages'][name]['sha256'], f"dependency copy digest mismatch: {name}")
             write_json(run/'v1.lock', to_v1(lock))
-            (run/'build.db').touch(exist_ok=False)
-            if closure:
-                install_command = report['planned_children'][(number-1)*2]
-                installed = child(f'install-{number}', install_command)
-                require(installed['exit_code'] == 0, "public importer rejected dependencies; see install log")
-                installation = json.loads((run/'install.json').read_text(encoding='utf-8'))
-                check_install(installation, lock)
-            else:
-                installation = {'status': 'passed', 'releases': [], 'skipped': 'no dependencies; worker migrates empty database'}
-                write_json(run/'install.json', installation)
-            outcome = call('seed', f'seed-{number}', '--database-url', 'sqlite:///'+(run/'build.db').as_posix(),
-                           '--key', spec['key'], '--lock', output/'input.lock', result_path=run/'worker.json')
+            with temporary_postgres_database(scratch_admin_url, prefix=f'dempkg_build_{number}_') as url:
+                if closure:
+                    install_command = [
+                        str(sys.executable), '-X', 'utf8', '-m', 'scripts.import_packages',
+                        'reconstruct', str(run/'v1.lock'), '--archives', str(run/'deps'),
+                        '--database-url', url, '--report', str(run/'install.json'),
+                    ]
+                    installed = child(f'install-{number}', install_command)
+                    require(installed['exit_code'] == 0, "public importer rejected dependencies; see install log")
+                    installation = json.loads((run/'install.json').read_text(encoding='utf-8'))
+                    check_install(installation, lock)
+                else:
+                    installation = {'status': 'passed', 'releases': [], 'skipped': 'no dependencies; worker migrates empty database'}
+                    write_json(run/'install.json', installation)
+                outcome = call('seed', f'seed-{number}', '--database-url', url,
+                               '--key', spec['key'], '--lock', output/'input.lock', result_path=run/'worker.json')
             report['runs'].append({'install': installation, 'seed': outcome})
             save()
         report['stage'] = 'repeat'
