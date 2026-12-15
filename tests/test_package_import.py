@@ -1,7 +1,7 @@
 """Release L1 rejection, L2 reconstruction and atomicity on both dialects."""
 import json
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 import pytest
 from sqlalchemy import event, select, update
@@ -28,7 +28,10 @@ from webapi.workspace_export import write_workspace_export, WorkspaceExportMetad
 
 @pytest.fixture
 def releases(tmp_path, engines):
-    engine = engines()
+    return write_example_releases(tmp_path, engines())
+
+
+def write_example_releases(directory, engine):
     with Session(engine) as session:
         seed_language(session)
         seed_inference_rules(session)
@@ -69,11 +72,11 @@ def releases(tmp_path, engines):
         session.add(ReleaseDependency(release_id=leaf.id, depends_package_id=package.id, range="=1.0.0"))
         session.add(ReleaseLockEntry(release_id=leaf.id, locked_release_id=base.id))
         session.commit()
-        directory = tmp_path / "archives"
-        paths = [directory / "base.dempkg", directory / "leaf.dempkg"]
+        archives = directory / "archives"
+        paths = [archives / "base.dempkg", archives / "leaf.dempkg"]
         write_package_export(session, paths[0], base.id)
         write_package_export(session, paths[1], leaf.id)
-        whole = tmp_path / "whole.dempkg"
+        whole = directory / "whole.dempkg"
         metadata = WorkspaceExportMetadata("example.whole", "test")
         write_workspace_export(session, whole, metadata)
     return paths, whole, metadata
@@ -318,3 +321,80 @@ def test_all_definition_kinds_across_release_boundary(tmp_path, engines, monkeyp
             output = tmp_path / (result.package + ".dempkg")
             write_package_export(session, output, result.release_id)
             assert output.read_bytes() == (archives / output.name).read_bytes()
+
+
+@pytest.mark.parametrize("name,version", [("example.leaf", "1.0.0"), ("example.base", "2.0.0")])
+def test_reconstruct_archives_checks_identity(name, version, releases, engines):
+    paths, _, _ = releases
+    archive = importer.read_release(paths[0])
+    lock = {"schema_version": 1, "packages": {name: version}}
+    with Session(engines()) as session:
+        with pytest.raises(WorkspaceImportError) as rejected:
+            importer.reconstruct_archives(session, lock, {name: archive})
+        assert str(rejected.value) == "archive manifest name or version does not match lock: " + name
+        assert all(not rows for rows in snapshot(session).values())
+
+
+@pytest.mark.parametrize("name,version", [("example.leaf", "1.0.0"), ("example.base", "2.0.0")])
+def test_reconstruct_archive_identity_guard_mutation(name, version, releases, engines, monkeypatch):
+    monkeypatch.setattr(importer, "_check_archive_identity", lambda *args: None)
+    with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
+        test_reconstruct_archives_checks_identity(name, version, releases, engines)
+
+
+def test_reconstruct_lock_ignores_unpinned_archive(releases, engines):
+    paths, _, _ = releases
+    lock = {"schema_version": 1, "packages": {"example.base": "1.0.0"}}
+    with Session(engines()) as session:
+        results = reconstruct_lock(session, lock, paths[0].parent)
+    assert [(row.package, row.version) for row in results] == [("example.base", "1.0.0")]
+
+
+@pytest.mark.parametrize("case,error,reason", [
+    ("idle", WorkspaceImportError, "reconstruction requires an idle session"),
+    ("shape", WorkspaceImportError, "invalid lock shape"),
+    ("zip", BadZipFile, "File is not a zip file"),
+    ("duplicate", WorkspaceImportError, "duplicate release archive"),
+    ("missing", WorkspaceImportError, "lock archives are missing"),
+    ("other_version", WorkspaceImportError, "lock archives are missing"),
+    ("cycle", WorkspaceImportError, "cyclic lock"),
+    ("dependency_version", WorkspaceImportError, "reconstruction lock disagrees with release lock"),
+    ("occupied", WorkspaceImportError, "reconstruction destination is not empty"),
+])
+def test_reconstruct_lock_rejection_contract(case, error, reason, releases, engines):
+    (base, leaf), _, _ = releases
+    directory = base.parent
+    lock = {"schema_version": 1, "packages": {"example.base": "1.0.0", "example.leaf": "1.0.0"}}
+    if case == "shape":
+        lock["extra"] = True
+    elif case == "zip":
+        (directory / "broken.dempkg").write_bytes(b"not a zip")
+    elif case == "duplicate":
+        (directory / "copy.dempkg").write_bytes(base.read_bytes())
+    elif case == "missing":
+        leaf.unlink()
+    elif case == "other_version":
+        lock["packages"]["example.leaf"] = "2.0.0"
+    elif case in {"cycle", "dependency_version"}:
+        source, name, version = (base, "example.leaf", "1.0.0") if case == "cycle" else (leaf, "example.base", "2.0.0")
+
+        def change(data):
+            data["manifest.json"]["depends"][name] = "=" + version
+            data["dem.lock"]["packages"][name] = version
+
+        tamper(source, source, change)
+    with Session(engines()) as session:
+        if case == "occupied":
+            seed_inference_rules(session)
+            session.commit()
+        before = snapshot(session)
+        session.rollback()
+        if case == "idle":
+            session.begin()
+        with pytest.raises(error) as rejected:
+            reconstruct_lock(session, lock, directory)
+        assert type(rejected.value) is error
+        assert str(rejected.value) == reason
+        assert snapshot(session) == before
+        if case != "occupied":
+            assert all(not rows for rows in before.values())
