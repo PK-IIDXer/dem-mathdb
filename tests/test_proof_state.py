@@ -197,7 +197,7 @@ def test_mp_followups_chain_to_the_goal_and_remain_kernel_checked(dem) -> None:
 @pytest.fixture
 def ported_session(seed_snapshot_factory):
     import os
-    with seed_snapshot_factory.session("public_rationals", os.environ.get("DEM_TEST_DATABASE", "sqlite")) as session:
+    with seed_snapshot_factory.session("public_rationals") as session:
         yield session
 
 def test_reached_goal_is_true_for_every_verified_proof(ported_session) -> None:

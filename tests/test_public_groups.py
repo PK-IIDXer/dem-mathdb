@@ -79,7 +79,7 @@ DERIVATION_ORDER = (
 
 @pytest.mark.content_mutation
 def test_abelian_group_without_commutativity_rejects_its_proof(seed_snapshot_factory, monkeypatch):
-    with seed_snapshot_factory.session("public_arithmetic", "sqlite") as session:
+    with seed_snapshot_factory.session("public_arithmetic") as session:
         public_groups.register_definitions(session)
         mutated = tuple(
             (name, kind, params, body.split(" ∧ ", 1)[0], latex)
@@ -130,7 +130,7 @@ def test_definition_mutation(seed_snapshot_factory, monkeypatch, name, old, new,
                 body = body[:-1]
         mutated.append((symbol, kind, params, body, latex))
     monkeypatch.setattr(public_groups, "DEFINITIONS", tuple(mutated))
-    with seed_snapshot_factory.session("public_algebra", "sqlite") as session:
+    with seed_snapshot_factory.session("public_algebra") as session:
         public_groups.register_definitions(session)
         with pytest.raises(AssertionError):
             assert_definition(session, next(row for row in SPEC["definitions"] if row["name"] == name))

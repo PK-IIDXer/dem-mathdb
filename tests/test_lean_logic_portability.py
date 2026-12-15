@@ -27,8 +27,7 @@ LEAN = "dem.lean.foundation"
 
 @pytest.fixture(scope="module")
 def formal_lean_reference(seed_snapshot_factory):
-    database = os.environ.get("DEM_TEST_DATABASE", "sqlite")
-    with seed_snapshot_factory.session("public_core", database) as session:
+    with seed_snapshot_factory.session("public_core") as session:
         from lean_logic_fixture import seed_alternate_logic, seed_lean_primitives
         from dem.db.seeds.lean_foundation import seed_lean_foundation
         from dem.db.seeds.lean_vocabulary import seed_lean_vocabulary

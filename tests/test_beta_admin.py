@@ -20,7 +20,6 @@ from dem.db.package_triggers import create_published_triggers
 from scripts import beta_base
 from scripts.beta_admin import AdminError, BetaAdmin, Names, Settings, next_reset
 
-pytestmark = pytest.mark.skipif(os.environ.get("DEM_TEST_DATABASE") != "postgresql", reason="PostgreSQL beta operations; SQLite is not supported")
 from beta_fixture import base_phase
 SEED_PHASE = base_phase()
 ADMIN_URL = "postgresql+psycopg://dem_dev@localhost:5432/postgres"

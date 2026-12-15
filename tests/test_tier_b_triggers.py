@@ -457,7 +457,7 @@ def test_display_metadata_updates_remain_allowed(
 
 
 def test_tier_b_trigger_sets_match_schema_origins(seed_snapshot_factory) -> None:
-    database = os.environ.get(_TEST_DATABASE_ENV, "sqlite").lower()
+    database = "postgresql".lower()
     dialect_specs = (
         SQLITE_TIER_B_TRIGGER_SPECS
         if database == "sqlite"

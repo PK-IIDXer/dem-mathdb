@@ -162,7 +162,7 @@ def test_repeated_provenance_rows_in_one_second_get_distinct_microseconds(dem):
 @pytest.fixture
 def ported_session(seed_snapshot_factory):
     import os
-    with seed_snapshot_factory.session("public_demo", os.environ.get("DEM_TEST_DATABASE", "sqlite")) as session:
+    with seed_snapshot_factory.session("public_demo") as session:
         yield session
 
 def test_seed_provenance_is_one_row_per_proof_not_per_step(ported_session):

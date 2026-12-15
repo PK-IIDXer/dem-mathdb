@@ -17,7 +17,7 @@ from scripts.leanimport.importer import _tokens
 from scripts.leanimport.generate import generate_k_type
 from scripts.leanimport.mapping import Mapping, fill
 from scripts.leanimport.axioms import with_axiom_audit
-from scripts.leanimport.reverse import render as reverse_render
+from scripts.leanimport.reverse import render_connection as reverse_render_connection
 
 
 def _schemas(node: dict[str, Any]) -> set[tuple[int, int]]:
@@ -493,26 +493,43 @@ def _mechanical_proof(
 
 
 def build_statement_checks(
-    database: Path,
+    database: Path | str,
     mapping_path: Path,
     mapping: Mapping,
     translations_path: Path,
     out: Path,
 ) -> dict[str, Any]:
+    from sqlalchemy.engine import make_url
+
     document = json.loads(translations_path.read_text(encoding="utf-8"))
     accepted = [row for row in document["rows"] if row["translation"]["accepted"]]
-    check_database = out / "roundtrip-formulas.db"
-    shutil.copyfile(database, check_database)
-    engine = create_engine(f"sqlite+pysqlite:///{check_database.as_posix()}")
+    url = make_url(str(database))
+    if url.get_backend_name() != "postgresql":
+        raise ValueError(f"PostgreSQL database URL required: {database!r}")
+    if url.drivername == "postgresql":
+        url = url.set(drivername="postgresql+psycopg")
+    engine = create_engine(url)
     formula_ids: dict[int, int] = {}
-    with Session(engine) as session:
-        for row in accepted:
-            formula = FormulaService(session).register(
-                _tokens(session, row["translation"]["formula"])
-            )
-            formula_ids[int(row["source"]["sample_id"])] = formula.id
-        session.commit()
-    engine.dispose()
+    reconstructed_by_sample: dict[int, str] = {}
+    try:
+        with engine.connect() as connection:
+            transaction = connection.begin()
+            try:
+                with Session(bind=connection) as session:
+                    for row in accepted:
+                        formula = FormulaService(session).register(
+                            _tokens(session, row["translation"]["formula"])
+                        )
+                        session.flush()
+                        sample_id = int(row["source"]["sample_id"])
+                        formula_ids[sample_id] = formula.id
+                        reconstructed_by_sample[sample_id] = (
+                            reverse_render_connection(connection, mapping_path, formula.id)
+                        )
+            finally:
+                transaction.rollback()
+    finally:
+        engine.dispose()
 
     imports = sorted({str(row["source"]["module"]) for row in accepted})
     prelude = "\n".join(f"import {module}" for module in imports)
@@ -574,9 +591,7 @@ def build_statement_checks(
                 "",
             ]
         )
-        reconstructed = reverse_render(
-            check_database, mapping_path, formula_ids[int(source["sample_id"])]
-        )
+        reconstructed = reconstructed_by_sample[int(source["sample_id"])]
         levels = int(source["universe_params"])
         declaration = name + (
             f".{{{','.join('0' for _ in range(levels))}}}" if levels else ""

@@ -16,7 +16,6 @@ from webapi.workspace_export import WorkspaceExportMetadata, write_workspace_exp
 
 
 SEED_PHASE = "lean_vocabulary"
-SEED_DATABASE = "sqlite"
 
 
 def test_workspace_export_carries_entity_attribution_and_notice(

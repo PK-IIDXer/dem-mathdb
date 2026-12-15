@@ -102,19 +102,13 @@ def _populate(session):
 
 
 @pytest.fixture(scope="module")
-def guarded_engine(seed_snapshot_factory, request, tmp_path_factory):
-    engine = factory = pg_phase = path = None
+def guarded_engine(seed_snapshot_factory):
+    factory = seed_snapshot_factory.postgresql
+    pg_phase = "pubguard" + uuid.uuid4().hex[:10]
+    engine = None
     try:
-        if _database_for(request) == "postgresql":
-            factory = seed_snapshot_factory.postgresql
-            assert factory is not None
-            pg_phase = "pubguard" + uuid.uuid4().hex[:10]
-            name = factory._worker_database(pg_phase, factory.get(SEED_PHASE))
-            engine = make_engine(factory.admin_url.set(database=name))
-        else:
-            path = tmp_path_factory.mktemp("public-published-guards") / "content.db"
-            shutil.copy2(seed_snapshot_factory.sqlite.get(SEED_PHASE), path)
-            engine = make_engine("sqlite:///" + path.as_posix())
+        name = factory._worker_database(pg_phase, factory.get(SEED_PHASE))
+        engine = make_engine(factory.admin_url.set(database=name))
         with Session(engine) as session, session.begin():
             engine.guard_release_id, engine.guard_tag_id, engine.guard_formula_id = _populate(session)
         yield engine
@@ -123,18 +117,13 @@ def guarded_engine(seed_snapshot_factory, request, tmp_path_factory):
             if engine is not None:
                 engine.dispose()
         finally:
-            if factory is not None and pg_phase is not None:
-                factory.drop_worker_database(pg_phase)
-            if path is not None:
-                path.unlink(missing_ok=True)
+            factory.drop_worker_database(pg_phase)
 
 
 @pytest.fixture
 def content(guarded_engine):
     with Session(guarded_engine) as session:
         try:
-            if guarded_engine.dialect.name == "sqlite":
-                session.connection().exec_driver_sql("BEGIN")
             yield session
         finally:
             session.rollback()

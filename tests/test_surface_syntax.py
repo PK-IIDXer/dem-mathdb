@@ -319,7 +319,7 @@ def synthetic_operator_vocabulary(all_seeded_session):
 @pytest.fixture
 def ported_session(seed_snapshot_factory):
     import os
-    with seed_snapshot_factory.session("public_core", os.environ.get("DEM_TEST_DATABASE", "sqlite")) as session:
+    with seed_snapshot_factory.session("public_core") as session:
         yield session
 
 def test_builtin_aliases_and_variable_pool(ported_session: Session) -> None:

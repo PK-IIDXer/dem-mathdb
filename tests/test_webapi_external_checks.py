@@ -17,7 +17,6 @@ from webapi.routers.theorems import get_theorem, list_external_sources
 
 
 SEED_PHASE = "lean_vocabulary"
-SEED_DATABASE = "sqlite"
 
 
 def _record(theorem_id: int) -> ImportRecord:

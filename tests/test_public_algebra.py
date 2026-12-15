@@ -85,7 +85,7 @@ def test_definition_mutation_is_rejected(seed_snapshot_factory, monkeypatch, nam
             body = body.replace(old, new)
         mutated.append((symbol, kind, params, body, latex))
     monkeypatch.setattr(public_algebra, "DEFINITIONS", tuple(mutated))
-    with seed_snapshot_factory.session("public_class_relations", "sqlite") as s:
+    with seed_snapshot_factory.session("public_class_relations") as s:
         register_definitions(s)
         expected = next(row for row in SPEC["definitions"] if row["name"] == name)
         with pytest.raises(AssertionError):

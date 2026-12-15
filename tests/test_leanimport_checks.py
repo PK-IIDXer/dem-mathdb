@@ -14,16 +14,13 @@ has, so the Lean run is a local, recorded command
 
 from __future__ import annotations
 
-import hashlib
 import inspect
 import json
-import shutil
-import sqlite3
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from dem.db.models import Definition, Symbol
@@ -36,7 +33,6 @@ from scripts.leanimport.model import LeanFoundation, Renderer
 from scripts.backtest.formula import Node, parse
 
 SEED_PHASE = "lean_vocabulary"
-SEED_DATABASE = "sqlite"
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 MAPPING_PATH = REPOSITORY / "leanimport" / "mapping" / "mathlib-v4.33.1.json"
@@ -46,20 +42,10 @@ SOURCES = [
 ]
 
 
-def _database_path(session: Session) -> Path:
-    url = session.get_bind().url
-    assert url.database is not None
-    return Path(url.database)
-
-
 @pytest.fixture
-def snapshot(seeded_session: Session, tmp_path: Path) -> Path:
-    """A copy of the phase's database, so a write would be visible."""
-    seeded_session.flush()
-    source = _database_path(seeded_session)
-    target = tmp_path / "snapshot.db"
-    shutil.copyfile(source, target)
-    return target
+def snapshot(seeded_session: Session) -> str:
+    """PostgreSQL URL of the seeded phase database (read-only consumers)."""
+    return seeded_session.get_bind().engine.url.render_as_string(hide_password=False)
 
 
 def test_the_generators_do_not_import_dem() -> None:
@@ -106,9 +92,8 @@ def test_the_table_covers_every_defined_symbol(seeded_session: Session) -> None:
 
 
 def test_generation_covers_the_thirty_axioms_and_every_row(
-    snapshot: Path, tmp_path: Path
+    snapshot: str, tmp_path: Path
 ) -> None:
-    before = hashlib.sha256(snapshot.read_bytes()).hexdigest()
     out = tmp_path / "generated"
     report = generate.build(snapshot, MAPPING_PATH, out)
 
@@ -116,8 +101,9 @@ def test_generation_covers_the_thirty_axioms_and_every_row(
     assert report.dropped == []
     assert len(report.table_rows) == 127
     assert set(report.files) == {"K0.lean", "KTable.lean", "KType.lean"}
-    # The generator reads the database; it must not write a byte.
-    assert hashlib.sha256(snapshot.read_bytes()).hexdigest() == before
+    # The generator reads the database in a read-only transaction; fingerprint is unchanged.
+    repeat = generate.build(snapshot, MAPPING_PATH, tmp_path / "repeat")
+    assert repeat.database_fingerprint == report.database_fingerprint
 
     k0 = (out / "K0.lean").read_text(encoding="utf-8")
     table = (out / "KTable.lean").read_text(encoding="utf-8")
@@ -204,8 +190,9 @@ def test_unknown_quant_prop_shapes_are_refused(snapshot: Path, mutation: str) ->
     try:
         definition = next(d for d in foundation.definitions() if d.kind == "quant_prop")
         formula_id = foundation.db.connection.execute(
-            "SELECT formula_id FROM axiom WHERE definition_id = ?", (definition.id,)
-        ).fetchone()[0]
+            text("SELECT formula_id FROM axiom WHERE definition_id = :definition_id"),
+            {"definition_id": definition.id},
+        ).scalar_one()
         tree = parse(foundation.db.formula_tokens(formula_id), foundation.symbols)
         symbol, params, kind = definition.symbol, definition.params, definition.kind
         if mutation == "name": symbol = replace(symbol, name="other_quantifier")
@@ -229,23 +216,23 @@ def test_unknown_quant_prop_shapes_are_refused(snapshot: Path, mutation: str) ->
         foundation.close()
 
 
-def test_k0_statements_come_from_the_database(snapshot: Path, tmp_path: Path) -> None:
+def test_k0_statements_come_from_the_database(snapshot: str, tmp_path: Path, seeded_session: Session) -> None:
     """A K0 line names the axiom it was generated from, and only those."""
     report = generate.build(snapshot, MAPPING_PATH, tmp_path / "generated")
-    connection = sqlite3.connect(snapshot)
     names = {
         row[0]
-        for row in connection.execute(
-            """
-            select a.name from axiom a
-              join axiom_system_member m on m.axiom_id = a.id
-              join axiom_system s on s.id = m.axiom_system_id
-             where s.name = ? and a.origin_kind = 'primitive'
-            """,
-            (LEAN_FOUNDATION,),
+        for row in seeded_session.execute(
+            text(
+                """
+                select a.name from axiom a
+                  join axiom_system_member m on m.axiom_id = a.id
+                  join axiom_system s on s.id = m.axiom_system_id
+                 where s.name = :system_name and a.origin_kind = 'primitive'
+                """
+            ),
+            {"system_name": LEAN_FOUNDATION},
         )
     }
-    connection.close()
     assert set(report.k0_axioms) == names
 
 

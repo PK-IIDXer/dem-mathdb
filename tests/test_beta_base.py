@@ -97,9 +97,7 @@ def test_publish_all_rolls_back_every_release_on_failure(base_api, monkeypatch):
 @pytest.mark.parametrize("damage", ["missing", "definition", "function", "disabled"])
 def test_trigger_definition_inspection(published_api, damage):
     engine = published_api.engine
-    dialect = engine.dialect.name
-    if dialect == "sqlite" and damage in {"function", "disabled"}:
-        pytest.skip("SQLite has no separate trigger functions or enabled flags")
+    assert engine.dialect.name == "postgresql"
     name, table = "published_symbol_update", "symbol"
     with engine.begin() as connection:
         if damage == "disabled":
@@ -107,12 +105,9 @@ def test_trigger_definition_inspection(published_api, damage):
         elif damage == "function":
             connection.exec_driver_sql(f"CREATE OR REPLACE FUNCTION {name}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$")
         else:
-            connection.exec_driver_sql(f"DROP TRIGGER {name}" + (f" ON {table}" if dialect == "postgresql" else ""))
+            connection.exec_driver_sql(f"DROP TRIGGER {name} ON {table}")
             if damage == "definition":
-                if dialect == "sqlite":
-                    connection.exec_driver_sql(f"CREATE TRIGGER {name} BEFORE UPDATE ON {table} BEGIN SELECT 1; END")
-                else:
-                    connection.exec_driver_sql(f"CREATE TRIGGER {name} AFTER UPDATE ON {table} FOR EACH ROW EXECUTE FUNCTION {name}()")
+                connection.exec_driver_sql(f"CREATE TRIGGER {name} AFTER UPDATE ON {table} FOR EACH ROW EXECUTE FUNCTION {name}()")
     result = beta_base.verify(engine)
     assert not result["ok"] and not result["checks"]["triggers"]["ok"], result
 

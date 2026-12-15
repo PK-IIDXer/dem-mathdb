@@ -14,7 +14,6 @@ from webapi.routers.theorems import add_theorem_tag, list_rule_theorems
 from webapi.schemas import TagAttach
 
 SEED_PHASE = "public_demo"
-SEED_DATABASE = "sqlite"
 
 
 def test_initial_rule_marking_is_idempotent_and_uses_verified_proofs(fresh_seeded_session):

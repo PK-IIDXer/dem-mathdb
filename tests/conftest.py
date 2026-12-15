@@ -2,9 +2,9 @@
 
 The logical seed cascade is expensive enough that rebuilding it in every test
 module dominates the pytest runtime.  Build each layer once per test session
-and persist it by production-code fingerprint.  SQLite modules receive an
-isolated writable file copy; PostgreSQL modules share a template database and
-run inside an outer transaction that is rolled back at teardown.
+and persist it by production-code fingerprint as a PostgreSQL template database.
+Test modules receive a worker clone and run inside an outer transaction that is
+rolled back at teardown.
 """
 
 from __future__ import annotations
@@ -13,10 +13,7 @@ import hashlib
 import json
 import os
 import re
-import shutil
-import sqlite3
 import sys
-import tempfile
 import time
 import uuid
 import warnings
@@ -30,7 +27,6 @@ import pytest
 import sqlalchemy
 from alembic import command
 from alembic.config import Config
-from filelock import FileLock, Timeout
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 from sqlalchemy.engine.url import URL, make_url
@@ -65,7 +61,6 @@ _POSTGRES_WORKER_NAME = re.compile(
 _POSTGRES_TEMP_NAME = re.compile(
     r"^pub_seed_tmp_([0-9a-f]{8})_([0-9a-f]{8})_([0-9a-z]{2})_[0-9a-f]{6}$"
 )
-_SQLITE_SNAPSHOT_LOCK_TIMEOUT_SECONDS = 300
 _POSTGRES_TEMPLATE_LOCK_TIMEOUT_SECONDS = 300
 _POSTGRES_RUN_ID_ENV = "DEM_TEST_RUN_ID"
 _POSTGRES_METRICS_DIR_ENV = "DEM_TEST_PG_METRICS_DIR"
@@ -115,21 +110,21 @@ def pytest_configure(config: pytest.Config) -> None:
         "markers",
         "content_mutation: definition-condition mutation test checking non-vacuous content",
     )
-    configured_database = os.environ.get(_TEST_DATABASE_ENV, "sqlite").lower()
-    if configured_database == "postgresql":
-        try:
-            import psycopg
-        except ImportError as error:
-            raise pytest.UsageError(
-                "DEM_TEST_DATABASE=postgresql requires psycopg; install the postgres-dev extra"
-            ) from error
-        # pytest_configure runs in the controller before xdist starts workers, so
-        # they inherit one run id while retaining distinct worker ids.
-        os.environ.setdefault(_POSTGRES_RUN_ID_ENV, uuid.uuid4().hex[:8])
-
-
-def _file_engine(path: Path) -> Engine:
-    return create_engine(f"sqlite+pysqlite:///{path.as_posix()}")
+    configured_database = os.environ.get(_TEST_DATABASE_ENV)
+    if configured_database is not None and configured_database.lower() != "postgresql":
+        raise pytest.UsageError(
+            f"SQLite tests are retired; {_TEST_DATABASE_ENV} must be 'postgresql' or unset, "
+            f"not {configured_database!r}"
+        )
+    try:
+        import psycopg  # noqa: F401
+    except ImportError as error:
+        raise pytest.UsageError(
+            "PostgreSQL test suite requires psycopg; install the postgres-dev extra"
+        ) from error
+    # pytest_configure runs in the controller before xdist starts workers, so
+    # they inherit one run id while retaining distinct worker ids.
+    os.environ.setdefault(_POSTGRES_RUN_ID_ENV, uuid.uuid4().hex[:8])
 
 
 def _upgrade_schema(database_url: URL) -> None:
@@ -143,9 +138,6 @@ def _upgrade_schema(database_url: URL) -> None:
     os.environ[_DATABASE_URL_ENV] = database_url.render_as_string(
         hide_password=False
     )
-    if database_url.get_backend_name() == "sqlite":
-        # Keep Windows drive colons literal in file URLs passed to Alembic.
-        os.environ[_DATABASE_URL_ENV] = f"sqlite+pysqlite:///{database_url.database}"
     try:
         command.upgrade(config, "head")
     finally:
@@ -164,138 +156,6 @@ def _build_model_l2(engine: Engine) -> None:
         for _, seed_function in _PHASES[:2]:
             seed_function(session)
         session.commit()
-
-
-@dataclass
-class SQLiteSeedSnapshotFactory:
-    root: Path
-    paths: dict[str, Path] = field(default_factory=dict)
-
-    def get(self, phase: str) -> Path:
-        parent, seed_function, _ = _phase_plan(phase)
-        if phase in self.paths:
-            return self.paths[phase]
-
-        path = self.root / f"seed-{phase}.db"
-        if self._is_valid(path):
-            self.paths[phase] = path
-            return path
-
-        previous = self.get(parent) if parent is not None else None
-        with self._lock(path.with_suffix(path.suffix + ".lock")):
-            if self._is_valid(path):
-                self.paths[phase] = path
-                return path
-
-            temporary = path.with_name(
-                f".{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp"
-            )
-            try:
-                if previous is None:
-                    self._build_first(temporary, seed_function)
-                else:
-                    shutil.copy2(previous, temporary)
-                    self._extend(temporary, seed_function)
-                os.replace(temporary, path)
-            finally:
-                temporary.unlink(missing_ok=True)
-        self.paths[phase] = path
-        return path
-
-    def get_model_l2(self) -> Path:
-        key = "model_l2"
-        if key in self.paths:
-            return self.paths[key]
-
-        path = self.root / "model-public.db"
-        if self._is_valid(path):
-            self.paths[key] = path
-            return path
-
-        with self._lock(path.with_suffix(path.suffix + ".lock")):
-            if self._is_valid(path):
-                self.paths[key] = path
-                return path
-
-            temporary = path.with_name(
-                f".{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp"
-            )
-            try:
-                engine = _file_engine(temporary)
-                try:
-                    _build_model_l2(engine)
-                finally:
-                    engine.dispose()
-                os.replace(temporary, path)
-            finally:
-                temporary.unlink(missing_ok=True)
-        self.paths[key] = path
-        return path
-
-    @contextmanager
-    def _lock(self, lock_path: Path) -> Iterator[None]:
-        try:
-            with FileLock(
-                lock_path,
-                timeout=_SQLITE_SNAPSHOT_LOCK_TIMEOUT_SECONDS,
-            ):
-                yield
-        except Timeout as error:
-            worker = os.environ.get("PYTEST_XDIST_WORKER", "controller")
-            raise RuntimeError(
-                f"process {os.getpid()} ({worker}) timed out after "
-                f"{_SQLITE_SNAPSHOT_LOCK_TIMEOUT_SECONDS}s waiting for "
-                f"SQLite snapshot lock {lock_path}"
-            ) from error
-
-    @staticmethod
-    def _is_valid(path: Path) -> bool:
-        if not path.is_file():
-            return False
-        try:
-            with sqlite3.connect(path) as connection:
-                return connection.execute("PRAGMA quick_check").fetchone() == ("ok",)
-        except sqlite3.DatabaseError:
-            return False
-
-    @staticmethod
-    def _build_first(path: Path, seed_function: SeedFunction) -> None:
-        engine = _file_engine(path)
-        try:
-            _upgrade_schema(engine.url)
-            with Session(engine) as session:
-                seed_language(session)
-                seed_inference_rules(session)
-                seed_function(session)
-                session.commit()
-        finally:
-            engine.dispose()
-
-    @staticmethod
-    def _extend(path: Path, seed_function: SeedFunction) -> None:
-        engine = _file_engine(path)
-        try:
-            with Session(engine) as session:
-                seed_function(session)
-                session.commit()
-        finally:
-            engine.dispose()
-
-    @contextmanager
-    def session(self, phase: str) -> Iterator[Session]:
-        engine, session, path = _copy_snapshot(self.get(phase))
-        try:
-            yield session
-        finally:
-            _close_snapshot_copy(engine, session, path)
-
-    @contextmanager
-    def model_l2_session(self) -> Iterator[Session]:
-        engine, session, path = _copy_snapshot(self.get_model_l2())
-        try:
-            yield session
-        finally:
-            _close_snapshot_copy(engine, session, path)
 
 
 def _postgres_database_url(admin_url: URL, database: str) -> URL:
@@ -822,62 +682,62 @@ class PostgreSQLSeedSnapshotFactory:
 
 @dataclass
 class SeedSnapshotFactory:
-    sqlite: SQLiteSeedSnapshotFactory
-    postgresql: PostgreSQLSeedSnapshotFactory | None
+    postgresql: PostgreSQLSeedSnapshotFactory
 
     @contextmanager
-    def session(self, phase: str, database: str) -> Iterator[Session]:
-        if database == "sqlite":
-            with self.sqlite.session(phase) as session:
-                yield session
-            return
-        if database == "postgresql" and self.postgresql is not None:
-            with self.postgresql.session(phase) as session:
-                yield session
-            return
-        raise RuntimeError(f"test database {database!r} is not configured")
+    def session(self, phase: str, database: str = "postgresql") -> Iterator[Session]:
+        if database != "postgresql":
+            raise ValueError(f"SQLite tests are retired; unsupported test database {database!r}")
+        with self.postgresql.session(phase) as session:
+            yield session
 
     @contextmanager
-    def l2_origin_urls(self, database: str) -> Iterator[tuple[str, str]]:
+    def writable_clone_url(self, phase: str) -> Iterator[str]:
+        """Yield a dedicated disposable PostgreSQL database URL cloned from phase."""
+        tag = f"clone_{uuid.uuid4().hex[:8]}"
+        try:
+            name = self.postgresql._worker_database(tag, self.postgresql.get(phase))
+            yield self.postgresql.admin_url.set(database=name).render_as_string(hide_password=False)
+        finally:
+            self.postgresql.drop_worker_database(tag)
+
+    @contextmanager
+    def empty_database_url(self) -> Iterator[str]:
+        """Yield a fresh empty PostgreSQL database URL created from template0."""
+        tag = f"empty_{uuid.uuid4().hex[:8]}"
+        try:
+            name = self.postgresql._worker_database(tag, "template0")
+            yield self.postgresql.admin_url.set(database=name).render_as_string(hide_password=False)
+        finally:
+            self.postgresql.drop_worker_database(tag)
+
+    @contextmanager
+    def l2_origin_urls(self, database: str = "postgresql") -> Iterator[tuple[str, str]]:
         """Yield URLs for the Alembic-origin and create_all-origin public databases.
 
         PostgreSQL URLs point at this worker's writable clones.  Cached template
         databases remain non-connectable even for the content comparison.
         """
-        if database == "sqlite":
-            with self.sqlite.session("public_demo") as a, self.sqlite.model_l2_session() as b:
-                urls = (_session_database_url(a), _session_database_url(b))
-                _populate_public_guard_origins(urls)
-                yield urls
-        elif database == "postgresql" and self.postgresql is not None:
-            factory = self.postgresql
-            first_phase = "guard_a_" + uuid.uuid4().hex[:8]
-            second_phase = "guard_b_" + uuid.uuid4().hex[:8]
-            try:
-                first = factory._worker_database(first_phase, factory.get("public_demo"))
-                second = factory._worker_database(second_phase, factory.get_model_l2())
-                urls = tuple(factory.admin_url.set(database=name).render_as_string(hide_password=False) for name in (first, second))
-                _populate_public_guard_origins(urls)
-                yield urls
-            finally:
-                factory.drop_worker_database(second_phase)
-                factory.drop_worker_database(first_phase)
-        else:
-            raise RuntimeError("Unsupported public guard database")
+        if database != "postgresql":
+            raise ValueError(f"SQLite tests are retired; unsupported test database {database!r}")
+        factory = self.postgresql
+        first_phase = "guard_a_" + uuid.uuid4().hex[:8]
+        second_phase = "guard_b_" + uuid.uuid4().hex[:8]
+        try:
+            first = factory._worker_database(first_phase, factory.get("public_demo"))
+            second = factory._worker_database(second_phase, factory.get_model_l2())
+            urls = tuple(
+                factory.admin_url.set(database=name).render_as_string(hide_password=False)
+                for name in (first, second)
+            )
+            _populate_public_guard_origins(urls)
+            yield urls
+        finally:
+            factory.drop_worker_database(second_phase)
+            factory.drop_worker_database(first_phase)
 
     def close(self) -> None:
-        if self.postgresql is not None:
-            self.postgresql.close()
-
-
-def _copy_snapshot(snapshot: Path) -> tuple[Engine, Session, Path]:
-    """Open an isolated writable copy without replaying SQLite pages in Python."""
-    descriptor, name = tempfile.mkstemp(prefix="dem-seed-session-", suffix=".db")
-    os.close(descriptor)
-    path = Path(name)
-    shutil.copy2(snapshot, path)
-    engine = _file_engine(path)
-    return engine, Session(engine), path
+        self.postgresql.close()
 
 
 def _session_database_url(session: Session) -> str:
@@ -886,37 +746,17 @@ def _session_database_url(session: Session) -> str:
     return engine.url.render_as_string(hide_password=False)
 
 
-def _close_snapshot_copy(engine: Engine, session: Session, path: Path) -> None:
-    session.close()
-    engine.dispose()
-    path.unlink(missing_ok=True)
-
-
 @pytest.fixture(scope="session")
-def seed_snapshot_factory(
-    pytestconfig: pytest.Config,
-) -> Iterator[SeedSnapshotFactory]:
-    cache_root = pytestconfig.cache.mkdir("dem-public-seed-snapshots")
+def seed_snapshot_factory() -> Iterator[SeedSnapshotFactory]:
     fingerprint = _snapshot_cache_fingerprint()
-    root = cache_root / fingerprint
-    root.mkdir(exist_ok=True)
-    for stale in cache_root.iterdir():
-        if stale.is_dir() and stale != root:
-            shutil.rmtree(stale, ignore_errors=True)
-
-    configured_database = os.environ.get(_TEST_DATABASE_ENV, "sqlite").lower()
-    if configured_database not in {"sqlite", "postgresql"}:
+    configured_database = os.environ.get(_TEST_DATABASE_ENV)
+    if configured_database is not None and configured_database.lower() != "postgresql":
         raise pytest.UsageError(
-            f"{_TEST_DATABASE_ENV} must be 'sqlite' or 'postgresql', "
+            f"SQLite tests are retired; {_TEST_DATABASE_ENV} must be 'postgresql' or unset, "
             f"not {configured_database!r}"
         )
     factory = SeedSnapshotFactory(
-        sqlite=SQLiteSeedSnapshotFactory(root),
-        postgresql=(
-            PostgreSQLSeedSnapshotFactory(fingerprint)
-            if configured_database == "postgresql"
-            else None
-        ),
+        postgresql=PostgreSQLSeedSnapshotFactory(fingerprint),
     )
     try:
         yield factory
@@ -969,12 +809,11 @@ def _phase_for(request: pytest.FixtureRequest) -> str:
 
 def _database_for(request: pytest.FixtureRequest) -> str:
     database = getattr(request.module, "SEED_DATABASE", None)
-    if database is None:
-        database = os.environ.get(_TEST_DATABASE_ENV, "sqlite")
-    database = database.lower()
-    if database not in {"sqlite", "postgresql"}:
-        raise RuntimeError(f"unknown test database: {database!r}")
-    return database
+    if database is not None and database.lower() != "postgresql":
+        raise pytest.UsageError(
+            f"SQLite tests are retired; {request.module.__name__}.SEED_DATABASE={database!r} is unsupported"
+        )
+    return "postgresql"
 
 
 @pytest.fixture(scope="module")

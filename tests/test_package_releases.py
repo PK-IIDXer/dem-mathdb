@@ -30,48 +30,50 @@ from webapi.workspace_export import write_workspace_export, WorkspaceExportMetad
 from scripts.workspace_import import import_workspace
 
 SEED_PHASE = "public_demo"
-SEED_DATABASE = "sqlite"  # This module also inspects SQLite migration/trigger SQL.
 
 
 @pytest.fixture
-def small(tmp_path):
-    engine = make_engine(f"sqlite:///{(tmp_path / 'small.db').as_posix()}")
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        seed_language(session)
-        seed_inference_rules(session)
-        for name in ("base", "middle", "leaf", "unrelated"):
-            package = Package(name=f"example.{name}", owner="example", visibility="private")
-            session.add(package)
-            session.flush()
-            session.add(PackageRelease(package_id=package.id, version="1.0.0", dem_runtime_range=">=0.1.0,<0.2.0", manifest={}))
-        session.flush()
-        releases = list(session.scalars(select(PackageRelease).order_by(PackageRelease.id)))
-        base, middle, leaf, _ = releases
-        for src, dst in ((middle, base), (leaf, middle)):
-            session.add(ReleaseDependency(release_id=src.id, depends_package_id=dst.package_id, range="=1.0.0"))
-        for src, dst in ((middle, base), (leaf, middle), (leaf, base)):
-            session.add(ReleaseLockEntry(release_id=src.id, locked_release_id=dst.id))
-        ss = SymbolService(session)
-        x = ss.register("x", ss.get_symbol_type_by_name(SymbolTypeName.FREE_TERM_VAR.value).id, 0)
-        eq = ss.get_by_role("equality")
-        formula = FormulaService(session).register([Token(symbol_id=eq.id), Token(symbol_id=x.id), Token(symbol_id=x.id)])
-        axiom = AxiomService(session).register("a", formula.id)
-        ps = ProofService(session)
-        theorem = TheoremService(session).register("base", formula.id)
-        proof = ps.create_proof(theorem.id)
-        ps.add_step(proof.id, AxiomStepInput(axiom.id))
-        ps.validate(proof.id)
-        leaf_theorem = TheoremService(session).register("leaf", formula.id)
-        leaf_proof = ps.create_proof(leaf_theorem.id)
-        ps.add_step(leaf_proof.id, TheoremStepInput(proof.id))
-        ps.validate(leaf_proof.id)
-        session.execute(update(Symbol).values(release_id=base.id))
-        axiom.release_id = theorem.release_id = proof.release_id = base.id
-        leaf_theorem.release_id = leaf_proof.release_id = leaf.id
-        session.commit()
-        yield session, releases, x, proof, leaf_proof
-    engine.dispose()
+def small(seed_snapshot_factory):
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = make_engine(url)
+        Base.metadata.create_all(engine)
+        try:
+            with Session(engine) as session:
+                seed_language(session)
+                seed_inference_rules(session)
+                for name in ("base", "middle", "leaf", "unrelated"):
+                    package = Package(name=f"example.{name}", owner="example", visibility="private")
+                    session.add(package)
+                    session.flush()
+                    session.add(PackageRelease(package_id=package.id, version="1.0.0", dem_runtime_range=">=0.1.0,<0.2.0", manifest={}))
+                session.flush()
+                releases = list(session.scalars(select(PackageRelease).order_by(PackageRelease.id)))
+                base, middle, leaf, _ = releases
+                for src, dst in ((middle, base), (leaf, middle)):
+                    session.add(ReleaseDependency(release_id=src.id, depends_package_id=dst.package_id, range="=1.0.0"))
+                for src, dst in ((middle, base), (leaf, middle), (leaf, base)):
+                    session.add(ReleaseLockEntry(release_id=src.id, locked_release_id=dst.id))
+                ss = SymbolService(session)
+                x = ss.register("x", ss.get_symbol_type_by_name(SymbolTypeName.FREE_TERM_VAR.value).id, 0)
+                eq = ss.get_by_role("equality")
+                formula = FormulaService(session).register([Token(symbol_id=eq.id), Token(symbol_id=x.id), Token(symbol_id=x.id)])
+                axiom = AxiomService(session).register("a", formula.id)
+                ps = ProofService(session)
+                theorem = TheoremService(session).register("base", formula.id)
+                proof = ps.create_proof(theorem.id)
+                ps.add_step(proof.id, AxiomStepInput(axiom.id))
+                ps.validate(proof.id)
+                leaf_theorem = TheoremService(session).register("leaf", formula.id)
+                leaf_proof = ps.create_proof(leaf_theorem.id)
+                ps.add_step(leaf_proof.id, TheoremStepInput(proof.id))
+                ps.validate(leaf_proof.id)
+                session.execute(update(Symbol).values(release_id=base.id))
+                axiom.release_id = theorem.release_id = proof.release_id = base.id
+                leaf_theorem.release_id = leaf_proof.release_id = leaf.id
+                session.commit()
+                yield session, releases, x, proof, leaf_proof
+        finally:
+            engine.dispose()
 
 
 def test_export_uses_exact_transitive_pins_without_bundling(small, tmp_path):
@@ -194,23 +196,31 @@ def test_seed_backfill_is_idempotent_and_does_not_claim_users(fresh_seeded_sessi
     assert writes == []
 
 
-def test_migration_matches_create_all_and_restores_triggers(tmp_path):
-    path = tmp_path / "migration.db"
-    config = Config("alembic.ini")
-    config.attributes["database_url"] = f"sqlite:///{path.as_posix()}"
-    command.upgrade(config, "20261016_0002")
-    engine = make_engine(config.attributes["database_url"])
-    with engine.connect() as conn:
-        before = dict(conn.execute(text("SELECT name, sql FROM sqlite_master WHERE type='trigger'")).all())
-    command.upgrade(config, "head")
-    with engine.connect() as conn:
-        after = dict(conn.execute(text("SELECT name, sql FROM sqlite_master WHERE type='trigger'")).all())
-        from dem.db.package_triggers import PUBLISHED_GUARDS
-        from dem.db.shared_variable_triggers import SHARED_VARIABLE_GUARDS
-        assert {name: after[name] for name in before} == before
-        assert set(after) - set(before) == {guard.name for guard in (*PUBLISHED_GUARDS, *SHARED_VARIABLE_GUARDS)}
-        assert compare_metadata(MigrationContext.configure(conn), Base.metadata) == []
-        assert list(conn.execute(text("PRAGMA foreign_key_check"))) == []
-    command.downgrade(config, "20261016_0002")
-    command.upgrade(config, "head")
-    engine.dispose()
+def test_migration_matches_create_all_and_restores_triggers(seed_snapshot_factory):
+    with seed_snapshot_factory.empty_database_url() as url:
+        config = Config("alembic.ini")
+        config.attributes["database_url"] = url
+        command.upgrade(config, "20261016_0002")
+        engine = make_engine(url)
+        try:
+            trigger_sql = text(
+                "SELECT t.tgname, pg_get_triggerdef(t.oid) "
+                "FROM pg_trigger t "
+                "JOIN pg_class c ON c.oid = t.tgrelid "
+                "JOIN pg_namespace n ON n.oid = c.relnamespace "
+                "WHERE n.nspname = 'public' AND NOT t.tgisinternal"
+            )
+            with engine.connect() as conn:
+                before = dict(conn.execute(trigger_sql).all())
+            command.upgrade(config, "head")
+            with engine.connect() as conn:
+                after = dict(conn.execute(trigger_sql).all())
+                from dem.db.package_triggers import PUBLISHED_GUARDS
+                from dem.db.shared_variable_triggers import SHARED_VARIABLE_GUARDS
+                assert {name: after[name] for name in before} == before
+                assert set(after) - set(before) == {guard.name for guard in (*PUBLISHED_GUARDS, *SHARED_VARIABLE_GUARDS)}
+                assert compare_metadata(MigrationContext.configure(conn), Base.metadata) == []
+            command.downgrade(config, "20261016_0002")
+            command.upgrade(config, "head")
+        finally:
+            engine.dispose()

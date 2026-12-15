@@ -195,7 +195,7 @@ import pytest
 @pytest.fixture
 def ported_session(seed_snapshot_factory):
     import os
-    with seed_snapshot_factory.session("public_zfc", os.environ.get("DEM_TEST_DATABASE", "sqlite")) as session:
+    with seed_snapshot_factory.session("public_zfc") as session:
         yield session
 
 def test_counts_the_axioms_behind_a_descriptive_symbol(ported_session) -> None:

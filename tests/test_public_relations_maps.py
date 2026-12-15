@@ -90,7 +90,7 @@ def replace_step(session, theorem_name, old_axiom, new_axiom):
     ("Preimage", "IsSet(x) ∧ "), ("∘", "IsSet(y) ∧ "), ("id", "x ∈ X ∧ "),
 ])
 def test_definition_guard_mutation_changes_hash(seed_snapshot_factory, monkeypatch, name, guard):
-    with seed_snapshot_factory.session("public_mk", "sqlite") as s:
+    with seed_snapshot_factory.session("public_mk") as s:
         from dem.db.seeds.public_unique_existence import seed_public_unique_existence
         from dem.db.seeds.public_relations import SetRelationProofs
 

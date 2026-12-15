@@ -16,7 +16,6 @@ from webapi.main import app
 
 
 SEED_PHASE = "public_core"
-SEED_DATABASE = "sqlite"
 
 
 @pytest.fixture

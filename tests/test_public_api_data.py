@@ -90,20 +90,25 @@ def test_every_visible_proof_and_every_response_byte_matches(captured):
 def test_comparison_systems_come_from_seed_ranks(seed_snapshot_factory):
     # Ranking travels with foundation data; capture_data must pick up exactly the
     # ranked systems in ascending rank order without hard-coding system names.
-    with seed_snapshot_factory.session("public_demo", "sqlite") as session:
-        systems = list(session.scalars(select(AxiomSystem).order_by(AxiomSystem.id)))
-        assert len(systems) >= 2
-        systems[0].comparison_rank = 30
-        systems[1].comparison_rank = 10
-        session.commit()
-        url = session.get_bind().engine.url.render_as_string(hide_password=False)
+    from sqlalchemy.orm import Session
+    from dem.db.engine import make_engine
+
+    with seed_snapshot_factory.writable_clone_url("public_demo") as url:
+        engine = make_engine(url)
+        try:
+            with Session(engine) as session:
+                systems = list(session.scalars(select(AxiomSystem).order_by(AxiomSystem.id)))
+                assert len(systems) >= 2
+                systems[0].comparison_rank = 30
+                systems[1].comparison_rank = 10
+                expected_names = [(systems[1].name, 10), (systems[0].name, 30)]
+                session.commit()
+        finally:
+            engine.dispose()
         with readonly_session(url) as ro_session, data.public_api(ro_session) as application:
             files = asyncio.run(data.capture_data(ro_session, application))
             captured_systems = json.loads(raw_entries(files["common.json"])["/axiom-systems"])
-            assert [(s["name"], s["comparison_rank"]) for s in data.initial_comparison_systems(captured_systems)] == [
-                (systems[1].name, 10),
-                (systems[0].name, 30),
-            ]
+            assert [(s["name"], s["comparison_rank"]) for s in data.initial_comparison_systems(captured_systems)] == expected_names
             proof_file = next(name for name in files if name.startswith("proofs/"))
             entries = raw_entries(files[proof_file])
             checks = {path for path in entries if "/is-valid-in-system/" in path}

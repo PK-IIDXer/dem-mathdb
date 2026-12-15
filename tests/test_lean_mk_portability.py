@@ -12,7 +12,7 @@ SEED_PHASE = 'lean_mk'
 
 @pytest.fixture(scope='module')
 def formal_mk_reference(seed_snapshot_factory):
-    with seed_snapshot_factory.session('public_core', os.environ.get('DEM_TEST_DATABASE', 'sqlite')) as session:
+    with seed_snapshot_factory.session('public_core') as session:
         from lean_logic_fixture import seed_alternate_logic, seed_lean_primitives
         from dem.db.seeds.lean_foundation import seed_lean_foundation
         from dem.db.seeds.lean_vocabulary import seed_lean_vocabulary

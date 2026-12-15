@@ -13,7 +13,6 @@ from webapi.main import app
 
 from beta_fixture import base_phase
 SEED_PHASE = base_phase()
-SEED_DATABASE = "sqlite"
 from beta_fixture import response_reference, response_name_length, response_limit_probe
 from beta_http import asgi_request
 GOLDEN = Path(__file__).with_name("beta_responses.json")
@@ -53,6 +52,7 @@ def test_original_response_matrix(fresh_seeded_session, monkeypatch, enabled):
     # Fix only the timestamp of newly inserted tags, so entire response bodies
     # (including timestamps) can be compared without normalizing any output.
     from datetime import datetime, timezone
+    from sqlalchemy import func, select, text
     from dem.db.models.tag import Tag
     def fixed_time(mapper, connection, target):
         target.created_at = datetime(2026, 10, 21, tzinfo=timezone.utc)
@@ -71,13 +71,22 @@ def test_original_response_matrix(fresh_seeded_session, monkeypatch, enabled):
         ("POST", "/formulas/print", {"tokens": []}),
         ("POST", "/proofs", {"theorem_id": 999999999}),
     ]
+    def _reset_tag_sequence() -> None:
+        if fresh_seeded_session.get_bind().dialect.name == "postgresql":
+            max_id = fresh_seeded_session.scalar(select(func.coalesce(func.max(Tag.id), 0)))
+            fresh_seeded_session.execute(
+                text("SELECT setval(pg_get_serial_sequence('tag', 'id'), :val, :is_called)"),
+                {"val": max(max_id, 1), "is_called": max_id > 0},
+            )
     try:
         expected = response_reference()
         _set_seed_tag_times(fresh_seeded_session, requests, expected)
+        _reset_tag_sequence()
         if expected is None:
             # The public tree has no pre-beta golden snapshot. Execute the
             # identical bounded requests with beta disabled, then undo every
-            # write before measuring the requested mode on the same fixture.
+            # write (and PostgreSQL's non-transactional tag sequence) before
+            # measuring the requested mode on the same fixture.
             baseline = fresh_seeded_session.begin_nested()
             monkeypatch.delenv("DEM_BETA", raising=False)
             expected = []
@@ -85,6 +94,7 @@ def test_original_response_matrix(fresh_seeded_session, monkeypatch, enabled):
                 status, result, _ = asyncio.run(asgi_request(app, method, path, body))
                 expected.append([status, result])
             baseline.rollback()
+            _reset_tag_sequence()
             if enabled:
                 monkeypatch.setenv("DEM_BETA", "1")
         responses = []

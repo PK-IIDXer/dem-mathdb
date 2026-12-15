@@ -87,12 +87,18 @@ def file_bytes(directory):
 
 @pytest.fixture
 def content_session(seed_snapshot_factory):
-    # The builder opens a separate connection. PostgreSQL's ordinary fixture
-    # keeps edits in an outer rollback transaction, invisible to that connection.
-    # Use a committed SQLite copy for the edited-content matrix; the read-only,
-    # deterministic-build and HTTP tests below run on the selected backend.
-    with seed_snapshot_factory.session("public_demo", "sqlite") as session:
-        yield session
+    # The builder opens a separate read-only connection, so use a dedicated
+    # disposable PostgreSQL clone where committed edits are visible.
+    from sqlalchemy.orm import Session
+    from dem.db.engine import make_engine
+
+    with seed_snapshot_factory.writable_clone_url("public_demo") as url:
+        engine = make_engine(url)
+        try:
+            with Session(engine) as session:
+                yield session
+        finally:
+            engine.dispose()
 
 
 def test_generated_pages(content_session, frontend, tmp_path):

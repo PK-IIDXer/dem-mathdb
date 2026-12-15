@@ -73,7 +73,7 @@ def test_definition_mutations_break_the_identity_pin(seed_snapshot_factory, monk
     definitions = tuple((symbol, args, body.replace(old, new) if symbol == name else body, latex)
                         for symbol, args, body, latex in public_natural_numbers.DEFINITIONS)
     monkeypatch.setattr(public_natural_numbers, "DEFINITIONS", definitions)
-    with seed_snapshot_factory.session("public_algebra", "sqlite") as s:
+    with seed_snapshot_factory.session("public_algebra") as s:
         register_definitions(s)
         expected = next(row for row in SPEC["definitions"] if row["name"] == name)
         with pytest.raises(AssertionError):
@@ -150,7 +150,7 @@ def test_recursion_definition_mutation(seed_snapshot_factory, monkeypatch, remov
             definition = (name, params, body.replace(removed, "", 1), latex)
         definitions.append(definition)
     monkeypatch.setattr(public_natural_numbers, "DEFINITIONS", tuple(definitions))
-    with seed_snapshot_factory.session("public_algebra", "sqlite") as s:
+    with seed_snapshot_factory.session("public_algebra") as s:
         if blocks_zero_proof:
             with pytest.raises(ValidationError, match="Builder theorem premise mismatch"):
                 public_natural_numbers.seed_public_natural_numbers(s)

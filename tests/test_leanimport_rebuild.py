@@ -35,7 +35,6 @@ from scripts.leanimport.rebuild import (
 from webapi.routers.theorems import get_theorem
 
 SEED_PHASE = "lean_vocabulary"
-SEED_DATABASE = "sqlite"
 
 
 def _target(session: Session, declaration: str, statement: str | None = None) -> Theorem:

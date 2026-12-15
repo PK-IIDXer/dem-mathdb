@@ -28,7 +28,6 @@ from webapi.workspace_export import WorkspaceExportMetadata, write_workspace_exp
 
 
 SEED_PHASE = "public_demo"
-SEED_DATABASE = "sqlite"
 
 
 def _propositions(session: Session, count: int = 2) -> list[Formula]:

@@ -64,7 +64,7 @@ def test_quotient_group_definition_mutation(seed_snapshot_factory, symbol, origi
             if symbol == "Cos" and failing == "CSa" and original.startswith("("):
                 body = body[:-1]
         changed.append((name, kind, parameters, body, latex))
-    with seed_snapshot_factory.session("public_arithmetic", "sqlite") as session:
+    with seed_snapshot_factory.session("public_arithmetic") as session:
         public_groups.register_definitions(session)
         public_groups.GroupProofs(session, "groups").seed()
         public_groups.register_definitions(session, changed)

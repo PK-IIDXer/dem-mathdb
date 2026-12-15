@@ -83,7 +83,7 @@ import pytest
 @pytest.fixture
 def ported_session(seed_snapshot_factory):
     import os
-    with seed_snapshot_factory.session("public_demo", os.environ.get("DEM_TEST_DATABASE", "sqlite")) as session:
+    with seed_snapshot_factory.session("public_demo") as session:
         yield session
 
 def test_published_symbol_usage_counts_match_formula_tokens(ported_session):

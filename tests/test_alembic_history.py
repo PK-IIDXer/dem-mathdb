@@ -218,7 +218,7 @@ def _migrate(database_url, revision: str) -> None:
 
 @contextmanager
 def _empty_database_pair(tmp_path: Path) -> Iterator[tuple[Engine, Engine]]:
-    database = os.environ.get(_TEST_DATABASE_ENV, "sqlite").lower()
+    database = "postgresql".lower()
     if database == "sqlite":
         migration_engine = create_engine(
             f"sqlite+pysqlite:///{(tmp_path / 'migration.db').as_posix()}"
@@ -356,7 +356,7 @@ def test_public_demo_content_matches_between_alembic_and_model_origins(seed_snap
     from sqlalchemy.orm import Session
     from dem.db.models import Proof
     from dem.services.proof import ProofService
-    database = os.environ.get(_TEST_DATABASE_ENV, "sqlite").lower()
+    database = "postgresql".lower()
     with seed_snapshot_factory.l2_origin_urls(database) as (migration_url, model_url):
         migration_engine, model_engine = create_engine(migration_url), create_engine(model_url)
         try:

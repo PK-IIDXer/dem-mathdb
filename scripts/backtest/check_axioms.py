@@ -14,6 +14,7 @@ DB 側は **`ProofService.list_used_axioms()` を使わず**、`proof_step` と
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -230,11 +231,13 @@ def check_output(database: str, output: str) -> Result:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", default="dem_dev.db")
+    parser.add_argument("--database-url", "--db", dest="database_url", default=os.environ.get("DEM_DATABASE_URL"))
     parser.add_argument("--project", default="backtest/lean")
     args = parser.parse_args(argv)
+    if not args.database_url:
+        raise BacktestError("set --database-url or DEM_DATABASE_URL")
 
-    result = check(args.db, Path(args.project))
+    result = check(args.database_url, Path(args.project))
     print(f"checked        : {result.checked} theorems")
     print(f"not translated : {len(result.missing_from_lean)}")
     print(f"mismatches     : {len(result.mismatches)}")

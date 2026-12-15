@@ -18,21 +18,21 @@ from dem.types import Token
 from lean_logic_fixture import seed_alternate_logic
 
 
-SEED_DATABASE = "sqlite"
-
-
 @pytest.fixture(scope="module")
-def logical_basis(tmp_path_factory):
-    engine = make_engine(f"sqlite:///{tmp_path_factory.mktemp('logic') / 'basis.db'}")
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        seed_language(session)
-        seed_inference_rules(session)
-        seed_hilbert_core(session)
-        candidates = seed_alternate_logic(session)
-        session.commit()
-        yield session, candidates
-    engine.dispose()
+def logical_basis(seed_snapshot_factory):
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = make_engine(url)
+        Base.metadata.create_all(engine)
+        try:
+            with Session(engine) as session:
+                seed_language(session)
+                seed_inference_rules(session)
+                seed_hilbert_core(session)
+                candidates = seed_alternate_logic(session)
+                session.commit()
+                yield session, candidates
+        finally:
+            engine.dispose()
 
 
 def test_matrix_accepts_renamed_basis_and_extra_axioms(logical_basis):
@@ -80,22 +80,25 @@ def test_matrix_rejects_missing_duplicate_or_altered(logical_basis, role, damage
         transaction.rollback()
 
 
-def test_resolver_is_read_only_when_expected_formula_is_absent(tmp_path):
-    engine = make_engine(f"sqlite:///{tmp_path / 'readonly.db'}")
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        seed_language(session)
-        seed_inference_rules(session)
-        seed_hilbert_core(session)
-        candidates = seed_alternate_logic(session)
-        candidates = [a for a in candidates if a.name != "schema-0"]
-        session.commit()
-        before = session.scalar(select(func.count(Formula.id)))
-        session.connection().exec_driver_sql("PRAGMA query_only=ON")
-        with pytest.raises(ValidationError, match="bottom_elim"):
-            resolve_logic_axioms(session, candidates)
-        assert session.scalar(select(func.count(Formula.id))) == before
-    engine.dispose()
+def test_resolver_is_read_only_when_expected_formula_is_absent(seed_snapshot_factory):
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = make_engine(url)
+        Base.metadata.create_all(engine)
+        try:
+            with Session(engine) as session:
+                seed_language(session)
+                seed_inference_rules(session)
+                seed_hilbert_core(session)
+                candidates = seed_alternate_logic(session)
+                candidates = [a for a in candidates if a.name != "schema-0"]
+                session.commit()
+                before = session.scalar(select(func.count(Formula.id)))
+                session.connection().exec_driver_sql("SET TRANSACTION READ ONLY")
+                with pytest.raises(ValidationError, match="bottom_elim"):
+                    resolve_logic_axioms(session, candidates)
+                assert session.scalar(select(func.count(Formula.id))) == before
+        finally:
+            engine.dispose()
 
 
 def test_resolver_rejects_swapped_axioms_despite_pending_public_ids(logical_basis):

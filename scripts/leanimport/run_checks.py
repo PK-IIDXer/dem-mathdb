@@ -162,7 +162,7 @@ def run_check(
 def main(argv: list[str] | None = None) -> int:
     repository = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", required=True, type=Path)
+    parser.add_argument("--database-url", "--db", dest="db", required=True)
     parser.add_argument(
         "--mapping",
         type=Path,

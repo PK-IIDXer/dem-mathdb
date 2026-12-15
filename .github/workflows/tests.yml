@@ -70,8 +70,14 @@ jobs:
           safe = collect('not timing_sensitive')
           timing = collect('timing_sensitive')
           assert total and not safe & timing and safe | timing == total
+          sqlite_probe = subprocess.run(
+              [sys.executable, '-m', 'pytest', '--collect-only', '-q'],
+              env={**os.environ, 'DEM_TEST_DATABASE': 'sqlite'},
+              text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+          )
+          assert sqlite_probe.returncode != 0 and 'retired' in sqlite_probe.stdout.lower(), sqlite_probe.stdout
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
-              summary.write(f'Collection: total={len(total)}, parallel-safe={len(safe)}, timing-sensitive={len(timing)}; zero warnings/errors.\n')
+              summary.write(f'Collection: total={len(total)}, parallel-safe={len(safe)}, timing-sensitive={len(timing)}; zero warnings/errors; DEM_TEST_DATABASE=sqlite rejected.\n')
           PY
 
   python-postgresql:
@@ -166,41 +172,6 @@ jobs:
             ${{ runner.temp }}/pg-pytest/junit-parallel-safe.xml
             ${{ runner.temp }}/pg-pytest/junit-timing-sensitive.xml
             ${{ runner.temp }}/pg-results/pg-metrics/
-
-  python:
-    runs-on: ubuntu-24.04
-    env:
-      DEM_TEST_DATABASE: sqlite
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-        with:
-          python-version: "3.13.18"
-
-      - name: Install locked runtime dependencies
-        run: python -m pip install --no-deps -r deploy/beta/requirements.lock
-
-      - name: Install development dependencies without changing the runtime lock
-        run: python -c "import subprocess, sys, tomllib; dev = tomllib.load(open('pyproject.toml', 'rb'))['project']['optional-dependencies']['dev']; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--constraint', 'deploy/beta/requirements.lock', '--constraint', 'requirements-test.lock', *dev])"
-
-      - name: Install DEM without resolving runtime dependencies
-        run: python -m pip install --no-deps -e .
-
-      - name: Run SQLite suite
-        run: |
-          set -o pipefail
-          python -X utf8 scripts/run_parallel_tests.py -n auto --basetemp=.ci-pytest-tmp -q --durations=15 -rs 2>&1 | tee "$RUNNER_TEMP/tests.log"
-      - name: Upload test evidence
-        if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        with:
-          name: tests-sqlite
-          include-hidden-files: true
-          path: |
-            ${{ runner.temp }}/tests.log
-            .ci-pytest-tmp/junit-parallel-safe.xml
-            .ci-pytest-tmp/junit-timing-sensitive.xml
 
   serial-beta:
     if: startsWith(github.ref, 'refs/tags/beta-')

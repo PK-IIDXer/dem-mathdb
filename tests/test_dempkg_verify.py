@@ -38,9 +38,6 @@ LOCK_CHECKS = {"lock_releases", "lock_frozen", "lock_digests", "lock_runtime", "
 
 @contextmanager
 def _empty_url(directory):
-    if os.environ.get("DEM_TEST_DATABASE") != "postgresql":
-        yield "sqlite:///" + (directory / "workspace.db").as_posix()
-        return
     name = "import_test_" + uuid4().hex
     admin = make_engine("postgresql+psycopg://dem_dev@localhost:5432/postgres", isolation_level="AUTOCOMMIT")
     try:
@@ -50,7 +47,7 @@ def _empty_url(directory):
             yield "postgresql+psycopg://dem_dev@localhost:5432/" + name
         finally:
             with admin.connect() as connection:
-                connection.execute(text("DROP DATABASE " + name))
+                connection.execute(text("DROP DATABASE " + name + " WITH (FORCE)"))
     finally:
         admin.dispose()
 

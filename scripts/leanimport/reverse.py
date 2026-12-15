@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
 
+from sqlalchemy import text
+
+from scripts.backtest.dem_db import DemDatabase
 from scripts.leanimport.mapping import load
 
 
@@ -26,19 +28,23 @@ class Variable:
     kind: str
 
 
-def _tree(database: sqlite3.Connection, formula_id: int):
+def _tree(conn, formula_id: int):
     symbols = {
         row["id"]: row
-        for row in database.execute(
-            "select s.id,s.public_id,s.arity,st.is_quantifier,st.name type_name "
-            "from symbol s join symbol_type st on st.id=s.symbol_type_id"
-        )
+        for row in conn.execute(
+            text(
+                "select s.id,s.public_id,s.arity,st.is_quantifier,st.name as type_name "
+                "from symbol s join symbol_type st on st.id=s.symbol_type_id"
+            )
+        ).mappings()
     }
     tokens = list(
-        database.execute(
-            "select symbol_id,de_bruijn_index from formula_token "
-            "where formula_id=? order by position",
-            (formula_id,),
+        conn.execute(
+            text(
+                "select symbol_id,de_bruijn_index from formula_token "
+                "where formula_id=:formula_id order by position"
+            ),
+            {"formula_id": formula_id},
         )
     )
 
@@ -62,13 +68,13 @@ def _tree(database: sqlite3.Connection, formula_id: int):
     return root, symbols
 
 
-def render(database: Path, mapping_path: Path, formula_id: int) -> str:
-    connection = sqlite3.connect(database)
-    connection.row_factory = sqlite3.Row
-    try:
-        root, symbols = _tree(connection, formula_id)
-    finally:
-        connection.close()
+def render(database: Path | str, mapping_path: Path, formula_id: int) -> str:
+    with DemDatabase(database) as db:
+        return render_connection(db.connection, mapping_path, formula_id)
+
+
+def render_connection(connection, mapping_path: Path, formula_id: int) -> str:
+    root, symbols = _tree(connection, formula_id)
     mapping = load(mapping_path)
     inverse = {value: key for key, value in mapping.translation_roles.items()}
     structure_predicates = {

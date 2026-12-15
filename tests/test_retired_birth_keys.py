@@ -41,7 +41,7 @@ def test_retired_ids_are_absent(all_seeded_session):
 @pytest.mark.parametrize("name", ("op", "IsSemigroup", "IsMonoid"))
 def test_reused_key_is_detected(seed_snapshot_factory, monkeypatch, name):
     monkeypatch.setattr(public_algebra, "BUNDLED_KEYS", public_algebra.BUNDLED_KEYS - {name})
-    with seed_snapshot_factory.session("public_class_relations", "sqlite") as session:
+    with seed_snapshot_factory.session("public_class_relations") as session:
         public_algebra.register_definitions(session)
         with pytest.raises(AssertionError, match="symbol"):
             assert_absent(session, set(retirements()))

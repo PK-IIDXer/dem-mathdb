@@ -9,7 +9,6 @@ from dem.db.models.theorem import Theorem
 from webapi.workspace_export import WorkspaceExportMetadata, write_workspace_export
 
 SEED_PHASE = "public_demo"
-SEED_DATABASE = "sqlite"
 
 
 def test_export_uses_public_theorem_ids_and_tag_names(seeded_session, tmp_path):

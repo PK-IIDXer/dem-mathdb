@@ -15,7 +15,6 @@ from scripts.leanimport.importer import _tokens
 from scripts.leanimport.mapping import load
 
 SEED_PHASE = "lean_vocabulary"
-SEED_DATABASE = "sqlite"
 ROOT = Path(__file__).resolve().parents[1]
 MAPPING = ROOT / "leanimport" / "mapping" / "mathlib-v4.33.1.json"
 
@@ -190,9 +189,8 @@ def test_inverse_module_is_isolated_from_sources_names_and_forward_ir(
     formula = FormulaService(fresh_seeded_session).register(
         _tokens(fresh_seeded_session, translated["formula"])
     )
-    fresh_seeded_session.commit()
-    database = Path(fresh_seeded_session.get_bind().url.database or "")
-    rendered = reverse.render(database, MAPPING, formula.id)
+    fresh_seeded_session.flush()
+    rendered = reverse.render_connection(fresh_seeded_session.connection(), MAPPING, formula.id)
     assert "∀ {α : Type}" in rendered
 
 
@@ -212,10 +210,9 @@ def test_inverse_rejects_noncanonical_universal_guard(
     formula = FormulaService(fresh_seeded_session).register(
         _tokens(fresh_seeded_session, malformed)
     )
-    fresh_seeded_session.commit()
-    database = Path(fresh_seeded_session.get_bind().url.database or "")
+    fresh_seeded_session.flush()
     with pytest.raises(reverse.ReverseError, match="guard"):
-        reverse.render(database, MAPPING, formula.id)
+        reverse.render_connection(fresh_seeded_session.connection(), MAPPING, formula.id)
 
 
 def test_inverse_rejects_exists_guard_with_implication(
@@ -232,10 +229,9 @@ def test_inverse_rejects_exists_guard_with_implication(
     formula = FormulaService(fresh_seeded_session).register(
         _tokens(fresh_seeded_session, weakened)
     )
-    fresh_seeded_session.commit()
-    database = Path(fresh_seeded_session.get_bind().url.database or "")
+    fresh_seeded_session.flush()
     with pytest.raises(reverse.ReverseError, match="guard"):
-        reverse.render(database, MAPPING, formula.id)
+        reverse.render_connection(fresh_seeded_session.connection(), MAPPING, formula.id)
 
 
 @pytest.mark.parametrize("mutation", ["missing", "wrong_variable"])
@@ -253,10 +249,9 @@ def test_inverse_requires_the_bound_variables_own_sethood_guard(
     else:
         inner["body"]["children"][0]["children"][0]["index"] = 1
     formula = FormulaService(fresh_seeded_session).register(_tokens(fresh_seeded_session, malformed))
-    fresh_seeded_session.commit()
-    database = Path(fresh_seeded_session.get_bind().url.database or "")
+    fresh_seeded_session.flush()
     with pytest.raises(reverse.ReverseError, match="guard"):
-        reverse.render(database, MAPPING, formula.id)
+        reverse.render_connection(fresh_seeded_session.connection(), MAPPING, formula.id)
 
 
 def test_separation_continuation_roundtrips_and_weakened_arrow_is_rejected(
@@ -286,9 +281,8 @@ def test_separation_continuation_roundtrips_and_weakened_arrow_is_rejected(
     formula = FormulaService(fresh_seeded_session).register(
         _tokens(fresh_seeded_session, translated["formula"])
     )
-    fresh_seeded_session.commit()
-    database = Path(fresh_seeded_session.get_bind().url.database or "")
-    assert "{z" in reverse.render(database, MAPPING, formula.id)
+    fresh_seeded_session.flush()
+    assert "{z" in reverse.render_connection(fresh_seeded_session.connection(), MAPPING, formula.id)
 
     weakened = copy.deepcopy(translated["formula"])
     weakened["body"]["children"][1]["body"]["children"][1]["children"][0]["body"]["public_id"] = roles[
@@ -297,9 +291,9 @@ def test_separation_continuation_roundtrips_and_weakened_arrow_is_rejected(
     weak_formula = FormulaService(fresh_seeded_session).register(
         _tokens(fresh_seeded_session, weakened)
     )
-    fresh_seeded_session.commit()
+    fresh_seeded_session.flush()
     with pytest.raises(reverse.ReverseError, match="guard"):
-        reverse.render(database, MAPPING, weak_formula.id)
+        reverse.render_connection(fresh_seeded_session.connection(), MAPPING, weak_formula.id)
 
 
 def _group_statement(*, binder_info: str = "instance", operation: str = "Mul.mul") -> dict:
@@ -335,9 +329,8 @@ def test_structure_instance_has_one_guarded_canonical_shape(
     formula = FormulaService(fresh_seeded_session).register(
         _tokens(fresh_seeded_session, translated["formula"])
     )
-    fresh_seeded_session.commit()
-    database = Path(fresh_seeded_session.get_bind().url.database or "")
-    rendered = reverse.render(database, MAPPING, formula.id)
+    fresh_seeded_session.flush()
+    rendered = reverse.render_connection(fresh_seeded_session.connection(), MAPPING, formula.id)
     assert "[v1 : Group α]" in rendered
     assert "*" in rendered
 

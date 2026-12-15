@@ -585,11 +585,20 @@ def _transfer_lines(
     ]
 
 
-def _fingerprint(database: Path) -> str:
+def _fingerprint(foundation: LeanFoundation) -> str:
+    from sqlalchemy import text as sql_text
+
     digest = hashlib.sha256()
-    with database.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
+    conn = foundation.db.connection
+    for query in (
+        "select id, public_id, name, arity, symbol_type_id from symbol order by id",
+        "select id, name, formula_id, origin_kind, definition_id from axiom order by id",
+        "select id, public_id, name, kind, new_symbol_id from definition order by id",
+        "select formula_id, position, symbol_id, de_bruijn_index from formula_token order by formula_id, position",
+    ):
+        for row in conn.execute(sql_text(query)):
+            digest.update(repr(tuple(row)).encode("utf-8"))
+            digest.update(b"\n")
     return digest.hexdigest()[:20]
 
 
@@ -613,20 +622,20 @@ def _refuse_sorry(mapping: Mapping) -> None:
         raise MappingError(f"the correspondence table uses sorry: {sorted(set(hits))}")
 
 
-def build(database: Path, mapping_path: Path, out: Path, *, additional_k0_systems: tuple[str, ...] = ()) -> Report:
+def build(database: Path | str, mapping_path: Path, out: Path, *, additional_k0_systems: tuple[str, ...] = ()) -> Report:
     mapping = mapping_module.load(mapping_path)
     _refuse_sorry(mapping)
     foundation = LeanFoundation(database, mapping)
     report = Report(
-        database=str(database),
-        database_fingerprint=_fingerprint(database),
+        database=foundation.db.safe_url,
+        database_fingerprint=_fingerprint(foundation),
         mapping=str(mapping_path),
         mapping_hash=mapping.content_hash,
         library_version=mapping.library_version,
         library_commit=mapping.library_commit,
     )
     header = HEADER.format(
-        database=database.name,
+        database=foundation.db.database_label,
         fingerprint=report.database_fingerprint,
         mapping=mapping_path.name,
         mapping_hash=mapping.content_hash[:16],
@@ -677,12 +686,12 @@ def build(database: Path, mapping_path: Path, out: Path, *, additional_k0_system
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", required=True, type=Path)
+    parser.add_argument("--database-url", "--db", dest="database_url", required=True)
     parser.add_argument("--mapping", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--additional-k0-system", action="append", default=[])
     args = parser.parse_args(argv)
-    report = build(args.db, args.mapping, args.out, additional_k0_systems=tuple(args.additional_k0_system))
+    report = build(args.database_url, args.mapping, args.out, additional_k0_systems=tuple(args.additional_k0_system))
     print(
         f"K0: {len(report.k0_axioms)} axioms "
         f"({len(report.k0_default_proofs)} with the default proof)"

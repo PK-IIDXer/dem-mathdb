@@ -16,6 +16,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
 
+from sqlalchemy import text
+
 from scripts.backtest.dem_db import (
     BacktestError,
     DemDatabase,
@@ -63,7 +65,7 @@ class LeanFoundation:
         self.symbols = self.db.symbols()
         self._public_ids = {
             row["id"]: row["public_id"]
-            for row in self.db.connection.execute("select id, public_id from symbol")
+            for row in self.db.connection.execute(text("select id, public_id from symbol")).mappings()
         }
 
     # -- reading -------------------------------------------------------------
@@ -77,16 +79,18 @@ class LeanFoundation:
     def non_definitional_axioms(self) -> list[AxiomRow]:
         """The axioms of the foundation's system that are not definitional."""
         rows = self.db.connection.execute(
-            """
-            select a.id, a.name, a.formula_id
-              from axiom a
-              join axiom_system_member m on m.axiom_id = a.id
-              join axiom_system s on s.id = m.axiom_system_id
-             where s.name = ? and a.origin_kind = 'primitive'
-             order by a.id
-            """,
-            (self.mapping.axiom_system,),
-        ).fetchall()
+            text(
+                """
+                select a.id, a.name, a.formula_id
+                  from axiom a
+                  join axiom_system_member m on m.axiom_id = a.id
+                  join axiom_system s on s.id = m.axiom_system_id
+                 where s.name = :system_name and a.origin_kind = 'primitive'
+                 order by a.id
+                """
+            ),
+            {"system_name": self.mapping.axiom_system},
+        ).mappings().all()
         if not rows:
             raise MappingError(
                 f"axiom system {self.mapping.axiom_system!r} has no primitive axiom"
@@ -96,25 +100,29 @@ class LeanFoundation:
     def definitions(self) -> list[Definition]:
         """Every definition, in creation order (so a body's symbols precede it)."""
         rows = self.db.connection.execute(
-            """
-            select d.id, d.name, d.public_id, d.kind, d.new_symbol_id,
-                   a.formula_id as axiom_formula_id
-              from definition d
-              join axiom a on a.definition_id = d.id
-             order by d.id
-            """
-        ).fetchall()
+            text(
+                """
+                select d.id, d.name, d.public_id, d.kind, d.new_symbol_id,
+                       a.formula_id as axiom_formula_id
+                  from definition d
+                  join axiom a on a.definition_id = d.id
+                 order by d.id
+                """
+            )
+        ).mappings().all()
         result = []
         for row in rows:
             params = [
                 self.symbols[record["param_symbol_id"]]
                 for record in self.db.connection.execute(
-                    """
-                    select param_symbol_id from definition_formal_param
-                     where definition_id = ? order by ord
-                    """,
-                    (row["id"],),
-                ).fetchall()
+                    text(
+                        """
+                        select param_symbol_id from definition_formal_param
+                         where definition_id = :definition_id order by ord
+                        """
+                    ),
+                    {"definition_id": row["id"]},
+                ).mappings().all()
             ]
             symbol = self.symbols[row["new_symbol_id"]]
             tree = parse(self.db.formula_tokens(row["axiom_formula_id"]), self.symbols)

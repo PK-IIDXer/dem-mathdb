@@ -29,7 +29,6 @@ from scripts.backtest.dem_db import DemDatabase
 # MP・Gen・⇒導入と項代入が揃う最小の層。
 # 前提に依存する Gen は、試験が未公開の定理として作る。
 SEED_PHASE = "public_demo"
-SEED_DATABASE = "sqlite"
 
 LAKE = shutil.which("lake")
 SKELETON = Path("backtest/lean")
