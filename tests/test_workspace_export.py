@@ -17,7 +17,7 @@ from dem.api import DemApi
 from dem.db.models.language import Formula, FormulaToken
 from dem.db.models.theorem import Proof, Theorem
 from dem.services.proof import ProofService
-from webapi.management.schema_revision import upgrade_content_schema
+from webapi.schema_revision import upgrade_content_schema
 from webapi.workspace_export import (
     _JSONL_EXPORTS,
     _compile_export_query,
@@ -228,7 +228,9 @@ def test_workspace_export_reference_closure_supports_reverification(
     assert result.row_counts["formula_tokens.jsonl"] == token_count > 100_000
 
 
-def test_workspace_export_is_byte_deterministic(tmp_path: Path) -> None:
+def test_workspace_export_is_byte_deterministic(
+    seed_snapshot_factory, tmp_path: Path
+) -> None:
     metadata = WorkspaceExportMetadata(
         package="workspace.determinism",
         description="Deterministic workspace export test",
@@ -236,14 +238,15 @@ def test_workspace_export_is_byte_deterministic(tmp_path: Path) -> None:
     first = tmp_path / "first.dempkg"
     second = tmp_path / "second.dempkg"
 
-    api = DemApi.from_url(f"sqlite+pysqlite:///{(tmp_path / 'empty.db').as_posix()}")
-    try:
-        api.create_schema()
-        with api.session() as dem:
-            write_workspace_export(dem.session, first, metadata)
-            write_workspace_export(dem.session, second, metadata)
-    finally:
-        api.engine.dispose()
+    with seed_snapshot_factory.empty_database_url() as database_url:
+        upgrade_content_schema(database_url)
+        api = DemApi.from_url(database_url)
+        try:
+            with api.session() as dem:
+                write_workspace_export(dem.session, first, metadata)
+                write_workspace_export(dem.session, second, metadata)
+        finally:
+            api.engine.dispose()
 
     with first.open("rb") as first_file, second.open("rb") as second_file:
         assert hashlib.file_digest(first_file, "sha256").digest() == hashlib.file_digest(
@@ -251,28 +254,29 @@ def test_workspace_export_is_byte_deterministic(tmp_path: Path) -> None:
         ).digest()
 
 
-def test_workspace_export_requires_the_import_record_schema(tmp_path: Path) -> None:
-    database = tmp_path / "pre-import-record.db"
-    database_url = f"sqlite+pysqlite:///{database.as_posix()}"
-    upgrade_content_schema(database_url, "20260923_0001")
+def test_workspace_export_requires_the_import_record_schema(
+    seed_snapshot_factory, tmp_path: Path
+) -> None:
     destination = tmp_path / "old-schema.dempkg"
 
-    api = DemApi.from_url(database_url)
-    try:
-        with api.session() as dem:
-            with pytest.raises(
-                WorkspaceExportSchemaError,
-                match="older than 20260923_0002.*upgrade before export",
-            ):
-                write_workspace_export(
-                    dem.session,
-                    destination,
-                    WorkspaceExportMetadata(
-                        package="workspace.old-schema",
-                        description="Old schema rejection test",
-                    ),
-                )
-    finally:
-        api.engine.dispose()
+    with seed_snapshot_factory.empty_database_url() as database_url:
+        upgrade_content_schema(database_url, "20260923_0001")
+        api = DemApi.from_url(database_url)
+        try:
+            with api.session() as dem:
+                with pytest.raises(
+                    WorkspaceExportSchemaError,
+                    match="older than 20260923_0002.*upgrade before export",
+                ):
+                    write_workspace_export(
+                        dem.session,
+                        destination,
+                        WorkspaceExportMetadata(
+                            package="workspace.old-schema",
+                            description="Old schema rejection test",
+                        ),
+                    )
+        finally:
+            api.engine.dispose()
 
     assert not destination.exists()

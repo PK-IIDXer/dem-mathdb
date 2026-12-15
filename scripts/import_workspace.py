@@ -19,7 +19,7 @@ from dem.db.base import Base
 from dem.db.models.language import Namespace
 
 from dem.db.engine import make_engine
-from webapi.management.schema_revision import upgrade_content_schema
+from webapi.schema_revision import upgrade_content_schema
 from webapi.workspace_export import WorkspaceExportMetadata, write_workspace_export
 from scripts.workspace_import import import_workspace
 

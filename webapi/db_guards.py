@@ -17,8 +17,6 @@ def known_guard(exc):
     original = exc.orig
     # Neither generic constraint violations nor arbitrary text containing a
     # message qualify. PostgreSQL context/SQL is never returned to the caller.
-    if getattr(original, "sqlite_errorname", None) == "SQLITE_CONSTRAINT_TRIGGER":
-        return MESSAGES.get(str(original))
     if getattr(original, "sqlstate", None) == "23514" or getattr(original, "pgcode", None) == "23514":
         return MESSAGES.get(getattr(getattr(original, "diag", None), "message_primary", None))
     return None

@@ -61,7 +61,6 @@ docs/design/
 | --- | --- |
 | [seed-and-test-performance.md](./ops/seed-and-test-performance.md) | A-only seed をテストごとの分離 DB に構築する方針と、seed 変更時の検証手順 |
 | [external-verification-backtest.md](./ops/external-verification-backtest.md) | DEM の検証コードを一切使わず Lean 4 で再検査するバックテスト。DEM の主張を反証可能にする装置 |
-| [workspace-schema-upgrade.md](./ops/workspace-schema-upgrade.md) | workspace DB のスキーマ更新手順 |
 
 ---
 

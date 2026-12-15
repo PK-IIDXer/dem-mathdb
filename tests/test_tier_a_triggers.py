@@ -19,7 +19,6 @@ from dem.db.triggers import (
     TIER_A_TRIGGER_SPECS,
     TIER_B_IMMUTABILITY_TRIGGER_SPECS,
 )
-from scripts.build_workspace_template import build_workspace_template
 
 
 _TEST_DATABASE_ENV = "DEM_TEST_DATABASE"

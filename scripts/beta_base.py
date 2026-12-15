@@ -25,7 +25,7 @@ from dem.db import triggers
 from dem.db.package_triggers import create_published_triggers
 from dem.services.package import ENTITY_TABLES, dependency_closure, publish_release
 from dem.services.shared_variable import is_shared_variable
-from webapi.management.schema_revision import content_schema_head, upgrade_content_schema
+from webapi.schema_revision import content_schema_head, upgrade_content_schema
 from webapi.package_export import write_package_export
 
 

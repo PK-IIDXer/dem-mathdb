@@ -33,12 +33,6 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pytest -q --basetemp=build/pytest
 ```
 
-To build a local workspace template:
-
-```powershell
-.\.venv\Scripts\python.exe scripts\build_workspace_template.py build\template.db
-```
-
 ## Deployment and authentication
 
 The API has no authentication. Requests share a development account; there is

@@ -373,7 +373,9 @@ def test_forwarded_for_is_ignored_and_heavy_also_spends_read(boundary):
 
 
 @pytest.mark.parametrize("after_upgrade", [False, True], ids=["direct", "after-upgrade"])
-def test_actual_rate_route_matching_retry_and_logs(boundary, caplog, tmp_path, monkeypatch, after_upgrade):
+def test_actual_rate_route_matching_retry_and_logs(
+    boundary, caplog, seed_snapshot_factory, monkeypatch, after_upgrade
+):
     if after_upgrade:
         import logging
         from pathlib import Path
@@ -383,16 +385,17 @@ def test_actual_rate_route_matching_retry_and_logs(boundary, caplog, tmp_path, m
         repository = Path(__file__).resolve().parents[1]
         config = Config(str(repository / "alembic.ini"))
         config.set_main_option("script_location", str(repository / "alembic"))
-        monkeypatch.setenv("DEM_DATABASE_URL", "sqlite+pysqlite:///" + (tmp_path / "migration.db").as_posix())
-        monkeypatch.setattr(beta.log, "disabled", False)
-        root = logging.getLogger()
-        capture_handlers = root.handlers[:]
-        try:
-            command.upgrade(config, "head")
-        finally:
-            # fileConfig replaces root handlers. Restore pytest's capture sinks,
-            # without changing the application's logger state after migration.
-            root.handlers[:] = capture_handlers
+        with seed_snapshot_factory.empty_database_url() as migration_url:
+            monkeypatch.setenv("DEM_DATABASE_URL", migration_url)
+            monkeypatch.setattr(beta.log, "disabled", False)
+            root = logging.getLogger()
+            capture_handlers = root.handlers[:]
+            try:
+                command.upgrade(config, "head")
+            finally:
+                # fileConfig replaces root handlers. Restore pytest's capture sinks,
+                # without changing the application's logger state after migration.
+                root.handlers[:] = capture_handlers
         assert beta.log.disabled is False
     _, _, request, limits, _ = boundary
     limits(write_per_minute=1)

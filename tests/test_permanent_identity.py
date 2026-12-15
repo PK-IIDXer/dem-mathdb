@@ -202,27 +202,71 @@ def test_export_system_identity_and_reference_closure(identity_rows, tmp_path):
         assert json.loads(archive.read('manifest.json'))['schema_version'] == 2
 
 
-def test_existing_workspace_receives_identity_migration(tmp_path):
+def test_existing_workspace_receives_identity_migration(seed_snapshot_factory):
     from sqlalchemy import create_engine
-    from test_workspace_schema_upgrade import _copy_legacy, _register_workspace, _sqlite_url
-    from webapi.management.schema_upgrade import upgrade_all_workspaces
-    from webapi.management.sqlite_workspace import inspect_sqlite_workspace, EXPECTED_SQLITE_TRIGGERS
+    from dem.db.package_triggers import PUBLISHED_GUARDS
+    from dem.db.shared_variable_triggers import SHARED_VARIABLE_GUARDS
+    from dem.db.triggers import (
+        POSTGRES_TIER_B_TRIGGER_SPECS,
+        TIER_A_TRIGGER_SPECS,
+        TIER_B_IMMUTABILITY_TRIGGER_SPECS,
+    )
     from dem.identity import new_entity_public_id
-    workspace = _copy_legacy(tmp_path)
-    management_url, _ = _register_workspace(tmp_path / 'management.db', workspace)
-    assert upgrade_all_workspaces(management_url)[0].outcome == 'upgraded'
-    assert inspect_sqlite_workspace(workspace).revision == '20261130_0001'
-    engine = create_engine(_sqlite_url(workspace))
-    try:
-        with engine.connect() as connection:
-            systems = connection.execute(text('SELECT s.id, s.public_id, s.name, n.name AS namespace FROM axiom_system s JOIN namespace n ON n.id=s.namespace_id')).all()
-            assert systems
-            for row in systems:
-                assert row.public_id == new_entity_public_id('axiom_system', row.namespace, row.name, None)
-            triggers = set(connection.scalars(text("SELECT name FROM sqlite_master WHERE type='trigger'")))
-            assert triggers == EXPECTED_SQLITE_TRIGGERS
-        with Session(engine) as session:
-            assert_identity_rejected(session, 'axiom_system', systems[0].id)
-        assert upgrade_all_workspaces(management_url)[0].outcome == 'ready'
-    finally:
-        engine.dispose()
+    from webapi.schema_revision import content_schema_head, upgrade_content_schema
+
+    expected_triggers = {
+        *(spec.name for spec in TIER_A_TRIGGER_SPECS),
+        *(spec.name for spec in POSTGRES_TIER_B_TRIGGER_SPECS),
+        *(spec.name for spec in TIER_B_IMMUTABILITY_TRIGGER_SPECS),
+        *(guard.name for guard in PUBLISHED_GUARDS),
+        *(guard.name for guard in SHARED_VARIABLE_GUARDS),
+    }
+
+    with seed_snapshot_factory.empty_database_url() as database_url:
+        upgrade_content_schema(database_url, '20261008_0001')
+        engine = create_engine(database_url)
+        try:
+            with engine.begin() as connection:
+                ns_id = connection.execute(
+                    text("INSERT INTO namespace (name) VALUES ('test.legacy') RETURNING id")
+                ).scalar_one()
+                connection.execute(
+                    text(
+                        "INSERT INTO axiom_system (name, namespace_id) "
+                        "VALUES ('legacy-system', :ns_id)"
+                    ),
+                    {'ns_id': ns_id},
+                )
+            upgrade_content_schema(database_url)
+            with engine.connect() as connection:
+                revisions = list(
+                    connection.scalars(text('SELECT version_num FROM alembic_version'))
+                )
+                assert revisions == [content_schema_head()]
+                systems = connection.execute(
+                    text(
+                        'SELECT s.id, s.public_id, s.name, n.name AS namespace '
+                        'FROM axiom_system s JOIN namespace n ON n.id = s.namespace_id'
+                    )
+                ).all()
+                assert systems
+                for row in systems:
+                    assert row.public_id == new_entity_public_id(
+                        'axiom_system', row.namespace, row.name, None
+                    )
+                triggers = set(
+                    connection.scalars(
+                        text(
+                            'SELECT t.tgname FROM pg_trigger t '
+                            'JOIN pg_class c ON c.oid = t.tgrelid '
+                            'JOIN pg_namespace n ON n.oid = c.relnamespace '
+                            "WHERE NOT t.tgisinternal AND n.nspname = current_schema()"
+                        )
+                    )
+                )
+                assert triggers == expected_triggers
+            with Session(engine) as session, session.begin():
+                assert_identity_rejected(session, 'axiom_system', systems[0].id)
+            upgrade_content_schema(database_url)
+        finally:
+            engine.dispose()

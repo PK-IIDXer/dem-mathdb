@@ -256,10 +256,7 @@ class Runtime:
             with engine.connect() as connection:
                 full = any(connection.scalar(select(func.count()).select_from(model)) >= maximum
                            for model, maximum in [(Formula, limits.formulas), (Theorem, limits.theorems), (ProofStep, limits.steps)])
-                if engine.dialect.name == "sqlite":
-                    size = connection.scalar(text("PRAGMA page_count")) * connection.scalar(text("PRAGMA page_size"))
-                else:
-                    size = connection.scalar(text("SELECT pg_database_size(current_database())"))
+                size = connection.scalar(text("SELECT pg_database_size(current_database())"))
             full = full or size >= limits.database_bytes
             self.capacity[engine] = (limits, now, full)
             return full
