@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, inspect, text
+from sqlalchemy import create_engine, inspect, select, text
 from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.pool import NullPool
 
@@ -194,14 +194,21 @@ def _alembic_config(database_url) -> Config:
     repository = Path(__file__).resolve().parents[1]
     config = Config(str(repository / "alembic.ini"))
     config.set_main_option("script_location", str(repository / "alembic"))
+    config.set_main_option("path_separator", "os")
     config.set_main_option(
-        "sqlalchemy.url", database_url.render_as_string(hide_password=False)
+        "sqlalchemy.url", _render_database_url(database_url).replace("%", "%%")
     )
     return config
 
 
+def _render_database_url(database_url) -> str:
+    if database_url.get_backend_name() == "sqlite":
+        return f"sqlite+pysqlite:///{database_url.database}"
+    return database_url.render_as_string(hide_password=False)
+
+
 def _migrate(database_url, revision: str) -> None:
-    rendered_url = database_url.render_as_string(hide_password=False)
+    rendered_url = _render_database_url(database_url)
     with patch.dict(os.environ, {_DATABASE_URL_ENV: rendered_url}):
         if revision == "base":
             command.downgrade(_alembic_config(database_url), revision)
@@ -325,3 +332,43 @@ def test_alembic_and_model_schema_differ_only_as_documented(tmp_path: Path) -> N
         )
 
     assert difference == KNOWN_SCHEMA_DIFFERENCES
+
+
+def _full_content(engine):
+    """Compare every stored field except wall-clock authoring timestamps.
+
+    Both origins build the same public phase in the same order, so surrogate
+    keys must agree as well. Counter preserves duplicate rows in keyless tables.
+    """
+    from collections import Counter
+    from sqlalchemy import select
+    ignored = {"created_at", "updated_at", "installed_at"}
+    result = {}
+    with engine.connect() as connection:
+        for table in Base.metadata.sorted_tables:
+            columns = [c for c in table.c if c.name not in ignored]
+            result[table.name] = Counter(tuple(repr(value) for value in row)
+                                         for row in connection.execute(select(*columns)))
+    return result
+
+
+def test_public_demo_content_matches_between_alembic_and_model_origins(seed_snapshot_factory):
+    from sqlalchemy.orm import Session
+    from dem.db.models import Proof
+    from dem.services.proof import ProofService
+    database = os.environ.get(_TEST_DATABASE_ENV, "sqlite").lower()
+    with seed_snapshot_factory.l2_origin_urls(database) as (migration_url, model_url):
+        migration_engine, model_engine = create_engine(migration_url), create_engine(model_url)
+        try:
+            assert _schema_difference(_schema_signature(migration_engine), _schema_signature(model_engine)) == KNOWN_SCHEMA_DIFFERENCES
+            assert _full_content(migration_engine) == _full_content(model_engine)
+            for engine in (migration_engine, model_engine):
+                with Session(engine) as session:
+                    proofs = list(session.scalars(select(Proof)))
+                    assert len(proofs) >= 6
+                    for proof in proofs:
+                        assert proof.status == "verified"
+                        ProofService(session).validate(proof.id)
+        finally:
+            migration_engine.dispose()
+            model_engine.dispose()

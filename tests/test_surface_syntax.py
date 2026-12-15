@@ -314,3 +314,38 @@ def synthetic_operator_vocabulary(all_seeded_session):
     membership = symbols.get_by_name("∈")
     assert membership.symbol_type.name == SymbolTypeName.PREDICATE.value
     assert (membership.arity, membership.notation_kind, membership.precedence) == (2, "infix", 50)
+
+
+@pytest.fixture
+def ported_session(seed_snapshot_factory):
+    import os
+    with seed_snapshot_factory.session("public_core", os.environ.get("DEM_TEST_DATABASE", "sqlite")) as session:
+        yield session
+
+def test_builtin_aliases_and_variable_pool(ported_session: Session) -> None:
+    aliases = {
+        row.alias: row.symbol_id
+        for row in ported_session.scalars(select(SymbolAlias))
+    }
+    symbols = SymbolService(ported_session)
+    assert aliases["forall"] == symbols.get_by_role("universal_quantifier").id
+    from dem.symbol_aliases import BUILTIN_ALIASES
+    for alias, name in BUILTIN_ALIASES.items():
+        assert aliases[alias] == symbols.get_by_name(name).id
+
+    variable_names = {
+        row.name
+        for row in ported_session.scalars(
+            select(Symbol)
+            .join(SymbolType, Symbol.symbol_type_id == SymbolType.id)
+            .where(SymbolType.name == SymbolTypeName.FREE_TERM_VAR.value)
+        )
+    }
+    from dem.db.models.language import SharedVariable
+    shared_names = set(ported_session.scalars(
+        select(Symbol.name).join(SharedVariable, SharedVariable.symbol_id == Symbol.id)
+        .join(SymbolType, Symbol.symbol_type_id == SymbolType.id)
+        .where(SymbolType.name == SymbolTypeName.FREE_TERM_VAR.value)
+    ))
+    assert variable_names == shared_names
+    assert {"x", "y", "t"} <= variable_names

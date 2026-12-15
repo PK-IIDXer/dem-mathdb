@@ -157,3 +157,45 @@ def test_repeated_provenance_rows_in_one_second_get_distinct_microseconds(dem):
     assert len(created) == 2
     assert created[0].replace(microsecond=0) == created[1].replace(microsecond=0)
     assert created[0].microsecond != created[1].microsecond
+
+
+@pytest.fixture
+def ported_session(seed_snapshot_factory):
+    import os
+    with seed_snapshot_factory.session("public_demo", os.environ.get("DEM_TEST_DATABASE", "sqlite")) as session:
+        yield session
+
+def test_seed_provenance_is_one_row_per_proof_not_per_step(ported_session):
+    proof_ids = set(ported_session.scalars(select(Proof.id)))
+    step_count = ported_session.scalar(select(func.count()).select_from(ProofStep))
+    rows = list(
+        ported_session.scalars(
+            select(AuthoringProvenance).where(
+                AuthoringProvenance.via == "seed",
+                # The public demo also authors one definition, its axiom, and its display formula.
+                # Exclude those legitimate entities, but keep step/unknown
+                # kinds visible so per-step provenance cannot pass unnoticed.
+                AuthoringProvenance.entity_kind.not_in(("definition", "axiom", "formula")),
+            )
+        )
+    )
+
+    assert step_count > len(proof_ids)
+    assert len(rows) == len(proof_ids)
+    assert {(row.entity_kind, row.entity_id) for row in rows} == {
+        ("proof", str(proof_id)) for proof_id in proof_ids
+    }
+
+    from dem.db.seeds import seed_public_demos
+    seed_public_demos(ported_session)
+    assert (
+        ported_session.scalar(
+            select(func.count())
+            .select_from(AuthoringProvenance)
+            .where(
+                AuthoringProvenance.via == "seed",
+                AuthoringProvenance.entity_kind.not_in(("definition", "axiom", "formula")),
+            )
+        )
+        == len(proof_ids)
+    )

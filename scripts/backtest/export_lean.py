@@ -22,6 +22,7 @@ from scripts.backtest.dem_db import (
     Symbol,
     UNIVERSAL,
     DemDatabase,
+    Theorem,
 )
 from scripts.backtest.formula import (
     Renderer,
@@ -197,6 +198,23 @@ def _clean(out: Path) -> None:
         (out / name).unlink(missing_ok=True)
 
 
+def _check_definition_selection(db: DemDatabase, theorems: list[Theorem]) -> None:
+    justifications = db.definition_justifications()
+    if not justifications:
+        return
+    selected = {theorem.id for theorem in theorems}
+    for theorem in theorems:
+        _, full = db.axiom_closures(theorem.proof_id, justifications)
+        for axiom_id in sorted(full & justifications.keys()):
+            justification = justifications[axiom_id]
+            if justification.theorem_id not in selected:
+                raise BacktestError(
+                    f"theorem {theorem.id} requires existence-uniqueness theorem "
+                    f"{justification.theorem_id} outside the selection "
+                    f"(definition {justification.name!r}, proof {justification.proof_id})"
+                )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", default="dem_dev.db", help="読み取る DEM の DB")
@@ -281,6 +299,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
             cited[theorem.id] = references
 
+        _check_definition_selection(db, theorems)
         report = TranslationReport()
         translator = ProofTranslator(
             formulas, symbols, renderer, signatures, axiom_params, theorem_id_for_proof, report

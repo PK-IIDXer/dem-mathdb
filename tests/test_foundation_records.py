@@ -21,7 +21,9 @@ WORKSPACE_EXPORT = REPO_ROOT / "webapi" / "workspace_export.py"
 WORKSPACE_IMPORT = REPO_ROOT / "scripts" / "workspace_import.py"
 PACKAGE_EXPORT = REPO_ROOT / "webapi" / "package_export.py"
 PACKAGE_IMPORT = REPO_ROOT / "scripts" / "package_import.py"
-READ_ONLY_IMPORT_RECORD_FILES = {THEOREM_OUTPUT, WORKSPACE_EXPORT, WORKSPACE_IMPORT, PACKAGE_EXPORT, PACKAGE_IMPORT}
+LEANIMPORT_IMPORTER = REPO_ROOT / "scripts" / "leanimport" / "importer.py"
+LEANIMPORT_REBUILD = REPO_ROOT / "scripts" / "leanimport" / "rebuild.py"
+READ_ONLY_IMPORT_RECORD_FILES = {LEANIMPORT_REBUILD, THEOREM_OUTPUT, WORKSPACE_EXPORT, WORKSPACE_IMPORT, PACKAGE_EXPORT, PACKAGE_IMPORT}
 
 _IMPORT_RECORD_WRITE_PATTERNS = {
     "ImportRecord construction": re.compile(r"\bImportRecord\s*\("),
@@ -124,22 +126,6 @@ def test_import_record_is_unique_per_source_and_goes_with_its_conjecture(dem: De
     assert dem.session.scalar(text("SELECT COUNT(*) FROM import_record")) == 0
 
 
-def test_public_kernel_and_api_do_not_write_import_records() -> None:
-    """Keep the new write path isolated from DEM's kernel and API."""
-    offenders = []
-    for root in ("dem", "webapi", "scripts", "demlang"):
-        for path in (REPO_ROOT / root).rglob("*.py"):
-            if path.name == "foundation_records.py" or path.parts[-2:] == ("models", "__init__.py"):
-                continue
-            source = path.read_text(encoding="utf-8")
-            if path in READ_ONLY_IMPORT_RECORD_FILES:
-                _assert_import_record_reference_is_read_only(source)
-                continue
-            if "import_record" in source or "ImportRecord" in source:
-                offenders.append(str(path.relative_to(REPO_ROOT)))
-    assert offenders == []
-
-
 @pytest.mark.parametrize(
     "mutation",
     [
@@ -155,3 +141,21 @@ def test_import_record_read_guard_rejects_writes(mutation: str) -> None:
     source = "select(ImportRecord).where(ImportRecord.theorem_id == theorem_id)"
     with pytest.raises(AssertionError):
         _assert_import_record_reference_is_read_only(f"{source}\n{mutation}\n")
+
+
+def test_only_the_stage_b2_importer_writes_import_records() -> None:
+    """Keep the new write path isolated from DEM's kernel and API."""
+    offenders = []
+    for root in ("dem", "webapi", "scripts", "demlang"):
+        for path in (REPO_ROOT / root).rglob("*.py"):
+            if path.name == "foundation_records.py" or path.parts[-2:] == ("models", "__init__.py"):
+                continue
+            if path == LEANIMPORT_IMPORTER:
+                continue
+            source = path.read_text(encoding="utf-8")
+            if path in READ_ONLY_IMPORT_RECORD_FILES:
+                _assert_import_record_reference_is_read_only(source)
+                continue
+            if "import_record" in source or "ImportRecord" in source:
+                offenders.append(str(path.relative_to(REPO_ROOT)))
+    assert offenders == []

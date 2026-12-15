@@ -58,6 +58,13 @@ class Axiom:
 
 
 @dataclass(frozen=True)
+class DefinitionJustification:
+    name: str
+    proof_id: int
+    theorem_id: int | None
+
+
+@dataclass(frozen=True)
 class Token:
     symbol_id: int | None
     de_bruijn_index: int | None
@@ -278,6 +285,58 @@ class DemDatabase:
             row["id"]
             for row in self._conn.execute("select id from axiom where definition_id is not null")
         )
+
+    def definition_justifications(self) -> dict[int, DefinitionJustification]:
+        """定義公理 id → 定義名と存在一意性 proof / 定理。"""
+        return {
+            row["axiom_id"]: DefinitionJustification(
+                row["name"], row["proof_id"], row["theorem_id"]
+            )
+            for row in self._conn.execute(
+                """
+                select a.id as axiom_id, d.name, d.existence_uniqueness_proof_id as proof_id,
+                       p.theorem_id
+                  from axiom a
+                  join definition d on d.id = a.definition_id
+                  left join proof p on p.id = d.existence_uniqueness_proof_id
+                 where d.existence_uniqueness_proof_id is not null
+                """
+            )
+        }
+
+    def axiom_closures(
+        self, proof_id: int, justifications: dict[int, DefinitionJustification]
+    ) -> tuple[set[int], set[int]]:
+        """引用だけを辿った公理集合と、存在一意性 proof も辿った公理集合。"""
+        roots = {proof_id}
+        own = axioms = self._proof_axioms(roots)
+        while True:
+            extra = {justifications[a].proof_id for a in axioms if a in justifications}
+            if extra <= roots:
+                return own, axioms
+            roots |= extra
+            axioms = self._proof_axioms(roots)
+
+    def _proof_axioms(self, roots: set[int]) -> set[int]:
+        placeholders = ",".join("?" for _ in roots)
+        return {
+            row[0]
+            for row in self._conn.execute(
+                f"""
+                with recursive reachable(proof_id) as (
+                    select id from proof where id in ({placeholders})
+                  union
+                    select s.applied_proof_id from proof_step s
+                      join reachable r on r.proof_id = s.proof_id
+                     where s.applied_proof_id is not null
+                )
+                select distinct s.axiom_id from proof_step s
+                  join reachable r on r.proof_id = s.proof_id
+                 where s.axiom_id is not null
+                """,
+                tuple(roots),
+            )
+        }
 
     def citation_edges(self) -> dict[int, set[int]]:
         """定理 id → その proof が `theorem` step で引用する定理 id。"""

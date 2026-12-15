@@ -21,7 +21,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from scripts.backtest.dem_db import BacktestError, DemDatabase
+from scripts.backtest.dem_db import BacktestError, DefinitionJustification, DemDatabase
 
 # Lean 自身の論理に依存した何かが混入していないか。DEM の公理だけで導かれているなら
 # これらは 1 件も現れない。
@@ -113,56 +113,73 @@ def _records(text: str) -> list[str]:
 
 
 def used_axioms_from_database(db: DemDatabase) -> dict[int, set[int]]:
-    """DB だけで使用公理を求める。DEM のサービス層には触れない。
+    """存在一意性 proof も含め、DB だけで使用公理を求める。"""
+    return {
+        theorem_id: full
+        for theorem_id, (_, full) in _database_closures(db, db.definition_justifications()).items()
+    }
 
-    `proof_step.applied_proof_id` の推移閉包を再帰 CTE で辿り、そこに現れる
-    `axiom_id` を集める。`function_desc` 定義の存在一意性 proof も、DEM が
-    そうしているのと同じ根拠 (記号導入を正当化する仮定) で閉包に含める。
-    """
-    connection = db.connection
-    result: dict[int, set[int]] = {}
-    for theorem in db.theorems():
-        roots = {theorem.proof_id}
-        axioms: set[int] = set()
-        while True:
-            placeholders = ",".join("?" for _ in roots)
-            rows = connection.execute(
-                f"""
-                with recursive reachable(proof_id) as (
-                    select id from proof where id in ({placeholders})
-                  union
-                    select s.applied_proof_id from proof_step s
-                      join reachable r on r.proof_id = s.proof_id
-                     where s.applied_proof_id is not null
-                )
-                select distinct s.axiom_id from proof_step s
-                  join reachable r on r.proof_id = s.proof_id
-                 where s.axiom_id is not null
-                """,
-                tuple(roots),
-            ).fetchall()
-            axioms = {row[0] for row in rows}
-            if not axioms:
-                break
-            extra = {
-                row[0]
-                for row in connection.execute(
-                    "select d.existence_uniqueness_proof_id from axiom a"
-                    " join definition d on d.id = a.definition_id"
-                    f" where a.id in ({','.join('?' for _ in axioms)})"
-                    " and d.existence_uniqueness_proof_id is not null",
-                    tuple(axioms),
-                )
-            }
-            if extra <= roots:
-                break
-            roots |= extra
-        result[theorem.id] = axioms
-    return result
+
+def _database_closures(
+    db: DemDatabase, justifications: dict[int, DefinitionJustification]
+) -> dict[int, tuple[set[int], set[int]]]:
+    return {
+        theorem.id: db.axiom_closures(theorem.proof_id, justifications)
+        for theorem in db.theorems()
+    }
+
+
+def _extend_reported(
+    reported: set[int],
+    lean_dependencies: dict[int, set[int]],
+    justifications: dict[int, DefinitionJustification],
+) -> tuple[set[int], set[int], list[str]]:
+    """Lean の報告だけで定義公理の依存を不動点まで展開する。"""
+    extended = set(reported)
+    pending = sorted(reported)
+    required: set[int] = set()
+    missing = []
+    while pending:
+        axiom_id = pending.pop()
+        justification = justifications.get(axiom_id)
+        if justification is None:
+            continue
+        theorem_id = justification.theorem_id
+        if theorem_id is None:
+            missing.append(
+                f"missing Lean theorem for existence-uniqueness proof {justification.proof_id}"
+                f" (definition {justification.name!r})"
+            )
+            continue
+        dependencies = lean_dependencies.get(theorem_id)
+        if dependencies is None:
+            missing.append(
+                f"missing Lean theorem {theorem_id} (definition {justification.name!r})"
+            )
+            continue
+        required.add(theorem_id)
+        pending.extend(sorted(dependencies - extended))
+        extended.update(dependencies)
+    return extended, required, missing
+
+
+def _difference(
+    equality: str, lean: set[int], database: set[int], names: dict[int, str]
+) -> str:
+    parts = []
+    if lean - database:
+        parts.append(f"lean only {[names.get(i, i) for i in sorted(lean - database)]}")
+    if database - lean:
+        parts.append(f"db only {[names.get(i, i) for i in sorted(database - lean)]}")
+    return f"{equality}: " + ", ".join(parts)
 
 
 def check(database: str, project: Path) -> Result:
-    output = run_lean(project)
+    return check_output(database, run_lean(project))
+
+
+def check_output(database: str, output: str) -> Result:
+    """保存済みの Lean 出力にも、CI と同じ照合を適用する。"""
     result = Result()
     for line in output.splitlines():
         for name in FORBIDDEN:
@@ -171,7 +188,8 @@ def check(database: str, project: Path) -> Result:
     lean_dependencies = parse_lean_output(output)
 
     with DemDatabase(database) as db:
-        expected = used_axioms_from_database(db)
+        justifications = db.definition_justifications()
+        expected = _database_closures(db, justifications)
         names = {axiom.id: axiom.name for axiom in db.axioms()}
         systems = db.axiom_systems()
         definition_derived = db.definition_derived_axiom_ids()
@@ -186,19 +204,26 @@ def check(database: str, project: Path) -> Result:
         )
         result.systems.append((f"[{system_id}] {system_name}", valid))
 
-    for theorem_id, axioms in sorted(expected.items()):
-        reported = lean_dependencies.get(theorem_id)
-        if reported is None:
-            # 翻訳の対象外 (--max-theorems などで絞った) 定理は比較しない。
-            continue
-        result.checked += 1
-        if reported != axioms:
-            parts = []
-            if reported - axioms:
-                parts.append(f"lean only {[names.get(i, i) for i in sorted(reported - axioms)]}")
-            if axioms - reported:
-                parts.append(f"db only {[names.get(i, i) for i in sorted(axioms - reported)]}")
-            result.mismatches.append(f"theorem {theorem_id}: " + ", ".join(parts))
+    translated = {tid: axioms for tid, axioms in lean_dependencies.items() if tid in expected}
+    comparisons: dict[int, tuple[list[str], set[int]]] = {}
+    for theorem_id, reported in sorted(translated.items()):
+        own, full = expected[theorem_id]
+        extended, required, parts = _extend_reported(reported, translated, justifications)
+        if reported != own:
+            parts.append(_difference("reported != own", reported, own, names))
+        if extended != full:
+            parts.append(_difference("extended != full", extended, full, names))
+        comparisons[theorem_id] = parts, required
+
+    # 集合の和で根拠定理の差分が隠れる場合も、利用側を一致にしない。
+    failed = {tid for tid, (parts, _) in comparisons.items() if parts}
+    for theorem_id, (parts, required) in comparisons.items():
+        invalid = (required & failed) - {theorem_id}
+        if invalid:
+            parts.append(f"existence-uniqueness theorem mismatch: {sorted(invalid)}")
+        if parts:
+            result.mismatches.append(f"theorem {theorem_id}: " + "; ".join(parts))
+    result.checked = len(comparisons)
     result.missing_from_lean = sorted(set(expected) - set(lean_dependencies))
     return result
 

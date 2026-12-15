@@ -192,3 +192,65 @@ def test_mp_followups_chain_to_the_goal_and_remain_kernel_checked(dem) -> None:
     assert second.ord == 4
     dem.proofs.validate(proof.id)
     assert proof.status == "verified"
+
+
+@pytest.fixture
+def ported_session(seed_snapshot_factory):
+    import os
+    with seed_snapshot_factory.session("public_rationals", os.environ.get("DEM_TEST_DATABASE", "sqlite")) as session:
+        yield session
+
+def test_reached_goal_is_true_for_every_verified_proof(ported_session) -> None:
+    dem = DemServices(ported_session)
+    proof_ids = list(
+        ported_session.scalars(
+            select(Proof.id).where(Proof.status == "verified").order_by(Proof.id)
+        )
+    )
+    assert proof_ids
+    for proof_id in proof_ids:
+        dem.proofs.validate(proof_id)
+        assert dem.proofs.get_state(proof_id).reached_goal is True
+
+
+@pytest.mark.timing_sensitive
+def test_state_of_a_verified_proof_does_not_replay(ported_session, capsys) -> None:
+    # Preserve the original replay pressure independently of corpus growth.
+    dem = DemServices(ported_session)
+    proposition = _proposition(dem, "verified_state_scale")
+    theorem = dem.theorems.register("verified_state_scale", proposition.id, [proposition.id])
+    proof = dem.proofs.create_proof(theorem.id)
+    for _ in range(696):
+        dem.proofs.add_step(proof.id, PremiseStepInput(0), proposition.id)
+    dem.proofs.validate(proof.id)
+    assert ported_session.scalar(select(func.count()).select_from(ProofStep).where(ProofStep.proof_id == proof.id)) == 696
+
+    statements: list[str] = []
+
+    def record_statement(connection, cursor, statement, parameters, context, executemany):
+        statements.append(statement.lower())
+
+    event.listen(ported_session.bind, "before_cursor_execute", record_statement)
+    samples = []
+    statement_counts = []
+    try:
+        for _ in range(3):
+            previous_statement_count = len(statements)
+            started = perf_counter()
+            state = DemServices(ported_session).proofs.get_state(proof.id)
+            samples.append(perf_counter() - started)
+            statement_counts.append(len(statements) - previous_statement_count)
+    finally:
+        event.remove(ported_session.bind, "before_cursor_execute", record_statement)
+    elapsed = median(samples)
+    with capsys.disabled():
+        print(
+            f"\nverified proof-state response median: {elapsed:.3f}s "
+            f"(samples: {', '.join(f'{sample:.3f}s' for sample in samples)})"
+        )
+
+    assert state.reached_goal is True
+    assert state.established == []
+    assert not any(" from proof_step" in statement for statement in statements)
+    assert median(statement_counts) <= 10
+    assert elapsed < 5.0
