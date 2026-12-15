@@ -1,0 +1,1131 @@
+{
+  "_comment": [
+    "Lean の土台の対応表 (lean-import-design §3.2)。土台のデータであってコードではない。",
+    "行は公開 ID で引く。記号を改名しても行が黙って追従しないため。",
+    "primitives は論理の核・所属・等号と、Lean基盤の IsSet・内包項の解釈。",
+    "table の証明は Lean が検査する。sorry は生成器が拒否する。"
+  ],
+  "foundation": {
+    "version": "dem.lean.foundation@2.1.0",
+    "axiom_system": "Leanの土台",
+    "namespace": "dem.lean.foundation"
+  },
+  "model": {
+    "source_system": "lean4",
+    "source_system_version": "v4.33.1",
+    "library": "mathlib",
+    "library_version": "v4.33.1",
+    "library_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "imports": [
+      "Mathlib.SetTheory.ZFC.Class",
+      "IsSetModelSpike",
+      "Mathlib.Data.Set.Subsingleton",
+      "Mathlib.Algebra.Ring.Parity"
+    ],
+    "universe": "Class.{0}",
+    "preamble": "open DemLeanIsSetSpike (collect)\nabbrev IsSet := DemLeanIsSetSpike.IsSet\n\n@[simp] theorem isSet_coe (s : ZFSet.{0}) : IsSet (s : M) := ⟨s, rfl⟩\n@[simp] theorem coe_inj (a b : ZFSet.{0}) : (a : M) = (b : M) ↔ a = b :=\n  ⟨Class.ofSet.inj, fun h => congrArg Class.ofSet h⟩\n@[simp] theorem forall_set (p : M → Prop) :\n    (∀ x : M, IsSet x → p x) ↔ ∀ s : ZFSet.{0}, p (s : M) := by\n  constructor\n  · exact fun h s => h s ⟨s, rfl⟩\n  · rintro h _ ⟨s, rfl⟩; exact h s\n@[simp] theorem exists_set (p : M → Prop) :\n    (∃ x : M, IsSet x ∧ p x) ↔ ∃ s : ZFSet.{0}, p (s : M) := by\n  constructor\n  · rintro ⟨_, ⟨s, rfl⟩, hp⟩; exact ⟨s, hp⟩\n  · rintro ⟨s, hp⟩; exact ⟨s, ⟨s, rfl⟩, hp⟩\n@[simp] theorem forall_mem (a : M) (p : M → Prop) :\n    (∀ x : M, x ∈ a → p x) ↔ ∀ s : ZFSet.{0}, a s → p (s : M) := by\n  constructor\n  · exact fun h s hs => h s (Class.coe_mem.mpr hs)\n  · rintro h _ ⟨s, rfl, hs⟩; exact h s hs\n@[simp] theorem exists_mem (a : M) (p : M → Prop) :\n    (∃ x : M, x ∈ a ∧ p x) ↔ ∃ s : ZFSet.{0}, a s ∧ p (s : M) := by\n  constructor\n  · rintro ⟨_, ⟨s, rfl, hs⟩, hp⟩; exact ⟨s, hs, hp⟩\n  · rintro ⟨s, hs, hp⟩; exact ⟨s, Class.coe_mem.mpr hs, hp⟩\n\nnoncomputable def toZF (a : M) : ZFSet.{0} := by\n  classical\n  exact if h : IsSet a then Classical.choose h else ∅\n\ntheorem coe_toZF {a : M} (ha : IsSet a) : (toZF a : M) = a := by\n  classical\n  simpa only [toZF, dif_pos ha] using Classical.choose_spec ha\n\n@[simp] theorem toZF_coe (s : ZFSet.{0}) : toZF (s : M) = s :=\n  Class.ofSet.inj (coe_toZF (isSet_coe s))\n\n\ntheorem isSet_of_mem {a b : M} (ha : a ∈ b) : IsSet a :=\n  DemLeanIsSetSpike.ax_purity a b ha\n",
+    "native_domain": "ZFSet.{0}",
+    "native_embedding": "((#1 : ZFSet.{0}) : M)",
+    "native_projection": "(toZF #1)",
+    "epilogue": "\ntheorem ordered_pair_mem_product {A B x y : M} (hx : x ∈ A) (hy : y ∈ B) :\n    demOrderedPair x y ∈ demProduct A B := by\n  have hs : IsSet (demOrderedPair x y) := by\n    simpa only [demOrderedPair, demPair] using\n      DemLeanIsSetSpike.ax_pairing (demSingleton x) (demPair x y)\n  apply (DemLeanIsSetSpike.comprehension_model _ _).mpr\n  exact ⟨(DemLeanIsSetSpike.eligible_iff_isSet _).mpr hs, x, hx, y, hy, rfl⟩\n\ntheorem eval_mem {domain codomain graph x : M}\n    (hg : graph ∈ demFuns domain codomain) (hx : x ∈ domain) :\n    demEval graph x ∈ codomain := by\n  have parts := (DemLeanIsSetSpike.comprehension_model _ graph).mp hg\n  rcases parts with ⟨_, _, hfun⟩\n  change IsSet domain ∧ IsSet codomain ∧ IsSet graph ∧ _ at hfun\n  rcases hfun with ⟨hd, hc, hs, _⟩\n  rcases hd with ⟨domain, rfl⟩\n  rcases hc with ⟨codomain, rfl⟩\n  rcases hs with ⟨graph, rfl⟩\n  rcases isSet_of_mem hx with ⟨x, rfl⟩\n  have hf : graph ∈ ZFSet.funs domain codomain := by\n    simpa only [demFuns_table_coe, Class.coe_mem, Class.coe_apply] using hg\n  have he : x ∈ domain := by simpa only [Class.coe_mem, Class.coe_apply] using hx\n  obtain ⟨y, hy, unique⟩ := (ZFSet.mem_funs.mp hf).2 x he\n  have hmem := (ZFSet.pair_mem_prod.mp ((ZFSet.mem_funs.mp hf).1 hy)).2\n  simpa only [demEval_table_coe, Class.coe_mem, Class.coe_apply,\n    zfEval_of_unique hy unique] using hmem\n",
+    "type_bridge": "class"
+  },
+  "translation_roles": {
+    "false": "3200b32b-2960-5ad9-98b0-3c46eea42f9c",
+    "not": "7ef55380-cb00-59f7-989f-1347cab26b12",
+    "or": "e9ab484b-d683-5276-987a-af3df5a6e8e9",
+    "and": "473e2256-e6c2-5c2a-b45b-7c39f69519e1",
+    "implies": "e72831d9-19bc-5094-abd7-359f275f87a1",
+    "iff": "f4243ce5-6563-52e2-ac75-15de5e49cdec",
+    "equal": "9c6f5697-7475-52bd-b600-b981e924af62",
+    "member": "2267b6f1-547f-5692-a001-4f67db673389",
+    "forall": "893f7c1c-3e22-564f-a976-0a8e8e241f62",
+    "exists": "b299df13-8ca1-5327-9b4c-f08b1231a678",
+    "empty": "c4ec1e44-7555-51f1-bfa8-2f757ad9368e",
+    "pair": "ea386ba9-9d88-5242-ada1-72b203b80a7d",
+    "powerset": "86aadfa1-0973-58a7-b43a-76f5e14a2438",
+    "inter": "42c7945a-5a33-52c9-b87b-d65f45d36688",
+    "diff": "badf719d-62c5-5c55-a403-cca7204902ed",
+    "singleton": "c6d1267c-0f08-513e-8433-c7c3cf66c4a0",
+    "union": "d5854097-b881-54a7-abdf-c5fed87b64bb",
+    "succ": "e4aedac7-7634-5c39-ab38-3c431fe686ec",
+    "omega": "ab3f153f-1243-5281-a851-f247d051a099",
+    "subset": "8b8ea72c-cfa7-58ec-bcb7-88856a39c86b",
+    "nonempty": "75e52328-b73b-5f93-8ce0-f3c5cf6e74ad",
+    "subsingleton": "62fb9a33-ae36-5605-9dcb-40a79de73e85",
+    "nontrivial": "3aaf2d8d-0dfb-5354-8613-4552549e5cf9",
+    "is_set": "ba3eee89-4fef-52cf-9b04-fcbb5680cc96"
+  },
+  "structure_vocabulary": {
+    "tuple": {
+      "head": [
+        "59e2e95f-390e-55d0-bfe7-227e59d31b3e",
+        "head[tuple]",
+        "demTupleHead"
+      ],
+      "tail": [
+        "044f1e55-4cea-5672-b40e-192129bddee6",
+        "tail[tuple]",
+        "demTupleTail"
+      ]
+    },
+    "classes": [
+      {
+        "class": "Zero",
+        "group": "a",
+        "parents": [],
+        "direct": [
+          "zero"
+        ],
+        "fields": {
+          "zero": "437f0429-c644-592c-bb28-5a10dc1e1224"
+        },
+        "laws": [],
+        "excluded": [],
+        "predicate": "a6885b0a-b4f0-5a03-a775-e76bd88b5aff"
+      },
+      {
+        "class": "AddMonoid",
+        "group": "a",
+        "parents": [
+          [
+            "AddSemigroup",
+            [
+              "add"
+            ],
+            "7b666c7d-e2c4-581d-827a-696c8cf7fe48"
+          ],
+          [
+            "AddZeroClass",
+            [
+              "add",
+              "zero"
+            ],
+            "7cba8466-4b1c-5cc0-ac40-858c0af3c7b9"
+          ]
+        ],
+        "direct": [],
+        "fields": {
+          "add": "678bc602-255a-52f4-abac-cc57def9d82a",
+          "zero": "71d2bd74-e5fd-5621-b0c5-ae89d9e23357"
+        },
+        "laws": [
+          "add_assoc",
+          "zero_add",
+          "add_zero"
+        ],
+        "excluded": [
+          "nsmul"
+        ],
+        "predicate": "a4b48959-b138-5226-96ae-0f482969684a"
+      },
+      {
+        "class": "Monoid",
+        "group": "a",
+        "parents": [
+          [
+            "Semigroup",
+            [
+              "mul"
+            ],
+            "5b7275f7-41e9-57f9-b294-28f93d618d03"
+          ],
+          [
+            "MulOneClass",
+            [
+              "mul",
+              "one"
+            ],
+            "221ebb4f-4ad3-58d6-aedb-b29ea772acac"
+          ]
+        ],
+        "direct": [],
+        "fields": {
+          "mul": "c65bcd9d-5a2e-5ba4-8fd6-6dc5cbd62340",
+          "one": "a2c0d362-7721-544c-8cce-46913bdb960d"
+        },
+        "laws": [
+          "mul_assoc",
+          "one_mul",
+          "mul_one"
+        ],
+        "excluded": [
+          "npow"
+        ],
+        "predicate": "c2a37ba7-abdc-523a-8281-bcdefe4949ef"
+      },
+      {
+        "class": "CommMonoid",
+        "group": "a",
+        "parents": [
+          [
+            "Monoid",
+            [
+              "mul",
+              "one"
+            ],
+            "fc33ae0b-2c66-53cf-a14e-790b4007c285"
+          ],
+          [
+            "CommSemigroup",
+            [
+              "mul"
+            ],
+            "ae79a8dd-4ad5-52a5-beda-69efbd830051"
+          ]
+        ],
+        "direct": [],
+        "fields": {
+          "mul": "7f01d8a7-fd5e-5d85-bb21-9a7a3a663cda",
+          "one": "31ad356f-d5d2-51ca-b0ba-b1509375ad68"
+        },
+        "laws": [
+          "mul_assoc",
+          "one_mul",
+          "mul_one",
+          "mul_comm"
+        ],
+        "excluded": [
+          "npow"
+        ],
+        "predicate": "9f5e5ce2-64e0-5b1a-a96c-b0d23463785a"
+      },
+      {
+        "class": "NonAssocSemiring",
+        "group": "a",
+        "parents": [
+          [
+            "NonUnitalNonAssocSemiring",
+            [
+              "add",
+              "zero",
+              "mul"
+            ],
+            "ee8a143a-fe93-590c-9638-02c2ce64cde4"
+          ],
+          [
+            "MulZeroOneClass",
+            [
+              "mul",
+              "zero",
+              "one"
+            ],
+            "a7a6ba43-5459-53d5-9de7-7badc8a2b3fc"
+          ],
+          [
+            "AddCommMonoidWithOne",
+            [
+              "add",
+              "zero",
+              "one"
+            ],
+            "ef8a6c32-d834-58d4-99bb-9ecdab19363f"
+          ]
+        ],
+        "direct": [],
+        "fields": {
+          "add": "e1148183-90a9-54d5-9a36-cf47fd0d14e4",
+          "zero": "c29f4f56-9645-5681-b3b3-464526798bd5",
+          "mul": "bd6af7d9-f07f-569a-947c-7cbc6a8c948e",
+          "one": "9b7c76a6-f16a-5186-97ec-8fa43ed2742d"
+        },
+        "laws": [
+          "add_assoc",
+          "zero_add",
+          "add_zero",
+          "add_comm",
+          "zero_mul",
+          "mul_zero",
+          "one_mul",
+          "mul_one",
+          "left_distrib",
+          "right_distrib"
+        ],
+        "excluded": [
+          "nsmul",
+          "natCast"
+        ],
+        "predicate": "01982d6c-0fa7-55bb-a62b-cad1ab3ec3fe"
+      },
+      {
+        "class": "Semiring",
+        "group": "a",
+        "parents": [
+          [
+            "AddCommMonoid",
+            [
+              "add",
+              "zero"
+            ],
+            "156fb560-e968-5bfc-adf2-64e42b005244"
+          ],
+          [
+            "MonoidWithZero",
+            [
+              "mul",
+              "one",
+              "zero"
+            ],
+            "f321fd1a-a85b-5a55-95eb-3270ef5fa35f"
+          ],
+          [
+            "NonUnitalSemiring",
+            [
+              "add",
+              "zero",
+              "mul"
+            ],
+            "16c3584f-596f-5f5e-b0f1-9665b3e735c4"
+          ],
+          [
+            "NonAssocSemiring",
+            [
+              "add",
+              "zero",
+              "mul",
+              "one"
+            ],
+            "347a7658-1c2f-5f53-821e-77d3daf8cc97"
+          ]
+        ],
+        "direct": [],
+        "fields": {
+          "add": "9bc4c79f-ba21-5161-9bb4-ea52d88a1792",
+          "zero": "502ee9ff-de55-596a-9f27-b5ad8f8366a2",
+          "mul": "b809f373-7ed0-5471-a804-8ff331d9f687",
+          "one": "55b41fd0-17eb-5a3b-b637-c8524e7543d1"
+        },
+        "laws": [
+          "add_assoc",
+          "zero_add",
+          "add_zero",
+          "add_comm",
+          "mul_assoc",
+          "one_mul",
+          "mul_one",
+          "zero_mul",
+          "mul_zero",
+          "left_distrib",
+          "right_distrib"
+        ],
+        "excluded": [
+          "nsmul",
+          "npow",
+          "natCast"
+        ],
+        "predicate": "7091bc25-2951-5a6a-9389-f051064ef9ca"
+      },
+      {
+        "class": "CommSemiring",
+        "group": "a",
+        "parents": [
+          [
+            "Semiring",
+            [
+              "add",
+              "zero",
+              "mul",
+              "one"
+            ],
+            "91371da9-adeb-5d4b-8d4a-66fa5c5e8011"
+          ],
+          [
+            "CommMonoid",
+            [
+              "mul",
+              "one"
+            ],
+            "724544c8-c2e6-538f-9e1e-bdf4a69c13d1"
+          ]
+        ],
+        "direct": [],
+        "fields": {
+          "add": "e4145747-1664-5c68-a1f2-66fe3a533013",
+          "zero": "c1e676b7-f4a0-50ec-b60a-3499d15b4d8d",
+          "mul": "6b9be7c0-8018-5355-97b2-cb599c7d6d60",
+          "one": "73e72d66-8bfc-59ee-bc7c-67aa249a34cf"
+        },
+        "laws": [
+          "add_assoc",
+          "zero_add",
+          "add_zero",
+          "add_comm",
+          "mul_assoc",
+          "one_mul",
+          "mul_one",
+          "zero_mul",
+          "mul_zero",
+          "left_distrib",
+          "right_distrib",
+          "mul_comm"
+        ],
+        "excluded": [
+          "nsmul",
+          "npow",
+          "natCast"
+        ],
+        "predicate": "8d692e7e-184d-5e9f-b123-cf1bd7295d1f"
+      },
+      {
+        "class": "CommMonoidWithZero",
+        "group": "a",
+        "parents": [
+          [
+            "CommMonoid",
+            [
+              "mul",
+              "one"
+            ],
+            "a31b1a22-006e-569b-9037-6109971df37f"
+          ],
+          [
+            "MonoidWithZero",
+            [
+              "mul",
+              "one",
+              "zero"
+            ],
+            "f06d982d-5598-5c97-8488-912aa5c6416d"
+          ]
+        ],
+        "direct": [],
+        "fields": {
+          "mul": "5621f79f-0661-5589-9139-91ebfff75d52",
+          "one": "382aed54-5cd6-50ee-9e8a-30855c84cc34",
+          "zero": "ecbce0d1-27be-5e97-b2a7-8a893ea691c0"
+        },
+        "laws": [
+          "mul_assoc",
+          "one_mul",
+          "mul_one",
+          "mul_comm",
+          "zero_mul",
+          "mul_zero"
+        ],
+        "excluded": [
+          "npow"
+        ],
+        "predicate": "d2450486-2ca9-5128-a25b-e5e20cfa3f23"
+      },
+      {
+        "class": "AddCommGroup",
+        "group": "b",
+        "parents": [
+          [
+            "AddGroup",
+            [
+              "add",
+              "zero",
+              "neg"
+            ],
+            "348c8819-3780-5760-a124-b14ba0bd944c"
+          ],
+          [
+            "AddCommMonoid",
+            [
+              "add",
+              "zero"
+            ],
+            "ea3f7c07-f81d-554f-b96c-a1919079b22b"
+          ]
+        ],
+        "direct": [],
+        "fields": {
+          "add": "a2588228-d8bb-514a-9d67-20dd44e9e500",
+          "zero": "557d6c48-4e7c-501b-9ebe-06d9f5eda341",
+          "neg": "7f763994-07a4-5f40-8908-38b483e62433"
+        },
+        "laws": [
+          "add_assoc",
+          "zero_add",
+          "add_zero",
+          "add_comm",
+          "neg_add_cancel"
+        ],
+        "excluded": [
+          "nsmul",
+          "sub",
+          "zsmul"
+        ],
+        "predicate": "f326719e-adf9-5260-b731-b59a4bb54255"
+      },
+      {
+        "class": "Group",
+        "group": "b",
+        "parents": [
+          [
+            "DivInvMonoid",
+            [
+              "mul",
+              "one",
+              "inv"
+            ],
+            "cd1ec4a4-04ec-5cb1-b62e-06bbfd5732e9"
+          ]
+        ],
+        "direct": [],
+        "fields": {
+          "mul": "9bdde9ca-c1d0-5831-9b90-7ef5a87caef1",
+          "one": "dce052b8-efba-5d30-9e5f-0712c0d11da2",
+          "inv": "7bfeee30-1ee0-55c2-970d-7c96f6a2ebc1"
+        },
+        "laws": [
+          "mul_assoc",
+          "one_mul",
+          "mul_one",
+          "inv_mul_cancel"
+        ],
+        "excluded": [
+          "npow",
+          "div",
+          "zpow"
+        ],
+        "predicate": "187cb881-c842-512a-9ae5-0a1eac15135a"
+      },
+      {
+        "class": "CommGroup",
+        "group": "b",
+        "parents": [
+          [
+            "Group",
+            [
+              "mul",
+              "one",
+              "inv"
+            ],
+            "2292bf9c-d379-5146-85fc-559d05ab3629"
+          ],
+          [
+            "CommMonoid",
+            [
+              "mul",
+              "one"
+            ],
+            "986cb7a7-9a52-5d8c-91da-c17e50634036"
+          ]
+        ],
+        "direct": [],
+        "fields": {
+          "mul": "4470330f-d761-5012-b252-4fb2712521e6",
+          "one": "4f29834b-8897-5168-bb07-fbfc8c6cfe4b",
+          "inv": "91c0c8fc-0659-535f-8bdd-1118d9b50ab9"
+        },
+        "laws": [
+          "mul_assoc",
+          "one_mul",
+          "mul_one",
+          "inv_mul_cancel",
+          "mul_comm"
+        ],
+        "excluded": [
+          "npow",
+          "div",
+          "zpow"
+        ],
+        "predicate": "5d7a64ed-5799-57d1-82d1-7319db7a9ae3"
+      },
+      {
+        "class": "NonAssocRing",
+        "group": "b",
+        "parents": [
+          [
+            "NonUnitalNonAssocRing",
+            [
+              "add",
+              "zero",
+              "neg",
+              "mul"
+            ],
+            "ac093b1d-8698-517d-8310-16150e87d51a"
+          ],
+          [
+            "NonAssocSemiring",
+            [
+              "add",
+              "zero",
+              "mul",
+              "one"
+            ],
+            "a1517282-b3e2-5c2b-9b79-d7e5e86c50d4"
+          ],
+          [
+            "AddCommGroupWithOne",
+            [
+              "add",
+              "zero",
+              "neg",
+              "one"
+            ],
+            "72ee542c-77c2-519d-a2a7-4406920398ec"
+          ]
+        ],
+        "direct": [],
+        "fields": {
+          "add": "b9db793d-253b-5570-a4a2-881d172b970d",
+          "zero": "8b30d8ee-a360-59d3-a0d2-a43485c28c98",
+          "neg": "3a675524-7174-5058-b25e-b59039279b0c",
+          "mul": "57a26935-e79a-54de-9635-0b35330dbc34",
+          "one": "942e96c9-8212-5eb0-b392-0a3242ae405d"
+        },
+        "laws": [
+          "add_assoc",
+          "zero_add",
+          "add_zero",
+          "add_comm",
+          "neg_add_cancel",
+          "zero_mul",
+          "mul_zero",
+          "one_mul",
+          "mul_one",
+          "left_distrib",
+          "right_distrib"
+        ],
+        "excluded": [
+          "nsmul",
+          "sub",
+          "zsmul",
+          "natCast",
+          "intCast"
+        ],
+        "predicate": "90e4f323-b022-5c40-a59f-074e58b7c2a2"
+      },
+      {
+        "class": "Ring",
+        "group": "b",
+        "parents": [
+          [
+            "Semiring",
+            [
+              "add",
+              "zero",
+              "mul",
+              "one"
+            ],
+            "61d23e8c-1ae2-5da1-aea3-ce4a8940d7eb"
+          ],
+          [
+            "AddCommGroup",
+            [
+              "add",
+              "zero",
+              "neg"
+            ],
+            "45b2eea1-ea31-5da4-b933-81e1815b89fd"
+          ],
+          [
+            "AddGroupWithOne",
+            [
+              "add",
+              "zero",
+              "neg",
+              "one"
+            ],
+            "ac9d1458-6a1f-53ce-8765-d55430905f8a"
+          ]
+        ],
+        "direct": [],
+        "fields": {
+          "add": "2f9690e4-1c0c-540a-a5d6-c04d20226bce",
+          "zero": "c756b538-a4c9-5d8a-8d81-64eace71deac",
+          "neg": "9b78a236-059b-583d-bbc3-ce510a9abbec",
+          "mul": "c3420e5c-381e-53b7-aed2-c76ca5c2a2a3",
+          "one": "35d16db9-fb8f-5530-8ded-968d3a5b10bd"
+        },
+        "laws": [
+          "add_assoc",
+          "zero_add",
+          "add_zero",
+          "add_comm",
+          "mul_assoc",
+          "one_mul",
+          "mul_one",
+          "zero_mul",
+          "mul_zero",
+          "left_distrib",
+          "right_distrib",
+          "neg_add_cancel"
+        ],
+        "excluded": [
+          "nsmul",
+          "npow",
+          "natCast",
+          "sub",
+          "zsmul",
+          "intCast"
+        ],
+        "predicate": "25ce4288-fc22-57ef-99bf-a00ec8cd8337"
+      },
+      {
+        "class": "CommRing",
+        "group": "b",
+        "parents": [
+          [
+            "Ring",
+            [
+              "add",
+              "zero",
+              "neg",
+              "mul",
+              "one"
+            ],
+            "433300e7-8dae-5bdf-a536-796d15c462b7"
+          ],
+          [
+            "CommMonoid",
+            [
+              "mul",
+              "one"
+            ],
+            "8ebb18fa-2c0b-5a6b-9712-3e791478c8ce"
+          ]
+        ],
+        "direct": [],
+        "fields": {
+          "add": "704b0f0e-0250-535f-a541-d17c0dbe877a",
+          "zero": "b45a54e0-2b15-57ae-af87-388b9cac77f9",
+          "neg": "1edefdb8-4363-5fc8-9c4e-963f095bf5d5",
+          "mul": "79a61959-0f5d-52f3-bb12-37b1d35b0231",
+          "one": "50bccb7e-049c-5f52-8b37-665346d0e88b"
+        },
+        "laws": [
+          "add_assoc",
+          "zero_add",
+          "add_zero",
+          "add_comm",
+          "mul_assoc",
+          "one_mul",
+          "mul_one",
+          "zero_mul",
+          "mul_zero",
+          "left_distrib",
+          "right_distrib",
+          "neg_add_cancel",
+          "mul_comm"
+        ],
+        "excluded": [
+          "nsmul",
+          "npow",
+          "natCast",
+          "sub",
+          "zsmul",
+          "intCast"
+        ],
+        "predicate": "66bf5c28-9d2d-567e-bb61-5a2c71f215eb"
+      },
+      {
+        "class": "GroupWithZero",
+        "group": "b",
+        "parents": [
+          [
+            "MonoidWithZero",
+            [
+              "mul",
+              "one",
+              "zero"
+            ],
+            "7cdf060f-4a5c-589c-bc4d-c9a0dce70d22"
+          ],
+          [
+            "DivInvMonoid",
+            [
+              "mul",
+              "one",
+              "inv"
+            ],
+            "68f6453a-e2d0-5701-9323-62648414373f"
+          ]
+        ],
+        "direct": [],
+        "fields": {
+          "mul": "51c37741-7225-5ba4-bcb6-450afa1c47fe",
+          "one": "5df02a9c-200e-532e-9804-0aca51d1ee9e",
+          "zero": "283025d6-a75e-558f-b92d-52f2f46bd6d8",
+          "inv": "ab0f1fda-ad49-5be2-b115-f7e519181dd7"
+        },
+        "laws": [
+          "mul_assoc",
+          "one_mul",
+          "mul_one",
+          "zero_mul",
+          "mul_zero",
+          "nontrivial",
+          "inv_zero",
+          "mul_inv_cancel"
+        ],
+        "excluded": [
+          "npow",
+          "div",
+          "zpow"
+        ],
+        "predicate": "8ffa6afe-9d64-559b-8ad5-2691f6b02d6b"
+      }
+    ]
+  },
+  "primitives": [
+    {
+      "public_id": "3200b32b-2960-5ad9-98b0-3c46eea42f9c",
+      "dem_name": "⊥",
+      "lean": "False"
+    },
+    {
+      "public_id": "7ef55380-cb00-59f7-989f-1347cab26b12",
+      "dem_name": "¬",
+      "lean": "(¬ #1)"
+    },
+    {
+      "public_id": "e9ab484b-d683-5276-987a-af3df5a6e8e9",
+      "dem_name": "∨",
+      "lean": "(#1 ∨ #2)"
+    },
+    {
+      "public_id": "473e2256-e6c2-5c2a-b45b-7c39f69519e1",
+      "dem_name": "∧",
+      "lean": "(#1 ∧ #2)"
+    },
+    {
+      "public_id": "e72831d9-19bc-5094-abd7-359f275f87a1",
+      "dem_name": "→",
+      "lean": "(#1 → #2)"
+    },
+    {
+      "public_id": "f4243ce5-6563-52e2-ac75-15de5e49cdec",
+      "dem_name": "↔",
+      "lean": "(#1 ↔ #2)"
+    },
+    {
+      "public_id": "9c6f5697-7475-52bd-b600-b981e924af62",
+      "dem_name": "=",
+      "lean": "(#1 = #2)"
+    },
+    {
+      "public_id": "2267b6f1-547f-5692-a001-4f67db673389",
+      "dem_name": "∈",
+      "lean": "(#1 ∈ #2)"
+    },
+    {
+      "public_id": "893f7c1c-3e22-564f-a976-0a8e8e241f62",
+      "dem_name": "∀",
+      "binder": "(∀ {v} : {universe}, {body})"
+    },
+    {
+      "public_id": "b299df13-8ca1-5327-9b4c-f08b1231a678",
+      "dem_name": "∃",
+      "binder": "(∃ {v} : {universe}, {body})"
+    },
+    {
+      "public_id": "ba3eee89-4fef-52cf-9b04-fcbb5680cc96",
+      "dem_name": "IsSet",
+      "lean": "(DemLeanIsSetSpike.IsSet #1)"
+    },
+    {
+      "public_id": "554fae59-0cd9-556d-bf9b-9e6dcadcf278",
+      "dem_name": "{|}",
+      "binder": "(DemLeanIsSetSpike.collect (fun ({v} : {universe}) => {body}))"
+    }
+  ],
+  "default_axiom_proof": "by tauto",
+  "axiom_proofs": {
+    "ZF集合元性公理": "DemLeanIsSetSpike.ax_set_is_element",
+    "全称除去公理": "fun p f h => h f",
+    "全称分配公理": "fun p q h g x => h x (g x)",
+    "定数命題の全称導入公理": "fun p h _ => h",
+    "存在導入公理": "fun p f h => ⟨f, h⟩",
+    "存在除去公理": "fun q p h hex => hex.elim (fun x hx => h x hx)",
+    "等号代入公理": "fun p x y h hx => h ▸ hx",
+    "ZF外延性公理": "DemLeanIsSetSpike.ax_extensionality",
+    "ZF対公理": "DemLeanIsSetSpike.ax_pairing",
+    "ZF和集合公理": "DemLeanIsSetSpike.ax_union",
+    "ZF冪集合公理": "DemLeanIsSetSpike.ax_powerset",
+    "ZF無限公理": "DemLeanIsSetSpike.ax_infinity",
+    "ZF分出公理図式": "DemLeanIsSetSpike.ax_separation",
+    "ZF置換公理図式": "DemLeanIsSetSpike.ax_replacement",
+    "ZF内包項所属公理図式": "DemLeanIsSetSpike.ax_comprehension_mem",
+    "ZF内包項外延性公理図式": "DemLeanIsSetSpike.ax_comprehension_ext",
+    "ZF選択公理": "DemLeanIsSetSpike.ax_choice",
+    "ZF純粋性公理": "DemLeanIsSetSpike.ax_purity",
+    "MK類内包公理図式": "DemLeanIsSetSpike.ax_class_comprehension",
+    "MK類外延性公理": "DemLeanIsSetSpike.ax_class_extensionality"
+  },
+  "table": [
+    {
+      "public_id": "e57e65f6-40fd-54ba-9a29-6d3f5246b26f",
+      "dem_name": "∃!",
+      "lean_name": "demExistsUnique",
+      "mathlib": "(ExistsUnique #1)",
+      "transfer_proof": "fun _ => Iff.rfl",
+      "note": "論理層の一意存在。DEMの定義本体から生成し、ExistsUniqueとの一致を検査する。"
+    },
+    {
+      "public_id": "c4ec1e44-7555-51f1-bfa8-2f757ad9368e",
+      "dem_name": "∅",
+      "lean_name": "demEmpty",
+      "mathlib": "(∅ : ZFSet)",
+      "transfer_proof": "by\n  apply Class.ext\n  intro z\n  simp only [demEmpty, collect, Class.coe_apply, ZFSet.notMem_empty]",
+      "note": "空集合",
+      "native": true,
+      "guarded_transfer_proof": "demEmpty_table_coe"
+    },
+    {
+      "public_id": "ea386ba9-9d88-5242-ada1-72b203b80a7d",
+      "dem_name": "{,}[zf]",
+      "lean_name": "demPair",
+      "mathlib": "({#1, #2} : ZFSet)",
+      "transfer_proof": "by\n  intro x1 x2\n  apply Class.ext\n  intro z\n  simp only [demPair, collect, coe_inj, Class.coe_apply, ZFSet.mem_insert_iff, ZFSet.mem_singleton]",
+      "note": "非順序対",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 ⟨s1, rfl⟩ ⟨s2, rfl⟩\n  simpa only [toZF_coe] using (demPair_table_coe s1 s2)"
+    },
+    {
+      "public_id": "ab3b2e22-0b2d-5d8f-b060-fb4f087d5c74",
+      "dem_name": "⋃[zf]",
+      "lean_name": "demSUnion",
+      "mathlib": "(ZFSet.sUnion #1)",
+      "transfer_proof": "by\n  intro x1\n  apply Class.ext\n  intro z\n  simp only [demSUnion, collect, Class.coe_mem, exists_mem, Class.coe_apply, ZFSet.mem_sUnion]",
+      "note": "和集合",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 ⟨s1, rfl⟩\n  simpa only [toZF_coe] using (demSUnion_table_coe s1)"
+    },
+    {
+      "public_id": "86aadfa1-0973-58a7-b43a-76f5e14a2438",
+      "dem_name": "𝒫[zf]",
+      "lean_name": "demPowerset",
+      "mathlib": "(ZFSet.powerset #1)",
+      "transfer_proof": "by\n  intro x1\n  apply Class.ext\n  intro z\n  simp only [demPowerset, collect, isSet_coe, forall_mem, Class.coe_apply, Class.coe_mem, true_and, ZFSet.mem_powerset, ZFSet.subset_def]",
+      "note": "冪集合",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 ⟨s1, rfl⟩\n  simpa only [toZF_coe] using (demPowerset_table_coe s1)"
+    },
+    {
+      "public_id": "42c7945a-5a33-52c9-b87b-d65f45d36688",
+      "dem_name": "∩[zf]",
+      "lean_name": "demInter",
+      "mathlib": "(#1 ∩ #2)",
+      "transfer_proof": "by\n  intro x1 x2\n  apply Class.ext\n  intro z\n  simp only [demInter, collect, Class.coe_mem, Class.coe_apply, ZFSet.mem_inter]",
+      "note": "共通部分",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 ⟨s1, rfl⟩ ⟨s2, rfl⟩\n  simpa only [toZF_coe] using (demInter_table_coe s1 s2)"
+    },
+    {
+      "public_id": "badf719d-62c5-5c55-a403-cca7204902ed",
+      "dem_name": "∖[zf]",
+      "lean_name": "demDiff",
+      "mathlib": "(#1 \\ #2)",
+      "transfer_proof": "by\n  intro x1 x2\n  apply Class.ext\n  intro z\n  simp only [demDiff, collect, Class.coe_mem, Class.coe_apply, ZFSet.mem_sdiff]",
+      "note": "差集合",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 ⟨s1, rfl⟩ ⟨s2, rfl⟩\n  simpa only [toZF_coe] using (demDiff_table_coe s1 s2)"
+    },
+    {
+      "public_id": "c6d1267c-0f08-513e-8433-c7c3cf66c4a0",
+      "dem_name": "{}[zf]",
+      "lean_name": "demSingleton",
+      "mathlib": "({#1} : ZFSet)",
+      "transfer_proof": "by\n  intro x1\n  apply Class.ext\n  intro z\n  simp only [demSingleton, demPair_table_coe, Class.coe_apply, ZFSet.mem_insert_iff, ZFSet.mem_singleton, or_self]",
+      "note": "一点集合 (略記)",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 ⟨s1, rfl⟩\n  simpa only [toZF_coe] using (demSingleton_table_coe s1)"
+    },
+    {
+      "public_id": "d5854097-b881-54a7-abdf-c5fed87b64bb",
+      "dem_name": "∪[zf]",
+      "lean_name": "demUnion",
+      "mathlib": "(#1 ∪ #2)",
+      "transfer_proof": "by\n  intro x1 x2\n  apply Class.ext\n  intro z\n  simp only [demUnion, demPair_table_coe, demSUnion_table_coe, Class.coe_apply, ZFSet.mem_sUnion, ZFSet.mem_insert_iff, ZFSet.mem_singleton, or_and_right, exists_or, exists_eq_left, ZFSet.mem_union]",
+      "note": "二項和集合 (略記)",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 ⟨s1, rfl⟩ ⟨s2, rfl⟩\n  simpa only [toZF_coe] using (demUnion_table_coe s1 s2)"
+    },
+    {
+      "public_id": "87722cdb-e4f4-59b0-81f6-f769bcb61b8b",
+      "dem_name": "⟨,⟩[zf]",
+      "lean_name": "demOrderedPair",
+      "mathlib": "(ZFSet.pair #1 #2)",
+      "transfer_proof": "by\n  intro x1 x2\n  apply Class.ext\n  intro z\n  simp only [demOrderedPair, demSingleton_table_coe, demPair_table_coe, Class.coe_apply, ZFSet.mem_insert_iff, ZFSet.mem_singleton, ZFSet.pair]",
+      "note": "順序対 (略記)。Mathlib の ZFSet.pair も Kuratowski の {{x}, {x, y}}",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 ⟨s1, rfl⟩ ⟨s2, rfl⟩\n  simpa only [toZF_coe] using (demOrderedPair_table_coe s1 s2)"
+    },
+    {
+      "public_id": "e4aedac7-7634-5c39-ab38-3c431fe686ec",
+      "dem_name": "succ[zf]",
+      "lean_name": "demSucc",
+      "mathlib": "(insert #1 #1 : ZFSet)",
+      "transfer_proof": "by\n  intro x1\n  apply Class.ext\n  intro z\n  simp only [demSucc, demSingleton_table_coe, demUnion_table_coe, Class.coe_apply, ZFSet.mem_union, ZFSet.mem_singleton, ZFSet.mem_insert_iff]; tauto",
+      "note": "後続者 (略記)",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 ⟨s1, rfl⟩\n  simpa only [toZF_coe] using (demSucc_table_coe s1)"
+    },
+    {
+      "public_id": "ab3f153f-1243-5281-a851-f247d051a099",
+      "dem_name": "ω[zf]",
+      "lean_name": "demOmega",
+      "mathlib": "ZFSet.omega",
+      "transfer_proof": "by\n  apply Class.ext\n  intro z\n  simp only [demOmega, collect, demEmpty_table_coe, Class.coe_mem, forall_mem, demSucc_table_coe, forall_set, Class.coe_apply, demOmega_char]",
+      "preamble": "/-- 模型の中の von Neumann 自然数。ω の対応の証明に要る。 -/\nnoncomputable def natZ (n : Nat) : ZFSet := ZFSet.mk (PSet.ofNat n)\n\ntheorem natZ_mem_omega (n : Nat) : natZ n ∈ ZFSet.omega := ⟨⟨n⟩, PSet.Equiv.rfl⟩\n\ntheorem natZ_of_mem_omega (x : ZFSet) : x ∈ ZFSet.omega → ∃ n, x = natZ n := by\n  induction x using Quotient.inductionOn with\n  | h a => rintro ⟨⟨n⟩, h⟩; exact ⟨n, ZFSet.sound h⟩\n\n/-- ω の対応そのもの: Mathlib の omega は帰納的集合すべての共通部分である。 -/\ntheorem demOmega_char : ∀ z : ZFSet, (z ∈ ZFSet.omega ↔\n    (∀ u : ZFSet, ((((∅ : ZFSet) ∈ u) ∧ (∀ y : ZFSet, ((y ∈ u) → ((insert y y) ∈ u)))) → (z ∈ u)))) := by\n  intro z\n  constructor\n  · intro hz u hu\n    obtain ⟨n, rfl⟩ := natZ_of_mem_omega z hz\n    clear hz\n    induction n with\n    | zero => exact hu.1\n    | succ k ih => exact hu.2 _ ih\n  · intro h\n    exact h ZFSet.omega ⟨ZFSet.omega_zero, fun y hy => ZFSet.omega_succ hy⟩",
+      "note": "自然数の集合。Mathlib の ZFSet.omega は ℕ の像として定義されているので、帰納的集合すべての共通部分との一致を natZ 経由で証明する",
+      "native": true,
+      "guarded_transfer_proof": "demOmega_table_coe"
+    },
+    {
+      "public_id": "8b8ea72c-cfa7-58ec-bcb7-88856a39c86b",
+      "dem_name": "⊆[zf]",
+      "lean_name": "demSubset",
+      "mathlib": "(((#1 : ZFSet) : Set ZFSet) ⊆ ((#2 : ZFSet) : Set ZFSet))",
+      "transfer_proof": "by\n  intro x1 x2\n  simp only [demSubset, isSet_coe, forall_set, Class.coe_mem, Class.coe_apply, true_and, Set.subset_def, SetLike.mem_coe]",
+      "note": "部分集合。Mathlib の HasSubset.Subset (Set) に、台集合の強制を通して対応する",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 ⟨s1, rfl⟩ ⟨s2, rfl⟩\n  simpa only [toZF_coe] using (demSubset_table_coe s1 s2)"
+    },
+    {
+      "public_id": "75e52328-b73b-5f93-8ce0-f3c5cf6e74ad",
+      "dem_name": "Nonempty[zf]",
+      "lean_name": "demNonempty",
+      "mathlib": "(((#1 : ZFSet) : Set ZFSet).Nonempty)",
+      "transfer_proof": "by\n  intro x1\n  simp only [demNonempty, isSet_coe, exists_set, Class.coe_mem, Class.coe_apply, true_and, Set.Nonempty, SetLike.mem_coe]",
+      "note": "Set.Nonempty",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 ⟨s1, rfl⟩\n  simpa only [toZF_coe] using (demNonempty_table_coe s1)"
+    },
+    {
+      "public_id": "62fb9a33-ae36-5605-9dcb-40a79de73e85",
+      "dem_name": "Subsingleton[zf]",
+      "lean_name": "demSubsingleton",
+      "mathlib": "(((#1 : ZFSet) : Set ZFSet).Subsingleton)",
+      "transfer_proof": "by\n  intro x1\n  simp only [demSubsingleton, isSet_coe, forall_set, Class.coe_mem, Class.coe_apply, coe_inj, true_and, Set.Subsingleton, SetLike.mem_coe]",
+      "note": "Set.Subsingleton",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 ⟨s1, rfl⟩\n  simpa only [toZF_coe] using (demSubsingleton_table_coe s1)"
+    },
+    {
+      "public_id": "3aaf2d8d-0dfb-5354-8613-4552549e5cf9",
+      "dem_name": "Nontrivial[zf]",
+      "lean_name": "demNontrivial",
+      "mathlib": "(((#1 : ZFSet) : Set ZFSet).Nontrivial)",
+      "transfer_proof": "by\n  intro x1\n  simp only [demNontrivial, isSet_coe, exists_set, Class.coe_mem, Class.coe_apply, coe_inj, true_and, Set.Nontrivial, SetLike.mem_coe]",
+      "note": "Set.Nontrivial",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 ⟨s1, rfl⟩\n  simpa only [toZF_coe] using (demNontrivial_table_coe s1)"
+    },
+    {
+      "public_id": "d0f105a2-1892-5012-aa16-74b48b194c16",
+      "dem_name": "×[zf]",
+      "lean_name": "demProduct",
+      "mathlib": "(ZFSet.prod #1 #2)",
+      "transfer_proof": "by\n  intro x1 x2\n  apply Class.ext\n  intro z\n  simp only [demProduct, collect, exists_mem, Class.coe_apply, demOrderedPair_table_coe, ZFSet.pair, coe_inj, ZFSet.mem_prod]",
+      "preamble": "/-- Evaluation of a graph, with the empty set as the default when there is no unique value. -/\nnoncomputable def zfEval (f x : ZFSet) : ZFSet :=\n  ZFSet.sep (fun z => ∃ u, ((ZFSet.pair x u ∈ f ∧ ∀ w, ZFSet.pair x w ∈ f → w = u) ∧ z ∈ u))\n    (ZFSet.sUnion (ZFSet.sUnion (ZFSet.sUnion f)))\n\ntheorem zfEval_of_not_unique {f x : ZFSet}\n    (h : ¬ ∃ u, ZFSet.pair x u ∈ f ∧ ∀ w, ZFSet.pair x w ∈ f → w = u) :\n    zfEval f x = ∅ := by\n  ext z\n  constructor\n  · rw [zfEval, ZFSet.mem_sep]\n    rintro ⟨_, u, ⟨hu, _⟩⟩\n    exact (h ⟨u, hu⟩).elim\n  · intro hz\n    exact (ZFSet.notMem_empty z hz).elim\n\ntheorem zfEval_of_unique {f x y : ZFSet}\n    (hy : ZFSet.pair x y ∈ f)\n    (hu : ∀ w, ZFSet.pair x w ∈ f → w = y) : zfEval f x = y := by\n  ext z\n  constructor\n  · simp only [zfEval, ZFSet.mem_sep]\n    rintro ⟨_, u, ⟨_, unique⟩, hzu⟩\n    simpa [unique y hy] using hzu\n  · intro hzy\n    rw [zfEval, ZFSet.mem_sep]\n    constructor\n    · rw [ZFSet.mem_sUnion]\n      refine ⟨y, ?_, hzy⟩\n      rw [ZFSet.mem_sUnion]\n      refine ⟨{x, y}, ?_, by simp⟩\n      rw [ZFSet.mem_sUnion]\n      exact ⟨ZFSet.pair x y, hy, by simp [ZFSet.pair]⟩\n    · exact ⟨y, ⟨hy, hu⟩, hzy⟩\n\nnoncomputable def zfIdentity (a : ZFSet) : ZFSet :=\n  ZFSet.sep (fun z => ∃ u ∈ a, z = ZFSet.pair u u) (ZFSet.prod a a)\n\nnoncomputable def zfCompose (g f : ZFSet) : ZFSet :=\n  ZFSet.sep (fun z => ∃ c d e, (z = ZFSet.pair c e ∧ ZFSet.pair c d ∈ f) ∧ ZFSet.pair d e ∈ g)\n    (ZFSet.prod (ZFSet.sUnion (ZFSet.sUnion f)) (ZFSet.sUnion (ZFSet.sUnion g)))\n\nnoncomputable def zfGraphImage (f a : ZFSet) : ZFSet :=\n  ZFSet.sep (fun z => ∃ u ∈ a, ZFSet.pair u z ∈ f) (ZFSet.sUnion (ZFSet.sUnion f))\n\nnoncomputable def zfGraphPreimage (f a : ZFSet) : ZFSet :=\n  ZFSet.sep (fun z => ∃ u ∈ a, ZFSet.pair z u ∈ f) (ZFSet.sUnion (ZFSet.sUnion f))",
+      "note": "直積。Kuratowski 対を P(P(a ∪ b)) から分出する DEM の定義は Mathlib の ZFSet.prod と一致する",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 ⟨s1, rfl⟩ ⟨s2, rfl⟩\n  simpa only [toZF_coe] using (demProduct_table_coe s1 s2)"
+    },
+    {
+      "public_id": "06bc3455-f7a7-5cb0-98f5-08d5098fe91d",
+      "dem_name": "Relation[zf]",
+      "lean_name": "demRelation",
+      "mathlib": "(((#3 : ZFSet) : Set ZFSet) ⊆ ((ZFSet.prod #1 #2 : ZFSet) : Set ZFSet))",
+      "transfer_proof": "by\n  intro x1 x2 x3\n  simp only [demRelation, isSet_coe, demProduct_table_coe, demSubset_table_coe, Set.subset_def, SetLike.mem_coe, ZFSet.mem_prod, ZFSet.pair, true_and]",
+      "note": "直積の部分集合としての関係",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 x3 ⟨s1, rfl⟩ ⟨s2, rfl⟩ ⟨s3, rfl⟩\n  simpa only [toZF_coe] using (demRelation_table_coe s1 s2 s3)"
+    },
+    {
+      "public_id": "5a8d8a37-e9ee-5ea5-b7c0-7563046502ef",
+      "dem_name": "IsFunc[zf]",
+      "lean_name": "demIsFunc",
+      "mathlib": "(ZFSet.IsFunc #1 #2 #3)",
+      "transfer_proof": "by\n  intro x1 x2 x3\n  simp only [demIsFunc, isSet_coe, demRelation_table_coe, Set.subset_def, SetLike.mem_coe, ZFSet.mem_prod, ZFSet.pair, forall_set, exists_set, coe_inj, Class.coe_mem, Class.coe_apply, demOrderedPair_table_coe, true_and, ZFSet.IsFunc, ZFSet.subset_def, ExistsUnique]",
+      "note": "Mathlib の ZFSet.IsFunc",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 x3 ⟨s1, rfl⟩ ⟨s2, rfl⟩ ⟨s3, rfl⟩\n  simpa only [toZF_coe] using (demIsFunc_table_coe s1 s2 s3)"
+    },
+    {
+      "public_id": "a5653a92-314d-5ad3-a16f-3d57b82faadf",
+      "dem_name": "funs[zf]",
+      "lean_name": "demFuns",
+      "mathlib": "(ZFSet.funs #1 #2)",
+      "transfer_proof": "by\n  intro x1 x2\n  apply Class.ext\n  intro z\n  simp only [demFuns, collect, demProduct_table_coe, demPowerset_table_coe, Class.coe_mem, Class.coe_apply, ZFSet.mem_powerset, ZFSet.subset_def, ZFSet.mem_prod, ZFSet.pair, demIsFunc_table_coe, ZFSet.IsFunc, ExistsUnique, ZFSet.mem_funs]; tauto",
+      "note": "関数グラフの集合。Mathlib の ZFSet.funs",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 ⟨s1, rfl⟩ ⟨s2, rfl⟩\n  simpa only [toZF_coe] using (demFuns_table_coe s1 s2)"
+    },
+    {
+      "public_id": "0d21b4a8-187e-5965-b394-a3e107e26a07",
+      "dem_name": "eval[zf]",
+      "lean_name": "demEval",
+      "mathlib": "(zfEval #1 #2)",
+      "transfer_proof": "by\n  intro x1 x2\n  apply Class.ext\n  intro z\n  simp only [demEval, collect, demSUnion_table_coe, Class.coe_mem, Class.coe_apply, ZFSet.mem_sUnion, forall_set, demOrderedPair_table_coe, ZFSet.pair, and_assoc, exists_set, coe_inj, zfEval, ZFSet.mem_sep]",
+      "note": "一意なグラフ値を返し、一意な値が無いときは空集合",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 ⟨s1, rfl⟩ ⟨s2, rfl⟩\n  simpa only [toZF_coe] using (demEval_table_coe s1 s2)"
+    },
+    {
+      "public_id": "627bece1-0a40-55f1-b8bb-275e83297aa7",
+      "dem_name": "id[zf]",
+      "lean_name": "demIdentity",
+      "mathlib": "(zfIdentity #1)",
+      "transfer_proof": "by\n  intro x1\n  apply Class.ext\n  intro z\n  simp only [demIdentity, collect, demProduct_table_coe, Class.coe_mem, Class.coe_apply, ZFSet.mem_prod, ZFSet.pair, exists_mem, demOrderedPair_table_coe, coe_inj, zfIdentity, ZFSet.mem_sep]",
+      "note": "恒等関数グラフ",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 ⟨s1, rfl⟩\n  simpa only [toZF_coe] using (demIdentity_table_coe s1)"
+    },
+    {
+      "public_id": "d01c9a14-059c-5d84-8d91-1ea8c4bd6024",
+      "dem_name": "∘[zf]",
+      "lean_name": "demCompose",
+      "mathlib": "(zfCompose #1 #2)",
+      "transfer_proof": "by\n  intro x1 x2\n  apply Class.ext\n  intro z\n  simp only [demCompose, collect, demSUnion_table_coe, demProduct_table_coe, Class.coe_mem, Class.coe_apply, ZFSet.mem_prod, ZFSet.mem_sUnion, ZFSet.pair, and_assoc, exists_set, demOrderedPair_table_coe, coe_inj, zfCompose, ZFSet.mem_sep]",
+      "note": "関数グラフの合成",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 ⟨s1, rfl⟩ ⟨s2, rfl⟩\n  simpa only [toZF_coe] using (demCompose_table_coe s1 s2)"
+    },
+    {
+      "public_id": "30f40316-e163-54c9-ac03-c834db275a43",
+      "dem_name": "image[zf]",
+      "lean_name": "demGraphImage",
+      "mathlib": "(zfGraphImage #1 #2)",
+      "transfer_proof": "by\n  intro x1 x2\n  apply Class.ext\n  intro z\n  simp only [demGraphImage, collect, demSUnion_table_coe, Class.coe_mem, Class.coe_apply, ZFSet.mem_sUnion, exists_mem, demOrderedPair_table_coe, ZFSet.pair, zfGraphImage, ZFSet.mem_sep]",
+      "note": "関数グラフによる像",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 ⟨s1, rfl⟩ ⟨s2, rfl⟩\n  simpa only [toZF_coe] using (demGraphImage_table_coe s1 s2)"
+    },
+    {
+      "public_id": "e5489b01-79ef-5c80-9851-db6aa385e7fa",
+      "dem_name": "preimage[zf]",
+      "lean_name": "demGraphPreimage",
+      "mathlib": "(zfGraphPreimage #1 #2)",
+      "transfer_proof": "by\n  intro x1 x2\n  apply Class.ext\n  intro z\n  simp only [demGraphPreimage, collect, demSUnion_table_coe, Class.coe_mem, Class.coe_apply, ZFSet.mem_sUnion, exists_mem, demOrderedPair_table_coe, ZFSet.pair, zfGraphPreimage, ZFSet.mem_sep]",
+      "note": "関数グラフによる逆像",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 ⟨s1, rfl⟩ ⟨s2, rfl⟩\n  simpa only [toZF_coe] using (demGraphPreimage_table_coe s1 s2)"
+    },
+    {
+      "public_id": "edc02732-c468-531e-b9ae-0005dd3ed84f",
+      "dem_name": "Injective[zf]",
+      "lean_name": "demInjective",
+      "mathlib": "((ZFSet.IsFunc #1 #2 #3) ∧ ∀ c, c ∈ #1 → ∀ d, d ∈ #1 → (zfEval #3 c = zfEval #3 d → c = d))",
+      "transfer_proof": "by\n  intro x1 x2 x3\n  simp only [demInjective, isSet_coe, demIsFunc_table_coe, ZFSet.IsFunc, ZFSet.subset_def, ZFSet.mem_prod, ZFSet.pair, ExistsUnique, forall_set, Class.coe_mem, Class.coe_apply, demEval_table_coe, zfEval, and_assoc, coe_inj, true_and]",
+      "note": "関数グラフの単射性",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 x3 ⟨s1, rfl⟩ ⟨s2, rfl⟩ ⟨s3, rfl⟩\n  simpa only [toZF_coe] using (demInjective_table_coe s1 s2 s3)"
+    },
+    {
+      "public_id": "793eee53-c1f2-59ba-ac50-7731846be28d",
+      "dem_name": "Surjective[zf]",
+      "lean_name": "demSurjective",
+      "mathlib": "((ZFSet.IsFunc #1 #2 #3) ∧ ∀ d, d ∈ #2 → ∃ c, c ∈ #1 ∧ zfEval #3 c = d)",
+      "transfer_proof": "by\n  intro x1 x2 x3\n  simp only [demSurjective, isSet_coe, demIsFunc_table_coe, ZFSet.IsFunc, ZFSet.subset_def, ZFSet.mem_prod, ZFSet.pair, ExistsUnique, exists_set, Class.coe_mem, Class.coe_apply, demEval_table_coe, zfEval, and_assoc, forall_set, coe_inj, true_and]",
+      "note": "関数グラフの全射性",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 x3 ⟨s1, rfl⟩ ⟨s2, rfl⟩ ⟨s3, rfl⟩\n  simpa only [toZF_coe] using (demSurjective_table_coe s1 s2 s3)"
+    },
+    {
+      "public_id": "c5abb873-2062-571e-b2f6-d932e2be86a7",
+      "dem_name": "Bijective[zf]",
+      "lean_name": "demBijective",
+      "mathlib": "(((ZFSet.IsFunc #1 #2 #3) ∧ ∀ c, c ∈ #1 → ∀ d, d ∈ #1 → (zfEval #3 c = zfEval #3 d → c = d)) ∧ ((ZFSet.IsFunc #1 #2 #3) ∧ ∀ d, d ∈ #2 → ∃ c, c ∈ #1 ∧ zfEval #3 c = d))",
+      "transfer_proof": "by\n  intro x1 x2 x3\n  simp only [demBijective, isSet_coe, demInjective_table_coe, ZFSet.IsFunc, ZFSet.subset_def, ZFSet.mem_prod, ZFSet.pair, ExistsUnique, zfEval, and_assoc, demSurjective_table_coe, true_and]",
+      "note": "関数グラフの全単射性",
+      "native": true,
+      "guarded_transfer_proof": "by\n  rintro x1 x2 x3 ⟨s1, rfl⟩ ⟨s2, rfl⟩ ⟨s3, rfl⟩\n  simpa only [toZF_coe] using (demBijective_table_coe s1 s2 s3)"
+    }
+  ]
+}

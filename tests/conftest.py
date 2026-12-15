@@ -47,6 +47,10 @@ from dem.db.seeds import (seed_public_algebra_layer, seed_public_core, seed_publ
                           seed_public_groups_layer, seed_public_rings_layer, seed_public_integers_layer,
                           seed_public_fields_layer)
 
+from lean_logic_fixture import seed_alternate_lean_foundation as seed_lean_foundation
+from dem.db.seeds.lean_vocabulary import seed_lean_vocabulary
+from dem.db.seeds.lean_mk import seed_lean_mk
+
 SeedFunction = Callable[[Session], object]
 
 _SNAPSHOT_CACHE_VERSION = "2"
@@ -83,7 +87,11 @@ _PHASES: tuple[tuple[str, SeedFunction], ...] = (
     ("public_fields", seed_public_fields_layer),
     ("public_rationals", seed_all),
 )
-_BRANCHES: tuple[tuple[str, str, SeedFunction], ...] = ()
+_BRANCHES: tuple[tuple[str, str, SeedFunction], ...] = (
+    ("lean_foundation", "public_core", seed_lean_foundation),
+    ("lean_vocabulary", "lean_foundation", seed_lean_vocabulary),
+    ("lean_mk", "lean_vocabulary", seed_lean_mk),
+)
 
 
 def _phase_plan(phase: str) -> tuple[str | None, SeedFunction, int]:
@@ -135,6 +143,9 @@ def _upgrade_schema(database_url: URL) -> None:
     os.environ[_DATABASE_URL_ENV] = database_url.render_as_string(
         hide_password=False
     )
+    if database_url.get_backend_name() == "sqlite":
+        # Keep Windows drive colons literal in file URLs passed to Alembic.
+        os.environ[_DATABASE_URL_ENV] = f"sqlite+pysqlite:///{database_url.database}"
     try:
         command.upgrade(config, "head")
     finally:
@@ -939,6 +950,8 @@ def _snapshot_cache_fingerprint() -> str:
     digest.update(version("alembic").encode())
     paths = [
         repository / "alembic.ini",
+        repository / "tests/conftest.py",
+        repository / "tests/lean_logic_fixture.py",
         *sorted((repository / "alembic").rglob("*.py")),
     ]
     for path in paths:
