@@ -221,11 +221,11 @@ def test_buckets_refill_ipv6_and_lru():
     now[0] += 1
     key = runtime.enter("2001:db8::2", "read", "/health", limits)
     runtime.leave(key)
-    for host in ["1.1.1.1", "2.2.2.2"]:
+    for host in ["192.0.2.11", "192.0.2.22"]:
         key = runtime.enter(host, "read", "/health", limits)
         runtime.leave(key)
     assert len(runtime.clients) == 2 and "2001:db8::/64" not in runtime.clients
-    assert beta.source_key("::ffff:1.2.3.4") == "1.2.3.4"
+    assert beta.source_key("::ffff:192.0.2.34") == "192.0.2.34"
 
 
 @pytest.mark.parametrize("field,kind,route", [
@@ -237,9 +237,9 @@ def test_buckets_refill_ipv6_and_lru():
 def test_each_bucket(field, kind, route):
     runtime = beta.Runtime(lambda: 0)
     limits = replace(beta.Limits(), **{field: 1})
-    key = runtime.enter("1.2.3.4", kind, route, limits)
+    key = runtime.enter("192.0.2.34", kind, route, limits)
     runtime.leave(key)
-    host = "5.6.7.8" if field == "global_write_per_hour" else "1.2.3.4"
+    host = "198.51.100.78" if field == "global_write_per_hour" else "192.0.2.34"
     with pytest.raises(beta.BetaReject) as exc:
         runtime.enter(host, kind, route, limits)
     assert exc.value.code == "beta.rate_limited" and exc.value.retry > 0
@@ -248,12 +248,12 @@ def test_each_bucket(field, kind, route):
 def test_concurrent_and_active_client_eviction():
     runtime = beta.Runtime()
     limits = replace(beta.Limits(), concurrent=1, max_clients=1)
-    key = runtime.enter("1.2.3.4", "read", "/health", limits)
-    for host in ["1.2.3.4", "5.6.7.8"]:
+    key = runtime.enter("192.0.2.34", "read", "/health", limits)
+    for host in ["192.0.2.34", "198.51.100.78"]:
         with pytest.raises(beta.BetaReject):
             runtime.enter(host, "read", "/health", limits)
     runtime.leave(key)
-    assert runtime.enter("5.6.7.8", "read", "/health", limits)
+    assert runtime.enter("198.51.100.78", "read", "/health", limits)
 
 
 def test_http_concurrent_limit_and_release(boundary):
@@ -362,8 +362,8 @@ def test_forwarded_for_is_ignored_and_heavy_also_spends_read(boundary):
     # per second) restores the token whenever a loaded run spends over 0.1 s
     # between the two requests, so the second request must not depend on time.
     limits(read_burst=1, read_per_minute=1)
-    assert request("GET", "/health", headers=[(b"x-forwarded-for", b"1.1.1.1")])[0] == 200
-    assert request("GET", "/health", headers=[(b"x-forwarded-for", b"2.2.2.2")])[0] == 429
+    assert request("GET", "/health", headers=[(b"x-forwarded-for", b"192.0.2.11")])[0] == 200
+    assert request("GET", "/health", headers=[(b"x-forwarded-for", b"192.0.2.22")])[0] == 429
     runtime = beta.Runtime(lambda: 0)
     settings = replace(beta.Limits(), read_burst=1)
     key = runtime.enter("test", "read", "/theorems/applicable", settings)

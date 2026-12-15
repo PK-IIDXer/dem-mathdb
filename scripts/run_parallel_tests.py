@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import locale
+import os
 import re
 import subprocess
 import sys
@@ -123,9 +124,13 @@ def main() -> int:
         description="Run parallel-safe tests, then timing-sensitive tests serially.",
         allow_abbrev=False,
     )
-    parser.add_argument("-n", "--workers", type=int, default=4)
+    parser.add_argument("-n", "--workers", default="4")
     parser.add_argument("--basetemp", required=True)
     arguments, pytest_arguments = parser.parse_known_args()
+    try:
+        arguments.workers = (os.cpu_count() or 1) if arguments.workers == "auto" else int(arguments.workers)
+    except ValueError:
+        parser.error("workers must be a positive integer or auto")
     if arguments.workers < 1:
         parser.error("workers must be at least 1")
 

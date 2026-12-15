@@ -310,7 +310,21 @@ def reconstruct_lock(session: Session, lock, directory: Path):
         if pins.get(name) == version:
             require(name not in archives, "duplicate release archive")
             archives[name] = archive
+    return reconstruct_archives(session, {"schema_version": 1, "packages": pins}, archives)
+
+
+def _check_archive_identity(name, version, archive):
+    require(archive.manifest.get("package") == name and archive.manifest.get("version") == version,
+            "archive manifest name or version does not match lock: " + name)
+
+
+def reconstruct_archives(session: Session, lock, archives: dict[str, ReleaseArchive]):
+    """Reconstruct one exact lock from loaded archives in an empty migrated DB."""
+    require(not session.in_transaction(), "reconstruction requires an idle session")
+    pins = read_lock(lock)
     require(set(archives) == set(pins), "lock archives are missing")
+    for name, version in pins.items():
+        _check_archive_identity(name, version, archives[name])
     order, active = [], set()
     def visit(name):
         require(name not in active, "cyclic lock")

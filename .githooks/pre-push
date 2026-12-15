@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+set -eu
+root=$(git rev-parse --show-toplevel)
+terms=${DEM_FORBIDDEN_TERMS_FILE:-}
+if [ -z "$terms" ]; then
+    if [ -n "${APPDATA:-}" ]; then
+        terms="$APPDATA/dem/forbidden-terms.txt"
+    else
+        terms="${XDG_CONFIG_HOME:-$HOME/.config}/dem/forbidden-terms.txt"
+    fi
+fi
+if [ ! -r "$terms" ]; then
+    echo 'Leak guard requires a readable external forbidden-terms file.' >&2
+    exit 1
+fi
+exec "${PYTHON:-python}" -X utf8 "$root/scripts/leak_guard.py" --root "$root" --terms-file "$terms"
