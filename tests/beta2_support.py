@@ -26,7 +26,9 @@ def request(method, path, body=None, *, timeout=30):
 
 
 _WRITE_SQL = re.compile(
-    r"(?:INSERT|UPDATE|DELETE|REPLACE|MERGE|CREATE|ALTER|DROP|TRUNCATE|WITH)\b", re.IGNORECASE
+    r"(?:INSERT|UPDATE|DELETE|REPLACE|MERGE|CREATE|ALTER|DROP|TRUNCATE|WITH)\b"
+    r"|SET\s+(?:LOCAL\s+|SESSION\s+)?session_replication_role\b",
+    re.IGNORECASE,
 )
 _SQL_PREFIX = re.compile(r"[\s;\ufeff]+|--[^\n]*(?:\n|$)|/\*")
 _BLOCK_COMMENT = re.compile(r"/\*|\*/")
