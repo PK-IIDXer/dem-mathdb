@@ -9,8 +9,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from sqlalchemy import and_, select, union
-from sqlalchemy.ext.compiler import compiles
-from sqlalchemy.sql.selectable import Join
 
 from dem.db.models import Base, PackageRelease, ReleaseDependency, ReleaseLockEntry, SharedVariable, Symbol
 from dem.services.shared_variable import SHARED_VARIABLE_SCHEMA, is_shared_variable, release_archive_schema
@@ -124,30 +122,8 @@ class DependencyViolation:
     target_release_id: int | None
 
 
-class _SQLiteOrderedJoin(Join):
-    inherit_cache = True
-
-
-@compiles(_SQLiteOrderedJoin, "sqlite")
-def _compile_sqlite_ordered_join(join, compiler, **kwargs):
-    # The ON predicate still applies. CROSS JOIN keeps the owned rows on the
-    # outside of SQLite's loops over formula tokens and their symbols.
-    kwargs["asfrom"] = True
-    return (
-        compiler.process(join.left, **kwargs)
-        + " CROSS JOIN "
-        + compiler.process(join.right, **kwargs)
-        + " ON "
-        + compiler.process(join.onclause, **kwargs)
-    )
-
-
-def _dependency_query(owner, source, target, predicate, release_id, allowed, *, sqlite):
-    if sqlite and isinstance(source, Join) and source.right.name == "formula_token":
-        source = _SQLiteOrderedJoin(source.left, source.right, source.onclause)
-        source = _SQLiteOrderedJoin(source, target, predicate(target))
-    else:
-        source = source.join(target, predicate(target))
+def _dependency_query(owner, source, target, predicate, release_id, allowed):
+    source = source.join(target, predicate(target))
     return (
         select(owner.c.public_id, target.c.public_id, target.c.release_id)
         .select_from(source)
@@ -157,10 +133,9 @@ def _dependency_query(owner, source, target, predicate, release_id, allowed, *, 
 
 
 def _release_dependency_violations(session, release_id, allowed):
-    sqlite = session.get_bind().dialect.name == "sqlite"
     for reason, owner, source, target, predicate in _dependency_references():
         target = target.alias("dependency_target")
-        query = _dependency_query(owner, source, target, predicate, release_id, allowed, sqlite=sqlite)
+        query = _dependency_query(owner, source, target, predicate, release_id, allowed)
         for src, dst, release in session.execute(query):
             yield DependencyViolation(owner.name, src, reason, target.original.name, dst, release)
 

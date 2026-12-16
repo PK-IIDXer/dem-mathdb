@@ -19,14 +19,9 @@ from webapi.main import app
 
 
 @pytest.fixture
-def api():
-    engine = create_engine(
-        "sqlite+pysqlite:///:memory:",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
+def api(pg_empty_session):
+    session = pg_empty_session
+    if True:
         seed_language(session)
         seed_inference_rules(session)
         dem = DemServices(session)
@@ -80,7 +75,6 @@ def api():
         finally:
             app.dependency_overrides.clear()
             app.dependency_overrides.update(previous)
-    engine.dispose()
 
 
 def _proposition(dem: DemServices, name: str):

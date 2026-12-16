@@ -775,21 +775,13 @@ class ProofService:
         return row
 
     def _lock_proof_for_write(self, proof_id: int) -> Proof:
-        connection = self._session.connection()
-        if connection.dialect.name == "sqlite":
-            # pysqlite's legacy mode starts a DB transaction on the first
-            # write. Reserve the writer before reading the proof's snapshot.
-            if not connection.connection.driver_connection.in_transaction:
-                connection.exec_driver_sql("BEGIN IMMEDIATE")
-            proof = self._session.get(Proof, proof_id, populate_existing=True)
-        else:
-            # PostgreSQL's non-key row lock serializes these writers and
-            # remains compatible with foreign key checks on proof citations.
-            proof = self._session.scalar(
-                select(Proof).where(Proof.id == proof_id)
-                .with_for_update(of=Proof, key_share=True)
-                .execution_options(populate_existing=True)
-            )
+        # PostgreSQL's non-key row lock serializes these writers and
+        # remains compatible with foreign key checks on proof citations.
+        proof = self._session.scalar(
+            select(Proof).where(Proof.id == proof_id)
+            .with_for_update(of=Proof, key_share=True)
+            .execution_options(populate_existing=True)
+        )
         if proof is None:
             raise NotFoundError("Proof", proof_id)
         return proof

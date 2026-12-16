@@ -24,14 +24,10 @@ from dem.types import (
 
 
 @pytest.fixture
-def dem():
-    engine = create_engine("sqlite+pysqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        seed_language(session)
-        seed_inference_rules(session)
-        yield DemServices(session)
-    engine.dispose()
+def dem(pg_empty_session):
+    seed_language(pg_empty_session)
+    seed_inference_rules(pg_empty_session)
+    return DemServices(pg_empty_session)
 
 
 def _proposition(dem: DemServices, name: str = "phase2_phi"):

@@ -344,6 +344,51 @@ class PostgreSQLSeedSnapshotFactory:
         self.names[key] = name
         return name
 
+    def get_empty_schema(self) -> str:
+        """Return a cached empty Base.metadata.create_all PostgreSQL template."""
+        key = "empty_schema"
+        if key in self.names:
+            return self.names[key]
+
+        name = f"pub_seed_{self.fingerprint}_{key}"
+        if self._database_exists(name):
+            with self._template_lock(key):
+                if self._database_exists(name):
+                    self._set_allow_connections(name, False)
+                    self.names[key] = name
+                    return name
+
+        with self._template_lock(key):
+            if self._database_exists(name):
+                self._set_allow_connections(name, False)
+                self.names[key] = name
+                return name
+            token = "es"
+            self._drop_phase_temporaries(token)
+            temporary = self._temporary_name(token)
+            started = time.perf_counter()
+            try:
+                self._create_database(temporary, "template0")
+                engine = create_engine(_postgres_database_url(self.admin_url, temporary))
+                try:
+                    Base.metadata.create_all(engine)
+                finally:
+                    engine.dispose()
+                self._set_allow_connections(temporary, False)
+                self._rename_database(temporary, name)
+                self.template_build_metrics.append(
+                    {
+                        "phase": key,
+                        "database": name,
+                        "seconds": time.perf_counter() - started,
+                    }
+                )
+            except BaseException:
+                self._drop_database_best_effort(temporary, "failed template build")
+                raise
+        self.names[key] = name
+        return name
+
     @contextmanager
     def session(self, phase: str) -> Iterator[Session]:
         template = self.get(phase)
@@ -712,6 +757,16 @@ class SeedSnapshotFactory:
             self.postgresql.drop_worker_database(tag)
 
     @contextmanager
+    def empty_schema_url(self) -> Iterator[str]:
+        """Yield a disposable PostgreSQL database URL cloned from the empty schema template."""
+        tag = f"es_{uuid.uuid4().hex[:8]}"
+        try:
+            name = self.postgresql._worker_database(tag, self.postgresql.get_empty_schema())
+            yield self.postgresql.admin_url.set(database=name).render_as_string(hide_password=False)
+        finally:
+            self.postgresql.drop_worker_database(tag)
+
+    @contextmanager
     def l2_origin_urls(self, database: str = "postgresql") -> Iterator[tuple[str, str]]:
         """Yield URLs for the Alembic-origin and create_all-origin public databases.
 
@@ -1016,3 +1071,78 @@ def _populate_public_guard_origins(urls):
                 _add_schema_fixture_proofs(session)
         finally:
             engine.dispose()
+
+
+_ACTIVE_PG_EMPTY_ENGINE: Engine | None = None
+_OPEN_EMPTY_PG_SESSIONS: list["_RollbackSession"] = []
+
+
+class _RollbackSession(Session):
+    """PostgreSQL session backed by an outer transaction rolled back on close."""
+
+    def __init__(self, engine: Engine) -> None:
+        self._outer_connection = engine.connect()
+        self._outer_transaction = self._outer_connection.begin()
+        self._closed = False
+        super().__init__(
+            bind=self._outer_connection,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        )
+        _OPEN_EMPTY_PG_SESSIONS.append(self)
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            _OPEN_EMPTY_PG_SESSIONS.remove(self)
+        except ValueError:
+            pass
+        try:
+            super().close()
+        finally:
+            if self._outer_transaction.is_active:
+                self._outer_transaction.rollback()
+            self._outer_connection.close()
+
+
+def open_empty_pg_session() -> Session:
+    """Open an isolated rollback-backed PostgreSQL session on the empty schema."""
+    if _ACTIVE_PG_EMPTY_ENGINE is None:
+        raise RuntimeError("pg_empty_engine session fixture has not been initialized")
+    return _RollbackSession(_ACTIVE_PG_EMPTY_ENGINE)
+
+
+@pytest.fixture(autouse=True)
+def _cleanup_open_empty_pg_sessions() -> Iterator[None]:
+    """Ensure helper-opened rollback sessions never leak across tests."""
+    yield
+    for session in list(_OPEN_EMPTY_PG_SESSIONS):
+        session.close()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def pg_empty_engine(seed_snapshot_factory: SeedSnapshotFactory) -> Iterator[Engine]:
+    """Session-scoped PostgreSQL engine with empty create_all schema for fast rollback tests."""
+    global _ACTIVE_PG_EMPTY_ENGINE
+    factory = seed_snapshot_factory.postgresql
+    name = factory._worker_database("empty_schema", factory.get_empty_schema())
+    engine = create_engine(_postgres_database_url(factory.admin_url, name))
+    previous = _ACTIVE_PG_EMPTY_ENGINE
+    _ACTIVE_PG_EMPTY_ENGINE = engine
+    try:
+        yield engine
+    finally:
+        _ACTIVE_PG_EMPTY_ENGINE = previous
+        engine.dispose()
+
+
+@pytest.fixture
+def pg_empty_session(pg_empty_engine: Engine) -> Iterator[Session]:
+    """Function-scoped PostgreSQL session isolated by outer transaction rollback."""
+    session = _RollbackSession(pg_empty_engine)
+    try:
+        yield session
+    finally:
+        session.close()

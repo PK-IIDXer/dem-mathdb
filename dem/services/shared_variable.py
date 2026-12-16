@@ -89,17 +89,13 @@ def is_shared_variable(session, symbol):
 
 def mark_shared_variable(session, symbol):
     """Mark an existing canonical row; the caller owns the transaction."""
-    if session.get_bind().dialect.name == "postgresql":
-        session.execute(select(Symbol.id).where(Symbol.id == symbol.id).with_for_update(key_share=True))
-        session.refresh(symbol)
+    from sqlalchemy.dialects.postgresql import insert
+
+    session.execute(select(Symbol.id).where(Symbol.id == symbol.id).with_for_update(key_share=True))
+    session.refresh(symbol)
     if not is_shared_variable(session, symbol):
         raise ValueError("symbol is not a canonical unowned shared variable")
     if session.get(SharedVariable, symbol.id) is None:
-        dialect = session.get_bind().dialect.name
-        if dialect == "postgresql":
-            from sqlalchemy.dialects.postgresql import insert
-        else:
-            from sqlalchemy.dialects.sqlite import insert
         session.execute(insert(SharedVariable).values(symbol_id=symbol.id)
                         .on_conflict_do_nothing(index_elements=[SharedVariable.symbol_id]))
     return symbol
@@ -115,18 +111,13 @@ def ensure_shared_variable(session, name, symbol_type_name, arity):
     if symbol is None:
         service = SymbolService(session)
         kind = service.get_symbol_type_by_name(symbol_type_name)
-        if session.get_bind().dialect.name == "sqlite":
-            # In legacy SQLite transaction mode a lone savepoint could commit
-            # the symbol before its marker has been written.
-            symbol = service.register(name, kind.id, arity, register_builtin_aliases=False)
-        else:
-            try:
-                with session.begin_nested():
-                    symbol = service.register(name, kind.id, arity, register_builtin_aliases=False)
-            except (ConflictError, IntegrityError):
-                symbol = session.scalar(query)
-                if symbol is None:
-                    raise
+        try:
+            with session.begin_nested():
+                symbol = service.register(name, kind.id, arity, register_builtin_aliases=False)
+        except (ConflictError, IntegrityError):
+            symbol = session.scalar(query)
+            if symbol is None:
+                raise
     if symbol_archive_row(symbol) != expected:
         raise ValueError("shared variable symbol does not match its canonical row")
     return mark_shared_variable(session, symbol)

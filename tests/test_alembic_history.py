@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, inspect, select, text
@@ -115,23 +116,6 @@ def _schema_signature(engine) -> dict[str, set[tuple[object, ...]]]:
 
 def _trigger_signature(engine: Engine) -> set[tuple[object, ...]]:
     with engine.connect() as connection:
-        if engine.dialect.name == "sqlite":
-            rows = connection.execute(
-                text(
-                    "SELECT name, tbl_name, sql FROM sqlite_master "
-                    "WHERE type = 'trigger' ORDER BY name"
-                )
-            )
-            result = set()
-            for name, table, sql in rows:
-                match = re.search(
-                    r"\b(BEFORE|AFTER)\s+(INSERT|UPDATE|DELETE)\b",
-                    sql,
-                    re.IGNORECASE,
-                )
-                assert match is not None, sql
-                result.add((name, table, match.group(1).upper(), match.group(2).upper()))
-            return result
         rows = connection.execute(
             text(
                 "SELECT trigger.tgname, relation.relname, trigger.tgtype "
@@ -202,8 +186,6 @@ def _alembic_config(database_url) -> Config:
 
 
 def _render_database_url(database_url) -> str:
-    if database_url.get_backend_name() == "sqlite":
-        return f"sqlite+pysqlite:///{database_url.database}"
     return database_url.render_as_string(hide_password=False)
 
 
@@ -218,23 +200,7 @@ def _migrate(database_url, revision: str) -> None:
 
 @contextmanager
 def _empty_database_pair(tmp_path: Path) -> Iterator[tuple[Engine, Engine]]:
-    database = "postgresql".lower()
-    if database == "sqlite":
-        migration_engine = create_engine(
-            f"sqlite+pysqlite:///{(tmp_path / 'migration.db').as_posix()}"
-        )
-        model_engine = create_engine(
-            f"sqlite+pysqlite:///{(tmp_path / 'model.db').as_posix()}"
-        )
-        try:
-            yield migration_engine, model_engine
-        finally:
-            migration_engine.dispose()
-            model_engine.dispose()
-        return
-    if database != "postgresql":
-        raise RuntimeError(f"unknown test database: {database!r}")
-
+    del tmp_path
     suffix = f"{os.getpid()}_{uuid.uuid4().hex[:8]}"
     migration_name = f"stage3_schema_migration_{suffix}"
     model_name = f"stage3_schema_model_{suffix}"
@@ -286,41 +252,44 @@ def _drop_database_when_released(admin_engine: Engine, name: str) -> None:
             time.sleep(0.5)
 
 
-def test_empty_sqlite_database_upgrades_to_head(tmp_path: Path) -> None:
-    """The formerly broken SQLite path never completed, so repairing it is safe."""
-    database = tmp_path / "empty.db"
-    engine = create_engine(f"sqlite+pysqlite:///{database.as_posix()}")
-    try:
-        _migrate(engine.url, "head")
-        with engine.connect() as connection:
-            version = connection.scalar(
-                text("SELECT version_num FROM alembic_version")
-            )
-            assert version == "20261130_0001"
-            tables = set(inspect(connection).get_table_names())
-            expected = {
-                "authoring_provenance",
-                "namespace",
-                "proof_identity_sequence",
-            }
-            assert expected <= tables
-        with engine.begin() as connection:
-            created_at = connection.scalar(
-                text(
-                    "INSERT INTO formula_type (name, code) VALUES "
-                    "('migration-default-smoke', 'term') RETURNING created_at"
-                )
-            )
-            assert created_at is not None
+def test_empty_postgres_database_upgrades_to_head(seed_snapshot_factory) -> None:
+    """An empty PostgreSQL database upgrades to head, downgrades to base, and rejects SQLite."""
+    with pytest.raises(RuntimeError, match="PostgreSQL"):
+        _migrate(make_url("sqlite+pysqlite:///unused.db"), "head")
 
-        _migrate(engine.url, "base")
-        _migrate(engine.url, "head")
-        with engine.connect() as connection:
-            assert connection.scalar(
-                text("SELECT version_num FROM alembic_version")
-            ) == "20261130_0001"
-    finally:
-        engine.dispose()
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = create_engine(url)
+        try:
+            _migrate(engine.url, "head")
+            with engine.connect() as connection:
+                version = connection.scalar(
+                    text("SELECT version_num FROM alembic_version")
+                )
+                assert version == "20261130_0001"
+                tables = set(inspect(connection).get_table_names())
+                expected = {
+                    "authoring_provenance",
+                    "namespace",
+                    "proof_identity_sequence",
+                }
+                assert expected <= tables
+            with engine.begin() as connection:
+                created_at = connection.scalar(
+                    text(
+                        "INSERT INTO formula_type (name, code) VALUES "
+                        "('migration-default-smoke', 'term') RETURNING created_at"
+                    )
+                )
+                assert created_at is not None
+
+            _migrate(engine.url, "base")
+            _migrate(engine.url, "head")
+            with engine.connect() as connection:
+                assert connection.scalar(
+                    text("SELECT version_num FROM alembic_version")
+                ) == "20261130_0001"
+        finally:
+            engine.dispose()
 
 
 def test_alembic_and_model_schema_differ_only_as_documented(tmp_path: Path) -> None:

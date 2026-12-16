@@ -35,14 +35,10 @@ def _migration():
 
 
 @pytest.fixture
-def dem():
-    engine = create_engine("sqlite+pysqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        seed_language(session)
-        seed_inference_rules(session)
-        yield DemServices(session)
-    engine.dispose()
+def dem(pg_empty_session):
+    seed_language(pg_empty_session)
+    seed_inference_rules(pg_empty_session)
+    return DemServices(pg_empty_session)
 
 
 def test_manual_authoring_records_entities_without_affecting_validation(dem):
@@ -117,23 +113,26 @@ def test_complete_seed_proof_provenance(all_seeded_session):
     assert seeded_session.scalar(select(func.count()).select_from(AuthoringProvenance)) == count
 
 
-def test_authoring_provenance_migration_up_and_down():
-    engine = create_engine("sqlite+pysqlite:///:memory:")
+def test_authoring_provenance_migration_up_and_down(seed_snapshot_factory):
     change = _migration()
-    with engine.begin() as connection:
-        with Operations.context(MigrationContext.configure(connection)):
-            change.upgrade()
-            primary_key = inspect(connection).get_pk_constraint(
-                "authoring_provenance"
-            )
-            assert primary_key["constrained_columns"] == [
-                "entity_kind",
-                "entity_id",
-                "created_at",
-            ]
-            change.downgrade()
-        assert "authoring_provenance" not in inspect(connection).get_table_names()
-    engine.dispose()
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = create_engine(url)
+        try:
+            with engine.begin() as connection:
+                with Operations.context(MigrationContext.configure(connection)):
+                    change.upgrade()
+                    primary_key = inspect(connection).get_pk_constraint(
+                        "authoring_provenance"
+                    )
+                    assert primary_key["constrained_columns"] == [
+                        "entity_kind",
+                        "entity_id",
+                        "created_at",
+                    ]
+                    change.downgrade()
+                assert "authoring_provenance" not in inspect(connection).get_table_names()
+        finally:
+            engine.dispose()
 
 
 def test_repeated_provenance_rows_in_one_second_get_distinct_microseconds(dem):

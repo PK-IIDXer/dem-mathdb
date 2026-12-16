@@ -58,13 +58,10 @@ def _committed_writes(engine):
     committed = []
 
     def record(connection, cursor, statement, parameters, context, executemany):
-        offset = _sql_start(statement, engine.dialect.name == "postgresql")
+        offset = _sql_start(statement, True)
         if _WRITE_SQL.match(statement, offset):
-            # Legacy SQLite can execute DDL and CTE DML outside a DBAPI
-            # transaction even when SQLAlchemy has autobegun a transaction.
             driver = connection.connection.driver_connection
-            if (engine.dialect.name == "sqlite" and not driver.in_transaction
-                    or getattr(driver, "autocommit", False) is True):
+            if getattr(driver, "autocommit", False) is True:
                 committed.append((statement,))
             else:
                 pending.setdefault(connection, []).append(statement)

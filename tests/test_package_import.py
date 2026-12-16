@@ -236,7 +236,7 @@ def test_remaining_preflight_guard_mutations(case, prefix, releases, engines, tm
         test_rejections_are_atomic(case, releases, engines, tmp_path)
 
 
-def test_cli_install_reconstruct_and_prepare(releases, tmp_path, monkeypatch):
+def test_cli_install_reconstruct_and_prepare(releases, seed_snapshot_factory, tmp_path, monkeypatch):
     from scripts.import_packages import main
     from dem.db.engine import make_engine
     paths, whole, metadata = releases
@@ -244,26 +244,25 @@ def test_cli_install_reconstruct_and_prepare(releases, tmp_path, monkeypatch):
     lock.write_text(json.dumps({"schema_version": 1, "packages": {
         "example.base": "1.0.0", "example.leaf": "1.0.0"}}), encoding="utf-8")
     for mode in ("install", "reconstruct"):
-        database = tmp_path / (mode + ".db")
-        url = "sqlite:///" + database.as_posix()
-        report = tmp_path / (mode + ".json")
-        sources = paths if mode == "install" else [lock]
-        for source in sources:
-            arguments = ["import_packages", mode, str(source), "--database-url", url,
-                         "--report", str(report), "--archives", str(paths[0].parent)]
-            monkeypatch.setattr("sys.argv", arguments + ["--prepare-only"])
-            main()
-            monkeypatch.setattr("sys.argv", arguments)
-            main()
-            assert json.loads(report.read_text(encoding="utf-8"))["status"] == "passed"
-        engine = make_engine(url)
-        try:
-            with Session(engine) as session:
-                output = tmp_path / (mode + ".dempkg")
-                write_workspace_export(session, output, metadata)
-                assert output.read_bytes() == whole.read_bytes()
-        finally:
-            engine.dispose()
+        with seed_snapshot_factory.empty_database_url() as url:
+            report = tmp_path / (mode + ".json")
+            sources = paths if mode == "install" else [lock]
+            for source in sources:
+                arguments = ["import_packages", mode, str(source), "--database-url", url,
+                             "--report", str(report), "--archives", str(paths[0].parent)]
+                monkeypatch.setattr("sys.argv", arguments + ["--prepare-only"])
+                main()
+                monkeypatch.setattr("sys.argv", arguments)
+                main()
+                assert json.loads(report.read_text(encoding="utf-8"))["status"] == "passed"
+            engine = make_engine(url)
+            try:
+                with Session(engine) as session:
+                    output = tmp_path / (mode + ".dempkg")
+                    write_workspace_export(session, output, metadata)
+                    assert output.read_bytes() == whole.read_bytes()
+            finally:
+                engine.dispose()
 
 
 def test_later_release_failure_rolls_back_entire_lock(releases, engines, tmp_path):

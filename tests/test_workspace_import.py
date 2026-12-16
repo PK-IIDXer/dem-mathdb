@@ -319,24 +319,32 @@ def test_import_attribution_is_rejected(tmp_path, engines):
             assert session.execute(select(table).limit(1)).first() is None, table.name
 
 
-def test_cli_migrates_empty_database_and_refuses_occupied(tmp_path, small_archive):
+def test_cli_migrates_empty_database_and_refuses_occupied(seed_snapshot_factory, tmp_path, small_archive):
     import subprocess
     import sys
-    import hashlib
-    destination = tmp_path / 'cli.db'
     report_path = tmp_path / 'cli-report.json'
-    command = [sys.executable, '-m', 'scripts.import_workspace', str(small_archive),
-               '--database-url', 'sqlite:///' + destination.as_posix(),
-               '--roundtrip', str(tmp_path / 'cli-again.dempkg'),
-               '--report', str(report_path)]
-    result = subprocess.run(command, capture_output=True, text=True, timeout=60)
-    assert result.returncode == 0, result.stderr
-    assert json.loads(report_path.read_text())['byte_identical'] is True
-    before = hashlib.sha256(destination.read_bytes()).hexdigest()
-    result = subprocess.run(command, capture_output=True, text=True, timeout=60)
-    assert result.returncode != 0
-    assert 'destination is not empty' in json.loads(report_path.read_text())['error']
-    assert hashlib.sha256(destination.read_bytes()).hexdigest() == before
+    with seed_snapshot_factory.empty_database_url() as destination_url:
+        command = [sys.executable, '-m', 'scripts.import_workspace', str(small_archive),
+                   '--database-url', destination_url,
+                   '--roundtrip', str(tmp_path / 'cli-again.dempkg'),
+                   '--report', str(report_path)]
+        result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+        assert result.returncode == 0, result.stderr
+        assert json.loads(report_path.read_text())['byte_identical'] is True
+        engine = make_engine(destination_url)
+        try:
+            with Session(engine) as session:
+                before = tmp_path / 'before.dempkg'
+                write_workspace_export(session, before, WorkspaceExportMetadata('test.roundtrip', 'test'))
+            result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+            assert result.returncode != 0
+            assert 'destination is not empty' in json.loads(report_path.read_text())['error']
+            with Session(engine) as session:
+                after = tmp_path / 'after.dempkg'
+                write_workspace_export(session, after, WorkspaceExportMetadata('test.roundtrip', 'test'))
+            assert after.read_bytes() == before.read_bytes()
+        finally:
+            engine.dispose()
 
 
 @pytest.fixture

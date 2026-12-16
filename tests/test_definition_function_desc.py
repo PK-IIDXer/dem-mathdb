@@ -28,9 +28,9 @@ from dem.types import (
 
 
 def make_session() -> Session:
-    engine = create_engine("sqlite+pysqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    session = Session(engine)
+    from conftest import open_empty_pg_session
+
+    session = open_empty_pg_session()
     seed_language(session)
     seed_inference_rules(session)
     seed_hilbert_core(session)

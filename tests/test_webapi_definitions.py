@@ -20,13 +20,14 @@ from webapi.main import app
 
 
 @pytest.fixture
-def definition_api():
-    api = DemApi.from_url(
-        "sqlite+pysqlite:///:memory:",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    api.initialize_database(
+def definition_api(request, seed_snapshot_factory):
+    from contextlib import ExitStack
+
+    stack = ExitStack()
+    request.addfinalizer(stack.close)
+    url = stack.enter_context(seed_snapshot_factory.empty_schema_url())
+    api = DemApi.from_url(url)
+    api.seed_core(
         include_inference_rules=False,
         include_hilbert_core=False,
     )

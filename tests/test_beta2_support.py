@@ -17,15 +17,16 @@ from conftest import PostgreSQLSeedSnapshotFactory
 
 
 @pytest.fixture
-def engine():
-    engine = create_engine("sqlite://")
-    try:
-        with engine.begin() as connection:
-            connection.exec_driver_sql("CREATE TABLE items (value INTEGER)")
-            connection.exec_driver_sql("INSERT INTO items VALUES (1)")
-        yield engine
-    finally:
-        engine.dispose()
+def engine(seed_snapshot_factory):
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = create_engine(url)
+        try:
+            with engine.begin() as connection:
+                connection.exec_driver_sql("CREATE TABLE items (value INTEGER)")
+                connection.exec_driver_sql("INSERT INTO items VALUES (1)")
+            yield engine
+        finally:
+            engine.dispose()
 
 
 def test_select_commit_is_allowed(engine):
@@ -52,25 +53,13 @@ def test_rollback_clears_writes(engine, close):
     "DELETE FROM items",
     "WITH new_value(value) AS (SELECT 2) INSERT INTO items SELECT value FROM new_value",
     " /* first */ -- second\n /* third */ insert INTO items VALUES (2)",
-    "REPLACE INTO items VALUES (2)",
     "CREATE TABLE extra (value INTEGER)",
 ])
 def test_commit_reports_the_statement(engine, statement):
     with pytest.raises(AssertionError) as caught:
         with no_committed_writes(engine), engine.begin() as connection:
-            connection.exec_driver_sql("BEGIN")
             connection.exec_driver_sql(statement)
     assert repr(statement) in str(caught.value)
-
-
-def test_sqlite_legacy_cte_write_can_commit_before_sqlalchemy_rollback(engine):
-    statement = "WITH new_value(value) AS (SELECT 2) INSERT INTO items SELECT value FROM new_value"
-    with pytest.raises(AssertionError, match="WITH new_value"):
-        with no_committed_writes(engine), engine.connect() as connection:
-            connection.exec_driver_sql(statement)
-            connection.rollback()
-    with engine.connect() as connection:
-        assert connection.exec_driver_sql("SELECT max(value) FROM items").scalar_one() == 2
 
 
 @pytest.mark.parametrize("exit_with_error", [False, True])

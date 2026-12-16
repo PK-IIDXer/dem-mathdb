@@ -17,32 +17,28 @@ def migration():
     return module
 
 
-def test_new_database_has_covering_symbol_index():
-    engine = create_engine("sqlite+pysqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    indexes = {row["name"]: row["column_names"] for row in inspect(engine).get_indexes("formula_token")}
+def test_new_database_has_covering_symbol_index(pg_empty_engine):
+    indexes = {row["name"]: row["column_names"] for row in inspect(pg_empty_engine).get_indexes("formula_token")}
     assert indexes["ix_formula_token_symbol_formula"] == ["symbol_id", "formula_id"]
-    with engine.connect() as connection:
-        plan = connection.exec_driver_sql(
-            "EXPLAIN QUERY PLAN SELECT formula_id FROM formula_token WHERE symbol_id = 1").all()
-        assert "ix_formula_token_symbol_formula" in str(plan)
-    engine.dispose()
 
 
-def test_index_migration_up_and_down_preserve_existing_rows():
-    engine = create_engine("sqlite+pysqlite:///:memory:")
+def test_index_migration_up_and_down_preserve_existing_rows(seed_snapshot_factory):
     change = migration()
-    with engine.begin() as connection:
-        connection.exec_driver_sql("CREATE TABLE formula_token (symbol_id INTEGER, formula_id INTEGER)")
-        connection.exec_driver_sql("INSERT INTO formula_token VALUES (3, 7), (3, 7), (4, 9)")
-        original = connection.exec_driver_sql("SELECT * FROM formula_token").all()
-        with Operations.context(MigrationContext.configure(connection)):
-            change.upgrade()
-            assert inspect(connection).get_indexes("formula_token")[0]["column_names"] == ["symbol_id", "formula_id"]
-            change.downgrade()
-            assert inspect(connection).get_indexes("formula_token") == []
-        assert connection.exec_driver_sql("SELECT * FROM formula_token").all() == original
-    engine.dispose()
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = create_engine(url)
+        try:
+            with engine.begin() as connection:
+                connection.exec_driver_sql("CREATE TABLE formula_token (symbol_id INTEGER, formula_id INTEGER)")
+                connection.exec_driver_sql("INSERT INTO formula_token VALUES (3, 7), (3, 7), (4, 9)")
+                original = connection.exec_driver_sql("SELECT * FROM formula_token").all()
+                with Operations.context(MigrationContext.configure(connection)):
+                    change.upgrade()
+                    assert inspect(connection).get_indexes("formula_token")[0]["column_names"] == ["symbol_id", "formula_id"]
+                    change.downgrade()
+                    assert inspect(connection).get_indexes("formula_token") == []
+                assert connection.exec_driver_sql("SELECT * FROM formula_token").all() == original
+        finally:
+            engine.dispose()
 
 
 def test_index_migration_generates_postgresql_ddl():

@@ -76,7 +76,7 @@ def small(seed_snapshot_factory):
             engine.dispose()
 
 
-def test_export_uses_exact_transitive_pins_without_bundling(small, tmp_path):
+def test_export_uses_exact_transitive_pins_without_bundling(small, seed_snapshot_factory, tmp_path):
     session, releases, _, _, _ = small
     leaf = releases[2]
     assert check_release_dependencies(session, leaf.id) == []
@@ -94,13 +94,15 @@ def test_export_uses_exact_transitive_pins_without_bundling(small, tmp_path):
     # Existing complete workspace archive remains a valid roundtrip.
     whole = tmp_path / "whole.dempkg"
     write_workspace_export(session, whole, WorkspaceExportMetadata("example.workspace", "test"))
-    engine = make_engine("sqlite://")
-    Base.metadata.create_all(engine)
-    with Session(engine) as target:
-        imported = import_workspace(target, whole)
-        write_workspace_export(target, second, imported.metadata)
+    with seed_snapshot_factory.empty_schema_url() as target_url:
+        engine = make_engine(target_url)
+        try:
+            with Session(engine) as target:
+                imported = import_workspace(target, whole)
+                write_workspace_export(target, second, imported.metadata)
+        finally:
+            engine.dispose()
     assert whole.read_bytes() == second.read_bytes()
-    engine.dispose()
 
 
 @pytest.mark.parametrize("entity", ["symbol", "proof", "axiom", "local"])

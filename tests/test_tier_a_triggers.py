@@ -15,7 +15,6 @@ from dem.db.engine import make_engine
 from dem.db.package_triggers import PUBLISHED_GUARDS
 from dem.db.shared_variable_triggers import SHARED_VARIABLE_GUARDS
 from dem.db.triggers import (
-    SQLITE_TIER_B_TRIGGER_SPECS,
     TIER_A_TRIGGER_SPECS,
     TIER_B_IMMUTABILITY_TRIGGER_SPECS,
 )

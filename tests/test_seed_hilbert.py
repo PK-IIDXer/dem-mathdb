@@ -24,15 +24,20 @@ from dem.types import AxiomStepInput, MPStepInput, PropSubst, Substitution, Toke
 
 
 @pytest.fixture(scope="module")
-def seeded_session() -> Session:
-    engine = create_engine("sqlite+pysqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    session = Session(engine)
-    seed_language(session)
-    seed_inference_rules(session)
-    seed_hilbert_core(session)
-    yield session
-    session.close()
+def seeded_session(seed_snapshot_factory) -> Session:
+    with seed_snapshot_factory.empty_schema_url() as url:
+        engine = create_engine(url)
+        try:
+            session = Session(engine)
+            try:
+                seed_language(session)
+                seed_inference_rules(session)
+                seed_hilbert_core(session)
+                yield session
+            finally:
+                session.close()
+        finally:
+            engine.dispose()
 
 
 def test_seed_hilbert_core_registers_axioms_and_systems_idempotently(seeded_session: Session) -> None:

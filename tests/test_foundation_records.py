@@ -63,16 +63,9 @@ _IMPORT_ROW = {
 
 
 @pytest.fixture
-def dem():
-    engine = create_engine("sqlite+pysqlite:///:memory:")
-    event.listen(
-        engine, "connect", lambda connection, _: connection.execute("PRAGMA foreign_keys = ON")
-    )
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        seed_language(session)
-        yield DemServices(session)
-    engine.dispose()
+def dem(pg_empty_session):
+    seed_language(pg_empty_session)
+    return DemServices(pg_empty_session)
 
 
 def _conjecture(dem: DemServices) -> int:

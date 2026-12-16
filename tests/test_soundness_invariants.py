@@ -194,9 +194,9 @@ def test_only_proof_service_validate_assigns_verified_proof_status() -> None:
 
 
 def _make_session() -> Session:
-    engine = create_engine("sqlite+pysqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    session = Session(engine)
+    from conftest import open_empty_pg_session
+
+    session = open_empty_pg_session()
     seed_language(session)
     seed_inference_rules(session)
     return session

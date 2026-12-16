@@ -74,12 +74,6 @@ WHERE theorem.status = 'proven'
 ORDER BY theorem.id
 """
 
-SQLITE_TIER_B_TRIGGER_SPECS = (
-    TriggerSpec(
-        "formula_wellformed_after_insert", "formula_token", "INSERT"
-    ),
-)
-
 POSTGRES_TIER_B_TRIGGER_SPECS = (
     TriggerSpec(
         "formula_wellformed_deferred_insert", "formula", "INSERT"
@@ -125,83 +119,33 @@ ORDER BY formula.id
 """
 
 
-_SQLITE_GUARDS = {
-    "axiom_formula_immutable_update": (
-        "NEW.formula_id IS NOT OLD.formula_id",
-        "axiom formula is immutable",
-    ),
-    "theorem_conclusion_immutable_update": (
-        "NEW.conclusion_formula_id IS NOT OLD.conclusion_formula_id",
-        "theorem conclusion is immutable",
-    ),
-    "theorem_no_delete_proven": (
-        "OLD.status = 'proven'",
-        "a proven theorem cannot be deleted",
-    ),
+_TIER_A_FIXED_MESSAGES = {
+    "axiom_formula_immutable_update": "axiom formula is immutable",
+    "theorem_conclusion_immutable_update": "theorem conclusion is immutable",
+    "theorem_no_delete_proven": "a proven theorem cannot be deleted",
     "theorem_premise_no_late_insert": (
-        "EXISTS (SELECT 1 FROM proof "
-        "WHERE theorem_id = NEW.theorem_id AND status = 'verified')",
-        "cannot add a premise to a theorem with a verified proof",
+        "cannot add a premise to a theorem with a verified proof"
     ),
-    "theorem_premise_immutable_update": (
-        "1",
-        "theorem premises are immutable",
-    ),
-    "theorem_premise_immutable_delete": (
-        "EXISTS (SELECT 1 FROM theorem WHERE id = OLD.theorem_id)",
-        "theorem premises are immutable",
-    ),
-    "proof_status_monotonic_update": (
-        "OLD.status = 'verified' AND NEW.status <> 'verified'",
-        "a verified proof cannot be demoted",
-    ),
-    "proof_theorem_immutable_update": (
-        "OLD.status = 'verified' AND NEW.theorem_id IS NOT OLD.theorem_id",
-        "a verified proof cannot change theorem",
-    ),
-    "proof_no_delete_verified": (
-        "OLD.status = 'verified'",
-        "a verified proof cannot be deleted",
-    ),
+    "theorem_premise_immutable_update": "theorem premises are immutable",
+    "theorem_premise_immutable_delete": "theorem premises are immutable",
+    "proof_status_monotonic_update": "a verified proof cannot be demoted",
+    "proof_theorem_immutable_update": "a verified proof cannot change theorem",
+    "proof_no_delete_verified": "a verified proof cannot be deleted",
     "theorem_proven_requires_verified_insert": (
-        "NEW.status = 'proven' AND NOT EXISTS (SELECT 1 FROM proof "
-        "WHERE theorem_id = NEW.id AND status = 'verified')",
-        "a theorem can only be proven by a verified proof",
+        "a theorem can only be proven by a verified proof"
     ),
     "theorem_proven_requires_verified_update": (
-        "NEW.status = 'proven' AND NOT EXISTS (SELECT 1 FROM proof "
-        "WHERE theorem_id = NEW.id AND status = 'verified')",
-        "a theorem can only be proven by a verified proof",
+        "a theorem can only be proven by a verified proof"
     ),
-    "proof_insert_draft_only": (
-        "NEW.status IS NOT 'draft'",
-        "a proof must be created as a draft",
-    ),
+    "proof_insert_draft_only": "a proof must be created as a draft",
 }
 
-
-def _sqlite_guard(spec: TriggerSpec) -> tuple[str, str]:
-    fixed = _SQLITE_GUARDS.get(spec.name)
-    if fixed is not None:
-        return fixed
-    if spec.event == "INSERT":
-        condition = (
-            "NOT EXISTS (SELECT 1 FROM proof "
-            "WHERE id = NEW.proof_id AND status = 'draft')"
-        )
-    elif spec.event == "UPDATE":
-        condition = (
-            "NOT EXISTS (SELECT 1 FROM proof "
-            "WHERE id = OLD.proof_id AND status = 'draft') "
-            "OR NOT EXISTS (SELECT 1 FROM proof "
-            "WHERE id = NEW.proof_id AND status = 'draft')"
-        )
-    else:
-        condition = (
-            "EXISTS (SELECT 1 FROM proof "
-            "WHERE id = OLD.proof_id AND status <> 'draft')"
-        )
-    return condition, "proof content may only be edited while the proof is draft"
+TIER_A_GUARD_MESSAGES = {
+    spec.name: _TIER_A_FIXED_MESSAGES.get(
+        spec.name, "proof content may only be edited while the proof is draft"
+    )
+    for spec in TIER_A_TRIGGER_SPECS
+}
 
 
 _POSTGRES_FUNCTION = """
@@ -299,119 +243,6 @@ BEGIN
 END;
 $$
 """
-
-
-def _sqlite_formula_check_sql(formula_id_expression: str) -> str:
-    """Return the single-formula Tier B checker used by tests and the trigger."""
-    return f"""
-    WITH RECURSIVE
-    meta(symbol_id, arity, is_quantifier, out_code, in_code) AS (
-        SELECT symbol.id,
-               symbol.arity,
-               symbol_type.is_quantifier,
-               CASE output_type.code
-                   WHEN 'term' THEN 'T'
-                   WHEN 'proposition' THEN 'P'
-               END,
-               CASE input_type.code
-                   WHEN 'term' THEN 'T'
-                   WHEN 'proposition' THEN 'P'
-               END
-        FROM symbol
-        JOIN symbol_type ON symbol_type.id = symbol.symbol_type_id
-        JOIN formula_type AS output_type
-          ON output_type.id = symbol_type.output_formula_type_id
-        LEFT JOIN formula_type AS input_type
-          ON input_type.id = symbol_type.input_formula_type_id
-    ),
-    walk(pos, stack, root_code, error) AS (
-        SELECT 0, 'A0,', NULL, NULL
-        UNION ALL
-        SELECT
-            walk.pos + 1,
-            CASE
-                WHEN token.symbol_id IS NULL THEN
-                    substr(walk.stack, instr(walk.stack, ',') + 1)
-                WHEN meta.is_quantifier = 1 THEN
-                    'P' ||
-                    (CAST(substr(
-                        walk.stack,
-                        2,
-                        instr(walk.stack, ',') - 2
-                    ) AS INTEGER) + 1) || ',' ||
-                    substr(walk.stack, instr(walk.stack, ',') + 1)
-                ELSE
-                    replace(
-                        hex(zeroblob(meta.arity)),
-                        '00',
-                        coalesce(meta.in_code, '!') ||
-                        substr(
-                            walk.stack,
-                            2,
-                            instr(walk.stack, ',') - 2
-                        ) || ','
-                    ) || substr(walk.stack, instr(walk.stack, ',') + 1)
-            END,
-            CASE
-                WHEN walk.pos = 0 THEN
-                    CASE
-                        WHEN token.symbol_id IS NULL THEN 'T'
-                        ELSE meta.out_code
-                    END
-                ELSE walk.root_code
-            END,
-            CASE
-                WHEN token.symbol_id IS NULL THEN
-                    CASE
-                        WHEN substr(walk.stack, 1, 1) NOT IN ('A', 'T')
-                            THEN 'type-mismatch'
-                        WHEN token.de_bruijn_index >= CAST(substr(
-                            walk.stack,
-                            2,
-                            instr(walk.stack, ',') - 2
-                        ) AS INTEGER)
-                            THEN 'unbound-de-bruijn'
-                    END
-                WHEN meta.symbol_id IS NULL THEN 'unknown-symbol'
-                WHEN substr(walk.stack, 1, 1) <> 'A'
-                     AND substr(walk.stack, 1, 1) <> meta.out_code
-                    THEN 'type-mismatch'
-                WHEN meta.is_quantifier = 1 AND meta.arity <> 1
-                    THEN 'quantifier-arity'
-                WHEN meta.is_quantifier = 0
-                     AND meta.arity > 0
-                     AND meta.in_code IS NULL
-                    THEN 'symbol-takes-no-args'
-            END
-        FROM walk
-        JOIN formula_token AS token
-          ON token.formula_id = {formula_id_expression}
-         AND token.position = walk.pos
-        LEFT JOIN meta ON meta.symbol_id = token.symbol_id
-        WHERE walk.error IS NULL AND walk.stack <> ''
-    ),
-    last AS (
-        SELECT pos, stack, root_code, error
-        FROM walk
-        ORDER BY pos DESC
-        LIMIT 1
-    )
-    SELECT
-        CASE
-            WHEN last.error IS NOT NULL THEN last.error
-            WHEN last.stack <> '' THEN 'unexpected-end'
-            WHEN last.pos < formula.token_count THEN 'trailing-tokens'
-            WHEN last.root_code <> CASE formula_type.code
-                WHEN 'term' THEN 'T'
-                WHEN 'proposition' THEN 'P'
-            END THEN 'root-type-mismatch'
-            ELSE 'ok'
-        END AS verdict
-    FROM formula
-    JOIN formula_type ON formula_type.id = formula.formula_type_id
-    CROSS JOIN last
-    WHERE formula.id = {formula_id_expression}
-    """
 
 
 _POSTGRES_FORMULA_FUNCTION = """
@@ -546,21 +377,15 @@ $$;
 
 def formula_is_wellformed(connection: Connection, formula_id: int) -> bool:
     """Run the database-side Tier B decision for one existing formula."""
-    if connection.dialect.name == "sqlite":
-        verdict = connection.scalar(
-            text(_sqlite_formula_check_sql(":formula_id")),
+    if connection.dialect.name != "postgresql":
+        raise RuntimeError(
+            f"Tier B formula checks do not support dialect {connection.dialect.name!r}"
+        )
+    return bool(
+        connection.scalar(
+            text("SELECT dem_formula_wellformed(:formula_id)"),
             {"formula_id": formula_id},
         )
-        return verdict == "ok"
-    if connection.dialect.name == "postgresql":
-        return bool(
-            connection.scalar(
-                text("SELECT dem_formula_wellformed(:formula_id)"),
-                {"formula_id": formula_id},
-            )
-        )
-    raise RuntimeError(
-        f"Tier B formula checks do not support dialect {connection.dialect.name!r}"
     )
 
 
@@ -578,35 +403,14 @@ def _validate_existing_formulas(connection: Connection) -> None:
 
 
 def create_tier_b_wellformed_gate(connection: Connection) -> None:
-    """Install the Tier B well-formedness gate for the current dialect."""
+    """Install the Tier B well-formedness gate on PostgreSQL."""
     dialect = connection.dialect.name
-    if dialect == "sqlite":
-        _validate_existing_formulas(connection)
-        check_sql = _sqlite_formula_check_sql("NEW.formula_id")
-        connection.exec_driver_sql(
-            f"""
-            CREATE TRIGGER IF NOT EXISTS formula_wellformed_after_insert
-            AFTER INSERT ON formula_token
-            FOR EACH ROW
-            WHEN (
-                SELECT COUNT(*) FROM formula_token
-                WHERE formula_id = NEW.formula_id
-            ) = (
-                SELECT token_count FROM formula WHERE id = NEW.formula_id
-            )
-            BEGIN
-                SELECT RAISE(ABORT, 'formula is not well-formed')
-                FROM ({check_sql}) AS formula_check
-                WHERE formula_check.verdict <> 'ok';
-            END
-            """
-        )
-        return
-    if dialect == "postgresql":
-        connection.exec_driver_sql(_POSTGRES_FORMULA_FUNCTION)
-        _validate_existing_formulas(connection)
-        connection.exec_driver_sql(
-            """
+    if dialect != "postgresql":
+        raise RuntimeError(f"Tier B triggers do not support dialect {dialect!r}")
+    connection.exec_driver_sql(_POSTGRES_FORMULA_FUNCTION)
+    _validate_existing_formulas(connection)
+    connection.exec_driver_sql(
+        """
             DO $dem_trigger$
             BEGIN
                 IF NOT EXISTS (
@@ -623,94 +427,39 @@ def create_tier_b_wellformed_gate(connection: Connection) -> None:
             END
             $dem_trigger$
             """
-        )
-        return
-    raise RuntimeError(f"Tier B triggers do not support dialect {dialect!r}")
+    )
 
 
 def drop_tier_b_wellformed_gate(connection: Connection) -> None:
     """Remove the Tier B well-formedness gate during an Alembic downgrade."""
-    if connection.dialect.name == "sqlite":
-        connection.exec_driver_sql(
-            "DROP TRIGGER IF EXISTS formula_wellformed_after_insert"
+    if connection.dialect.name != "postgresql":
+        raise RuntimeError(
+            f"Tier B triggers do not support dialect {connection.dialect.name!r}"
         )
-        return
-    if connection.dialect.name == "postgresql":
-        connection.exec_driver_sql(
-            "DROP TRIGGER IF EXISTS formula_wellformed_deferred_insert ON formula"
-        )
-        connection.exec_driver_sql(
-            "DROP FUNCTION IF EXISTS dem_formula_wellformed_guard()"
-        )
-        connection.exec_driver_sql(
-            "DROP FUNCTION IF EXISTS dem_formula_wellformed(integer)"
-        )
-        return
-    raise RuntimeError(
-        f"Tier B triggers do not support dialect {connection.dialect.name!r}"
+    connection.exec_driver_sql(
+        "DROP TRIGGER IF EXISTS formula_wellformed_deferred_insert ON formula"
+    )
+    connection.exec_driver_sql(
+        "DROP FUNCTION IF EXISTS dem_formula_wellformed_guard()"
+    )
+    connection.exec_driver_sql(
+        "DROP FUNCTION IF EXISTS dem_formula_wellformed(integer)"
     )
 
 
-_SQLITE_TIER_B_IMMUTABILITY_GUARDS = {
+TIER_B_IMMUTABILITY_GUARD_MESSAGES = {
     **{
-        spec.name: ("NEW.public_id IS NOT OLD.public_id", f"{spec.table} identity is immutable")
+        spec.name: f"{spec.table} identity is immutable"
         for spec in PUBLIC_ID_IMMUTABILITY_TRIGGER_SPECS
     },
-    "formula_identity_immutable_update": (
-        "NEW.public_id IS NOT OLD.public_id "
-        "OR NEW.formula_type_id IS NOT OLD.formula_type_id "
-        "OR NEW.hash IS NOT OLD.hash "
-        "OR NEW.token_count IS NOT OLD.token_count "
-        "OR NEW.created_at IS NOT OLD.created_at",
-        "formula identity is immutable",
-    ),
-    "formula_no_delete_completed": (
-        "(SELECT COUNT(*) FROM formula_token WHERE formula_id = OLD.id) "
-        ">= OLD.token_count",
-        "a completed formula cannot be deleted",
-    ),
-    "formula_token_insert_incomplete_only": (
-        "EXISTS ("
-        "SELECT 1 FROM formula WHERE id = NEW.formula_id "
-        "AND (SELECT COUNT(*) FROM formula_token "
-        "WHERE formula_id = NEW.formula_id) >= token_count"
-        ")",
-        "completed formula tokens are immutable",
-    ),
-    "formula_token_update_incomplete_only": (
-        "NEW.formula_id IS NOT OLD.formula_id OR EXISTS ("
-        "SELECT 1 FROM formula WHERE id = OLD.formula_id "
-        "AND (SELECT COUNT(*) FROM formula_token "
-        "WHERE formula_id = OLD.formula_id) >= token_count"
-        ")",
-        "completed formula tokens are immutable",
-    ),
-    "formula_token_delete_incomplete_only": (
-        "EXISTS ("
-        "SELECT 1 FROM formula WHERE id = OLD.formula_id "
-        "AND (SELECT COUNT(*) FROM formula_token "
-        "WHERE formula_id = OLD.formula_id) >= token_count"
-        ")",
-        "completed formula tokens are immutable",
-    ),
-    "symbol_identity_immutable_update": (
-        "NEW.public_id IS NOT OLD.public_id "
-        "OR NEW.symbol_type_id IS NOT OLD.symbol_type_id "
-        "OR NEW.arity IS NOT OLD.arity",
-        "symbol identity and shape are immutable",
-    ),
-    "formula_type_semantics_immutable_update": (
-        "NEW.name IS NOT OLD.name OR NEW.code IS NOT OLD.code",
-        "formula type semantics are immutable",
-    ),
-    "symbol_type_semantics_immutable_update": (
-        "NEW.name IS NOT OLD.name "
-        "OR NEW.output_formula_type_id IS NOT OLD.output_formula_type_id "
-        "OR NEW.input_formula_type_id IS NOT OLD.input_formula_type_id "
-        "OR NEW.fixed_arity IS NOT OLD.fixed_arity "
-        "OR NEW.is_quantifier IS NOT OLD.is_quantifier",
-        "symbol type semantics are immutable",
-    ),
+    "formula_identity_immutable_update": "formula identity is immutable",
+    "formula_no_delete_completed": "a completed formula cannot be deleted",
+    "formula_token_insert_incomplete_only": "completed formula tokens are immutable",
+    "formula_token_update_incomplete_only": "completed formula tokens are immutable",
+    "formula_token_delete_incomplete_only": "completed formula tokens are immutable",
+    "symbol_identity_immutable_update": "symbol identity and shape are immutable",
+    "formula_type_semantics_immutable_update": "formula type semantics are immutable",
+    "symbol_type_semantics_immutable_update": "symbol type semantics are immutable",
 }
 
 
@@ -815,6 +564,11 @@ def create_tier_b_immutability_triggers(connection: Connection) -> None:
     """Install guards that keep accepted formulas and symbol shapes stable."""
     # Historical migrations call this before axiom_system gains its public ID.
     # Install every applicable guard now; the identity migration installs the rest.
+    dialect = connection.dialect.name
+    if dialect != "postgresql":
+        raise RuntimeError(
+            f"Tier B immutability triggers do not support dialect {dialect!r}"
+        )
     system_has_identity = any(
         column["name"] == "public_id"
         for column in inspect(connection).get_columns("axiom_system")
@@ -823,26 +577,10 @@ def create_tier_b_immutability_triggers(connection: Connection) -> None:
         spec for spec in TIER_B_IMMUTABILITY_TRIGGER_SPECS
         if spec.table != "axiom_system" or system_has_identity
     )
-    dialect = connection.dialect.name
-    if dialect == "sqlite":
-        for spec in specs:
-            condition, message = _SQLITE_TIER_B_IMMUTABILITY_GUARDS[spec.name]
-            connection.exec_driver_sql(
-                f"""
-                CREATE TRIGGER IF NOT EXISTS {spec.name}
-                BEFORE {spec.event} ON {spec.table}
-                FOR EACH ROW WHEN {condition}
-                BEGIN
-                    SELECT RAISE(ABORT, '{message}');
-                END
-                """
-            )
-        return
-    if dialect == "postgresql":
-        connection.exec_driver_sql(_POSTGRES_TIER_B_IMMUTABILITY_FUNCTION)
-        for spec in specs:
-            connection.exec_driver_sql(
-                f"""
+    connection.exec_driver_sql(_POSTGRES_TIER_B_IMMUTABILITY_FUNCTION)
+    for spec in specs:
+        connection.exec_driver_sql(
+            f"""
                 DO $dem_trigger$
                 BEGIN
                     IF NOT EXISTS (
@@ -859,31 +597,22 @@ def create_tier_b_immutability_triggers(connection: Connection) -> None:
                 END
                 $dem_trigger$
                 """
-            )
-        return
-    raise RuntimeError(
-        f"Tier B immutability triggers do not support dialect {dialect!r}"
-    )
+        )
 
 
 def drop_tier_b_immutability_triggers(connection: Connection) -> None:
     """Remove all Tier B immutability guards during a downgrade."""
     dialect = connection.dialect.name
-    if dialect == "sqlite":
-        for spec in reversed(TIER_B_IMMUTABILITY_TRIGGER_SPECS):
-            connection.exec_driver_sql(f"DROP TRIGGER IF EXISTS {spec.name}")
-        return
-    if dialect == "postgresql":
-        for spec in reversed(TIER_B_IMMUTABILITY_TRIGGER_SPECS):
-            connection.exec_driver_sql(
-                f"DROP TRIGGER IF EXISTS {spec.name} ON {spec.table}"
-            )
-        connection.exec_driver_sql(
-            "DROP FUNCTION IF EXISTS dem_tier_b_immutability_guard()"
+    if dialect != "postgresql":
+        raise RuntimeError(
+            f"Tier B immutability triggers do not support dialect {dialect!r}"
         )
-        return
-    raise RuntimeError(
-        f"Tier B immutability triggers do not support dialect {dialect!r}"
+    for spec in reversed(TIER_B_IMMUTABILITY_TRIGGER_SPECS):
+        connection.exec_driver_sql(
+            f"DROP TRIGGER IF EXISTS {spec.name} ON {spec.table}"
+        )
+    connection.exec_driver_sql(
+        "DROP FUNCTION IF EXISTS dem_tier_b_immutability_guard()"
     )
 
 
@@ -891,27 +620,14 @@ def create_tier_a_triggers(
     connection: Connection,
     specs: tuple[TriggerSpec, ...] = TIER_A_TRIGGER_SPECS,
 ) -> None:
-    """Install the Tier A guards for the connection's SQL dialect."""
+    """Install the Tier A guards on PostgreSQL."""
     dialect = connection.dialect.name
-    if dialect == "sqlite":
-        for spec in specs:
-            condition, message = _sqlite_guard(spec)
-            connection.exec_driver_sql(
-                f"""
-                CREATE TRIGGER IF NOT EXISTS {spec.name}
-                BEFORE {spec.event} ON {spec.table}
-                FOR EACH ROW WHEN {condition}
-                BEGIN
-                    SELECT RAISE(ABORT, '{message}');
-                END
-                """
-            )
-        return
-    if dialect == "postgresql":
-        connection.exec_driver_sql(_POSTGRES_FUNCTION)
-        for spec in specs:
-            connection.exec_driver_sql(
-                f"""
+    if dialect != "postgresql":
+        raise RuntimeError(f"Tier A triggers do not support dialect {dialect!r}")
+    connection.exec_driver_sql(_POSTGRES_FUNCTION)
+    for spec in specs:
+        connection.exec_driver_sql(
+            f"""
                 DO $dem_trigger$
                 BEGIN
                     IF NOT EXISTS (
@@ -927,9 +643,7 @@ def create_tier_a_triggers(
                 END
                 $dem_trigger$
                 """
-            )
-        return
-    raise RuntimeError(f"Tier A triggers do not support dialect {dialect!r}")
+        )
 
 
 def drop_tier_a_trigger_specs(
@@ -937,17 +651,12 @@ def drop_tier_a_trigger_specs(
 ) -> None:
     """Remove selected Tier A trigger specs without dropping the shared function."""
     dialect = connection.dialect.name
-    if dialect == "sqlite":
-        for spec in reversed(specs):
-            connection.exec_driver_sql(f"DROP TRIGGER IF EXISTS {spec.name}")
-        return
-    if dialect == "postgresql":
-        for spec in reversed(specs):
-            connection.exec_driver_sql(
-                f"DROP TRIGGER IF EXISTS {spec.name} ON {spec.table}"
-            )
-        return
-    raise RuntimeError(f"Tier A triggers do not support dialect {dialect!r}")
+    if dialect != "postgresql":
+        raise RuntimeError(f"Tier A triggers do not support dialect {dialect!r}")
+    for spec in reversed(specs):
+        connection.exec_driver_sql(
+            f"DROP TRIGGER IF EXISTS {spec.name} ON {spec.table}"
+        )
 
 
 def proven_without_verified_proof(connection: Connection) -> list[int]:
@@ -969,8 +678,7 @@ def create_proven_requires_verified_triggers(connection: Connection) -> None:
 def drop_tier_a_triggers(connection: Connection) -> None:
     """Remove all Tier A guards during an Alembic downgrade."""
     drop_tier_a_trigger_specs(connection, TIER_A_TRIGGER_SPECS)
-    if connection.dialect.name == "postgresql":
-        connection.exec_driver_sql("DROP FUNCTION IF EXISTS dem_tier_a_guard()")
+    connection.exec_driver_sql("DROP FUNCTION IF EXISTS dem_tier_a_guard()")
 
 
 def _create_metadata_triggers(

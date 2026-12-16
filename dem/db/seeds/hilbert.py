@@ -247,27 +247,23 @@ class _HilbertSeeder:
 
 
 def _database_url() -> str:
-    return os.environ.get("DEM_DATABASE_URL", "sqlite:///./dem_dev.db")
-
-
-def _is_sqlite(url: str) -> bool:
-    return url.startswith("sqlite")
+    url = os.environ.get("DEM_DATABASE_URL", "").strip()
+    if not url:
+        raise RuntimeError("DEM_DATABASE_URL is required and must be a PostgreSQL URL")
+    return url
 
 
 def main() -> None:
     from dem.api import DemApi
 
-    url = _database_url()
-    connect_args = {"check_same_thread": False} if _is_sqlite(url) else {}
-    api = DemApi.from_url(url, connect_args=connect_args)
-
-    if _is_sqlite(url):
-        api.create_schema()
-
-    with api.transaction() as dem:
-        seed_language(dem.session)
-        seed_inference_rules(dem.session)
-        summary = seed_hilbert_core(dem.session)
+    api = DemApi.from_url(_database_url())
+    try:
+        with api.transaction() as dem:
+            seed_language(dem.session)
+            seed_inference_rules(dem.session)
+            summary = seed_hilbert_core(dem.session)
+    finally:
+        api.engine.dispose()
 
     print(
         "Seeded Hilbert core: "

@@ -17,7 +17,6 @@ from dem.db.package_triggers import PUBLISHED_GUARDS
 from dem.db.shared_variable_triggers import SHARED_VARIABLE_GUARDS
 from dem.db.triggers import (
     POSTGRES_TIER_B_TRIGGER_SPECS,
-    SQLITE_TIER_B_TRIGGER_SPECS,
     TIER_A_TRIGGER_SPECS,
     TIER_B_IMMUTABILITY_TRIGGER_SPECS,
     formula_is_wellformed,
@@ -154,39 +153,6 @@ def test_database_and_python_agree_for_every_l2_formula(seeded_session: Session)
 
     assert len(formulas) == 8
     assert mismatches == []
-
-
-@pytest.mark.parametrize("order_kind", ["forward", "reverse", "random"])
-def test_sqlite_gate_does_not_depend_on_insert_order(
-    fresh_seeded_session: Session, order_kind: str
-) -> None:
-    if fresh_seeded_session.get_bind().dialect.name != "sqlite":
-        pytest.skip("SQLite insertion-order contract")
-    implies = _symbol_id(fresh_seeded_session, "→")
-    bottom = _symbol_id(fresh_seeded_session, "⊥")
-    tokens = [
-        {"symbol_id": implies, "de_bruijn_index": None},
-        {"symbol_id": bottom, "de_bruijn_index": None},
-        {"symbol_id": bottom, "de_bruijn_index": None},
-    ]
-    order = list(range(len(tokens)))
-    if order_kind == "reverse":
-        order.reverse()
-    elif order_kind == "random":
-        random.Random(20260918).shuffle(order)
-
-    with fresh_seeded_session.begin_nested():
-        formula_id = _insert_formula(
-            fresh_seeded_session,
-            formula_type_id=_formula_type_id(
-                fresh_seeded_session, "proposition"
-            ),
-            tokens=tokens,
-            order=order,
-        )
-        assert formula_is_wellformed(
-            fresh_seeded_session.connection(), formula_id
-        )
 
 
 def test_malformed_formula_shapes_are_rejected(
@@ -457,45 +423,29 @@ def test_display_metadata_updates_remain_allowed(
 
 
 def test_tier_b_trigger_sets_match_schema_origins(seed_snapshot_factory) -> None:
-    database = "postgresql".lower()
-    dialect_specs = (
-        SQLITE_TIER_B_TRIGGER_SPECS
-        if database == "sqlite"
-        else POSTGRES_TIER_B_TRIGGER_SPECS
-    )
     expected = {
         spec.name
         for spec in (
             *TIER_A_TRIGGER_SPECS,
-            *dialect_specs,
+            *POSTGRES_TIER_B_TRIGGER_SPECS,
             *TIER_B_IMMUTABILITY_TRIGGER_SPECS,
             *PUBLISHED_GUARDS,
             *SHARED_VARIABLE_GUARDS,
         )
     }
-    with seed_snapshot_factory.l2_origin_urls(database) as urls:
+    with seed_snapshot_factory.l2_origin_urls("postgresql") as urls:
         for database_url in urls:
             engine = create_engine(database_url)
             try:
                 with engine.connect() as connection:
-                    if database == "sqlite":
-                        actual = set(
-                            connection.scalars(
-                                text(
-                                    "SELECT name FROM sqlite_master "
-                                    "WHERE type = 'trigger'"
-                                )
+                    actual = set(
+                        connection.scalars(
+                            text(
+                                "SELECT tgname FROM pg_trigger "
+                                "WHERE NOT tgisinternal"
                             )
                         )
-                    else:
-                        actual = set(
-                            connection.scalars(
-                                text(
-                                    "SELECT tgname FROM pg_trigger "
-                                    "WHERE NOT tgisinternal"
-                                )
-                            )
-                        )
+                    )
                     assert actual == expected
             finally:
                 engine.dispose()
