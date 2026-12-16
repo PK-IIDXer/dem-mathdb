@@ -126,6 +126,10 @@ def main() -> int:
     )
     parser.add_argument("-n", "--workers", default="4")
     parser.add_argument("--basetemp", required=True)
+    parser.add_argument("--shard-index", type=int, default=None)
+    parser.add_argument("--shard-count", type=int, default=None)
+    parser.add_argument("--skip-timing-sensitive", action="store_true")
+    parser.add_argument("--only-timing-sensitive", action="store_true")
     arguments, pytest_arguments = parser.parse_known_args()
     try:
         arguments.workers = (os.cpu_count() or 1) if arguments.workers == "auto" else int(arguments.workers)
@@ -133,6 +137,17 @@ def main() -> int:
         parser.error("workers must be a positive integer or auto")
     if arguments.workers < 1:
         parser.error("workers must be at least 1")
+    if arguments.skip_timing_sensitive and arguments.only_timing_sensitive:
+        parser.error("--skip-timing-sensitive and --only-timing-sensitive are mutually exclusive")
+    if (arguments.shard_index is None) != (arguments.shard_count is None):
+        parser.error("--shard-index and --shard-count must be supplied together")
+    if arguments.shard_count is not None:
+        if arguments.shard_count < 1:
+            parser.error("--shard-count must be at least 1")
+        if not (0 <= arguments.shard_index < arguments.shard_count):
+            parser.error(f"--shard-index must satisfy 0 <= index < {arguments.shard_count}")
+        if arguments.only_timing_sensitive:
+            parser.error("--shard-index/--shard-count cannot be combined with --only-timing-sensitive")
 
     basetemp = Path(arguments.basetemp)
     if not basetemp.is_absolute():
@@ -146,47 +161,63 @@ def main() -> int:
         scheduling.extend(["--dist", "load"])
     if "--maxschedchunk" not in option_names:
         scheduling.extend(["--maxschedchunk", "1"])
+    shard_arguments = []
+    if arguments.shard_count is not None:
+        shard_arguments = [
+            "-p",
+            "scripts.pytest_shards",
+            f"--shard-index={arguments.shard_index}",
+            f"--shard-count={arguments.shard_count}",
+        ]
     parallel_junit = []
     timing_junit = []
     if option_names.isdisjoint({"--junitxml", "--junit-xml"}):
         parallel_junit = [f"--junitxml={basetemp / 'junit-parallel-safe.xml'}"]
         timing_junit = [f"--junitxml={basetemp / 'junit-timing-sensitive.xml'}"]
 
-    parallel = _run_stage(
-        "parallel-safe",
-        [
-            *common,
-            "-m",
-            "not timing_sensitive",
-            "-n",
-            str(arguments.workers),
-            *scheduling,
-            f"--basetemp={basetemp / 'parallel-safe'}",
-            *parallel_junit,
-            *pytest_arguments,
-        ],
-        accept_no_tests=True,
-    )
-    timing = _run_stage(
-        "timing-sensitive",
-        [
-            *common,
-            "-m",
-            "timing_sensitive",
-            "-p",
-            "no:xdist",
-            f"--basetemp={basetemp / 'timing-sensitive'}",
-            *timing_junit,
-            *timing_arguments,
-        ],
-        accept_no_tests=True,
-    )
+    stages: list[StageResult] = []
+    if not arguments.only_timing_sensitive:
+        stages.append(
+            _run_stage(
+                "parallel-safe",
+                [
+                    *common,
+                    "-m",
+                    "not timing_sensitive",
+                    "-n",
+                    str(arguments.workers),
+                    *scheduling,
+                    *shard_arguments,
+                    f"--basetemp={basetemp / 'parallel-safe'}",
+                    *parallel_junit,
+                    *pytest_arguments,
+                ],
+                accept_no_tests=True,
+            )
+        )
+    if not arguments.skip_timing_sensitive:
+        stages.append(
+            _run_stage(
+                "timing-sensitive",
+                [
+                    *common,
+                    "-m",
+                    "timing_sensitive",
+                    "-p",
+                    "no:xdist",
+                    f"--basetemp={basetemp / 'timing-sensitive'}",
+                    *timing_junit,
+                    *timing_arguments,
+                ],
+                accept_no_tests=True,
+            )
+        )
 
     print("\n=== summary ===", flush=True)
-    print(_describe(parallel), flush=True)
-    print(_describe(timing), flush=True)
-    print(f"total executed: {parallel.executed + timing.executed}", flush=True)
-    return 0 if parallel.succeeded and timing.succeeded else 1
+    for stage in stages:
+        print(_describe(stage), flush=True)
+    print(f"total executed: {sum(stage.executed for stage in stages)}", flush=True)
+    return 0 if all(stage.succeeded for stage in stages) else 1
 
 
 if __name__ == "__main__":
