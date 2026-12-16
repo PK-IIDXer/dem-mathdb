@@ -96,9 +96,13 @@ def accepted(method, path, body=None):
     return response
 
 
-def reset_admission(monkeypatch, enabled):
+def reset_admission(monkeypatch, enabled, *, carry_capacity=False):
     # Each matrix row is an independent request, not a rate-limit test.
-    monkeypatch.setattr(beta, "runtime", beta.Runtime())
+    previous_capacity = beta.runtime.capacity if carry_capacity else None
+    runtime = beta.Runtime()
+    if previous_capacity is not None:
+        runtime.capacity = previous_capacity
+    monkeypatch.setattr(beta, "runtime", runtime)
     if enabled:
         monkeypatch.setenv("DEM_BETA", "1")
     else:
@@ -642,7 +646,7 @@ def test_published_all_releases_reject_writes_and_compute(base_api, monkeypatch,
     exercised = set()
 
     def check(target, method, path, body, expected_class):
-        reset_admission(monkeypatch, enabled)
+        reset_admission(monkeypatch, enabled, carry_capacity=True)
         with no_committed_writes(base_api.engine):
             status, response, _ = request(method, path, body)
         assert status // 100 == expected_class, (target, method, path, status, response)
