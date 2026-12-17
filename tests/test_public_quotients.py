@@ -60,7 +60,7 @@ def test_definition_mutation(seed_snapshot_factory, monkeypatch, name, symbol, f
     assert mutated != DEFINITIONS["relations"]
     monkeypatch.setitem(DEFINITIONS, "relations", mutated)
 
-    with seed_snapshot_factory.session("public_mk", "sqlite") as session:
+    with seed_snapshot_factory.session("public_mk") as session:
         seed_existing_relations(session)
         with pytest.raises(AssertionError):
             assert_definition(session, next(row for row in SPEC["definitions"] if row["name"] == symbol))

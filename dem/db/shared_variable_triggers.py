@@ -69,34 +69,27 @@ SHARED_VARIABLE_GUARDS = (
 
 def create_shared_variable_triggers(connection):
     dialect = connection.dialect.name
+    if dialect != "postgresql":
+        raise RuntimeError(f"unsupported shared-variable dialect: {dialect}")
     for guard in SHARED_VARIABLE_GUARDS:
         message = f"shared variable constraint: {guard.name}"
-        if dialect == "sqlite":
-            condition = guard.condition.replace("IS DISTINCT FROM", "IS NOT")
-            connection.exec_driver_sql(f"""CREATE TRIGGER IF NOT EXISTS {guard.name}
-                BEFORE {guard.event} ON {guard.table} FOR EACH ROW WHEN {condition}
-                BEGIN SELECT RAISE(ABORT, '{message}'); END""")
-        elif dialect == "postgresql":
-            returned = "OLD" if guard.event == "DELETE" else "NEW"
-            # Serialise the marker and detail writers on the same symbol row.
-            lock = (f"PERFORM 1 FROM symbol WHERE id = NEW.{guard.lock_field} FOR NO KEY UPDATE;"
-                    if guard.lock_field else "")
-            connection.exec_driver_sql(f"""CREATE OR REPLACE FUNCTION {guard.name}() RETURNS trigger
+        returned = "OLD" if guard.event == "DELETE" else "NEW"
+        # Serialise the marker and detail writers on the same symbol row.
+        lock = (f"PERFORM 1 FROM symbol WHERE id = NEW.{guard.lock_field} FOR NO KEY UPDATE;"
+                if guard.lock_field else "")
+        connection.exec_driver_sql(f"""CREATE OR REPLACE FUNCTION {guard.name}() RETURNS trigger
                 LANGUAGE plpgsql AS $$ BEGIN
                 {lock}
                 IF {guard.condition} THEN RAISE EXCEPTION '{message}' USING ERRCODE = '23514'; END IF;
                 RETURN {returned}; END $$""")
-            connection.exec_driver_sql(f"DROP TRIGGER IF EXISTS {guard.name} ON {guard.table}")
-            connection.exec_driver_sql(f"CREATE TRIGGER {guard.name} BEFORE {guard.event} ON {guard.table} "
-                                       f"FOR EACH ROW EXECUTE FUNCTION {guard.name}()")
-        else:
-            raise RuntimeError(f"unsupported shared-variable dialect: {dialect}")
+        connection.exec_driver_sql(f"DROP TRIGGER IF EXISTS {guard.name} ON {guard.table}")
+        connection.exec_driver_sql(f"CREATE TRIGGER {guard.name} BEFORE {guard.event} ON {guard.table} "
+                                   f"FOR EACH ROW EXECUTE FUNCTION {guard.name}()")
 
 
 def drop_shared_variable_triggers(connection):
+    if connection.dialect.name != "postgresql":
+        raise RuntimeError(f"unsupported shared-variable dialect: {connection.dialect.name}")
     for guard in reversed(SHARED_VARIABLE_GUARDS):
-        if connection.dialect.name == "sqlite":
-            connection.exec_driver_sql(f"DROP TRIGGER IF EXISTS {guard.name}")
-        else:
-            connection.exec_driver_sql(f"DROP TRIGGER IF EXISTS {guard.name} ON {guard.table}")
-            connection.exec_driver_sql(f"DROP FUNCTION IF EXISTS {guard.name}()")
+        connection.exec_driver_sql(f"DROP TRIGGER IF EXISTS {guard.name} ON {guard.table}")
+        connection.exec_driver_sql(f"DROP FUNCTION IF EXISTS {guard.name}()")

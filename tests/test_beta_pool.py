@@ -14,13 +14,12 @@ from webapi import beta, deps
 from webapi.main import app
 
 SEED_PHASE = base_phase()
-SEED_DATABASE = "sqlite"
 
 
 @pytest.mark.parametrize("enabled", [False, True])
 @pytest.mark.parametrize("cached_capacity", [False, True])
 def test_pool_timeout_is_atomic_and_beta_only(base_api, monkeypatch, enabled, cached_capacity):
-    own = DemApi.from_url(str(base_api.engine.url), connect_args={"check_same_thread": False},
+    own = DemApi.from_url(base_api.engine.url.render_as_string(hide_password=False),
                           pool_size=1, max_overflow=0, pool_timeout=.03)
     context = deps.WorkspaceRequestContext(UUID(int=0), "test", None, "local.workspace", own)
     previous = app.dependency_overrides.copy()
@@ -72,7 +71,7 @@ def test_engine_checkout_timeout_is_short_only_in_beta(base_api, monkeypatch, en
         monkeypatch.setenv("DEM_BETA", "1")
     cache = deps.WorkspaceApiCache()
     try:
-        engine = cache.get("probe", str(base_api.engine.url)).engine
+        engine = cache.get("probe", base_api.engine.url.render_as_string(hide_password=False)).engine
         assert engine.pool.timeout() == (beta.BETA_POOL_TIMEOUT_SECONDS if enabled else 30)
         assert engine.pool.size() == 5 and engine.pool._max_overflow == 10
     finally:

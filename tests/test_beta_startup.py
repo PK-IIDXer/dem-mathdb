@@ -18,6 +18,7 @@ SEED_PHASE = base_phase()
 @pytest.fixture
 def startup(base_api, monkeypatch):
     monkeypatch.setenv("DEM_BETA", "1")
+    monkeypatch.setenv("DEM_DATABASE_URL", base_api.engine.url.render_as_string(hide_password=False))
     monkeypatch.delenv("DEM_MANAGEMENT_DATABASE_URL", raising=False)
     monkeypatch.setattr(deps._workspace_api_cache, "get", lambda *a, **k: base_api)
     return base_api
@@ -85,14 +86,51 @@ def test_beta_startup_refuses_management_before_writes(startup, monkeypatch):
         deps.initialize_on_startup()
 
 
-def test_non_beta_bootstraps_as_before(startup, monkeypatch):
+def test_dev_startup_verifies_prepared_postgres_and_seeds_core_without_create_schema(startup, monkeypatch):
     monkeypatch.delenv("DEM_BETA")
     calls = []
     monkeypatch.setattr(startup, "create_schema", lambda: calls.append("schema"))
     monkeypatch.setattr(startup, "seed_core", lambda: calls.append("seed"))
-    monkeypatch.setattr(deps, "_database_url", lambda: "sqlite:///unused.db")
     deps.initialize_on_startup()
-    assert calls == ["schema", "seed"]
+    assert calls == ["seed"]
+
+
+@pytest.mark.parametrize("beta_enabled", [False, True])
+@pytest.mark.parametrize("bad_url", ["", "sqlite:///unused.db", "sqlite+pysqlite:///:memory:"])
+def test_startup_rejects_missing_or_non_postgres_url(startup, monkeypatch, beta_enabled, bad_url):
+    if beta_enabled:
+        monkeypatch.setenv("DEM_BETA", "1")
+    else:
+        monkeypatch.delenv("DEM_BETA", raising=False)
+    if bad_url:
+        monkeypatch.setenv("DEM_DATABASE_URL", bad_url)
+    else:
+        monkeypatch.delenv("DEM_DATABASE_URL", raising=False)
+    expected = "^Beta database startup check failed$" if beta_enabled else "PostgreSQL"
+    with pytest.raises(RuntimeError, match=expected):
+        deps.initialize_on_startup()
+
+
+def test_dev_startup_rejects_wrong_revision_incomplete_formula_and_management_url(startup, monkeypatch):
+    monkeypatch.delenv("DEM_BETA")
+    calls = []
+    monkeypatch.setattr(startup, "seed_core", lambda: calls.append("seed"))
+
+    monkeypatch.setenv("DEM_MANAGEMENT_DATABASE_URL", "postgresql+psycopg://localhost/mgmt")
+    with pytest.raises(RuntimeError, match="DEM_MANAGEMENT_DATABASE_URL"):
+        deps.initialize_on_startup()
+    monkeypatch.delenv("DEM_MANAGEMENT_DATABASE_URL")
+
+    with monkeypatch.context() as ctx:
+        ctx.setattr(deps, "INCOMPLETE_FORMULAS_SQL", "SELECT 1")
+        with pytest.raises(RuntimeError, match="formulas are not complete"):
+            deps.initialize_on_startup()
+
+    with startup.engine.begin() as conn:
+        conn.execute(text("UPDATE alembic_version SET version_num = 'not-ready'"))
+    with pytest.raises(RuntimeError, match="schema is not ready"):
+        deps.initialize_on_startup()
+    assert calls == []
 
 
 def test_config_reports_reset_error_and_ignores_corruption(startup, tmp_path, monkeypatch):

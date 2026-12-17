@@ -15,11 +15,9 @@ from dem.db.engine import make_engine
 from dem.db.package_triggers import PUBLISHED_GUARDS
 from dem.db.shared_variable_triggers import SHARED_VARIABLE_GUARDS
 from dem.db.triggers import (
-    SQLITE_TIER_B_TRIGGER_SPECS,
     TIER_A_TRIGGER_SPECS,
     TIER_B_IMMUTABILITY_TRIGGER_SPECS,
 )
-from scripts.build_workspace_template import build_workspace_template
 
 
 _TEST_DATABASE_ENV = "DEM_TEST_DATABASE"
@@ -399,52 +397,6 @@ def _exercise_guards(database_url: str, origin: str) -> None:
 def test_tier_a_guards_match_for_alembic_and_create_all_origins(
     seed_snapshot_factory,
 ) -> None:
-    database = os.environ.get(_TEST_DATABASE_ENV, "sqlite").lower()
-    with seed_snapshot_factory.l2_origin_urls(database) as urls:
+    with seed_snapshot_factory.l2_origin_urls() as urls:
         for origin, database_url in zip(("alembic", "create_all"), urls):
             _exercise_guards(database_url, origin)
-
-
-def test_workspace_template_contains_working_tier_a_guards(tmp_path: Path) -> None:
-    destination = tmp_path / "workspace-template.db"
-    build_workspace_template(destination)
-    engine = make_engine(f"sqlite+pysqlite:///{destination.as_posix()}")
-    try:
-        with engine.connect() as connection:
-            trigger_count = connection.scalar(
-                text("SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger'")
-            )
-            assert trigger_count == (
-                len(TIER_A_TRIGGER_SPECS)
-                + len(SQLITE_TIER_B_TRIGGER_SPECS)
-                + len(TIER_B_IMMUTABILITY_TRIGGER_SPECS)
-                + len(PUBLISHED_GUARDS)
-                + len(SHARED_VARIABLE_GUARDS)
-            )
-            proposition_type_id = connection.scalar(
-                text("SELECT id FROM formula_type WHERE code = 'proposition'")
-            )
-            assert proposition_type_id is not None
-            formula_id = connection.scalar(
-                text(
-                    "INSERT INTO formula "
-                    "(public_id, formula_type_id, hash, token_count) "
-                    "VALUES (:public_id, :formula_type_id, :hash, 1) RETURNING id"
-                ),
-                {
-                    "public_id": str(uuid4()),
-                    "formula_type_id": proposition_type_id,
-                    "hash": uuid4().hex,
-                },
-            )
-            with pytest.raises(IntegrityError, match="formula is not well-formed"):
-                connection.execute(
-                    text(
-                        "INSERT INTO formula_token "
-                        "(formula_id, position, de_bruijn_index) "
-                        "VALUES (:formula_id, 0, 0)"
-                    ),
-                    {"formula_id": formula_id},
-                )
-    finally:
-        engine.dispose()

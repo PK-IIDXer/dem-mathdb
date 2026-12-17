@@ -22,8 +22,13 @@ def migration():
     return module
 
 
-def test_identity_namespace_migration_preserves_rows_and_hash_granularity() -> None:
-    engine = create_engine("sqlite+pysqlite:///:memory:")
+def test_identity_namespace_migration_preserves_rows_and_hash_granularity(request, seed_snapshot_factory) -> None:
+    from contextlib import ExitStack
+
+    stack = ExitStack()
+    request.addfinalizer(stack.close)
+    url = stack.enter_context(seed_snapshot_factory.empty_database_url())
+    engine = create_engine(url)
     change = migration()
     with engine.begin() as connection:
         connection.exec_driver_sql(

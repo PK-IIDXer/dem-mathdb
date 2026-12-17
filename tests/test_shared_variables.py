@@ -89,26 +89,26 @@ def jsonl(archive, name):
 
 
 @pytest.fixture(scope="module")
-def sources(tmp_path_factory):
+def sources(tmp_path_factory, seed_snapshot_factory):
     directory = tmp_path_factory.mktemp("archives")
     first, second, legacy = (directory / f"{name}.dempkg" for name in ("first", "second", "legacy"))
-    engine = make_engine("sqlite://")
-    try:
-        Base.metadata.create_all(engine)
-        with Session(engine) as session:
-            seed_runtime(session)
-            ensure_shared_variable(session, "sv-unused", PROP, 0)
-            for path in (first, second):
-                release = release_with_variable(session, path.stem)
-                assert not check_release_dependencies(session, release.id)
-                write_package_export(session, path, release.id)
-            session.rollback()
-        with Session(engine) as session:
-            seed_runtime(session)
-            release = release_with_variable(session, "legacy", None, shared=False)
-            write_package_export(session, legacy, release.id)
-    finally:
-        engine.dispose()
+    with seed_snapshot_factory.empty_schema_url() as url:
+        engine = make_engine(url)
+        try:
+            with Session(engine) as session:
+                seed_runtime(session)
+                ensure_shared_variable(session, "sv-unused", PROP, 0)
+                for path in (first, second):
+                    release = release_with_variable(session, path.stem)
+                    assert not check_release_dependencies(session, release.id)
+                    write_package_export(session, path, release.id)
+                session.rollback()
+            with Session(engine) as session:
+                seed_runtime(session)
+                release = release_with_variable(session, "legacy", None, shared=False)
+                write_package_export(session, legacy, release.id)
+        finally:
+            engine.dispose()
     return first, second, legacy
 
 
@@ -354,7 +354,7 @@ def guard_statements(session, symbol, other, release):
             id=symbol.id, public_id=symbol.public_id, name=symbol.name,
             namespace_id=symbol.namespace_id, symbol_type_id=symbol.symbol_type_id,
             arity=symbol.arity, remarks="replacement",
-        ).prefix_with("OR REPLACE", dialect="sqlite")],
+        )],
         "share_guard_symbol_update": [
             update(symbols).where(symbols.c.id == symbol.id).values(**values)
             for values in ({"name": "sv-renamed"}, {"latex_template": "sv-rendering"},

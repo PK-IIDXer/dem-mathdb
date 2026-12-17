@@ -26,7 +26,9 @@ def request(method, path, body=None, *, timeout=30):
 
 
 _WRITE_SQL = re.compile(
-    r"(?:INSERT|UPDATE|DELETE|REPLACE|MERGE|CREATE|ALTER|DROP|TRUNCATE|WITH)\b", re.IGNORECASE
+    r"(?:INSERT|UPDATE|DELETE|REPLACE|MERGE|CREATE|ALTER|DROP|TRUNCATE|WITH)\b"
+    r"|SET\s+(?:LOCAL\s+|SESSION\s+)?session_replication_role\b",
+    re.IGNORECASE,
 )
 _SQL_PREFIX = re.compile(r"[\s;\ufeff]+|--[^\n]*(?:\n|$)|/\*")
 _BLOCK_COMMENT = re.compile(r"/\*|\*/")
@@ -58,13 +60,10 @@ def _committed_writes(engine):
     committed = []
 
     def record(connection, cursor, statement, parameters, context, executemany):
-        offset = _sql_start(statement, engine.dialect.name == "postgresql")
+        offset = _sql_start(statement, True)
         if _WRITE_SQL.match(statement, offset):
-            # Legacy SQLite can execute DDL and CTE DML outside a DBAPI
-            # transaction even when SQLAlchemy has autobegun a transaction.
             driver = connection.connection.driver_connection
-            if (engine.dialect.name == "sqlite" and not driver.in_transaction
-                    or getattr(driver, "autocommit", False) is True):
+            if getattr(driver, "autocommit", False) is True:
                 committed.append((statement,))
             else:
                 pending.setdefault(connection, []).append(statement)

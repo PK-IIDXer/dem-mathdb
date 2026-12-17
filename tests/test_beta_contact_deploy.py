@@ -7,7 +7,6 @@ import pytest
 
 from test_beta_deploy_config import BASH, DEPLOY, compose, shell_host
 
-SEED_DATABASE = "sqlite"
 
 
 def test_contact_mount_is_api_only_and_secret_never_enters_container():

@@ -10,7 +10,6 @@ from webapi import beta, contact, deps
 from webapi.main import app
 from beta_http import asgi_request
 
-SEED_DATABASE = "sqlite"
 
 
 @pytest.fixture

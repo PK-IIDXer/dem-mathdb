@@ -8,9 +8,11 @@
 
 from __future__ import annotations
 
-import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
+
+from sqlalchemy import bindparam, create_engine, text
+from sqlalchemy.engine import Connection, Engine, make_url
 
 # `symbol_type` はスキーマ層の語彙 (7 行) であり、DEM の数学コンテンツではない。
 # 個々の記号を名前で同定することはしないが、この 7 種の区別だけは避けられない
@@ -58,6 +60,13 @@ class Axiom:
 
 
 @dataclass(frozen=True)
+class DefinitionJustification:
+    name: str
+    proof_id: int
+    theorem_id: int | None
+
+
+@dataclass(frozen=True)
 class Token:
     symbol_id: int | None
     de_bruijn_index: int | None
@@ -91,23 +100,52 @@ class Step:
 
 
 class DemDatabase:
-    """読み取り専用で開いた DEM の SQLite DB。"""
+    """読み取り専用トランザクションで開いた DEM の PostgreSQL DB。"""
 
-    def __init__(self, path: Path | str) -> None:
-        self._path = Path(path)
-        if not self._path.exists():
-            raise BacktestError(f"database not found: {self._path}")
-        uri = f"file:{self._path.as_posix()}?mode=ro"
-        self._conn = sqlite3.connect(uri, uri=True)
-        self._conn.row_factory = sqlite3.Row
+    def __init__(self, database_url: Path | str) -> None:
+        raw = str(database_url)
+        try:
+            url = make_url(raw)
+        except Exception as exc:
+            raise BacktestError(f"PostgreSQL database URL required: {raw!r}") from exc
+        if url.get_backend_name() != "postgresql":
+            raise BacktestError(
+                f"PostgreSQL database URL required (got {url.get_backend_name()!r}): {url.render_as_string(hide_password=True)}"
+            )
+        if url.drivername == "postgresql":
+            url = url.set(drivername="postgresql+psycopg")
+        self._url = url
+        self._engine: Engine = create_engine(url, isolation_level="REPEATABLE READ")
+        try:
+            self._conn: Connection = self._engine.connect()
+            self._txn = self._conn.begin()
+            self._conn.exec_driver_sql("SET TRANSACTION READ ONLY")
+        except Exception as exc:
+            self._engine.dispose()
+            raise BacktestError(f"failed to open PostgreSQL database: {exc}") from exc
 
     @property
-    def connection(self) -> sqlite3.Connection:
+    def connection(self) -> Connection:
         """生 SQL を直接投げたい呼び出し側のための逃げ口 (読み取り専用)。"""
         return self._conn
 
+    @property
+    def safe_url(self) -> str:
+        return self._url.render_as_string(hide_password=True)
+
+    @property
+    def database_label(self) -> str:
+        return self._url.database or "postgresql"
+
     def close(self) -> None:
-        self._conn.close()
+        try:
+            if self._txn.is_active:
+                self._txn.rollback()
+        finally:
+            try:
+                self._conn.close()
+            finally:
+                self._engine.dispose()
 
     def __enter__(self) -> DemDatabase:
         return self
@@ -121,14 +159,16 @@ class DemDatabase:
         """全記号。`is_primitive` は読まない (設計 §4.2)。"""
         prop_type_id = self._proposition_formula_type_id()
         rows = self._conn.execute(
-            """
-            select s.id, s.name, s.arity,
-                   st.name as type_name, st.output_formula_type_id, st.is_quantifier
-              from symbol s
-              join symbol_type st on st.id = s.symbol_type_id
-             order by s.id
-            """
-        ).fetchall()
+            text(
+                """
+                select s.id, s.name, s.arity,
+                       st.name as type_name, st.output_formula_type_id, st.is_quantifier
+                  from symbol s
+                  join symbol_type st on st.id = s.symbol_type_id
+                 order by s.id
+                """
+            )
+        ).mappings().all()
         result: dict[int, Symbol] = {}
         for row in rows:
             type_name = row["type_name"]
@@ -146,8 +186,9 @@ class DemDatabase:
 
     def role_symbol_id(self, role: str) -> int:
         row = self._conn.execute(
-            "select symbol_id from symbol_role where role = ?", (role,)
-        ).fetchone()
+            text("select symbol_id from symbol_role where role = :role"),
+            {"role": role},
+        ).mappings().first()
         if row is None:
             raise BacktestError(f"symbol_role {role!r} is not registered")
         return row["symbol_id"]
@@ -159,18 +200,20 @@ class DemDatabase:
         `symbol_role` が担うので、ここで新しい信頼点は増えない (設計 §4.1)。
         """
         row = self._conn.execute(
-            """
-            select st.output_formula_type_id as id
-              from symbol_role r
-              join symbol s on s.id = r.symbol_id
-              join symbol_type st on st.id = s.symbol_type_id
-             where r.role = ?
-            """,
-            (UNIVERSAL,),
-        ).fetchone()
+            text(
+                """
+                select st.output_formula_type_id as id
+                  from symbol_role r
+                  join symbol s on s.id = r.symbol_id
+                  join symbol_type st on st.id = s.symbol_type_id
+                 where r.role = :role
+                """
+            ),
+            {"role": UNIVERSAL},
+        ).mappings().first()
         if row is None:
             raise BacktestError(f"symbol_role {UNIVERSAL!r} is not registered")
-        count = self._conn.execute("select count(*) as n from formula_type").fetchone()["n"]
+        count = self._conn.execute(text("select count(*) as n from formula_type")).mappings().one()["n"]
         if count != 2:
             raise BacktestError(f"expected exactly 2 formula_type rows, found {count}")
         return row["id"]
@@ -179,8 +222,8 @@ class DemDatabase:
 
     def axioms(self) -> list[Axiom]:
         rows = self._conn.execute(
-            "select id, name, formula_id, origin_kind from axiom order by id"
-        ).fetchall()
+            text("select id, name, formula_id, origin_kind from axiom order by id")
+        ).mappings().all()
         return [
             Axiom(id=r["id"], name=r["name"], formula_id=r["formula_id"], origin_kind=r["origin_kind"])
             for r in rows
@@ -188,14 +231,16 @@ class DemDatabase:
 
     def formula_tokens(self, formula_id: int) -> list[Token]:
         rows = self._conn.execute(
-            """
-            select symbol_id, de_bruijn_index
-              from formula_token
-             where formula_id = ?
-             order by position
-            """,
-            (formula_id,),
-        ).fetchall()
+            text(
+                """
+                select symbol_id, de_bruijn_index
+                  from formula_token
+                 where formula_id = :formula_id
+                 order by position
+                """
+            ),
+            {"formula_id": formula_id},
+        ).mappings().all()
         if not rows:
             raise BacktestError(f"formula {formula_id} has no tokens")
         return [Token(r["symbol_id"], r["de_bruijn_index"]) for r in rows]
@@ -203,8 +248,9 @@ class DemDatabase:
     def formula_is_proposition(self, formula_id: int) -> bool:
         prop_type_id = self._proposition_formula_type_id()
         row = self._conn.execute(
-            "select formula_type_id from formula where id = ?", (formula_id,)
-        ).fetchone()
+            text("select formula_type_id from formula where id = :formula_id"),
+            {"formula_id": formula_id},
+        ).mappings().first()
         if row is None:
             raise BacktestError(f"formula {formula_id} not found")
         return row["formula_type_id"] == prop_type_id
@@ -219,20 +265,22 @@ class DemDatabase:
         """
         premises: dict[int, list[tuple[int, int]]] = {}
         for row in self._conn.execute(
-            "select theorem_id, ord, formula_id from theorem_premise order by theorem_id, ord"
-        ):
+            text("select theorem_id, ord, formula_id from theorem_premise order by theorem_id, ord")
+        ).mappings():
             premises.setdefault(row["theorem_id"], []).append((row["ord"], row["formula_id"]))
 
         rows = self._conn.execute(
-            """
-            select t.id, t.name, t.conclusion_formula_id, t.status, min(p.id) as proof_id
-              from theorem t
-              join proof p on p.theorem_id = t.id and p.status = 'verified'
-             where t.status = 'proven'
-             group by t.id
-             order by t.id
-            """
-        ).fetchall()
+            text(
+                """
+                select t.id, t.name, t.conclusion_formula_id, t.status, min(p.id) as proof_id
+                  from theorem t
+                  join proof p on p.theorem_id = t.id and p.status = 'verified'
+                 where t.status = 'proven'
+                 group by t.id, t.name, t.conclusion_formula_id, t.status
+                 order by t.id
+                """
+            )
+        ).mappings().all()
         result = []
         for row in rows:
             ordered = premises.get(row["id"], [])
@@ -253,19 +301,19 @@ class DemDatabase:
     def theorem_id_for_proof(self) -> dict[int, int]:
         return {
             row["id"]: row["theorem_id"]
-            for row in self._conn.execute("select id, theorem_id from proof")
+            for row in self._conn.execute(text("select id, theorem_id from proof")).mappings()
         }
 
     def axiom_systems(self) -> list[tuple[int, str, frozenset[int]]]:
         """(id, 名前, member の axiom id 集合)。"""
         members: dict[int, set[int]] = {}
         for row in self._conn.execute(
-            "select axiom_system_id, axiom_id from axiom_system_member"
-        ):
+            text("select axiom_system_id, axiom_id from axiom_system_member")
+        ).mappings():
             members.setdefault(row["axiom_system_id"], set()).add(row["axiom_id"])
         return [
             (row["id"], row["name"], frozenset(members.get(row["id"], set())))
-            for row in self._conn.execute("select id, name from axiom_system order by id")
+            for row in self._conn.execute(text("select id, name from axiom_system order by id")).mappings()
         ]
 
     def definition_derived_axiom_ids(self) -> frozenset[int]:
@@ -276,84 +324,151 @@ class DemDatabase:
         """
         return frozenset(
             row["id"]
-            for row in self._conn.execute("select id from axiom where definition_id is not null")
+            for row in self._conn.execute(
+                text("select id from axiom where definition_id is not null")
+            ).mappings()
         )
+
+    def definition_justifications(self) -> dict[int, DefinitionJustification]:
+        """定義公理 id → 定義名と存在一意性 proof / 定理。"""
+        return {
+            row["axiom_id"]: DefinitionJustification(
+                row["name"], row["proof_id"], row["theorem_id"]
+            )
+            for row in self._conn.execute(
+                text(
+                    """
+                    select a.id as axiom_id, d.name, d.existence_uniqueness_proof_id as proof_id,
+                           p.theorem_id
+                      from axiom a
+                      join definition d on d.id = a.definition_id
+                      left join proof p on p.id = d.existence_uniqueness_proof_id
+                     where d.existence_uniqueness_proof_id is not null
+                    """
+                )
+            ).mappings()
+        }
+
+    def axiom_closures(
+        self, proof_id: int, justifications: dict[int, DefinitionJustification]
+    ) -> tuple[set[int], set[int]]:
+        """引用だけを辿った公理集合と、存在一意性 proof も辿った公理集合。"""
+        roots = {proof_id}
+        own = axioms = self._proof_axioms(roots)
+        while True:
+            extra = {justifications[a].proof_id for a in axioms if a in justifications}
+            if extra <= roots:
+                return own, axioms
+            roots |= extra
+            axioms = self._proof_axioms(roots)
+
+    def _proof_axioms(self, roots: set[int]) -> set[int]:
+        stmt = text(
+            """
+            with recursive reachable(proof_id) as (
+                select id from proof where id in :roots
+              union
+                select s.applied_proof_id from proof_step s
+                  join reachable r on r.proof_id = s.proof_id
+                 where s.applied_proof_id is not null
+            )
+            select distinct s.axiom_id from proof_step s
+              join reachable r on r.proof_id = s.proof_id
+             where s.axiom_id is not null
+            """
+        ).bindparams(bindparam("roots", expanding=True))
+        return {
+            row[0]
+            for row in self._conn.execute(stmt, {"roots": sorted(roots)})
+        }
 
     def citation_edges(self) -> dict[int, set[int]]:
         """定理 id → その proof が `theorem` step で引用する定理 id。"""
         edges: dict[int, set[int]] = {}
         for row in self._conn.execute(
-            """
-            select citing.theorem_id as citing, cited.theorem_id as cited
-              from proof_step s
-              join proof citing on citing.id = s.proof_id
-              join proof cited on cited.id = s.applied_proof_id
-             where s.applied_proof_id is not null
-            """
-        ):
+            text(
+                """
+                select citing.theorem_id as citing, cited.theorem_id as cited
+                  from proof_step s
+                  join proof citing on citing.id = s.proof_id
+                  join proof cited on cited.id = s.applied_proof_id
+                 where s.applied_proof_id is not null
+                """
+            )
+        ).mappings():
             edges.setdefault(row["citing"], set()).add(row["cited"])
         return edges
 
     def steps(self, proof_id: int) -> list[Step]:
         args: dict[int, list[int]] = {}
         for row in self._conn.execute(
-            """
-            select step_ord, referenced_step_ord from proof_step_arg
-             where proof_id = ? order by step_ord, arg_ord
-            """,
-            (proof_id,),
-        ):
+            text(
+                """
+                select step_ord, referenced_step_ord from proof_step_arg
+                 where proof_id = :proof_id order by step_ord, arg_ord
+                """
+            ),
+            {"proof_id": proof_id},
+        ).mappings():
             args.setdefault(row["step_ord"], []).append(row["referenced_step_ord"])
 
         term_substs: dict[int, list[tuple[int, int]]] = {}
         for row in self._conn.execute(
-            """
-            select step_ord, source_symbol_id, target_formula_id from proof_step_subst_term
-             where proof_id = ? order by step_ord, source_symbol_id
-            """,
-            (proof_id,),
-        ):
+            text(
+                """
+                select step_ord, source_symbol_id, target_formula_id from proof_step_subst_term
+                 where proof_id = :proof_id order by step_ord, source_symbol_id
+                """
+            ),
+            {"proof_id": proof_id},
+        ).mappings():
             term_substs.setdefault(row["step_ord"], []).append(
                 (row["source_symbol_id"], row["target_formula_id"])
             )
 
         params: dict[tuple[int, int], list[int]] = {}
         for row in self._conn.execute(
-            """
-            select step_ord, source_symbol_id, formal_param_symbol_id
-              from proof_step_subst_prop_param
-             where proof_id = ? order by step_ord, source_symbol_id, ord
-            """,
-            (proof_id,),
-        ):
+            text(
+                """
+                select step_ord, source_symbol_id, formal_param_symbol_id
+                  from proof_step_subst_prop_param
+                 where proof_id = :proof_id order by step_ord, source_symbol_id, ord
+                """
+            ),
+            {"proof_id": proof_id},
+        ).mappings():
             params.setdefault((row["step_ord"], row["source_symbol_id"]), []).append(
                 row["formal_param_symbol_id"]
             )
 
         prop_substs: dict[int, list[tuple[int, int, tuple[int, ...]]]] = {}
         for row in self._conn.execute(
-            """
-            select step_ord, source_symbol_id, body_formula_id from proof_step_subst_prop
-             where proof_id = ? order by step_ord, source_symbol_id
-            """,
-            (proof_id,),
-        ):
+            text(
+                """
+                select step_ord, source_symbol_id, body_formula_id from proof_step_subst_prop
+                 where proof_id = :proof_id order by step_ord, source_symbol_id
+                """
+            ),
+            {"proof_id": proof_id},
+        ).mappings():
             key = (row["step_ord"], row["source_symbol_id"])
             prop_substs.setdefault(row["step_ord"], []).append(
                 (row["source_symbol_id"], row["body_formula_id"], tuple(params.get(key, [])))
             )
 
         rows = self._conn.execute(
-            """
-            select s.ord, s.step_kind, s.conclusion_formula_id, s.premise_ord, s.axiom_id,
-                   s.applied_proof_id, s.gen_variable_symbol_id, r.kind as rule_kind
-              from proof_step s
-              left join inference_rule r on r.id = s.inference_rule_id
-             where s.proof_id = ?
-             order by s.ord
-            """,
-            (proof_id,),
-        ).fetchall()
+            text(
+                """
+                select s.ord, s.step_kind, s.conclusion_formula_id, s.premise_ord, s.axiom_id,
+                       s.applied_proof_id, s.gen_variable_symbol_id, r.kind as rule_kind
+                  from proof_step s
+                  left join inference_rule r on r.id = s.inference_rule_id
+                 where s.proof_id = :proof_id
+                 order by s.ord
+                """
+            ),
+            {"proof_id": proof_id},
+        ).mappings().all()
         return [
             Step(
                 ord=row["ord"],
@@ -375,5 +490,5 @@ class DemDatabase:
         """レポート用の総数 (設計 §7)。"""
         out: dict[str, int] = {}
         for table in ("symbol", "axiom", "formula", "theorem", "proof", "proof_step"):
-            out[table] = self._conn.execute(f"select count(*) as n from {table}").fetchone()["n"]
+            out[table] = self._conn.execute(text(f"select count(*) as n from {table}")).mappings().one()["n"]
         return out

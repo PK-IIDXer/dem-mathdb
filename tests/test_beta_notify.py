@@ -16,7 +16,6 @@ spec = importlib.util.spec_from_file_location("beta_notify", ROOT / "deploy/beta
 notify = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(notify)
 NOW = datetime(2026, 10, 23, tzinfo=timezone.utc)
-SEED_DATABASE = "sqlite"
 
 
 @pytest.fixture

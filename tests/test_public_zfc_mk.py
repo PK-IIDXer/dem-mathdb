@@ -24,12 +24,8 @@ SYSTEMS = ('hilbert_core','hilbert_classical','直観主義論理','古典論理
 
 
 @pytest.fixture
-def empty_session(tmp_path):
-    engine=create_engine('sqlite+pysqlite:///'+str(tmp_path/'empty.db'))
-    Base.metadata.create_all(engine)
-    try:
-        with Session(engine) as session: yield session
-    finally: engine.dispose()
+def empty_session(pg_empty_session):
+    return pg_empty_session
 
 
 SPEC = json.loads((Path(__file__).parent / 'fixtures/public-zfc-mk-spec.json').read_text(encoding='utf-8'))

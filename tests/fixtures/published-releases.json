@@ -49,6 +49,13 @@
         ]
       }
     },
+    "dem.public.algebra@2.1.0": {
+      "digests": {
+        "6ef7d590b5e45f1176b5fc2c81a989bd8ec256850760a7cb2f9810210a528234": [
+          "beta-2026-12.2"
+        ]
+      }
+    },
     "dem.public.arithmetic@1.0.0": {
       "digests": {
         "ef3710e349d942bfaf820a57b1750d430c04a1c03ddbd5eae158f42176744a36": [
@@ -60,6 +67,13 @@
       "digests": {
         "daa81b2a68de65ff86d10e2441add8afb92109d6aaa1753c902dd767b30ccab6": [
           "beta-2026-12.1"
+        ]
+      }
+    },
+    "dem.public.arithmetic@2.0.2": {
+      "digests": {
+        "92f190ca8a264c61cc07aef2f251697047b5c1baf1d1115acefb64fa8563867c": [
+          "beta-2026-12.2"
         ]
       }
     },
@@ -85,6 +99,13 @@
         ]
       }
     },
+    "dem.public.class-relations@2.0.3": {
+      "digests": {
+        "11b10fb07b2367dcaa1d4e46fac4fe89e565b90c2bd1e8c2ae84d15b52f8642b": [
+          "beta-2026-12.2"
+        ]
+      }
+    },
     "dem.public.demos@1.0.0": {
       "digests": {
         "786d874a331e7cb223bd9f045bd4c6355ec77d23d6beddb3fe2a8cafd69c901c": [
@@ -105,7 +126,8 @@
     "dem.public.demos@1.0.2": {
       "digests": {
         "12c0d5a2a71e786cde910fc5e81805e4437a99c12776b60c5b30498355c9f543": [
-          "beta-2026-12.1"
+          "beta-2026-12.1",
+          "beta-2026-12.2"
         ]
       }
     },
@@ -131,7 +153,15 @@
     "dem.public.equivalence@1.0.2": {
       "digests": {
         "df14cfef1c3cda9aa2d3d56715061f297a0c03b40240225725b12f316b729109": [
-          "beta-2026-12.1"
+          "beta-2026-12.1",
+          "beta-2026-12.2"
+        ]
+      }
+    },
+    "dem.public.fields@1.0.0": {
+      "digests": {
+        "5c1a5ab09a5689b124e5924a4e18a67c509729ce2950e69fbc10328e44716bb6": [
+          "beta-2026-12.2"
         ]
       }
     },
@@ -139,6 +169,20 @@
       "digests": {
         "c7f3f6e4bf9bd81900264ffaa8cd8e088131ec615613ae5d56a05f90c77443ce": [
           "beta-2026-12.1"
+        ]
+      }
+    },
+    "dem.public.groups@1.2.0": {
+      "digests": {
+        "aa87c887bd8fd7deb93d46a645389626bda7218638461327a2819bf296a989c0": [
+          "beta-2026-12.2"
+        ]
+      }
+    },
+    "dem.public.integers@1.0.0": {
+      "digests": {
+        "dc3a9b43de917cbc998868ca32428c26b9fec50a7ecb154f00c08d4d6b53fc07": [
+          "beta-2026-12.2"
         ]
       }
     },
@@ -162,7 +206,8 @@
     "dem.public.logic@1.0.2": {
       "digests": {
         "6bae19352fcb21ca7b26cae71890747f2c719c4e91a4e177a2dd958b1b73b666": [
-          "beta-2026-12.1"
+          "beta-2026-12.1",
+          "beta-2026-12.2"
         ]
       }
     },
@@ -192,7 +237,8 @@
     "dem.public.mk@2.0.2": {
       "digests": {
         "de3dc6c7ee0a1a0fbdb568ca0ec9b119ebed179ebef2956c6201763272680ec4": [
-          "beta-2026-12.1"
+          "beta-2026-12.1",
+          "beta-2026-12.2"
         ]
       }
     },
@@ -214,7 +260,8 @@
     "dem.public.natural-deduction@1.0.2": {
       "digests": {
         "2740ec102a5e40390b8d947acd2de9ccad9a7d4343a01a0b1c57d84ea5f3016b": [
-          "beta-2026-12.1"
+          "beta-2026-12.1",
+          "beta-2026-12.2"
         ]
       }
     },
@@ -229,6 +276,20 @@
       "digests": {
         "7a6410536c1a3f9ae1dac3d38092cbd2cb0b5829adad2459ef661a84fe8bfe16": [
           "beta-2026-12.1"
+        ]
+      }
+    },
+    "dem.public.natural-numbers@1.0.2": {
+      "digests": {
+        "f72259db48c11fb30e44f3b1b2e06f4cf7a01cf466e0c97bde80494d34b963ea": [
+          "beta-2026-12.2"
+        ]
+      }
+    },
+    "dem.public.rationals@1.0.0": {
+      "digests": {
+        "426abaed1101ec2a032ba8bde1b8757d46557aac6ba12ab13d4ba4fffda6bfcd": [
+          "beta-2026-12.2"
         ]
       }
     },
@@ -264,10 +325,24 @@
         ]
       }
     },
+    "dem.public.relations@2.2.0": {
+      "digests": {
+        "610e2926ac46237ee81623624f26cbde0038ddea87ff1d644c4b11637854a22d": [
+          "beta-2026-12.2"
+        ]
+      }
+    },
     "dem.public.rings@1.0.0": {
       "digests": {
         "5f9123dde83fdb5878697e25b990c70d87bc1175fe83cd6dbfb30f340e365cab": [
           "beta-2026-12.1"
+        ]
+      }
+    },
+    "dem.public.rings@2.0.0": {
+      "digests": {
+        "84c08fc7b082008cdb659abb182558b332454bf2848a668b7282a075297ee64c": [
+          "beta-2026-12.2"
         ]
       }
     },
@@ -289,7 +364,8 @@
     "dem.public.unique-existence@2.0.2": {
       "digests": {
         "0e36307c74bcdf7bf62656c8f5a7b288beec4da2ef14eaf7b0de83138026c368": [
-          "beta-2026-12.1"
+          "beta-2026-12.1",
+          "beta-2026-12.2"
         ]
       }
     },
@@ -319,7 +395,8 @@
     "dem.public.zfc@2.0.2": {
       "digests": {
         "db55676de324f55a5e9ceadd3c61ae993dead15f8bcb35a196759ef15b7676d8": [
-          "beta-2026-12.1"
+          "beta-2026-12.1",
+          "beta-2026-12.2"
         ]
       }
     }
@@ -350,7 +427,8 @@
     "beta-2026-11.21",
     "beta-2026-11.22",
     "beta-2026-11.23",
-    "beta-2026-12.1"
+    "beta-2026-12.1",
+    "beta-2026-12.2"
   ],
   "unfixed_releases": {
     "dem.public.demos@1.0.0": {

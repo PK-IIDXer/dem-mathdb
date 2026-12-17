@@ -66,7 +66,7 @@ def test_wrong_definition_breaks_pin_and_derivation(
     defs = tuple((name, params, body.replace(old, new) if name == symbol else body, latex, precedence)
                  for name, params, body, latex, precedence in public_arithmetic.DEFINITIONS)
     monkeypatch.setattr(public_arithmetic, "DEFINITIONS", defs)
-    with seed_snapshot_factory.session("public_natural_numbers", "sqlite") as s:
+    with seed_snapshot_factory.session("public_natural_numbers") as s:
         public_arithmetic.register_definitions(s)
         expected = next(d for d in SPEC["definitions"] if d["name"] == symbol)
         with pytest.raises(AssertionError):

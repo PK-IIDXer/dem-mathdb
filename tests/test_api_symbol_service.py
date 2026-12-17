@@ -9,9 +9,32 @@ from dem.errors import ConflictError, NotFoundError, ValidationError
 from dem.types import FormulaTypeName, SymbolTypeName, Token
 
 
+_CLEANUP_STACKS: list = []
+
+
+@pytest.fixture(autouse=True)
+def _bind_symbol_api_factory(request, seed_snapshot_factory):
+    from contextlib import ExitStack
+
+    stack = ExitStack()
+    engines = []
+    _CLEANUP_STACKS.append((seed_snapshot_factory, stack, engines))
+
+    def _cleanup():
+        _CLEANUP_STACKS.pop()
+        for engine in reversed(engines):
+            engine.dispose()
+        stack.close()
+
+    request.addfinalizer(_cleanup)
+
+
 def make_api() -> DemApi:
-    api = DemApi(create_engine("sqlite+pysqlite:///:memory:"))
-    api.initialize_database()
+    factory, stack, engines = _CLEANUP_STACKS[-1]
+    url = stack.enter_context(factory.empty_schema_url())
+    api = DemApi.from_url(url)
+    engines.append(api.engine)
+    api.seed_core()
     return api
 
 

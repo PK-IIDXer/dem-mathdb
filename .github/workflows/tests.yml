@@ -3,14 +3,37 @@ name: Tests
 on:
   push:
     branches: [main]
+    tags: ['beta-*']
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  python:
+  leak-guard:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13.18"
+
+      - name: Scan public repository
+        env:
+          FORBIDDEN_TERMS: ${{ secrets.DEM_FORBIDDEN_TERMS }}
+        run: |
+          umask 077
+          printf '%s' "$FORBIDDEN_TERMS" > "$RUNNER_TEMP/forbidden-terms.txt"
+          chmod 600 "$RUNNER_TEMP/forbidden-terms.txt"
+          python -X utf8 scripts/leak_guard.py --terms-file "$RUNNER_TEMP/forbidden-terms.txt"
+      - name: Remove external terms
+        if: always()
+        run: rm -f "$RUNNER_TEMP/forbidden-terms.txt"
+
+  collect-union:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -28,8 +51,283 @@ jobs:
       - name: Install DEM without resolving runtime dependencies
         run: python -m pip install --no-deps -e .
 
-      - name: Run Python tests
-        run: python -m pytest -q --durations=15 --basetemp=.ci-pytest-tmp
+      - name: Verify sharded collection disjoint union
+        run: python -X utf8 -m scripts.pytest_shards verify --shard-count 3
+
+  python-postgresql:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
+    services:
+      postgres:
+        image: postgres:18.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      DEM_TEST_DATABASE: postgresql
+      DEM_BETA_PG_BIN: /usr/lib/postgresql/18/bin
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13.18"
+
+      - name: Install locked runtime dependencies
+        run: python -m pip install --no-deps -r deploy/beta/requirements.lock
+
+      - name: Install development dependencies without changing the runtime lock
+        run: python -c "import subprocess, sys, tomllib; dev = tomllib.load(open('pyproject.toml', 'rb'))['project']['optional-dependencies']['dev']; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--constraint', 'deploy/beta/requirements.lock', '--constraint', 'requirements-test.lock', *dev])"
+
+      - name: Install DEM without resolving runtime dependencies
+        run: python -m pip install --no-deps -e .
+
+      - name: Install PostgreSQL 18 client tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-18
+      - name: Prepare PostgreSQL and record runner
+        env:
+          CI_POSTGRES_PASSWORD: ci-postgres
+          CI_DEM_DEV_PASSWORD: ci-dem-dev
+        run: |
+          mkdir -p "$RUNNER_TEMP/pg-results/pg-metrics"
+          python - <<'PY'
+          import json, os, pathlib, subprocess
+          import psycopg
+          from psycopg import sql
+          results = pathlib.Path(os.environ['RUNNER_TEMP']) / 'pg-results'
+          def command(*args):
+              return subprocess.check_output(args, text=True).strip()
+          cpu = command('lscpu')
+          nproc = int(command('nproc'))
+          runner = dict(nproc=nproc, workers=os.cpu_count() or 1,
+                        model_name=next(line.split(':', 1)[1].strip() for line in cpu.splitlines() if line.startswith('Model name:')),
+                        free_bytes=command('free', '-b'), disk=command('df', '-h'),
+                        os_release=pathlib.Path('/etc/os-release').read_text())
+          (results / 'runner.json').write_text(json.dumps(runner, indent=2) + '\n')
+          with psycopg.connect(host='localhost', user='postgres', dbname='postgres', password=os.environ['CI_POSTGRES_PASSWORD']) as conn:
+              with conn.cursor() as cur:
+                  cur.execute(sql.SQL('CREATE ROLE dem_dev LOGIN CREATEDB NOSUPERUSER NOCREATEROLE PASSWORD {}').format(sql.Literal(os.environ['CI_DEM_DEV_PASSWORD'])))
+                  cur.execute("SELECT rolsuper, rolcreatedb, rolcreaterole FROM pg_roles WHERE rolname = 'dem_dev'")
+                  assert cur.fetchone() == (False, True, False)
+                  cur.execute("SELECT version(), current_setting('TimeZone'), current_setting('max_connections'), current_setting('shared_buffers')")
+                  record = dict(zip(('version', 'TimeZone', 'max_connections', 'shared_buffers'), cur.fetchone()))
+          record['client_versions'] = {name: command('/usr/lib/postgresql/18/bin/' + name, '--version') for name in ('pg_dump', 'pg_restore')}
+          (results / 'postgres.json').write_text(json.dumps(record, indent=2) + '\n')
+          pgpass = pathlib.Path(os.environ['RUNNER_TEMP']) / 'pgpass'
+          with os.fdopen(os.open(pgpass, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w') as file:
+              file.write('localhost:5432:*:dem_dev:' + os.environ['CI_DEM_DEV_PASSWORD'] + '\n')
+          with open(os.environ['GITHUB_ENV'], 'a') as env:
+              env.write(f'PGPASSFILE={pgpass}\n')
+          PY
+      - name: Run PostgreSQL parallel-safe shard ${{ matrix.shard }}/3
+        env:
+          DEM_TEST_PG_METRICS_DIR: ${{ runner.temp }}/pg-results/pg-metrics
+        run: |
+          set -o pipefail
+          python -X utf8 scripts/run_parallel_tests.py -n auto --shard-index "${{ matrix.shard }}" --shard-count 3 --skip-timing-sensitive --basetemp="$RUNNER_TEMP/pg-pytest" -q --durations=15 -rs 2>&1 | tee "$RUNNER_TEMP/pg-results/tests.log"
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: tests-postgresql-shard-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/pg-results/runner.json
+            ${{ runner.temp }}/pg-results/postgres.json
+            ${{ runner.temp }}/pg-results/tests.log
+            ${{ runner.temp }}/pg-pytest/junit-parallel-safe.xml
+            ${{ runner.temp }}/pg-results/pg-metrics/
+
+  timing-sensitive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:18.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      DEM_TEST_DATABASE: postgresql
+      DEM_BETA_PG_BIN: /usr/lib/postgresql/18/bin
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13.18"
+
+      - name: Install locked runtime dependencies
+        run: python -m pip install --no-deps -r deploy/beta/requirements.lock
+
+      - name: Install development dependencies without changing the runtime lock
+        run: python -c "import subprocess, sys, tomllib; dev = tomllib.load(open('pyproject.toml', 'rb'))['project']['optional-dependencies']['dev']; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--constraint', 'deploy/beta/requirements.lock', '--constraint', 'requirements-test.lock', *dev])"
+
+      - name: Install DEM without resolving runtime dependencies
+        run: python -m pip install --no-deps -e .
+
+      - name: Install PostgreSQL 18 client tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-18
+      - name: Prepare PostgreSQL and record runner
+        env:
+          CI_POSTGRES_PASSWORD: ci-postgres
+          CI_DEM_DEV_PASSWORD: ci-dem-dev
+        run: |
+          mkdir -p "$RUNNER_TEMP/pg-results/pg-metrics"
+          python - <<'PY'
+          import json, os, pathlib, subprocess
+          import psycopg
+          from psycopg import sql
+          results = pathlib.Path(os.environ['RUNNER_TEMP']) / 'pg-results'
+          def command(*args):
+              return subprocess.check_output(args, text=True).strip()
+          cpu = command('lscpu')
+          nproc = int(command('nproc'))
+          runner = dict(nproc=nproc, workers=os.cpu_count() or 1,
+                        model_name=next(line.split(':', 1)[1].strip() for line in cpu.splitlines() if line.startswith('Model name:')),
+                        free_bytes=command('free', '-b'), disk=command('df', '-h'),
+                        os_release=pathlib.Path('/etc/os-release').read_text())
+          (results / 'runner.json').write_text(json.dumps(runner, indent=2) + '\n')
+          with psycopg.connect(host='localhost', user='postgres', dbname='postgres', password=os.environ['CI_POSTGRES_PASSWORD']) as conn:
+              with conn.cursor() as cur:
+                  cur.execute(sql.SQL('CREATE ROLE dem_dev LOGIN CREATEDB NOSUPERUSER NOCREATEROLE PASSWORD {}').format(sql.Literal(os.environ['CI_DEM_DEV_PASSWORD'])))
+                  cur.execute("SELECT rolsuper, rolcreatedb, rolcreaterole FROM pg_roles WHERE rolname = 'dem_dev'")
+                  assert cur.fetchone() == (False, True, False)
+                  cur.execute("SELECT version(), current_setting('TimeZone'), current_setting('max_connections'), current_setting('shared_buffers')")
+                  record = dict(zip(('version', 'TimeZone', 'max_connections', 'shared_buffers'), cur.fetchone()))
+          record['client_versions'] = {name: command('/usr/lib/postgresql/18/bin/' + name, '--version') for name in ('pg_dump', 'pg_restore')}
+          (results / 'postgres.json').write_text(json.dumps(record, indent=2) + '\n')
+          pgpass = pathlib.Path(os.environ['RUNNER_TEMP']) / 'pgpass'
+          with os.fdopen(os.open(pgpass, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w') as file:
+              file.write('localhost:5432:*:dem_dev:' + os.environ['CI_DEM_DEV_PASSWORD'] + '\n')
+          with open(os.environ['GITHUB_ENV'], 'a') as env:
+              env.write(f'PGPASSFILE={pgpass}\n')
+          PY
+      - name: Run timing-sensitive tests serially
+        env:
+          DEM_TEST_PG_METRICS_DIR: ${{ runner.temp }}/pg-results/pg-metrics
+        run: |
+          set -o pipefail
+          python -X utf8 scripts/run_parallel_tests.py --only-timing-sensitive --basetemp="$RUNNER_TEMP/pg-pytest" -q --durations=15 -rs 2>&1 | tee "$RUNNER_TEMP/pg-results/tests.log"
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: tests-timing-sensitive
+          path: |
+            ${{ runner.temp }}/pg-results/runner.json
+            ${{ runner.temp }}/pg-results/postgres.json
+            ${{ runner.temp }}/pg-results/tests.log
+            ${{ runner.temp }}/pg-pytest/junit-timing-sensitive.xml
+            ${{ runner.temp }}/pg-results/pg-metrics/
+
+  serial-beta:
+    if: startsWith(github.ref, 'refs/tags/beta-') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    services:
+      postgres:
+        image: postgres:18.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      DEM_TEST_DATABASE: postgresql
+      DEM_BETA_PG_BIN: /usr/lib/postgresql/18/bin
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13.18"
+
+      - name: Install locked runtime dependencies
+        run: python -m pip install --no-deps -r deploy/beta/requirements.lock
+
+      - name: Install development dependencies without changing the runtime lock
+        run: python -c "import subprocess, sys, tomllib; dev = tomllib.load(open('pyproject.toml', 'rb'))['project']['optional-dependencies']['dev']; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--constraint', 'deploy/beta/requirements.lock', '--constraint', 'requirements-test.lock', *dev])"
+
+      - name: Install DEM without resolving runtime dependencies
+        run: python -m pip install --no-deps -e .
+
+      - name: Install PostgreSQL 18 client tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-18
+      - name: Prepare PostgreSQL and record runner
+        env:
+          CI_POSTGRES_PASSWORD: ci-postgres
+          CI_DEM_DEV_PASSWORD: ci-dem-dev
+        run: |
+          mkdir -p "$RUNNER_TEMP/pg-results/pg-metrics"
+          python - <<'PY'
+          import json, os, pathlib, subprocess
+          import psycopg
+          from psycopg import sql
+          results = pathlib.Path(os.environ['RUNNER_TEMP']) / 'pg-results'
+          def command(*args):
+              return subprocess.check_output(args, text=True).strip()
+          cpu = command('lscpu')
+          nproc = int(command('nproc'))
+          runner = dict(nproc=nproc, workers=os.cpu_count() or 1,
+                        model_name=next(line.split(':', 1)[1].strip() for line in cpu.splitlines() if line.startswith('Model name:')),
+                        free_bytes=command('free', '-b'), disk=command('df', '-h'),
+                        os_release=pathlib.Path('/etc/os-release').read_text())
+          (results / 'runner.json').write_text(json.dumps(runner, indent=2) + '\n')
+          with psycopg.connect(host='localhost', user='postgres', dbname='postgres', password=os.environ['CI_POSTGRES_PASSWORD']) as conn:
+              with conn.cursor() as cur:
+                  cur.execute(sql.SQL('CREATE ROLE dem_dev LOGIN CREATEDB NOSUPERUSER NOCREATEROLE PASSWORD {}').format(sql.Literal(os.environ['CI_DEM_DEV_PASSWORD'])))
+                  cur.execute("SELECT rolsuper, rolcreatedb, rolcreaterole FROM pg_roles WHERE rolname = 'dem_dev'")
+                  assert cur.fetchone() == (False, True, False)
+                  cur.execute("SELECT version(), current_setting('TimeZone'), current_setting('max_connections'), current_setting('shared_buffers')")
+                  record = dict(zip(('version', 'TimeZone', 'max_connections', 'shared_buffers'), cur.fetchone()))
+          record['client_versions'] = {name: command('/usr/lib/postgresql/18/bin/' + name, '--version') for name in ('pg_dump', 'pg_restore')}
+          (results / 'postgres.json').write_text(json.dumps(record, indent=2) + '\n')
+          pgpass = pathlib.Path(os.environ['RUNNER_TEMP']) / 'pgpass'
+          with os.fdopen(os.open(pgpass, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w') as file:
+              file.write('localhost:5432:*:dem_dev:' + os.environ['CI_DEM_DEV_PASSWORD'] + '\n')
+          with open(os.environ['GITHUB_ENV'], 'a') as env:
+              env.write(f'PGPASSFILE={pgpass}\n')
+          PY
+      - name: Run serial beta suite
+        run: |
+          mkdir -p "$RUNNER_TEMP/serial-beta-results"
+          set -o pipefail
+          python -X utf8 -m pytest -p no:xdist --basetemp="$RUNNER_TEMP/serial-beta" --junitxml="$RUNNER_TEMP/serial-beta-results/junit-serial-beta.xml" -q --durations=15 -rs tests/test_beta*.py tests/test_public_published_guards.py 2>&1 | tee "$RUNNER_TEMP/serial-beta-results/tests.log"
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: tests-serial-beta
+          path: ${{ runner.temp }}/serial-beta-results/
 
   frontend:
     runs-on: ubuntu-latest

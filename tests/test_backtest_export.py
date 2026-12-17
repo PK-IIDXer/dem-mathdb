@@ -8,14 +8,13 @@
 
 from __future__ import annotations
 
-import shutil
-import sqlite3
 from pathlib import Path
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from dem.db.engine import make_engine
 from dem.db.models.language import Symbol
 from dem.db.seeds._variable_pool import variable_name
 from scripts.backtest import export_lean
@@ -23,15 +22,12 @@ from scripts.backtest.dem_db import BacktestError, DemDatabase
 
 # 論理コアだけで足りる。記号・公理の翻訳は上位層に依存しない。
 SEED_PHASE = "public_core"
-SEED_DATABASE = "sqlite"
 
 BACKTEST_SOURCES = sorted(Path("scripts/backtest").glob("*.py"))
 
 
-def _database_path(session: Session) -> str:
-    url = session.get_bind().url
-    assert url.database is not None
-    return url.database
+def _database_url(session: Session) -> str:
+    return session.get_bind().engine.url.render_as_string(hide_password=False)
 
 
 def _symbol_ids(session: Session) -> dict[str, int]:
@@ -52,13 +48,13 @@ def test_backtest_sources_do_not_import_dem() -> None:
 def test_export_accounts_for_every_symbol_and_axiom(
     seeded_session: Session, tmp_path: Path
 ) -> None:
-    export_lean.main(["--db", _database_path(seeded_session), "--out", str(tmp_path)])
+    export_lean.main(["--database-url", _database_url(seeded_session), "--out", str(tmp_path)])
 
     assert (tmp_path / "Dem.lean").exists()
     assert (tmp_path / "Dem" / "Vocabulary.lean").exists()
     assert (tmp_path / "Dem" / "Axioms.lean").exists()
 
-    with DemDatabase(_database_path(seeded_session)) as db:
+    with DemDatabase(_database_url(seeded_session)) as db:
         symbols = db.symbols()
         axioms = db.axioms()
         # native の 2 記号は symbol_role から取る (テストも記号名では同定しない)
@@ -88,7 +84,7 @@ def test_logical_core_axioms_translate_faithfully(
     seeded_session: Session, tmp_path: Path
 ) -> None:
     """信頼できるのは Lean の型検査だけなので、翻訳そのものは golden で固定する。"""
-    export_lean.main(["--db", _database_path(seeded_session), "--out", str(tmp_path)])
+    export_lean.main(["--database-url", _database_url(seeded_session), "--out", str(tmp_path)])
     statements = {
         line.split(" : ", 1)[0].removeprefix("axiom "): line.split(" : ", 1)[1]
         for line in (tmp_path / "Dem" / "Axioms.lean").read_text(encoding="utf-8").splitlines()
@@ -102,7 +98,7 @@ def test_logical_core_axioms_translate_faithfully(
     eq = f"dem_s{ids['=']}"
 
     def statement(axiom_name: str) -> str:
-        with DemDatabase(_database_path(seeded_session)) as db:
+        with DemDatabase(_database_url(seeded_session)) as db:
             for axiom in db.axioms():
                 if axiom.name == axiom_name:
                     return statements[f"dem_ax{axiom.id}"]
@@ -135,10 +131,14 @@ def test_logical_core_axioms_translate_faithfully(
 
 @pytest.fixture
 def public_substitution_session(seed_snapshot_factory):
-    # This case needs membership and bound-variable vocabulary; the rest of
-    # the module continues to use the narrower public_core phase.
-    with seed_snapshot_factory.session("public_zfc", "sqlite") as session:
-        yield session
+    # This case commits a new theorem so the read-only exporter connection sees it.
+    with seed_snapshot_factory.writable_clone_url("public_zfc") as url:
+        engine = make_engine(url)
+        try:
+            with Session(engine) as session:
+                yield session
+        finally:
+            engine.dispose()
 
 
 def test_export_substitutes_free_terms_in_a_proposition_body(
@@ -175,7 +175,7 @@ def test_export_substitutes_free_terms_in_a_proposition_body(
     proofs.validate(proof.id)
     session.commit()
 
-    export_lean.main(["--db", _database_path(session), "--out", str(tmp_path)])
+    export_lean.main(["--database-url", _database_url(session), "--out", str(tmp_path)])
 
     def lean_var(name: str) -> str:
         return f"v{ids[name]}"
@@ -195,50 +195,57 @@ def test_export_substitutes_free_terms_in_a_proposition_body(
     assert f"(dem_ax{axiom.id} {axiom_args})" in generated
 
 
-def test_export_aborts_without_symbol_role(seeded_session: Session, tmp_path: Path) -> None:
+def test_export_aborts_without_symbol_role(seed_snapshot_factory, tmp_path: Path) -> None:
     """native 化する 2 記号を同定できないなら、生成してはならない (設計 §4.1)。"""
-    tampered = tmp_path / "tampered.db"
-    shutil.copy(_database_path(seeded_session), tampered)
-    connection = sqlite3.connect(tampered)
-    connection.execute("delete from symbol_role where role = 'implication'")
-    connection.commit()
-    connection.close()
+    with seed_snapshot_factory.writable_clone_url(SEED_PHASE) as tampered_url:
+        engine = make_engine(tampered_url)
+        try:
+            with engine.begin() as connection:
+                connection.execute(text("delete from symbol_role where role = 'implication'"))
+        finally:
+            engine.dispose()
 
-    with pytest.raises(BacktestError, match="implication"):
-        export_lean.main(["--db", str(tampered), "--out", str(tmp_path / "out")])
+        with pytest.raises(BacktestError, match="implication"):
+            export_lean.main(["--database-url", tampered_url, "--out", str(tmp_path / "out")])
 
 
 def test_export_aborts_when_role_symbol_has_unexpected_shape(
-    seeded_session: Session, tmp_path: Path
+    seed_snapshot_factory, tmp_path: Path
 ) -> None:
-    tampered = tmp_path / "reshaped.db"
-    shutil.copy(_database_path(seeded_session), tampered)
-    connection = sqlite3.connect(tampered)
-    # implication の役割を ¬ (論理記号だが arity 1) に付け替える
-    connection.execute(
-        "update symbol_role set symbol_id = (select id from symbol where name = '¬')"
-        " where role = 'implication'"
-    )
-    connection.commit()
-    connection.close()
+    with seed_snapshot_factory.writable_clone_url(SEED_PHASE) as tampered_url:
+        engine = make_engine(tampered_url)
+        try:
+            with engine.begin() as connection:
+                # implication の役割を ¬ (論理記号だが arity 1) に付け替える
+                connection.execute(
+                    text(
+                        "update symbol_role set symbol_id = (select id from symbol where name = '¬')"
+                        " where role = 'implication'"
+                    )
+                )
+        finally:
+            engine.dispose()
 
-    with pytest.raises(BacktestError, match="arity"):
-        export_lean.main(["--db", str(tampered), "--out", str(tmp_path / "out")])
+        with pytest.raises(BacktestError, match="arity"):
+            export_lean.main(["--database-url", tampered_url, "--out", str(tmp_path / "out")])
 
 
 def test_export_aborts_when_role_symbol_has_wrong_type(
-    seeded_session: Session, tmp_path: Path
+    seed_snapshot_factory, tmp_path: Path
 ) -> None:
-    tampered = tmp_path / "retyped.db"
-    shutil.copy(_database_path(seeded_session), tampered)
-    connection = sqlite3.connect(tampered)
-    # universal_quantifier の役割を ∃ ではなく ¬ (論理記号) に付け替える
-    connection.execute(
-        "update symbol_role set symbol_id = (select id from symbol where name = '¬')"
-        " where role = 'universal_quantifier'"
-    )
-    connection.commit()
-    connection.close()
+    with seed_snapshot_factory.writable_clone_url(SEED_PHASE) as tampered_url:
+        engine = make_engine(tampered_url)
+        try:
+            with engine.begin() as connection:
+                # universal_quantifier の役割を ∃ ではなく ¬ (論理記号) に付け替える
+                connection.execute(
+                    text(
+                        "update symbol_role set symbol_id = (select id from symbol where name = '¬')"
+                        " where role = 'universal_quantifier'"
+                    )
+                )
+        finally:
+            engine.dispose()
 
-    with pytest.raises(BacktestError, match="expected"):
-        export_lean.main(["--db", str(tampered), "--out", str(tmp_path / "out")])
+        with pytest.raises(BacktestError, match="expected"):
+            export_lean.main(["--database-url", tampered_url, "--out", str(tmp_path / "out")])

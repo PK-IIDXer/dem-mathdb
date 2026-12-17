@@ -239,7 +239,7 @@ def test_changed_migration_cannot_seed(seed_snapshot_factory, monkeypatch, varia
         premises, conclusion = (), BASELINE['theorems'][name]['dss']
     statements[5] = (name, premises, conclusion)
     monkeypatch.setattr(public_relation_proofs, 'STATEMENTS', statements)
-    with seed_snapshot_factory.session('public_mk', 'sqlite') as session:
+    with seed_snapshot_factory.session('public_mk') as session:
         seed_public_unique_existence(session)
         with pytest.raises(error, match=message):
             public_relations.seed_public_relations(session)

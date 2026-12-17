@@ -4,8 +4,6 @@ import uuid
 import pytest
 from conftest import PostgreSQLSeedSnapshotFactory
 
-pytestmark = pytest.mark.skipif(os.environ.get("DEM_TEST_DATABASE") != "postgresql", reason="PostgreSQL cache cleanup boundary")
-
 def test_public_cleanup_preserves_other_database_names(seed_snapshot_factory):
     factory = seed_snapshot_factory.postgresql
     token = uuid.uuid4().hex[:20]

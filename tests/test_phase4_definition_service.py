@@ -30,9 +30,9 @@ from dem.types import (
 
 
 def make_session() -> Session:
-    engine = create_engine("sqlite+pysqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    session = Session(engine)
+    from conftest import open_empty_pg_session
+
+    session = open_empty_pg_session()
     seed_language(session)
     return session
 
@@ -726,3 +726,32 @@ def test_definition_accepts_bound_variables_and_previously_defined_symbols() -> 
         ))
         defining = definitions.get_axiom(definition.id)
         assert formula_tokens(formulas, defining.formula_id)[2:] == formula_tokens(formulas, body.id)
+
+
+@pytest.mark.parametrize("case", ("term_body", "zero_arity", "predicate_param", "term_param"))
+def test_custom_quant_prop_rejects_invalid_inputs_before_creating_a_symbol(case: str) -> None:
+    """Keep the user-defined binder boundary independent of the source seed."""
+    with make_session() as session:
+        symbols = SymbolService(session)
+        formulas = FormulaService(session)
+        definitions = DefinitionService(session)
+        phi = register_prop_var(symbols, "CustomUnary", arity=1)
+        x = register_term_var(symbols, "CustomTerm")
+        body = formulas.register([Token(symbol_id=phi.id), Token(symbol_id=x.id)])
+        param = phi
+        message = "quantifier definition parameter"
+        if case == "term_body":
+            body = formulas.register([Token(symbol_id=x.id)])
+            message = "quant_prop definition body must be"
+        elif case == "zero_arity":
+            param = register_prop_var(symbols, "CustomNullary")
+        elif case == "predicate_param":
+            kind = symbols.get_symbol_type_by_name(SymbolTypeName.PREDICATE.value)
+            param = symbols.register("CustomPredicate", kind.id, 1)
+        elif case == "term_param":
+            param = x
+        with pytest.raises(ValidationError, match=message):
+            definitions.register(QuantPropDefinitionInput(
+                name="RejectedCustomBinder", param_symbol_id=param.id, body_formula_id=body.id,
+            ))
+        assert all(s.name != "RejectedCustomBinder" for s in symbols.list_all())

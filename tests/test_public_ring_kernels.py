@@ -1,6 +1,6 @@
 """Mutation checks for ideals, subrings, and the kernel and image of ring maps."""
 
-import shutil
+import uuid
 
 import pytest
 from sqlalchemy import select
@@ -25,20 +25,19 @@ SEED_PHASE = "public_rings"
 PART_A = (public_ring_ideals_data, RingIdealProofs, "begin_ideal")
 
 
-def fixture_engine(path):
-    return make_engine("sqlite:///" + path.as_posix())
-
-
 @pytest.fixture(scope="session")
-def ring_mutation_snapshot(seed_snapshot_factory, tmp_path_factory):
-    paths = tmp_path_factory.mktemp("ring-mutations")
+def ring_mutation_snapshot(seed_snapshot_factory):
+    factory = seed_snapshot_factory.postgresql
+    tags: dict[int, tuple[str, str]] = {}
 
     def snapshot(previous):
-        destination = paths / f"before-{len(previous)}.db"
-        if not destination.exists():
-            source = snapshot(previous[:-1]) if previous else seed_snapshot_factory.sqlite.get("public_groups")
-            shutil.copy2(source, destination)
-            engine = fixture_engine(destination)
+        level = len(previous)
+        if level not in tags:
+            tag = f"ringmut{level}_{uuid.uuid4().hex[:6]}"
+            source_db = snapshot(previous[:-1])[1] if previous else factory.get("public_groups")
+            db_name = factory._worker_database(tag, source_db)
+            url = factory.admin_url.set(database=db_name).render_as_string(hide_password=False)
+            engine = make_engine(url)
             try:
                 with Session(engine) as session, session.begin():
                     if previous:
@@ -51,9 +50,14 @@ def ring_mutation_snapshot(seed_snapshot_factory, tmp_path_factory):
                         ensure_variable(session, "I")
             finally:
                 engine.dispose()
-        return destination
+            tags[level] = (tag, db_name)
+        return tags[level]
 
-    return snapshot
+    try:
+        yield lambda previous: factory.admin_url.set(database=snapshot(previous)[1]).render_as_string(hide_password=False)
+    finally:
+        for tag, _ in reversed(list(tags.values())):
+            factory.drop_worker_database(tag)
 
 
 def assert_definition_mutation(session, monkeypatch, section, symbol, change, first_failure):
@@ -82,12 +86,15 @@ def assert_definition_mutation(session, monkeypatch, section, symbol, change, fi
 
 
 def run_definition_mutation(snapshot, tmp_path, monkeypatch, previous, section, symbol, change, first_failure):
-    database = tmp_path/"mutation.db"
-    shutil.copy2(snapshot(previous), database)
-    engine = fixture_engine(database)
+    engine = make_engine(snapshot(previous))
     try:
-        with Session(engine) as session:
-            assert_definition_mutation(session, monkeypatch, section, symbol, change, first_failure)
+        with engine.connect() as connection:
+            transaction = connection.begin()
+            try:
+                with Session(bind=connection) as session:
+                    assert_definition_mutation(session, monkeypatch, section, symbol, change, first_failure)
+            finally:
+                transaction.rollback()
     finally:
         engine.dispose()
 

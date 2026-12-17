@@ -17,8 +17,13 @@ def migration():
     return module
 
 
-def test_usage_count_migration_backfills_distinct_formulas() -> None:
-    engine = create_engine("sqlite+pysqlite:///:memory:")
+def test_usage_count_migration_backfills_distinct_formulas(request, seed_snapshot_factory) -> None:
+    from contextlib import ExitStack
+
+    stack = ExitStack()
+    request.addfinalizer(stack.close)
+    url = stack.enter_context(seed_snapshot_factory.empty_database_url())
+    engine = create_engine(url)
     change = migration()
     with engine.begin() as connection:
         connection.exec_driver_sql(

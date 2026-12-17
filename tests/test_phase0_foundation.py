@@ -22,14 +22,10 @@ from webapi.errors import register_exception_handlers
 
 
 @pytest.fixture
-def dem():
-    engine = create_engine("sqlite+pysqlite:///:memory:", connect_args={"check_same_thread": False})
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        seed_language(session)
-        seed_inference_rules(session)
-        yield DemServices(session)
-    engine.dispose()
+def dem(pg_empty_session):
+    seed_language(pg_empty_session)
+    seed_inference_rules(pg_empty_session)
+    return DemServices(pg_empty_session)
 
 
 def prop(dem, name):

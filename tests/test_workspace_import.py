@@ -27,28 +27,25 @@ SEED_PHASE = "public_core"
 
 
 @pytest.fixture
-def engines():
+def engines(seed_snapshot_factory):
+    from contextlib import ExitStack
+
+    stack = ExitStack()
     made = []
+
     def create():
-        if os.environ.get('DEM_TEST_DATABASE') == 'postgresql':
-            name = 'import_test_' + uuid.uuid4().hex
-            admin = make_engine('postgresql+psycopg://dem_dev@localhost:5432/postgres', isolation_level='AUTOCOMMIT')
-            with admin.connect() as conn:
-                conn.execute(text('CREATE DATABASE ' + name))
-            engine = make_engine('postgresql+psycopg://dem_dev@localhost:5432/' + name)
-            made.append((engine, admin, name))
-        else:
-            engine = make_engine('sqlite://')
-            made.append((engine, None, None))
+        url = stack.enter_context(seed_snapshot_factory.empty_database_url())
+        engine = make_engine(url)
+        made.append(engine)
         Base.metadata.create_all(engine)
         return engine
-    yield create
-    for engine, admin, name in reversed(made):
-        engine.dispose()
-        if admin:
-            with admin.connect() as conn:
-                conn.execute(text('DROP DATABASE ' + name))
-            admin.dispose()
+
+    try:
+        yield create
+    finally:
+        for engine in reversed(made):
+            engine.dispose()
+        stack.close()
 
 
 @pytest.fixture
@@ -322,24 +319,32 @@ def test_import_attribution_is_rejected(tmp_path, engines):
             assert session.execute(select(table).limit(1)).first() is None, table.name
 
 
-def test_cli_migrates_empty_database_and_refuses_occupied(tmp_path, small_archive):
+def test_cli_migrates_empty_database_and_refuses_occupied(seed_snapshot_factory, tmp_path, small_archive):
     import subprocess
     import sys
-    import hashlib
-    destination = tmp_path / 'cli.db'
     report_path = tmp_path / 'cli-report.json'
-    command = [sys.executable, '-m', 'scripts.import_workspace', str(small_archive),
-               '--database-url', 'sqlite:///' + destination.as_posix(),
-               '--roundtrip', str(tmp_path / 'cli-again.dempkg'),
-               '--report', str(report_path)]
-    result = subprocess.run(command, capture_output=True, text=True, timeout=60)
-    assert result.returncode == 0, result.stderr
-    assert json.loads(report_path.read_text())['byte_identical'] is True
-    before = hashlib.sha256(destination.read_bytes()).hexdigest()
-    result = subprocess.run(command, capture_output=True, text=True, timeout=60)
-    assert result.returncode != 0
-    assert 'destination is not empty' in json.loads(report_path.read_text())['error']
-    assert hashlib.sha256(destination.read_bytes()).hexdigest() == before
+    with seed_snapshot_factory.empty_database_url() as destination_url:
+        command = [sys.executable, '-m', 'scripts.import_workspace', str(small_archive),
+                   '--database-url', destination_url,
+                   '--roundtrip', str(tmp_path / 'cli-again.dempkg'),
+                   '--report', str(report_path)]
+        result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+        assert result.returncode == 0, result.stderr
+        assert json.loads(report_path.read_text())['byte_identical'] is True
+        engine = make_engine(destination_url)
+        try:
+            with Session(engine) as session:
+                before = tmp_path / 'before.dempkg'
+                write_workspace_export(session, before, WorkspaceExportMetadata('test.roundtrip', 'test'))
+            result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+            assert result.returncode != 0
+            assert 'destination is not empty' in json.loads(report_path.read_text())['error']
+            with Session(engine) as session:
+                after = tmp_path / 'after.dempkg'
+                write_workspace_export(session, after, WorkspaceExportMetadata('test.roundtrip', 'test'))
+            assert after.read_bytes() == before.read_bytes()
+        finally:
+            engine.dispose()
 
 
 @pytest.fixture
@@ -472,53 +477,71 @@ def test_public_workspace_has_no_import_endpoint(request, archive, monkeypatch):
 
 @pytest.mark.parametrize('occupied', [True, False])
 def test_cli_does_not_rebind_legacy_zfc(tmp_path, legacy_zfc_archive, seed_snapshot_factory, occupied):
-    import hashlib
-    import shutil
-    import sqlite3
     import subprocess
     import sys
+    from sqlalchemy import func
     from dem.db.models import Axiom, Formula, PackageRelease, Symbol
 
-    destination = tmp_path / 'destination.db'
-    if occupied:
-        shutil.copyfile(seed_snapshot_factory.sqlite.get('public_mk'), destination)
-        with sqlite3.connect(destination) as connection:
-            assert_current_set_releases(connection)
-        before = hashlib.sha256(destination.read_bytes()).digest()
-    url = 'sqlite:///' + destination.as_posix()
-    output = tmp_path / 'roundtrip.dempkg'
-    report = tmp_path / 'import.json'
-    run = subprocess.run(
-        [sys.executable, '-m', 'scripts.import_workspace', str(legacy_zfc_archive),
-         '--database-url', url, '--roundtrip', str(output), '--report', str(report)],
-        capture_output=True, text=True, timeout=90,
+    cm = (
+        seed_snapshot_factory.writable_clone_url('public_mk')
+        if occupied
+        else seed_snapshot_factory.empty_database_url()
     )
-    result = json.loads(report.read_text(encoding='utf-8'))
-    if occupied:
-        assert run.returncode == 1, run.stderr
-        assert 'destination is not empty' in result['error']
-        assert hashlib.sha256(destination.read_bytes()).digest() == before
-        assert not output.exists()
-        return
-    assert run.returncode == 0, run.stderr
-    assert result['byte_identical'] and output.read_bytes() == legacy_zfc_archive.read_bytes()
-    engine = make_engine(url)
-    try:
-        with Session(engine) as session:
-            axiom = session.scalar(select(Axiom).where(Axiom.public_id == '2ed34631-aed9-524c-a1de-256f6a0703fe'))
-            assert session.get(Formula, axiom.formula_id).hash == '92f176edf90d3572983301bac6a8f12dd70f8a430f63fb357413f08351e22e56'
-            assert session.scalar(select(Symbol).where(Symbol.name == '∅')) is None
-            assert session.scalar(select(PackageRelease)) is None
-    finally:
-        engine.dispose()
-    verify = subprocess.run(
-        [sys.executable, '-m', 'scripts.beta_base', 'verify', '--database-url', url],
-        capture_output=True, text=True, timeout=60,
-    )
-    assert verify.returncode == 1
-    base = json.loads(verify.stdout)
-    assert base['ok'] is False
-    assert base['checks']['ownership']['ok'] is False
+    with cm as url:
+        if occupied:
+            engine = make_engine(url)
+            try:
+                with engine.connect() as connection:
+                    assert_current_set_releases(connection)
+                    before = tuple(
+                        connection.scalar(select(func.count()).select_from(model))
+                        for model in (Symbol, Axiom, Formula, PackageRelease)
+                    )
+            finally:
+                engine.dispose()
+        output = tmp_path / 'roundtrip.dempkg'
+        report = tmp_path / 'import.json'
+        run = subprocess.run(
+            [sys.executable, '-m', 'scripts.import_workspace', str(legacy_zfc_archive),
+             '--database-url', url, '--roundtrip', str(output), '--report', str(report)],
+            capture_output=True, text=True, timeout=90,
+        )
+        result = json.loads(report.read_text(encoding='utf-8'))
+        if occupied:
+            assert run.returncode == 1, run.stderr
+            assert 'destination is not empty' in result['error']
+            engine = make_engine(url)
+            try:
+                with engine.connect() as connection:
+                    assert_current_set_releases(connection)
+                    after = tuple(
+                        connection.scalar(select(func.count()).select_from(model))
+                        for model in (Symbol, Axiom, Formula, PackageRelease)
+                    )
+                    assert after == before
+            finally:
+                engine.dispose()
+            assert not output.exists()
+            return
+        assert run.returncode == 0, run.stderr
+        assert result['byte_identical'] and output.read_bytes() == legacy_zfc_archive.read_bytes()
+        engine = make_engine(url)
+        try:
+            with Session(engine) as session:
+                axiom = session.scalar(select(Axiom).where(Axiom.public_id == '2ed34631-aed9-524c-a1de-256f6a0703fe'))
+                assert session.get(Formula, axiom.formula_id).hash == '92f176edf90d3572983301bac6a8f12dd70f8a430f63fb357413f08351e22e56'
+                assert session.scalar(select(Symbol).where(Symbol.name == '∅')) is None
+                assert session.scalar(select(PackageRelease)) is None
+        finally:
+            engine.dispose()
+        verify = subprocess.run(
+            [sys.executable, '-m', 'scripts.beta_base', 'verify', '--database-url', url],
+            capture_output=True, text=True, timeout=60,
+        )
+        assert verify.returncode == 1
+        base = json.loads(verify.stdout)
+        assert base['ok'] is False
+        assert base['checks']['ownership']['ok'] is False
 
 
 def assert_current_set_releases(connection):
@@ -528,18 +551,27 @@ def assert_current_set_releases(connection):
     assert len(packages) == 2 and {row['key'] for row in packages} == keys
     assert len({row['name'] for row in packages}) == 2
     expected = [(row['name'], row['version']) for row in packages]
-    actual = connection.execute(
+    query = (
         "SELECT package.name, package_release.version FROM package_release "
         "JOIN package ON package.id = package_release.package_id "
-        "WHERE package.name IN (?, ?)", tuple(row['name'] for row in packages),
-    ).fetchall()
+        "WHERE package.name IN (:n0, :n1)"
+    )
+    if hasattr(connection, "dialect"):
+        actual = connection.execute(
+            text(query), {"n0": packages[0]['name'], "n1": packages[1]['name']}
+        ).fetchall()
+    else:
+        actual = connection.execute(
+            "SELECT package.name, package_release.version FROM package_release "
+            "JOIN package ON package.id = package_release.package_id "
+            "WHERE package.name IN (?, ?)", tuple(row['name'] for row in packages),
+        ).fetchall()
     assert Counter(actual) == Counter(expected)
 
 
 @pytest.mark.parametrize('future', [False, True])
 @pytest.mark.parametrize('damage', [None, 'wrong_version', 'missing', 'duplicate'])
-def test_current_set_release_lookup_uses_exact_table_pairs(monkeypatch, future, damage):
-    import sqlite3
+def test_current_set_release_lookup_uses_exact_table_pairs(seed_snapshot_factory, monkeypatch, future, damage):
     from dem.db.seeds import public_packages
     keys = {'public-zfc', 'public-mk'}
     if future:
@@ -547,68 +579,92 @@ def test_current_set_release_lookup_uses_exact_table_pairs(monkeypatch, future, 
                          for row in public_packages.PACKAGES)
         monkeypatch.setattr(public_packages, 'PACKAGES', packages)
     packages = [row for row in public_packages.PACKAGES if row['key'] in keys]
-    with sqlite3.connect(':memory:') as connection:
-        connection.execute('CREATE TABLE package (id INTEGER PRIMARY KEY, name TEXT)')
-        connection.execute('CREATE TABLE package_release (package_id INTEGER, version TEXT)')
-        for index, row in enumerate(packages, 1):
-            connection.execute('INSERT INTO package VALUES (?, ?)', (index, row['name']))
-            connection.execute('INSERT INTO package_release VALUES (?, ?)', (index, row['version']))
-        if damage == 'wrong_version':
-            connection.execute("UPDATE package_release SET version = '0.0.0' WHERE package_id = 1")
-        elif damage == 'missing':
-            connection.execute('DELETE FROM package_release')
-        elif damage == 'duplicate':
-            connection.execute('INSERT INTO package_release SELECT * FROM package_release WHERE package_id = 1')
-        if damage:
-            with pytest.raises(AssertionError):
-                assert_current_set_releases(connection)
-        else:
-            assert_current_set_releases(connection)
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = make_engine(url)
+        try:
+            with engine.begin() as connection:
+                connection.exec_driver_sql('CREATE TABLE package (id INTEGER PRIMARY KEY, name TEXT)')
+                connection.exec_driver_sql('CREATE TABLE package_release (package_id INTEGER, version TEXT)')
+                for index, row in enumerate(packages, 1):
+                    connection.execute(text('INSERT INTO package VALUES (:id, :name)'), {'id': index, 'name': row['name']})
+                    connection.execute(text('INSERT INTO package_release VALUES (:pid, :ver)'), {'pid': index, 'ver': row['version']})
+                if damage == 'wrong_version':
+                    connection.exec_driver_sql("UPDATE package_release SET version = '0.0.0' WHERE package_id = 1")
+                elif damage == 'missing':
+                    connection.exec_driver_sql('DELETE FROM package_release')
+                elif damage == 'duplicate':
+                    connection.exec_driver_sql('INSERT INTO package_release SELECT * FROM package_release WHERE package_id = 1')
+                if damage:
+                    with pytest.raises(AssertionError):
+                        assert_current_set_releases(connection)
+                else:
+                    assert_current_set_releases(connection)
+        finally:
+            engine.dispose()
 
 
 @pytest.mark.parametrize('occupied', [True, False])
 def test_cli_does_not_rebind_old_public_theorem(tmp_path, legacy_theorem_archive, seed_snapshot_factory, occupied):
-    import hashlib
-    import shutil
     import subprocess
     import sys
+    from sqlalchemy import func
     from dem.db.models import PackageRelease, Theorem, TheoremPremise
 
-    destination = tmp_path / 'destination.db'
-    url = 'sqlite:///' + destination.as_posix()
-    if occupied:
-        shutil.copyfile(seed_snapshot_factory.sqlite.get('public_class_relations'), destination)
-        before = hashlib.sha256(destination.read_bytes()).digest()
-    output, report = tmp_path / 'roundtrip.dempkg', tmp_path / 'import.json'
-    run = subprocess.run(
-        [sys.executable, '-m', 'scripts.import_workspace', str(legacy_theorem_archive),
-         '--database-url', url, '--roundtrip', str(output), '--report', str(report)],
-        capture_output=True, text=True, timeout=90,
+    cm = (
+        seed_snapshot_factory.writable_clone_url('public_class_relations')
+        if occupied
+        else seed_snapshot_factory.empty_database_url()
     )
-    result = json.loads(report.read_text(encoding='utf-8'))
-    if occupied:
-        assert run.returncode == 1 and 'destination is not empty' in result['error']
-        assert hashlib.sha256(destination.read_bytes()).digest() == before
-        assert not output.exists()
-        return
+    with cm as url:
+        if occupied:
+            engine = make_engine(url)
+            try:
+                with engine.connect() as connection:
+                    before = tuple(
+                        connection.scalar(select(func.count()).select_from(model))
+                        for model in (Theorem, TheoremPremise, PackageRelease)
+                    )
+            finally:
+                engine.dispose()
+        output, report = tmp_path / 'roundtrip.dempkg', tmp_path / 'import.json'
+        run = subprocess.run(
+            [sys.executable, '-m', 'scripts.import_workspace', str(legacy_theorem_archive),
+             '--database-url', url, '--roundtrip', str(output), '--report', str(report)],
+            capture_output=True, text=True, timeout=90,
+        )
+        result = json.loads(report.read_text(encoding='utf-8'))
+        if occupied:
+            assert run.returncode == 1 and 'destination is not empty' in result['error']
+            engine = make_engine(url)
+            try:
+                with engine.connect() as connection:
+                    after = tuple(
+                        connection.scalar(select(func.count()).select_from(model))
+                        for model in (Theorem, TheoremPremise, PackageRelease)
+                    )
+                    assert after == before
+            finally:
+                engine.dispose()
+            assert not output.exists()
+            return
 
-    assert run.returncode == 0, run.stderr
-    assert result['byte_identical'] and output.read_bytes() == legacy_theorem_archive.read_bytes()
-    from test_public_theorem_premises import BASELINE
-    expected = BASELINE['theorems']['写像:写像は関係']
-    engine = make_engine(url)
-    try:
-        with Session(engine) as session:
-            theorem = session.scalar(select(Theorem).where(Theorem.public_id == expected['id']))
-            assert theorem.conclusion_formula.hash == expected['hash']
-            assert session.scalar(select(TheoremPremise).where(TheoremPremise.theorem_id == theorem.id)) is None
-            assert session.scalar(select(PackageRelease)) is None
-    finally:
-        engine.dispose()
-    verify = subprocess.run(
-        [sys.executable, '-m', 'scripts.beta_base', 'verify', '--database-url', url],
-        capture_output=True, text=True, timeout=60,
-    )
-    assert verify.returncode == 1
-    summary = json.loads(verify.stdout)
-    assert summary['ok'] is False and summary['checks']['ownership']['ok'] is False
+        assert run.returncode == 0, run.stderr
+        assert result['byte_identical'] and output.read_bytes() == legacy_theorem_archive.read_bytes()
+        from test_public_theorem_premises import BASELINE
+        expected = BASELINE['theorems']['写像:写像は関係']
+        engine = make_engine(url)
+        try:
+            with Session(engine) as session:
+                theorem = session.scalar(select(Theorem).where(Theorem.public_id == expected['id']))
+                assert theorem.conclusion_formula.hash == expected['hash']
+                assert session.scalar(select(TheoremPremise).where(TheoremPremise.theorem_id == theorem.id)) is None
+                assert session.scalar(select(PackageRelease)) is None
+        finally:
+            engine.dispose()
+        verify = subprocess.run(
+            [sys.executable, '-m', 'scripts.beta_base', 'verify', '--database-url', url],
+            capture_output=True, text=True, timeout=60,
+        )
+        assert verify.returncode == 1
+        summary = json.loads(verify.stdout)
+        assert summary['ok'] is False and summary['checks']['ownership']['ok'] is False

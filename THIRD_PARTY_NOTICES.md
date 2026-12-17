@@ -1,7 +1,21 @@
 # Third-party notices
 
-This snapshot does not bundle a third-party mathematical text, a derived
-mathematical corpus, or a generated database snapshot. The independent logic
+## Lean import test data
+
+`tests/fixtures/leanimport_accepted.json` contains declaration statements,
+expression trees, and attribution metadata from Mathlib v4.33.1. Mathlib is
+distributed under Apache-2.0: <https://github.com/leanprover-community/mathlib4/blob/v4.33.1/LICENSE>.
+Per-declaration copyright and author notices remain in the fixture; email
+addresses are omitted. The mapping and target lists in `leanimport/` refer to
+that version. Lean and Mathlib installations are external dependencies and
+are not bundled here. The import tools preserve attribution on imported rows.
+
+The isolated Lean foundation, vocabulary, and MK test branches contain formal
+axiom schemas and independently authored DEM proofs. They are not part of the
+published beta package registry.
+
+This snapshot does not bundle a mathematical textbook or a generated database
+snapshot. The independent logic
 demonstrations use the retained public logical core.
 
 Dependencies retain their own licenses and are not relicensed by `LICENSE.md`.

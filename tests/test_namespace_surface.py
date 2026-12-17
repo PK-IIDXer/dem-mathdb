@@ -16,13 +16,9 @@ from dem.types import LogicalDefinitionInput, SymbolTypeName, Token
 
 
 @pytest.fixture
-def dem():
-    engine = create_engine("sqlite+pysqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        seed_language(session)
-        yield DemServices(session)
-    engine.dispose()
+def dem(pg_empty_session):
+    seed_language(pg_empty_session)
+    return DemServices(pg_empty_session)
 
 
 def _colliding_symbols(dem: DemServices):
@@ -130,10 +126,9 @@ def test_axiom_definition_and_system_names_are_namespace_scoped(
         dem.axioms.register_system("same_system", namespace="local.alpha")
 
 
-def test_definition_identity_must_match_its_new_symbol() -> None:
-    engine = make_engine("sqlite+pysqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
+def test_definition_identity_must_match_its_new_symbol(pg_empty_session) -> None:
+    session = pg_empty_session
+    if True:
         seed_language(session)
         dem = DemServices(session)
         prop_type = dem.symbols.get_symbol_type_by_name(
@@ -157,7 +152,6 @@ def test_definition_identity_must_match_its_new_symbol() -> None:
             )
             session.flush()
         session.rollback()
-    engine.dispose()
 
 
 def test_seed_public_ids_are_stable(all_seeded_session: Session) -> None:
@@ -179,35 +173,38 @@ def test_seed_public_ids_are_stable(all_seeded_session: Session) -> None:
     assert after == before
 
 
-def test_rollback_discards_namespace_and_symbol_identity_caches() -> None:
-    engine = create_engine("sqlite+pysqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        seed_language(session)
-        session.commit()
-        dem = DemServices(session)
-        kind = dem.symbols.get_symbol_type_by_name(
-            SymbolTypeName.FREE_PROP_VAR.value
-        )
-        rolled_back = dem.symbols.register(
-            "rolled_back_symbol", kind.id, 0, namespace="local.rollback"
-        )
-        dem.formulas.register([Token(symbol_id=rolled_back.id)])
-        reused_id = rolled_back.id
-        stale_public_id = rolled_back.public_id
-        assert reused_id in session.info["_symbol_public_id_cache"]
-        assert "local.rollback" in session.info["_namespace_cache"]
+def test_rollback_discards_namespace_and_symbol_identity_caches(seed_snapshot_factory) -> None:
+    with seed_snapshot_factory.empty_schema_url() as url:
+        engine = create_engine(url)
+        try:
+            with Session(engine) as session:
+                seed_language(session)
+                session.commit()
+                dem = DemServices(session)
+                kind = dem.symbols.get_symbol_type_by_name(
+                    SymbolTypeName.FREE_PROP_VAR.value
+                )
+                rolled_back = dem.symbols.register(
+                    "rolled_back_symbol", kind.id, 0, namespace="local.rollback"
+                )
+                dem.formulas.register([Token(symbol_id=rolled_back.id)])
+                reused_id = rolled_back.id
+                stale_public_id = rolled_back.public_id
+                assert reused_id in session.info["_symbol_public_id_cache"]
+                assert "local.rollback" in session.info["_namespace_cache"]
 
-        session.rollback()
+                session.rollback()
+                assert reused_id not in session.info.get("_symbol_public_id_cache", {})
+                assert "local.rollback" not in session.info.get("_namespace_cache", {})
 
-        replacement = dem.symbols.register(
-            "replacement_symbol", kind.id, 0, namespace="local.rollback"
-        )
-        assert replacement.id == reused_id
-        assert replacement.public_id != stale_public_id
-        formula = dem.formulas.register([Token(symbol_id=replacement.id)])
-        assert formula.hash == compute_hash(
-            [Token(symbol_id=replacement.id)],
-            {replacement.id: replacement.public_id},
-        )
-    engine.dispose()
+                replacement = dem.symbols.register(
+                    "replacement_symbol", kind.id, 0, namespace="local.rollback"
+                )
+                assert replacement.public_id != stale_public_id
+                formula = dem.formulas.register([Token(symbol_id=replacement.id)])
+                assert formula.hash == compute_hash(
+                    [Token(symbol_id=replacement.id)],
+                    {replacement.id: replacement.public_id},
+                )
+        finally:
+            engine.dispose()

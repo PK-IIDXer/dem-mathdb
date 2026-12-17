@@ -49,14 +49,15 @@ def test_public_package_catalog_is_complete(base_api):
 from beta2_support import base_api
 
 
-def test_fixture_schema_setup_preserves_existing_loggers(tmp_path, caplog, monkeypatch):
+def test_fixture_schema_setup_preserves_existing_loggers(seed_snapshot_factory, caplog, monkeypatch):
     import logging
     from sqlalchemy.engine import make_url
     from conftest import _upgrade_schema
     logger = logging.getLogger("public.fixture.audit")
     monkeypatch.setattr(logger, "disabled", False)
     monkeypatch.setattr(logger, "level", logging.WARNING)
-    _upgrade_schema(make_url("sqlite+pysqlite:///" + (tmp_path / "logging.db").as_posix()))
+    with seed_snapshot_factory.empty_database_url() as url:
+        _upgrade_schema(make_url(url))
     assert logger.disabled is False
     logger.warning("fixture-audit-remains-visible")
     assert "fixture-audit-remains-visible" in caplog.text

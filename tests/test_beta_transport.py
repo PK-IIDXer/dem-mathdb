@@ -7,7 +7,6 @@ from beta_fixture import base_phase
 from beta_uvicorn import Clients, A, docker_command, low_rate, server
 
 SEED_PHASE = base_phase()
-SEED_DATABASE = "sqlite"
 pytestmark = pytest.mark.timing_sensitive
 
 

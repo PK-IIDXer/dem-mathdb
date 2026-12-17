@@ -33,13 +33,9 @@ MOVED = "local.moved"
 
 
 @pytest.fixture
-def dem():
-    engine = create_engine("sqlite+pysqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        seed_language(session)
-        yield DemServices(session)
-    engine.dispose()
+def dem(pg_empty_session):
+    seed_language(pg_empty_session)
+    return DemServices(pg_empty_session)
 
 
 def _prop_type(dem: DemServices) -> int:
@@ -149,13 +145,14 @@ def test_request_schemas_have_no_birth_key_field() -> None:
 
 
 @pytest.fixture
-def rest():
-    api = DemApi.from_url(
-        "sqlite+pysqlite:///:memory:",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    api.initialize_database(include_inference_rules=False, include_hilbert_core=False)
+def rest(request, seed_snapshot_factory):
+    from contextlib import ExitStack
+
+    stack = ExitStack()
+    request.addfinalizer(stack.close)
+    url = stack.enter_context(seed_snapshot_factory.empty_schema_url())
+    api = DemApi.from_url(url)
+    api.seed_core(include_inference_rules=False, include_hilbert_core=False)
     with api.transaction() as dem:
         phi = dem.symbols.register("RestPhi", _prop_type(dem), 0)
         formula_id = dem.formulas.register([Token(symbol_id=phi.id)]).id

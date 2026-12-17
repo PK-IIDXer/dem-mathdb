@@ -33,6 +33,7 @@ dist/
 *.log
 *.dump
 backups/
+archive/
 work/
 
 # OS/editor noise
@@ -43,3 +44,4 @@ Thumbs.db
 
 # Machine-local assistant settings
 .claude/settings.local.json
+.ci-pytest-tmp/

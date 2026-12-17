@@ -15,9 +15,9 @@ from demlang import parse_convenience
 
 
 def make_session() -> Session:
-    engine = create_engine("sqlite+pysqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    session = Session(engine)
+    from conftest import open_empty_pg_session
+
+    session = open_empty_pg_session()
     seed_language(session)
     symbols = SymbolService(session)
     symbols.register("∈", symbols.get_symbol_type_by_name(SymbolTypeName.PREDICATE.value).id, 2, notation_kind="infix", precedence=50)

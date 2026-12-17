@@ -255,7 +255,7 @@ MUTATIONS: dict[str, Callable[[Session], None]] = {
 
 @pytest.fixture
 def origins(seed_snapshot_factory):
-    database = os.environ.get(_TEST_DATABASE_ENV, "sqlite").lower()
+    database = "postgresql".lower()
     with seed_snapshot_factory.l2_origin_urls(database) as urls:
         yield dict(zip(("alembic", "create_all"), urls))
 

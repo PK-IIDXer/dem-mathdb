@@ -97,7 +97,7 @@ def test_definition_mutation(seed_snapshot_factory, monkeypatch, symbol, failure
                     for name, kind, params, body, latex in public_rings.DEFINITIONS)
     assert mutated != public_rings.DEFINITIONS
     monkeypatch.setattr(public_rings, "DEFINITIONS", mutated)
-    with seed_snapshot_factory.session("public_groups", "sqlite") as session:
+    with seed_snapshot_factory.session("public_groups") as session:
         public_rings.register_definitions(session)
         with pytest.raises(AssertionError):
             assert_definition(session, next(row for row in SPEC["definitions"] if row["name"] == symbol))

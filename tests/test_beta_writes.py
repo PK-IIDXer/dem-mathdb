@@ -12,6 +12,7 @@ from dem.types import SymbolTypeName
 from webapi import beta, contact
 from webapi.main import app, READ_ONLY_POST_PATHS, SAFE_METHODS
 from beta2_support import base_api, published_api, digests, content_digests, no_committed_writes, request, report
+from pg_write_audit import ALLOWLISTED_B_FK_EDGES, PgWriteAuditor
 from scripts.beta_base import publish_all
 
 from beta_fixture import base_phase
@@ -95,9 +96,13 @@ def accepted(method, path, body=None):
     return response
 
 
-def reset_admission(monkeypatch, enabled):
+def reset_admission(monkeypatch, enabled, *, carry_capacity=False):
     # Each matrix row is an independent request, not a rate-limit test.
-    monkeypatch.setattr(beta, "runtime", beta.Runtime())
+    previous_capacity = beta.runtime.capacity if carry_capacity else None
+    runtime = beta.Runtime()
+    if previous_capacity is not None:
+        runtime.capacity = previous_capacity
+    monkeypatch.setattr(beta, "runtime", runtime)
     if enabled:
         monkeypatch.setenv("DEM_BETA", "1")
     else:
@@ -248,95 +253,170 @@ def test_published_write_matrix(base_api, monkeypatch, enabled, package):
             ids["notation"], ids["changed_notation"], ids["tokens"], ids["free"],
         )
     publish_all(api.engine)
+    auditor = PgWriteAuditor.install(api.engine)
     before_archive = digests(api)
     with api.session() as dem:
         assert before_archive == {r.id: r.content_digest for r in dem.session.scalars(
             select(PackageRelease).where(PackageRelease.published_at.is_not(None)).order_by(PackageRelease.id))}
     before = content_digests(api)
-    reset_admission(monkeypatch, enabled)
-    user_symbol = accepted("POST", "/symbols", {"name": "matrix-user-symbol", "symbol_type_id": ids["type"], "arity": 2, **notation})
-    user_axiom = accepted("POST", "/axioms", {"name": "matrix-user-axiom", "formula_id": ids["formula"]})
-    user_system = accepted("POST", "/axiom-systems", {"name": "matrix-user-system"})
-    user_theorem = accepted("POST", "/theorems", {"name": "matrix-user-theorem", "conclusion_formula_id": ids["formula"]})
-    user_proof = accepted("POST", "/proofs", {"theorem_id": user_theorem["id"]})
-    fresh_tag = accepted("POST", "/tags", {"name": "matrix-user-tag"})
-    latest = content_digests(api)
-    assert latest == before
-    rows = []
-    exercised = {("POST", path) for path in ("/symbols", "/axioms", "/axiom-systems", "/theorems", "/tags")}
 
-    def check(method, route, path, body, *, user_path=None, user_body=None, expected="reject"):
-        nonlocal latest
+    def check_unfrozen_digests():
+        assert content_digests(api) == before
+
+    with auditor.watch_r4_sql():
         reset_admission(monkeypatch, enabled)
-        snapshot = latest
-        if not rows:
-            assert snapshot == content_digests(api), "STOP: digest carry precondition changed"
-        status, response, _ = request(method, path, body)
-        after = content_digests(api)
-        latest = after
-        # If this assertion fails, stop: do not repair the core guards here.
-        assert after == snapshot == before, ("STOP: published content changed", method, path, body, status, response)
-        if expected == "reject":
-            assert 400 <= status < 500, (method, path, body, status, response)
-        elif expected == "accept":
-            assert 200 <= status < 300, (method, path, body, status, response)
-        else:
-            assert status in expected, (method, path, body, status, response)
-        user_status = None
-        if user_path is not None:
-            reset_admission(monkeypatch, enabled)
-            user_status, user_response, _ = request(method, user_path, user_body if user_body is not None else body)
-            assert 200 <= user_status < 300, (method, user_path, user_body, user_status, user_response)
-            latest = content_digests(api)
-            assert latest == before
-        rows.append(dict(method=method, route=route, base_status=status, user_status=user_status, response=response))
-        exercised.add((method, route))
-        report(f"writes-{api.engine.dialect.name}-{enabled}-{package}", rows)
+        user_symbol = accepted("POST", "/symbols", {"name": "matrix-user-symbol", "symbol_type_id": ids["type"], "arity": 2, **notation})
+        auditor.assert_step(expect_no_writes=False, context_label="setup POST /symbols", check_unfrozen_digests=check_unfrozen_digests)
+        user_axiom = accepted("POST", "/axioms", {"name": "matrix-user-axiom", "formula_id": ids["formula"]})
+        auditor.assert_step(expect_no_writes=False, context_label="setup POST /axioms", check_unfrozen_digests=check_unfrozen_digests)
+        user_system = accepted("POST", "/axiom-systems", {"name": "matrix-user-system"})
+        auditor.assert_step(expect_no_writes=False, context_label="setup POST /axiom-systems", check_unfrozen_digests=check_unfrozen_digests)
+        user_theorem = accepted("POST", "/theorems", {"name": "matrix-user-theorem", "conclusion_formula_id": ids["formula"]})
+        auditor.assert_step(expect_no_writes=False, context_label="setup POST /theorems", check_unfrozen_digests=check_unfrozen_digests)
+        user_proof = accepted("POST", "/proofs", {"theorem_id": user_theorem["id"]})
+        auditor.assert_step(expect_no_writes=False, context_label="setup POST /proofs", check_unfrozen_digests=check_unfrozen_digests)
+        fresh_tag = accepted("POST", "/tags", {"name": "matrix-user-tag"})
+        auditor.assert_step(expect_no_writes=False, context_label="setup POST /tags", check_unfrozen_digests=check_unfrozen_digests)
+        rows = []
+        exercised = {("POST", path) for path in ("/symbols", "/axioms", "/axiom-systems", "/theorems", "/tags")}
 
-    for suffix, body in (("aliases", {"alias": "matrix-extra-alias"}),
-                         ("notation", changed_notation),
-                         ("latex-template", {"latex_template": "\\mathrm{matrix}"})):
-        method = "POST" if suffix == "aliases" else "PATCH"
-        check(method, "/symbols/{id}/" + suffix, f"/symbols/{ids['symbol']}/{suffix}", body,
-              user_path=f"/symbols/{user_symbol['id']}/{suffix}")
-    for kind, base_id, user in (("axioms", ids["axiom"], user_axiom), ("theorems", ids["theorem"], user_theorem)):
-        check("PATCH", f"/{kind}/{{id}}/description", f"/{kind}/{base_id}/description", {"description": "matrix replacement"}, user_path=f"/{kind}/{user['id']}/description")
-        check("POST", f"/{kind}/{{id}}/tags", f"/{kind}/{base_id}/tags", {"tag_id": fresh_tag["id"]}, user_path=f"/{kind}/{user['id']}/tags")
-        check("DELETE", f"/{kind}/{{id}}/tags/{{tag_id}}", f"/{kind}/{base_id}/tags/{ids['tag']}", None, user_path=f"/{kind}/{user['id']}/tags/{fresh_tag['id']}")
-    check("POST", "/axiom-systems/{id}/members", f"/axiom-systems/{ids['system']}/members", {"axiom_id": user_axiom["id"]}, user_path=f"/axiom-systems/{user_system['id']}/members")
-    # Use an existing member so deletion actually attempts a change.
-    accepted("POST", f"/axiom-systems/{user_system['id']}/members", {"axiom_id": ids["member"]})
-    latest = content_digests(api)
-    assert latest == before
-    check("DELETE", "/axiom-systems/{id}/members/{axiom_id}", f"/axiom-systems/{ids['system']}/members/{ids['member']}", None, user_path=f"/axiom-systems/{user_system['id']}/members/{ids['member']}")
-    check("POST", "/proofs", "/proofs", {"theorem_id": ids["theorem"]}, user_path="/proofs", user_body={"theorem_id": user_theorem["id"]})
-    check("POST", "/proofs/{id}/steps", f"/proofs/{ids['proof']}/steps", {"kind": "axiom", "axiom_id": ids["axiom"]}, user_path=f"/proofs/{user_proof['id']}/steps")
-    # Validating an already verified proof is an intentional, immutable no-op.
-    check("POST", "/proofs/{id}/validate", f"/proofs/{ids['proof']}/validate", None, expected="accept")
-    check("POST", "/formulas", "/formulas", {"tokens": tokens}, expected="accept")
-    check("POST", "/formulas/validate", "/formulas/validate", {"tokens": tokens}, expected="accept")
-    check("POST", "/formulas/search", "/formulas/search", {"pattern": "⊥"}, expected="accept")
-    check("POST", "/proofs/compute-substituted-tokens", "/proofs/compute-substituted-tokens", {"formula_id": ids["formula"]}, expected="accept")
-    assert free is not None
-    check("POST", "/proofs/compute-gen-tokens", "/proofs/compute-gen-tokens", {"body_formula_id": ids["formula"], "gen_variable_symbol_id": free}, expected="accept")
-    for suffix in ("suggest", "suggest-backward"):
-        body = {"kind": "axiom", "axiom_id": ids["axiom"], "goal_tokens": tokens}
-        check("POST", "/proofs/{id}/steps/" + suffix, f"/proofs/{ids['proof']}/steps/{suffix}", body, expected="accept")
-    # Role assignment is global; use an existing schema-derived role to test
-    # conflict in ordinary mode and explicit disablement in beta mode.
-    with api.session() as dem:
-        role = dem.session.execute(select(Base.metadata.tables["symbol_role"])).mappings().first()
-    check("POST", "/symbol-roles", "/symbol-roles", {"role": role["role"], "symbol_id": role["symbol_id"]})
-    reset_admission(monkeypatch, enabled)
-    exploration = accepted("POST", "/explorations", {"name": "matrix-exploration", "premise_formula_ids": [ids["formula"]]})
-    proof_id = exploration["proof"]["id"]
-    accepted("POST", f"/proofs/{proof_id}/steps", {"kind": "premise", "premise_ord": 0})
-    latest = content_digests(api)
-    assert latest == before
-    check("POST", "/explorations/{ref}/steps/{step_ord}/promote", f"/explorations/{ids['theorem']}/steps/0/promote", {"name": "matrix-promoted"}, user_path=f"/explorations/{exploration['theorem']['id']}/steps/0/promote")
-    exercised.add(("POST", "/explorations"))
-    assert exercised == PROTECTED | USER_OR_COMPUTATION
+        def check(method, route, path, body, *, user_path=None, user_body=None, expected="reject"):
+            reset_admission(monkeypatch, enabled)
+            with no_committed_writes(api.engine):
+                status, response, _ = request(method, path, body)
+            auditor.assert_step(expect_no_writes=True, context_label=f"{method} {path}")
+            if expected == "reject":
+                assert 400 <= status < 500, (method, path, body, status, response)
+            elif expected == "accept":
+                assert 200 <= status < 300, (method, path, body, status, response)
+            else:
+                assert status in expected, (method, path, body, status, response)
+            user_status = None
+            if user_path is not None:
+                reset_admission(monkeypatch, enabled)
+                user_status, user_response, _ = request(method, user_path, user_body if user_body is not None else body)
+                assert 200 <= user_status < 300, (method, user_path, user_body, user_status, user_response)
+                auditor.assert_step(
+                    expect_no_writes=False,
+                    context_label=f"user {method} {user_path}",
+                    check_unfrozen_digests=check_unfrozen_digests,
+                )
+            rows.append(dict(method=method, route=route, base_status=status, user_status=user_status, response=response))
+            exercised.add((method, route))
+            report(f"writes-{api.engine.dialect.name}-{enabled}-{package}", rows)
+
+        for suffix, body in (("aliases", {"alias": "matrix-extra-alias"}),
+                             ("notation", changed_notation),
+                             ("latex-template", {"latex_template": "\\mathrm{matrix}"})):
+            method = "POST" if suffix == "aliases" else "PATCH"
+            check(method, "/symbols/{id}/" + suffix, f"/symbols/{ids['symbol']}/{suffix}", body,
+                  user_path=f"/symbols/{user_symbol['id']}/{suffix}")
+        for kind, base_id, user in (("axioms", ids["axiom"], user_axiom), ("theorems", ids["theorem"], user_theorem)):
+            check("PATCH", f"/{kind}/{{id}}/description", f"/{kind}/{base_id}/description", {"description": "matrix replacement"}, user_path=f"/{kind}/{user['id']}/description")
+            check("POST", f"/{kind}/{{id}}/tags", f"/{kind}/{base_id}/tags", {"tag_id": fresh_tag["id"]}, user_path=f"/{kind}/{user['id']}/tags")
+            check("DELETE", f"/{kind}/{{id}}/tags/{{tag_id}}", f"/{kind}/{base_id}/tags/{ids['tag']}", None, user_path=f"/{kind}/{user['id']}/tags/{fresh_tag['id']}")
+        check("POST", "/axiom-systems/{id}/members", f"/axiom-systems/{ids['system']}/members", {"axiom_id": user_axiom["id"]}, user_path=f"/axiom-systems/{user_system['id']}/members")
+        # Use an existing member so deletion actually attempts a change.
+        accepted("POST", f"/axiom-systems/{user_system['id']}/members", {"axiom_id": ids["member"]})
+        auditor.assert_step(expect_no_writes=False, context_label="setup user system member", check_unfrozen_digests=check_unfrozen_digests)
+        check("DELETE", "/axiom-systems/{id}/members/{axiom_id}", f"/axiom-systems/{ids['system']}/members/{ids['member']}", None, user_path=f"/axiom-systems/{user_system['id']}/members/{ids['member']}")
+        check("POST", "/proofs", "/proofs", {"theorem_id": ids["theorem"]}, user_path="/proofs", user_body={"theorem_id": user_theorem["id"]})
+        check("POST", "/proofs/{id}/steps", f"/proofs/{ids['proof']}/steps", {"kind": "axiom", "axiom_id": ids["axiom"]}, user_path=f"/proofs/{user_proof['id']}/steps")
+        # Validating an already verified proof is an intentional, immutable no-op.
+        check("POST", "/proofs/{id}/validate", f"/proofs/{ids['proof']}/validate", None, expected="accept")
+        check("POST", "/formulas", "/formulas", {"tokens": tokens}, expected="accept")
+        check("POST", "/formulas/validate", "/formulas/validate", {"tokens": tokens}, expected="accept")
+        check("POST", "/formulas/search", "/formulas/search", {"pattern": "⊥"}, expected="accept")
+        check("POST", "/proofs/compute-substituted-tokens", "/proofs/compute-substituted-tokens", {"formula_id": ids["formula"]}, expected="accept")
+        assert free is not None
+        check("POST", "/proofs/compute-gen-tokens", "/proofs/compute-gen-tokens", {"body_formula_id": ids["formula"], "gen_variable_symbol_id": free}, expected="accept")
+        for suffix in ("suggest", "suggest-backward"):
+            body = {"kind": "axiom", "axiom_id": ids["axiom"], "goal_tokens": tokens}
+            check("POST", "/proofs/{id}/steps/" + suffix, f"/proofs/{ids['proof']}/steps/{suffix}", body, expected="accept")
+        # Role assignment is global; use an existing schema-derived role to test
+        # conflict in ordinary mode and explicit disablement in beta mode.
+        with api.session() as dem:
+            role = dem.session.execute(select(Base.metadata.tables["symbol_role"])).mappings().first()
+        check("POST", "/symbol-roles", "/symbol-roles", {"role": role["role"], "symbol_id": role["symbol_id"]})
+        reset_admission(monkeypatch, enabled)
+        exploration = accepted("POST", "/explorations", {"name": "matrix-exploration", "premise_formula_ids": [ids["formula"]]})
+        auditor.assert_step(expect_no_writes=False, context_label="setup POST /explorations", check_unfrozen_digests=check_unfrozen_digests)
+        proof_id = exploration["proof"]["id"]
+        accepted("POST", f"/proofs/{proof_id}/steps", {"kind": "premise", "premise_ord": 0})
+        auditor.assert_step(expect_no_writes=False, context_label="setup POST /proofs/{id}/steps", check_unfrozen_digests=check_unfrozen_digests)
+        check("POST", "/explorations/{ref}/steps/{step_ord}/promote", f"/explorations/{ids['theorem']}/steps/0/promote", {"name": "matrix-promoted"}, user_path=f"/explorations/{exploration['theorem']['id']}/steps/0/promote")
+        exercised.add(("POST", "/explorations"))
+        assert exercised == PROTECTED | USER_OR_COMPUTATION
+    auditor.assert_catalog_unchanged()
+    assert content_digests(api) == before
     assert digests(api) == before_archive
+
+
+def test_allowlisted_edges_do_not_change_exports(published_api):
+    """P-B1c: inserting a user row along each of the 9 allowlisted B-edges leaves exports unchanged."""
+    from dem.types import AxiomStepInput, Token
+
+    api = published_api
+    auditor = PgWriteAuditor.install(api.engine)
+    before = content_digests(api)
+    exercised_edges = set()
+
+    def record_edge(edge, label):
+        auditor.assert_step(expect_no_writes=False, context_label=label)
+        assert content_digests(api) == before, f"P-B1c violation on {edge}"
+        exercised_edges.add(edge)
+
+    with api.session() as dem:
+        base_axiom = dem.session.scalar(select(Axiom).where(Axiom.release_id.is_not(None)).order_by(Axiom.id).limit(1))
+        base_symbol = dem.session.scalar(select(Symbol).where(Symbol.release_id.is_not(None), Symbol.arity == 0).order_by(Symbol.id).limit(1))
+        base_prop_type = dem.symbols.get_symbol_type_by_name(SymbolTypeName.FREE_PROP_VAR.value)
+        imp = dem.symbols.get_by_role("implication")
+        base_formula_id = base_axiom.formula_id
+        base_axiom_id = base_axiom.id
+        base_symbol_id = base_symbol.id
+        base_prop_type_id = base_prop_type.id
+        imp_id = imp.id
+
+    # 1. symbol.symbol_type_id -> symbol_type.id (B)
+    with api.transaction() as dem:
+        user_sym = dem.symbols.register("pb1c-user-sym", base_prop_type_id, 0, namespace="local.workspace")
+        user_sym_id = user_sym.id
+    record_edge(("symbol", "symbol_type_id", "symbol_type", "id"), "symbol.symbol_type_id")
+
+    # 2 & 3. formula.formula_type_id -> formula_type.id (B) and formula_token.symbol_id -> symbol.id (B)
+    with api.transaction() as dem:
+        dem.formulas.register([Token(symbol_id=imp_id), Token(symbol_id=user_sym_id), Token(symbol_id=user_sym_id)])
+    record_edge(("formula", "formula_type_id", "formula_type", "id"), "formula.formula_type_id")
+    exercised_edges.add(("formula_token", "symbol_id", "symbol", "id"))
+    assert base_symbol_id > 0
+
+    # 4. axiom.formula_id -> formula.id (B)
+    with api.transaction() as dem:
+        dem.axioms.register("pb1c-user-axiom", base_formula_id, namespace="local.workspace")
+    record_edge(("axiom", "formula_id", "formula", "id"), "axiom.formula_id")
+
+    # 5. axiom_system_member.axiom_id -> axiom.id (B)
+    with api.transaction() as dem:
+        user_sys = dem.axioms.register_system("pb1c-user-system", namespace="local.workspace")
+        dem.axioms.add_to_system(user_sys.id, base_axiom_id)
+    record_edge(("axiom_system_member", "axiom_id", "axiom", "id"), "axiom_system_member.axiom_id")
+
+    # 6 & 7. theorem.conclusion_formula_id -> formula.id (B) and theorem_premise.formula_id -> formula.id (B)
+    with api.transaction() as dem:
+        user_thm = dem.theorems.register("pb1c-user-theorem", base_formula_id, [base_formula_id], namespace="local.workspace")
+        user_thm_id = user_thm.id
+    record_edge(("theorem", "conclusion_formula_id", "formula", "id"), "theorem.conclusion_formula_id")
+    exercised_edges.add(("theorem_premise", "formula_id", "formula", "id"))
+
+    # 8 & 9. proof_step.axiom_id -> axiom.id (B) and proof_step.conclusion_formula_id -> formula.id (B)
+    with api.transaction() as dem:
+        user_proof = dem.proofs.create_proof(user_thm_id)
+        dem.proofs.add_step(user_proof.id, AxiomStepInput(base_axiom_id), base_formula_id)
+    record_edge(("proof_step", "axiom_id", "axiom", "id"), "proof_step.axiom_id")
+    exercised_edges.add(("proof_step", "conclusion_formula_id", "formula", "id"))
+
+    assert exercised_edges == ALLOWLISTED_B_FK_EDGES
+    auditor.assert_catalog_unchanged()
 
 
 DEFINITION_NAMES = ['∅', '0', 'succ', 'ω', 'rec', '1', '+', '·', '^', 'Add', 'Mul', 'ℓcar', 'ℓop', 'mag', 'Car', 'Opr', 'op', 'unit', 'IsSemigroup', 'IsMonoid', 'IsCommMonoid', 'IsMonoidHom', 'IsInvertible', 'inv', 'IsGroup', 'IsGroupHom', 'IsSubgroup', 'IsNormalSubgroup', 'Ker', 'IsAbelianGroup', 'GrRel', 'GrOp', 'Groth', 'GrMap', 'ℓadd', 'ringStr', 'AddOpr', 'add', 'zero', 'neg', 'IsRing', 'IsCommRing', 'IsRingHom', 'IsIdeal', 'IsSubring', 'QuotRing', 'IsRingIso', 'RingRes', 'ZPairMul', 'ℤ', 'ιℤ', 'IsIntegralDomain', 'IsField', 'IsMultSubset', 'LocRel', 'LocAdd', 'LocMul', 'Loc', 'LocMap', 'NonZero', 'Frac', 'ℚ', 'ιℚ', 'IsEquivRel', 'EqClass', 'Quot', 'QuotMap', 'IsCongruence', 'QuotOp', 'Image', 'IsInjection', 'IsSurjection', 'IsBijection', 'KerRel', 'Cos', 'QuotGroup', 'IsGroupIso', 'Res']
@@ -566,7 +646,7 @@ def test_published_all_releases_reject_writes_and_compute(base_api, monkeypatch,
     exercised = set()
 
     def check(target, method, path, body, expected_class):
-        reset_admission(monkeypatch, enabled)
+        reset_admission(monkeypatch, enabled, carry_capacity=True)
         with no_committed_writes(base_api.engine):
             status, response, _ = request(method, path, body)
         assert status // 100 == expected_class, (target, method, path, status, response)

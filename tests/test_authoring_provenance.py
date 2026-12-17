@@ -35,14 +35,10 @@ def _migration():
 
 
 @pytest.fixture
-def dem():
-    engine = create_engine("sqlite+pysqlite:///:memory:")
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        seed_language(session)
-        seed_inference_rules(session)
-        yield DemServices(session)
-    engine.dispose()
+def dem(pg_empty_session):
+    seed_language(pg_empty_session)
+    seed_inference_rules(pg_empty_session)
+    return DemServices(pg_empty_session)
 
 
 def test_manual_authoring_records_entities_without_affecting_validation(dem):
@@ -117,23 +113,26 @@ def test_complete_seed_proof_provenance(all_seeded_session):
     assert seeded_session.scalar(select(func.count()).select_from(AuthoringProvenance)) == count
 
 
-def test_authoring_provenance_migration_up_and_down():
-    engine = create_engine("sqlite+pysqlite:///:memory:")
+def test_authoring_provenance_migration_up_and_down(seed_snapshot_factory):
     change = _migration()
-    with engine.begin() as connection:
-        with Operations.context(MigrationContext.configure(connection)):
-            change.upgrade()
-            primary_key = inspect(connection).get_pk_constraint(
-                "authoring_provenance"
-            )
-            assert primary_key["constrained_columns"] == [
-                "entity_kind",
-                "entity_id",
-                "created_at",
-            ]
-            change.downgrade()
-        assert "authoring_provenance" not in inspect(connection).get_table_names()
-    engine.dispose()
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = create_engine(url)
+        try:
+            with engine.begin() as connection:
+                with Operations.context(MigrationContext.configure(connection)):
+                    change.upgrade()
+                    primary_key = inspect(connection).get_pk_constraint(
+                        "authoring_provenance"
+                    )
+                    assert primary_key["constrained_columns"] == [
+                        "entity_kind",
+                        "entity_id",
+                        "created_at",
+                    ]
+                    change.downgrade()
+                assert "authoring_provenance" not in inspect(connection).get_table_names()
+        finally:
+            engine.dispose()
 
 
 def test_repeated_provenance_rows_in_one_second_get_distinct_microseconds(dem):
@@ -157,3 +156,45 @@ def test_repeated_provenance_rows_in_one_second_get_distinct_microseconds(dem):
     assert len(created) == 2
     assert created[0].replace(microsecond=0) == created[1].replace(microsecond=0)
     assert created[0].microsecond != created[1].microsecond
+
+
+@pytest.fixture
+def ported_session(seed_snapshot_factory):
+    import os
+    with seed_snapshot_factory.session("public_demo") as session:
+        yield session
+
+def test_seed_provenance_is_one_row_per_proof_not_per_step(ported_session):
+    proof_ids = set(ported_session.scalars(select(Proof.id)))
+    step_count = ported_session.scalar(select(func.count()).select_from(ProofStep))
+    rows = list(
+        ported_session.scalars(
+            select(AuthoringProvenance).where(
+                AuthoringProvenance.via == "seed",
+                # The public demo also authors one definition, its axiom, and its display formula.
+                # Exclude those legitimate entities, but keep step/unknown
+                # kinds visible so per-step provenance cannot pass unnoticed.
+                AuthoringProvenance.entity_kind.not_in(("definition", "axiom", "formula")),
+            )
+        )
+    )
+
+    assert step_count > len(proof_ids)
+    assert len(rows) == len(proof_ids)
+    assert {(row.entity_kind, row.entity_id) for row in rows} == {
+        ("proof", str(proof_id)) for proof_id in proof_ids
+    }
+
+    from dem.db.seeds import seed_public_demos
+    seed_public_demos(ported_session)
+    assert (
+        ported_session.scalar(
+            select(func.count())
+            .select_from(AuthoringProvenance)
+            .where(
+                AuthoringProvenance.via == "seed",
+                AuthoringProvenance.entity_kind.not_in(("definition", "axiom", "formula")),
+            )
+        )
+        == len(proof_ids)
+    )

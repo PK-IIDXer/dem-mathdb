@@ -14,7 +14,7 @@ from dem.db.engine import make_engine
 from dem.services.package import publish_release
 from scripts.package_import import import_release, reconstruct_lock, read_lock, read_release
 from scripts.import_workspace import peak_rss_bytes
-from webapi.management.schema_revision import upgrade_content_schema, content_schema_head
+from webapi.schema_revision import upgrade_content_schema, content_schema_head
 
 
 def _prepare_database(url, empty):

@@ -10,6 +10,7 @@ B0 の範囲は語彙 (`Dem/Vocabulary.lean`) と公理 (`Dem/Axioms.lean`) ま�
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -22,6 +23,7 @@ from scripts.backtest.dem_db import (
     Symbol,
     UNIVERSAL,
     DemDatabase,
+    Theorem,
 )
 from scripts.backtest.formula import (
     Renderer,
@@ -197,9 +199,32 @@ def _clean(out: Path) -> None:
         (out / name).unlink(missing_ok=True)
 
 
+def _check_definition_selection(db: DemDatabase, theorems: list[Theorem]) -> None:
+    justifications = db.definition_justifications()
+    if not justifications:
+        return
+    selected = {theorem.id for theorem in theorems}
+    for theorem in theorems:
+        _, full = db.axiom_closures(theorem.proof_id, justifications)
+        for axiom_id in sorted(full & justifications.keys()):
+            justification = justifications[axiom_id]
+            if justification.theorem_id not in selected:
+                raise BacktestError(
+                    f"theorem {theorem.id} requires existence-uniqueness theorem "
+                    f"{justification.theorem_id} outside the selection "
+                    f"(definition {justification.name!r}, proof {justification.proof_id})"
+                )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", default="dem_dev.db", help="読み取る DEM の DB")
+    parser.add_argument(
+        "--database-url",
+        "--db",
+        dest="database_url",
+        default=os.environ.get("DEM_DATABASE_URL"),
+        help="読み取る DEM の PostgreSQL URL",
+    )
     parser.add_argument("--out", default="backtest/lean", help="Lean プロジェクトの出力先")
     parser.add_argument(
         "--max-theorems",
@@ -213,9 +238,11 @@ def main(argv: list[str] | None = None) -> int:
         help="翻訳する定理 id をカンマ区切りで指定する。引用先は自動で閉包に含める",
     )
     args = parser.parse_args(argv)
+    if not args.database_url:
+        raise BacktestError("set --database-url or DEM_DATABASE_URL")
 
     out = Path(args.out)
-    with DemDatabase(args.db) as db:
+    with DemDatabase(args.database_url) as db:
         symbols = db.symbols()
         implication_id = db.role_symbol_id(IMPLICATION)
         universal_id = db.role_symbol_id(UNIVERSAL)
@@ -281,6 +308,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
             cited[theorem.id] = references
 
+        _check_definition_selection(db, theorems)
         report = TranslationReport()
         translator = ProofTranslator(
             formulas, symbols, renderer, signatures, axiom_params, theorem_id_for_proof, report
@@ -296,7 +324,7 @@ def main(argv: list[str] | None = None) -> int:
     _write(out / "AxiomCheck.lean", render_axiom_check(theorems, theorem_modules))
 
     free_vars = sum(1 for s in symbols.values() if s.is_free_variable)
-    print(f"db            : {args.db}")
+    print(f"db            : {db.safe_url}")
     print(f"symbol        : {counts['symbol']} (free variables {free_vars}, native 2)")
     print(f"  declared    : {declared}")
     print(f"axiom         : {axiom_count} / {counts['axiom']}")

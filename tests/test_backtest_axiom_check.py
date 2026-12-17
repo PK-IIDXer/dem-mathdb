@@ -11,22 +11,22 @@ from __future__ import annotations
 
 import os
 import shutil
+from contextlib import contextmanager
+from pathlib import Path
 
 import pytest
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
 from dem.services.proof import ProofService
 from scripts.backtest.check_axioms import parse_lean_output, used_axioms_from_database
-from scripts.backtest.dem_db import DemDatabase
+from scripts.backtest.dem_db import BacktestError, DemDatabase
 
 SEED_PHASE = "public_core"
-SEED_DATABASE = "sqlite"
 
 
-def _database_path(session: Session) -> str:
-    url = session.get_bind().url
-    assert url.database is not None
-    return url.database
+def _database_url(session: Session) -> str:
+    return session.get_bind().engine.url.render_as_string(hide_password=False)
 
 
 def test_wrapped_print_axioms_output_is_parsed() -> None:
@@ -67,7 +67,7 @@ def test_database_closure_matches_the_service(seeded_session: Session) -> None:
     出すこと自体**は確かめておく価値がある。ここが食い違えば、突き合わせの
     「DB 側」がそもそも DEM の主張を表していない。
     """
-    database = _database_path(seeded_session)
+    database = _database_url(seeded_session)
     with DemDatabase(database) as db:
         computed = used_axioms_from_database(db)
         theorems = {theorem.id: theorem.proof_id for theorem in db.theorems()}
@@ -97,12 +97,155 @@ def test_axiom_cross_check_passes_for_the_generated_project() -> None:
     project = Path("backtest/lean")
     if not (project / "AxiomCheck.lean").exists():
         pytest.skip("backtest/lean が生成されていない")
-    database = Path(os.environ.get("DEM_BACKTEST_DB") or "dem_dev.db")
-    if not database.exists():
-        pytest.skip(f"backtest database not found: {database}")
+    database = os.environ.get("DEM_BACKTEST_DB") or os.environ.get("DEM_DATABASE_URL")
+    if not database:
+        pytest.skip("set DEM_BACKTEST_DB or DEM_DATABASE_URL for the Lean-backed check")
     with DemDatabase(database) as db:
         expected_checked = len(db.theorems())
-    result = check(str(database), project)
+    result = check(database, project)
     assert result.mismatches == []
     assert result.forbidden == []
     assert result.checked == expected_checked
+
+
+@contextmanager
+def _dependency_database(seed_snapshot_factory, cited: set[int], justification: set[int]):
+    # Theorem 1 uses theorem 4 by citation. Definitions D and E have
+    # existence-uniqueness proofs for theorems 2 and 3, respectively.
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = create_engine(url)
+        try:
+            with engine.begin() as connection:
+                for ddl in (
+                    "create table theorem(id integer, name text, conclusion_formula_id integer, status text)",
+                    "create table theorem_premise(theorem_id integer, ord integer, formula_id integer)",
+                    "create table proof(id integer, theorem_id integer, status text)",
+                    "create table proof_step(proof_id integer, applied_proof_id integer, axiom_id integer)",
+                    "create table definition(id integer, name text, existence_uniqueness_proof_id integer)",
+                    "create table axiom(id integer, name text, formula_id integer, origin_kind text, definition_id integer)",
+                    "create table axiom_system(id integer, name text)",
+                    "create table axiom_system_member(axiom_system_id integer, axiom_id integer)",
+                    "insert into axiom_system values (1, 'test system')",
+                    "insert into axiom_system_member values (1, 1)",
+                    "insert into definition values (1, 'D', 102), (2, 'E', 103)",
+                    "insert into axiom values (1, 'X', 1, 'given', null), (2, 'Y', 1, 'given', null), (3, 'Z', 1, 'given', null), (10, 'D axiom', 1, 'definition_derived', 1), (11, 'E axiom', 1, 'definition_derived', 2)",
+                    "insert into proof_step values (101, 104, null)",
+                ):
+                    connection.exec_driver_sql(ddl)
+                for theorem_id, axioms in enumerate((set(), justification, {2}, cited), start=1):
+                    proof_id = 100 + theorem_id
+                    connection.execute(
+                        text("insert into theorem values (:id, :name, 1, 'proven')"),
+                        {"id": theorem_id, "name": f"theorem {theorem_id}"},
+                    )
+                    connection.execute(
+                        text("insert into proof values (:id, :tid, 'verified')"),
+                        {"id": proof_id, "tid": theorem_id},
+                    )
+                    for axiom_id in sorted(axioms):
+                        connection.execute(
+                            text("insert into proof_step values (:pid, null, :aid)"),
+                            {"pid": proof_id, "aid": axiom_id},
+                        )
+        finally:
+            engine.dispose()
+        yield url
+
+
+def _old_mismatches(database: str, output: str) -> set[int]:
+    """Baseline direct dependency comparison, before justification expansion."""
+    lean_dependencies = parse_lean_output(output)
+    with DemDatabase(database) as db:
+        expected = used_axioms_from_database(db)
+    mismatches = set()
+    for theorem_id, axioms in sorted(expected.items()):
+        reported = lean_dependencies.get(theorem_id)
+        if reported is None:
+            continue
+        if reported != axioms:
+            mismatches.add(theorem_id)
+    return mismatches
+
+
+@pytest.mark.parametrize(
+    ("cited", "justification", "reports", "old", "new", "diagnostics"),
+    [
+        pytest.param({1}, {2}, {1: {1}}, set(), set(), (), id="a-match"),
+        pytest.param({1}, {2}, {1: set()}, {1}, {1}, ("db only ['X']",), id="b-missing"),
+        pytest.param({1}, {2}, {1: {1, 3}}, {1}, {1}, ("lean only ['Z']",), id="c-extra"),
+        pytest.param({10}, {2}, {1: {10}, 2: {2}}, {1}, set(), (), id="d-definition"),
+        pytest.param(
+            {2, 10}, {2}, {1: {10}, 2: {2}}, {1}, {1},
+            ("reported != own: db only ['Y']",), id="e-masked-own",
+        ),
+        pytest.param(
+            {10}, {2}, {1: {10}}, {1}, {1},
+            ("missing Lean theorem 2 (definition 'D')",), id="f-untranslated",
+        ),
+        pytest.param(
+            {2, 10}, {2}, {1: {2, 10}}, set(), {1},
+            ("missing Lean theorem 2 (definition 'D')",), id="f-untranslated-overlap",
+        ),
+        pytest.param(
+            {10}, {2}, {1: {10}, 2: {3}}, {1, 2}, {1, 2},
+            ("theorem 1: extended != full: lean only ['Z'], db only ['Y']",),
+            id="g-mismatched-justification",
+        ),
+        pytest.param(
+            {2, 10}, {2}, {1: {2, 10}, 2: set()}, {2}, {1, 2},
+            ("theorem 1: existence-uniqueness theorem mismatch: [2]",),
+            id="g-mismatched-justification-overlap",
+        ),
+        pytest.param(
+            {10}, {11}, {1: {10}, 2: {11}, 3: {2}}, {1, 2}, set(), (), id="h-nested",
+        ),
+        pytest.param(
+            {2, 10}, {11}, {1: {10}, 2: {11}, 3: {2}}, {1, 2}, {1},
+            ("reported != own: db only ['Y']",), id="h-nested-masked-own",
+        ),
+        pytest.param(
+            {10}, {11}, {1: {10}, 2: {11}, 3: {3}}, {1, 2, 3}, {1, 2, 3},
+            ("theorem 1: extended != full",), id="h-nested-wrong-extension",
+        ),
+        pytest.param(
+            {1}, {2}, {1: {1, 10}, 2: {2}}, {1}, {1},
+            ("lean only ['D axiom']",), id="i-unused-definition",
+        ),
+    ],
+)
+def test_dependency_comparison_matrix(seed_snapshot_factory, cited, justification, reports, old, new, diagnostics):
+    from scripts.backtest.check_axioms import check_output
+    with _dependency_database(seed_snapshot_factory, cited, justification) as database:
+        lines = []
+        for theorem_id, axioms in reports.items():
+            if axioms:
+                names = ", ".join(f"dem_ax{i}" for i in sorted(axioms))
+                lines.append(f"'dem_t{theorem_id}' depends on axioms: [{names}]")
+            else:
+                lines.append(f"'dem_t{theorem_id}' does not depend on any axioms")
+        output = "\n".join(lines)
+
+        result = check_output(database, output)
+        assert result.checked == len(reports)
+        assert _old_mismatches(database, output) == old
+        assert {int(message.split(":")[0].split()[1]) for message in result.mismatches} == new
+        for diagnostic in diagnostics:
+            assert any(diagnostic in message for message in result.mismatches)
+        if any(diagnostic.startswith("reported != own:") for diagnostic in diagnostics):
+            assert all("extended != full" not in message for message in result.mismatches)
+        assert result.systems == [("[1] test system", sum(axioms <= {1, 10, 11} for axioms in reports.values()))]
+
+
+def test_export_selection_requires_nested_justifications(seed_snapshot_factory) -> None:
+    from scripts.backtest.export_lean import _check_definition_selection
+    with _dependency_database(seed_snapshot_factory, {10}, {11}) as database:
+        with DemDatabase(database) as db:
+            theorems = {theorem.id: theorem for theorem in db.theorems()}
+            selected = [theorems[1], theorems[4]]
+            with pytest.raises(BacktestError, match=r"theorem 1 .* theorem 2 .*definition 'D'"):
+                _check_definition_selection(db, selected)
+            selected.append(theorems[2])
+            with pytest.raises(BacktestError, match=r"theorem 1 .* theorem 3 .*definition 'E'"):
+                _check_definition_selection(db, selected)
+            selected.append(theorems[3])
+            _check_definition_selection(db, selected)

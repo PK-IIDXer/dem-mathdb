@@ -1,0 +1,1630 @@
+{
+  "schema": "dem.lean.expr.v1",
+  "rows": [
+    {
+      "universe_params": 1,
+      "statement": "∀ {G₀ : Type u_3} [inst : GroupWithZero G₀] {a : G₀}, a ≠ 0 → a⁻¹ ≠ 0",
+      "sample_id": 11,
+      "name": "inv_ne_zero",
+      "module": "Mathlib.Algebra.GroupWithZero.NeZero",
+      "line": 48,
+      "file": "Mathlib/Algebra/GroupWithZero/NeZero.lean",
+      "expr": {
+        "type": {
+          "level": {
+            "of": {
+              "name": "u_3",
+              "kind": "param"
+            },
+            "kind": "succ"
+          },
+          "kind": "sort"
+        },
+        "name": "G₀",
+        "kind": "forall",
+        "body": {
+          "type": {
+            "kind": "app",
+            "fn": {
+              "name": "GroupWithZero",
+              "levels": [
+                {
+                  "name": "u_3",
+                  "kind": "param"
+                }
+              ],
+              "kind": "const"
+            },
+            "arg": {
+              "kind": "bvar",
+              "index": 0
+            }
+          },
+          "name": "[email omitted].305153040._hygCtx._hyg.11",
+          "kind": "forall",
+          "body": {
+            "type": {
+              "kind": "bvar",
+              "index": 1
+            },
+            "name": "a",
+            "kind": "forall",
+            "body": {
+              "type": {
+                "kind": "app",
+                "fn": {
+                  "kind": "app",
+                  "fn": {
+                    "kind": "app",
+                    "fn": {
+                      "name": "Ne",
+                      "levels": [
+                        {
+                          "of": {
+                            "name": "u_3",
+                            "kind": "param"
+                          },
+                          "kind": "succ"
+                        }
+                      ],
+                      "kind": "const"
+                    },
+                    "arg": {
+                      "kind": "bvar",
+                      "index": 2
+                    }
+                  },
+                  "arg": {
+                    "kind": "bvar",
+                    "index": 0
+                  }
+                },
+                "arg": {
+                  "kind": "app",
+                  "fn": {
+                    "kind": "app",
+                    "fn": {
+                      "kind": "app",
+                      "fn": {
+                        "name": "OfNat.ofNat",
+                        "levels": [
+                          {
+                            "name": "u_3",
+                            "kind": "param"
+                          }
+                        ],
+                        "kind": "const"
+                      },
+                      "arg": {
+                        "kind": "bvar",
+                        "index": 2
+                      }
+                    },
+                    "arg": {
+                      "literal": {
+                        "value": "0",
+                        "kind": "nat"
+                      },
+                      "kind": "literal"
+                    }
+                  },
+                  "arg": {
+                    "kind": "app",
+                    "fn": {
+                      "kind": "app",
+                      "fn": {
+                        "name": "Zero.toOfNat0",
+                        "levels": [
+                          {
+                            "name": "u_3",
+                            "kind": "param"
+                          }
+                        ],
+                        "kind": "const"
+                      },
+                      "arg": {
+                        "kind": "bvar",
+                        "index": 2
+                      }
+                    },
+                    "arg": {
+                      "kind": "app",
+                      "fn": {
+                        "kind": "app",
+                        "fn": {
+                          "name": "MulZeroClass.toZero",
+                          "levels": [
+                            {
+                              "name": "u_3",
+                              "kind": "param"
+                            }
+                          ],
+                          "kind": "const"
+                        },
+                        "arg": {
+                          "kind": "bvar",
+                          "index": 2
+                        }
+                      },
+                      "arg": {
+                        "kind": "app",
+                        "fn": {
+                          "kind": "app",
+                          "fn": {
+                            "name": "MulZeroOneClass.toMulZeroClass",
+                            "levels": [
+                              {
+                                "name": "u_3",
+                                "kind": "param"
+                              }
+                            ],
+                            "kind": "const"
+                          },
+                          "arg": {
+                            "kind": "bvar",
+                            "index": 2
+                          }
+                        },
+                        "arg": {
+                          "kind": "app",
+                          "fn": {
+                            "kind": "app",
+                            "fn": {
+                              "name": "MonoidWithZero.toMulZeroOneClass",
+                              "levels": [
+                                {
+                                  "name": "u_3",
+                                  "kind": "param"
+                                }
+                              ],
+                              "kind": "const"
+                            },
+                            "arg": {
+                              "kind": "bvar",
+                              "index": 2
+                            }
+                          },
+                          "arg": {
+                            "kind": "app",
+                            "fn": {
+                              "kind": "app",
+                              "fn": {
+                                "name": "GroupWithZero.toMonoidWithZero",
+                                "levels": [
+                                  {
+                                    "name": "u_3",
+                                    "kind": "param"
+                                  }
+                                ],
+                                "kind": "const"
+                              },
+                              "arg": {
+                                "kind": "bvar",
+                                "index": 2
+                              }
+                            },
+                            "arg": {
+                              "kind": "bvar",
+                              "index": 1
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "name": "h",
+              "kind": "forall",
+              "body": {
+                "kind": "app",
+                "fn": {
+                  "kind": "app",
+                  "fn": {
+                    "kind": "app",
+                    "fn": {
+                      "name": "Ne",
+                      "levels": [
+                        {
+                          "of": {
+                            "name": "u_3",
+                            "kind": "param"
+                          },
+                          "kind": "succ"
+                        }
+                      ],
+                      "kind": "const"
+                    },
+                    "arg": {
+                      "kind": "bvar",
+                      "index": 3
+                    }
+                  },
+                  "arg": {
+                    "kind": "app",
+                    "fn": {
+                      "kind": "app",
+                      "fn": {
+                        "kind": "app",
+                        "fn": {
+                          "name": "Inv.inv",
+                          "levels": [
+                            {
+                              "name": "u_3",
+                              "kind": "param"
+                            }
+                          ],
+                          "kind": "const"
+                        },
+                        "arg": {
+                          "kind": "bvar",
+                          "index": 3
+                        }
+                      },
+                      "arg": {
+                        "kind": "app",
+                        "fn": {
+                          "kind": "app",
+                          "fn": {
+                            "name": "DivInvMonoid.toInv",
+                            "levels": [
+                              {
+                                "name": "u_3",
+                                "kind": "param"
+                              }
+                            ],
+                            "kind": "const"
+                          },
+                          "arg": {
+                            "kind": "bvar",
+                            "index": 3
+                          }
+                        },
+                        "arg": {
+                          "kind": "app",
+                          "fn": {
+                            "kind": "app",
+                            "fn": {
+                              "name": "GroupWithZero.toDivInvMonoid",
+                              "levels": [
+                                {
+                                  "name": "u_3",
+                                  "kind": "param"
+                                }
+                              ],
+                              "kind": "const"
+                            },
+                            "arg": {
+                              "kind": "bvar",
+                              "index": 3
+                            }
+                          },
+                          "arg": {
+                            "kind": "bvar",
+                            "index": 2
+                          }
+                        }
+                      }
+                    },
+                    "arg": {
+                      "kind": "bvar",
+                      "index": 1
+                    }
+                  }
+                },
+                "arg": {
+                  "kind": "app",
+                  "fn": {
+                    "kind": "app",
+                    "fn": {
+                      "kind": "app",
+                      "fn": {
+                        "name": "OfNat.ofNat",
+                        "levels": [
+                          {
+                            "name": "u_3",
+                            "kind": "param"
+                          }
+                        ],
+                        "kind": "const"
+                      },
+                      "arg": {
+                        "kind": "bvar",
+                        "index": 3
+                      }
+                    },
+                    "arg": {
+                      "literal": {
+                        "value": "0",
+                        "kind": "nat"
+                      },
+                      "kind": "literal"
+                    }
+                  },
+                  "arg": {
+                    "kind": "app",
+                    "fn": {
+                      "kind": "app",
+                      "fn": {
+                        "name": "Zero.toOfNat0",
+                        "levels": [
+                          {
+                            "name": "u_3",
+                            "kind": "param"
+                          }
+                        ],
+                        "kind": "const"
+                      },
+                      "arg": {
+                        "kind": "bvar",
+                        "index": 3
+                      }
+                    },
+                    "arg": {
+                      "kind": "app",
+                      "fn": {
+                        "kind": "app",
+                        "fn": {
+                          "name": "MulZeroClass.toZero",
+                          "levels": [
+                            {
+                              "name": "u_3",
+                              "kind": "param"
+                            }
+                          ],
+                          "kind": "const"
+                        },
+                        "arg": {
+                          "kind": "bvar",
+                          "index": 3
+                        }
+                      },
+                      "arg": {
+                        "kind": "app",
+                        "fn": {
+                          "kind": "app",
+                          "fn": {
+                            "name": "MulZeroOneClass.toMulZeroClass",
+                            "levels": [
+                              {
+                                "name": "u_3",
+                                "kind": "param"
+                              }
+                            ],
+                            "kind": "const"
+                          },
+                          "arg": {
+                            "kind": "bvar",
+                            "index": 3
+                          }
+                        },
+                        "arg": {
+                          "kind": "app",
+                          "fn": {
+                            "kind": "app",
+                            "fn": {
+                              "name": "MonoidWithZero.toMulZeroOneClass",
+                              "levels": [
+                                {
+                                  "name": "u_3",
+                                  "kind": "param"
+                                }
+                              ],
+                              "kind": "const"
+                            },
+                            "arg": {
+                              "kind": "bvar",
+                              "index": 3
+                            }
+                          },
+                          "arg": {
+                            "kind": "app",
+                            "fn": {
+                              "kind": "app",
+                              "fn": {
+                                "name": "GroupWithZero.toMonoidWithZero",
+                                "levels": [
+                                  {
+                                    "name": "u_3",
+                                    "kind": "param"
+                                  }
+                                ],
+                                "kind": "const"
+                              },
+                              "arg": {
+                                "kind": "bvar",
+                                "index": 3
+                              }
+                            },
+                            "arg": {
+                              "kind": "bvar",
+                              "index": 2
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "binder_info": "explicit"
+            },
+            "binder_info": "implicit"
+          },
+          "binder_info": "instance"
+        },
+        "binder_info": "implicit"
+      },
+      "axioms": [
+        "propext"
+      ],
+      "source_statement_hash": "9ea1ad173296cadaa79878aa66e857f653daa0f42f7ff63065fd31f8cf4d886b"
+    },
+    {
+      "universe_params": 1,
+      "statement": "∀ {α : Type u} {x y : α}, x ≠ y → {x, y}.Nontrivial",
+      "sample_id": 83,
+      "name": "Set.nontrivial_pair",
+      "module": "Mathlib.Data.Set.Subsingleton",
+      "line": 180,
+      "file": "Mathlib/Data/Set/Subsingleton.lean",
+      "expr": {
+        "type": {
+          "level": {
+            "of": {
+              "name": "u",
+              "kind": "param"
+            },
+            "kind": "succ"
+          },
+          "kind": "sort"
+        },
+        "name": "α",
+        "kind": "forall",
+        "body": {
+          "type": {
+            "kind": "bvar",
+            "index": 0
+          },
+          "name": "x",
+          "kind": "forall",
+          "body": {
+            "type": {
+              "kind": "bvar",
+              "index": 1
+            },
+            "name": "y",
+            "kind": "forall",
+            "body": {
+              "type": {
+                "kind": "app",
+                "fn": {
+                  "kind": "app",
+                  "fn": {
+                    "kind": "app",
+                    "fn": {
+                      "name": "Ne",
+                      "levels": [
+                        {
+                          "of": {
+                            "name": "u",
+                            "kind": "param"
+                          },
+                          "kind": "succ"
+                        }
+                      ],
+                      "kind": "const"
+                    },
+                    "arg": {
+                      "kind": "bvar",
+                      "index": 2
+                    }
+                  },
+                  "arg": {
+                    "kind": "bvar",
+                    "index": 1
+                  }
+                },
+                "arg": {
+                  "kind": "bvar",
+                  "index": 0
+                }
+              },
+              "name": "hxy",
+              "kind": "forall",
+              "body": {
+                "kind": "app",
+                "fn": {
+                  "kind": "app",
+                  "fn": {
+                    "name": "Set.Nontrivial",
+                    "levels": [
+                      {
+                        "name": "u",
+                        "kind": "param"
+                      }
+                    ],
+                    "kind": "const"
+                  },
+                  "arg": {
+                    "kind": "bvar",
+                    "index": 3
+                  }
+                },
+                "arg": {
+                  "kind": "app",
+                  "fn": {
+                    "kind": "app",
+                    "fn": {
+                      "kind": "app",
+                      "fn": {
+                        "kind": "app",
+                        "fn": {
+                          "kind": "app",
+                          "fn": {
+                            "name": "Insert.insert",
+                            "levels": [
+                              {
+                                "name": "u",
+                                "kind": "param"
+                              },
+                              {
+                                "name": "u",
+                                "kind": "param"
+                              }
+                            ],
+                            "kind": "const"
+                          },
+                          "arg": {
+                            "kind": "bvar",
+                            "index": 3
+                          }
+                        },
+                        "arg": {
+                          "kind": "app",
+                          "fn": {
+                            "name": "Set",
+                            "levels": [
+                              {
+                                "name": "u",
+                                "kind": "param"
+                              }
+                            ],
+                            "kind": "const"
+                          },
+                          "arg": {
+                            "kind": "bvar",
+                            "index": 3
+                          }
+                        }
+                      },
+                      "arg": {
+                        "kind": "app",
+                        "fn": {
+                          "name": "Set.instInsert",
+                          "levels": [
+                            {
+                              "name": "u",
+                              "kind": "param"
+                            }
+                          ],
+                          "kind": "const"
+                        },
+                        "arg": {
+                          "kind": "bvar",
+                          "index": 3
+                        }
+                      }
+                    },
+                    "arg": {
+                      "kind": "bvar",
+                      "index": 2
+                    }
+                  },
+                  "arg": {
+                    "kind": "app",
+                    "fn": {
+                      "kind": "app",
+                      "fn": {
+                        "kind": "app",
+                        "fn": {
+                          "kind": "app",
+                          "fn": {
+                            "name": "Singleton.singleton",
+                            "levels": [
+                              {
+                                "name": "u",
+                                "kind": "param"
+                              },
+                              {
+                                "name": "u",
+                                "kind": "param"
+                              }
+                            ],
+                            "kind": "const"
+                          },
+                          "arg": {
+                            "kind": "bvar",
+                            "index": 3
+                          }
+                        },
+                        "arg": {
+                          "kind": "app",
+                          "fn": {
+                            "name": "Set",
+                            "levels": [
+                              {
+                                "name": "u",
+                                "kind": "param"
+                              }
+                            ],
+                            "kind": "const"
+                          },
+                          "arg": {
+                            "kind": "bvar",
+                            "index": 3
+                          }
+                        }
+                      },
+                      "arg": {
+                        "kind": "app",
+                        "fn": {
+                          "name": "Set.instSingletonSet",
+                          "levels": [
+                            {
+                              "name": "u",
+                              "kind": "param"
+                            }
+                          ],
+                          "kind": "const"
+                        },
+                        "arg": {
+                          "kind": "bvar",
+                          "index": 3
+                        }
+                      }
+                    },
+                    "arg": {
+                      "kind": "bvar",
+                      "index": 1
+                    }
+                  }
+                }
+              },
+              "binder_info": "explicit"
+            },
+            "binder_info": "implicit"
+          },
+          "binder_info": "implicit"
+        },
+        "binder_info": "implicit"
+      },
+      "axioms": [],
+      "source_statement_hash": "d7c5bcb9384cfc0ed1a0ad1aa9777e765405404f5c81494b5336943915d9d8d9"
+    },
+    {
+      "universe_params": 0,
+      "statement": "∀ {a : Prop}, ¬¬a → a",
+      "sample_id": 1001,
+      "name": "of_not_not",
+      "module": "Mathlib.Logic.Basic",
+      "line": 260,
+      "file": "Mathlib/Logic/Basic.lean",
+      "expr": {
+        "type": {
+          "level": {
+            "kind": "zero"
+          },
+          "kind": "sort"
+        },
+        "name": "a",
+        "kind": "forall",
+        "body": {
+          "type": {
+            "kind": "app",
+            "fn": {
+              "name": "Not",
+              "levels": [],
+              "kind": "const"
+            },
+            "arg": {
+              "kind": "app",
+              "fn": {
+                "name": "Not",
+                "levels": [],
+                "kind": "const"
+              },
+              "arg": {
+                "kind": "bvar",
+                "index": 0
+              }
+            }
+          },
+          "name": "a._@._internal._hyg.0",
+          "kind": "forall",
+          "body": {
+            "kind": "bvar",
+            "index": 1
+          },
+          "binder_info": "explicit"
+        },
+        "binder_info": "implicit"
+      },
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "source_statement_hash": "4e4782c384b7fe3f1be5dd745362d2a265d0caedace67a5b428e1c76a3790df6"
+    },
+    {
+      "universe_params": 0,
+      "statement": "∀ {a b : Prop}, a → b ↔ ¬a ∨ b",
+      "sample_id": 1002,
+      "name": "imp_iff_not_or",
+      "module": "Mathlib.Logic.Basic",
+      "line": 354,
+      "file": "Mathlib/Logic/Basic.lean",
+      "expr": {
+        "type": {
+          "level": {
+            "kind": "zero"
+          },
+          "kind": "sort"
+        },
+        "name": "a",
+        "kind": "forall",
+        "body": {
+          "type": {
+            "level": {
+              "kind": "zero"
+            },
+            "kind": "sort"
+          },
+          "name": "b",
+          "kind": "forall",
+          "body": {
+            "kind": "app",
+            "fn": {
+              "kind": "app",
+              "fn": {
+                "name": "Iff",
+                "levels": [],
+                "kind": "const"
+              },
+              "arg": {
+                "type": {
+                  "kind": "bvar",
+                  "index": 1
+                },
+                "name": "a._@._internal._hyg.0",
+                "kind": "forall",
+                "body": {
+                  "kind": "bvar",
+                  "index": 1
+                },
+                "binder_info": "explicit"
+              }
+            },
+            "arg": {
+              "kind": "app",
+              "fn": {
+                "kind": "app",
+                "fn": {
+                  "name": "Or",
+                  "levels": [],
+                  "kind": "const"
+                },
+                "arg": {
+                  "kind": "app",
+                  "fn": {
+                    "name": "Not",
+                    "levels": [],
+                    "kind": "const"
+                  },
+                  "arg": {
+                    "kind": "bvar",
+                    "index": 1
+                  }
+                }
+              },
+              "arg": {
+                "kind": "bvar",
+                "index": 0
+              }
+            }
+          },
+          "binder_info": "implicit"
+        },
+        "binder_info": "implicit"
+      },
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "source_statement_hash": "cd59e299f00ba15a90d0c8a8d241d8e6e467dea41aace970873a4c9d53fdd7ad"
+    },
+    {
+      "universe_params": 1,
+      "statement": "∀ {α : Type u} {s t : Set α}, s ⊆ s ∪ t",
+      "sample_id": 1003,
+      "name": "Set.subset_union_left",
+      "module": "Mathlib.Data.Set.Basic",
+      "line": 666,
+      "file": "Mathlib/Data/Set/Basic.lean",
+      "expr": {
+        "type": {
+          "level": {
+            "of": {
+              "name": "u",
+              "kind": "param"
+            },
+            "kind": "succ"
+          },
+          "kind": "sort"
+        },
+        "name": "α",
+        "kind": "forall",
+        "body": {
+          "type": {
+            "kind": "app",
+            "fn": {
+              "name": "Set",
+              "levels": [
+                {
+                  "name": "u",
+                  "kind": "param"
+                }
+              ],
+              "kind": "const"
+            },
+            "arg": {
+              "kind": "bvar",
+              "index": 0
+            }
+          },
+          "name": "s",
+          "kind": "forall",
+          "body": {
+            "type": {
+              "kind": "app",
+              "fn": {
+                "name": "Set",
+                "levels": [
+                  {
+                    "name": "u",
+                    "kind": "param"
+                  }
+                ],
+                "kind": "const"
+              },
+              "arg": {
+                "kind": "bvar",
+                "index": 1
+              }
+            },
+            "name": "t",
+            "kind": "forall",
+            "body": {
+              "kind": "app",
+              "fn": {
+                "kind": "app",
+                "fn": {
+                  "kind": "app",
+                  "fn": {
+                    "kind": "app",
+                    "fn": {
+                      "name": "LE.le",
+                      "levels": [
+                        {
+                          "name": "u",
+                          "kind": "param"
+                        }
+                      ],
+                      "kind": "const"
+                    },
+                    "arg": {
+                      "kind": "app",
+                      "fn": {
+                        "name": "Set",
+                        "levels": [
+                          {
+                            "name": "u",
+                            "kind": "param"
+                          }
+                        ],
+                        "kind": "const"
+                      },
+                      "arg": {
+                        "kind": "bvar",
+                        "index": 2
+                      }
+                    }
+                  },
+                  "arg": {
+                    "kind": "app",
+                    "fn": {
+                      "name": "Set.instLE",
+                      "levels": [
+                        {
+                          "name": "u",
+                          "kind": "param"
+                        }
+                      ],
+                      "kind": "const"
+                    },
+                    "arg": {
+                      "kind": "bvar",
+                      "index": 2
+                    }
+                  }
+                },
+                "arg": {
+                  "kind": "bvar",
+                  "index": 1
+                }
+              },
+              "arg": {
+                "kind": "app",
+                "fn": {
+                  "kind": "app",
+                  "fn": {
+                    "kind": "app",
+                    "fn": {
+                      "kind": "app",
+                      "fn": {
+                        "name": "Union.union",
+                        "levels": [
+                          {
+                            "name": "u",
+                            "kind": "param"
+                          }
+                        ],
+                        "kind": "const"
+                      },
+                      "arg": {
+                        "kind": "app",
+                        "fn": {
+                          "name": "Set",
+                          "levels": [
+                            {
+                              "name": "u",
+                              "kind": "param"
+                            }
+                          ],
+                          "kind": "const"
+                        },
+                        "arg": {
+                          "kind": "bvar",
+                          "index": 2
+                        }
+                      }
+                    },
+                    "arg": {
+                      "kind": "app",
+                      "fn": {
+                        "name": "Set.instUnion",
+                        "levels": [
+                          {
+                            "name": "u",
+                            "kind": "param"
+                          }
+                        ],
+                        "kind": "const"
+                      },
+                      "arg": {
+                        "kind": "bvar",
+                        "index": 2
+                      }
+                    }
+                  },
+                  "arg": {
+                    "kind": "bvar",
+                    "index": 1
+                  }
+                },
+                "arg": {
+                  "kind": "bvar",
+                  "index": 0
+                }
+              }
+            },
+            "binder_info": "implicit"
+          },
+          "binder_info": "implicit"
+        },
+        "binder_info": "implicit"
+      },
+      "axioms": [],
+      "source_statement_hash": "539cc6a8ca40a499ca05215898d0a15e2532c991d44d2e8fab42a9c5c6ce3b1d"
+    },
+    {
+      "universe_params": 1,
+      "statement": "∀ {G : Type u_1} [inst : Group G] (a b : G), a * (a⁻¹ * b) = b",
+      "sample_id": 1009,
+      "name": "mul_inv_cancel_left",
+      "module": "Mathlib.Algebra.Group.Defs",
+      "line": 1269,
+      "file": "Mathlib/Algebra/Group/Defs.lean",
+      "expr": {
+        "type": {
+          "level": {
+            "of": {
+              "name": "u_1",
+              "kind": "param"
+            },
+            "kind": "succ"
+          },
+          "kind": "sort"
+        },
+        "name": "G",
+        "kind": "forall",
+        "body": {
+          "type": {
+            "kind": "app",
+            "fn": {
+              "name": "Group",
+              "levels": [
+                {
+                  "name": "u_1",
+                  "kind": "param"
+                }
+              ],
+              "kind": "const"
+            },
+            "arg": {
+              "kind": "bvar",
+              "index": 0
+            }
+          },
+          "name": "[email omitted].1984983168._hygCtx._hyg.3",
+          "kind": "forall",
+          "body": {
+            "type": {
+              "kind": "bvar",
+              "index": 1
+            },
+            "name": "a",
+            "kind": "forall",
+            "body": {
+              "type": {
+                "kind": "bvar",
+                "index": 2
+              },
+              "name": "b",
+              "kind": "forall",
+              "body": {
+                "kind": "app",
+                "fn": {
+                  "kind": "app",
+                  "fn": {
+                    "kind": "app",
+                    "fn": {
+                      "name": "Eq",
+                      "levels": [
+                        {
+                          "of": {
+                            "name": "u_1",
+                            "kind": "param"
+                          },
+                          "kind": "succ"
+                        }
+                      ],
+                      "kind": "const"
+                    },
+                    "arg": {
+                      "kind": "bvar",
+                      "index": 3
+                    }
+                  },
+                  "arg": {
+                    "kind": "app",
+                    "fn": {
+                      "kind": "app",
+                      "fn": {
+                        "kind": "app",
+                        "fn": {
+                          "kind": "app",
+                          "fn": {
+                            "kind": "app",
+                            "fn": {
+                              "kind": "app",
+                              "fn": {
+                                "name": "HMul.hMul",
+                                "levels": [
+                                  {
+                                    "name": "u_1",
+                                    "kind": "param"
+                                  },
+                                  {
+                                    "name": "u_1",
+                                    "kind": "param"
+                                  },
+                                  {
+                                    "name": "u_1",
+                                    "kind": "param"
+                                  }
+                                ],
+                                "kind": "const"
+                              },
+                              "arg": {
+                                "kind": "bvar",
+                                "index": 3
+                              }
+                            },
+                            "arg": {
+                              "kind": "bvar",
+                              "index": 3
+                            }
+                          },
+                          "arg": {
+                            "kind": "bvar",
+                            "index": 3
+                          }
+                        },
+                        "arg": {
+                          "kind": "app",
+                          "fn": {
+                            "kind": "app",
+                            "fn": {
+                              "name": "instHMul",
+                              "levels": [
+                                {
+                                  "name": "u_1",
+                                  "kind": "param"
+                                }
+                              ],
+                              "kind": "const"
+                            },
+                            "arg": {
+                              "kind": "bvar",
+                              "index": 3
+                            }
+                          },
+                          "arg": {
+                            "kind": "app",
+                            "fn": {
+                              "kind": "app",
+                              "fn": {
+                                "name": "MulOne.toMul",
+                                "levels": [
+                                  {
+                                    "name": "u_1",
+                                    "kind": "param"
+                                  }
+                                ],
+                                "kind": "const"
+                              },
+                              "arg": {
+                                "kind": "bvar",
+                                "index": 3
+                              }
+                            },
+                            "arg": {
+                              "kind": "app",
+                              "fn": {
+                                "kind": "app",
+                                "fn": {
+                                  "name": "MulOneClass.toMulOne",
+                                  "levels": [
+                                    {
+                                      "name": "u_1",
+                                      "kind": "param"
+                                    }
+                                  ],
+                                  "kind": "const"
+                                },
+                                "arg": {
+                                  "kind": "bvar",
+                                  "index": 3
+                                }
+                              },
+                              "arg": {
+                                "kind": "app",
+                                "fn": {
+                                  "kind": "app",
+                                  "fn": {
+                                    "name": "Monoid.toMulOneClass",
+                                    "levels": [
+                                      {
+                                        "name": "u_1",
+                                        "kind": "param"
+                                      }
+                                    ],
+                                    "kind": "const"
+                                  },
+                                  "arg": {
+                                    "kind": "bvar",
+                                    "index": 3
+                                  }
+                                },
+                                "arg": {
+                                  "kind": "app",
+                                  "fn": {
+                                    "kind": "app",
+                                    "fn": {
+                                      "name": "DivInvMonoid.toMonoid",
+                                      "levels": [
+                                        {
+                                          "name": "u_1",
+                                          "kind": "param"
+                                        }
+                                      ],
+                                      "kind": "const"
+                                    },
+                                    "arg": {
+                                      "kind": "bvar",
+                                      "index": 3
+                                    }
+                                  },
+                                  "arg": {
+                                    "kind": "app",
+                                    "fn": {
+                                      "kind": "app",
+                                      "fn": {
+                                        "name": "Group.toDivInvMonoid",
+                                        "levels": [
+                                          {
+                                            "name": "u_1",
+                                            "kind": "param"
+                                          }
+                                        ],
+                                        "kind": "const"
+                                      },
+                                      "arg": {
+                                        "kind": "bvar",
+                                        "index": 3
+                                      }
+                                    },
+                                    "arg": {
+                                      "kind": "bvar",
+                                      "index": 2
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "arg": {
+                        "kind": "bvar",
+                        "index": 1
+                      }
+                    },
+                    "arg": {
+                      "kind": "app",
+                      "fn": {
+                        "kind": "app",
+                        "fn": {
+                          "kind": "app",
+                          "fn": {
+                            "kind": "app",
+                            "fn": {
+                              "kind": "app",
+                              "fn": {
+                                "kind": "app",
+                                "fn": {
+                                  "name": "HMul.hMul",
+                                  "levels": [
+                                    {
+                                      "name": "u_1",
+                                      "kind": "param"
+                                    },
+                                    {
+                                      "name": "u_1",
+                                      "kind": "param"
+                                    },
+                                    {
+                                      "name": "u_1",
+                                      "kind": "param"
+                                    }
+                                  ],
+                                  "kind": "const"
+                                },
+                                "arg": {
+                                  "kind": "bvar",
+                                  "index": 3
+                                }
+                              },
+                              "arg": {
+                                "kind": "bvar",
+                                "index": 3
+                              }
+                            },
+                            "arg": {
+                              "kind": "bvar",
+                              "index": 3
+                            }
+                          },
+                          "arg": {
+                            "kind": "app",
+                            "fn": {
+                              "kind": "app",
+                              "fn": {
+                                "name": "instHMul",
+                                "levels": [
+                                  {
+                                    "name": "u_1",
+                                    "kind": "param"
+                                  }
+                                ],
+                                "kind": "const"
+                              },
+                              "arg": {
+                                "kind": "bvar",
+                                "index": 3
+                              }
+                            },
+                            "arg": {
+                              "kind": "app",
+                              "fn": {
+                                "kind": "app",
+                                "fn": {
+                                  "name": "MulOne.toMul",
+                                  "levels": [
+                                    {
+                                      "name": "u_1",
+                                      "kind": "param"
+                                    }
+                                  ],
+                                  "kind": "const"
+                                },
+                                "arg": {
+                                  "kind": "bvar",
+                                  "index": 3
+                                }
+                              },
+                              "arg": {
+                                "kind": "app",
+                                "fn": {
+                                  "kind": "app",
+                                  "fn": {
+                                    "name": "MulOneClass.toMulOne",
+                                    "levels": [
+                                      {
+                                        "name": "u_1",
+                                        "kind": "param"
+                                      }
+                                    ],
+                                    "kind": "const"
+                                  },
+                                  "arg": {
+                                    "kind": "bvar",
+                                    "index": 3
+                                  }
+                                },
+                                "arg": {
+                                  "kind": "app",
+                                  "fn": {
+                                    "kind": "app",
+                                    "fn": {
+                                      "name": "Monoid.toMulOneClass",
+                                      "levels": [
+                                        {
+                                          "name": "u_1",
+                                          "kind": "param"
+                                        }
+                                      ],
+                                      "kind": "const"
+                                    },
+                                    "arg": {
+                                      "kind": "bvar",
+                                      "index": 3
+                                    }
+                                  },
+                                  "arg": {
+                                    "kind": "app",
+                                    "fn": {
+                                      "kind": "app",
+                                      "fn": {
+                                        "name": "DivInvMonoid.toMonoid",
+                                        "levels": [
+                                          {
+                                            "name": "u_1",
+                                            "kind": "param"
+                                          }
+                                        ],
+                                        "kind": "const"
+                                      },
+                                      "arg": {
+                                        "kind": "bvar",
+                                        "index": 3
+                                      }
+                                    },
+                                    "arg": {
+                                      "kind": "app",
+                                      "fn": {
+                                        "kind": "app",
+                                        "fn": {
+                                          "name": "Group.toDivInvMonoid",
+                                          "levels": [
+                                            {
+                                              "name": "u_1",
+                                              "kind": "param"
+                                            }
+                                          ],
+                                          "kind": "const"
+                                        },
+                                        "arg": {
+                                          "kind": "bvar",
+                                          "index": 3
+                                        }
+                                      },
+                                      "arg": {
+                                        "kind": "bvar",
+                                        "index": 2
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "arg": {
+                          "kind": "app",
+                          "fn": {
+                            "kind": "app",
+                            "fn": {
+                              "kind": "app",
+                              "fn": {
+                                "name": "Inv.inv",
+                                "levels": [
+                                  {
+                                    "name": "u_1",
+                                    "kind": "param"
+                                  }
+                                ],
+                                "kind": "const"
+                              },
+                              "arg": {
+                                "kind": "bvar",
+                                "index": 3
+                              }
+                            },
+                            "arg": {
+                              "kind": "app",
+                              "fn": {
+                                "kind": "app",
+                                "fn": {
+                                  "name": "DivInvMonoid.toInv",
+                                  "levels": [
+                                    {
+                                      "name": "u_1",
+                                      "kind": "param"
+                                    }
+                                  ],
+                                  "kind": "const"
+                                },
+                                "arg": {
+                                  "kind": "bvar",
+                                  "index": 3
+                                }
+                              },
+                              "arg": {
+                                "kind": "app",
+                                "fn": {
+                                  "kind": "app",
+                                  "fn": {
+                                    "name": "Group.toDivInvMonoid",
+                                    "levels": [
+                                      {
+                                        "name": "u_1",
+                                        "kind": "param"
+                                      }
+                                    ],
+                                    "kind": "const"
+                                  },
+                                  "arg": {
+                                    "kind": "bvar",
+                                    "index": 3
+                                  }
+                                },
+                                "arg": {
+                                  "kind": "bvar",
+                                  "index": 2
+                                }
+                              }
+                            }
+                          },
+                          "arg": {
+                            "kind": "bvar",
+                            "index": 1
+                          }
+                        }
+                      },
+                      "arg": {
+                        "kind": "bvar",
+                        "index": 0
+                      }
+                    }
+                  }
+                },
+                "arg": {
+                  "kind": "bvar",
+                  "index": 0
+                }
+              },
+              "binder_info": "explicit"
+            },
+            "binder_info": "explicit"
+          },
+          "binder_info": "instance"
+        },
+        "binder_info": "implicit"
+      },
+      "axioms": [],
+      "source_statement_hash": "86654c25ffd0a0c46196c09b55e65788b3253a97b07338e8e462d86946b1c590"
+    },
+    {
+      "universe_params": 0,
+      "statement": "∀ (n : ℕ), ¬n < n",
+      "sample_id": 2001,
+      "name": "Nat.lt_irrefl",
+      "module": "Init.Prelude",
+      "line": 2016,
+      "file": "Init/Prelude.lean",
+      "expr": {
+        "type": {
+          "name": "Nat",
+          "levels": [],
+          "kind": "const"
+        },
+        "name": "n",
+        "kind": "forall",
+        "body": {
+          "kind": "app",
+          "fn": {
+            "name": "Not",
+            "levels": [],
+            "kind": "const"
+          },
+          "arg": {
+            "kind": "app",
+            "fn": {
+              "kind": "app",
+              "fn": {
+                "kind": "app",
+                "fn": {
+                  "kind": "app",
+                  "fn": {
+                    "name": "LT.lt",
+                    "levels": [
+                      {
+                        "kind": "zero"
+                      }
+                    ],
+                    "kind": "const"
+                  },
+                  "arg": {
+                    "name": "Nat",
+                    "levels": [],
+                    "kind": "const"
+                  }
+                },
+                "arg": {
+                  "name": "instLTNat",
+                  "levels": [],
+                  "kind": "const"
+                }
+              },
+              "arg": {
+                "kind": "bvar",
+                "index": 0
+              }
+            },
+            "arg": {
+              "kind": "bvar",
+              "index": 0
+            }
+          }
+        },
+        "binder_info": "explicit"
+      },
+      "axioms": [],
+      "source_statement_hash": "55492e433f816c205c557ada15c5d19bbc27944bac4d1052ad52df3317090fbc"
+    }
+  ]
+}

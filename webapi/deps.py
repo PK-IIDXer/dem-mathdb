@@ -4,61 +4,43 @@ import os
 from collections import OrderedDict
 from collections.abc import Iterator
 from dataclasses import dataclass
-from pathlib import Path
 from threading import RLock
 from uuid import UUID
 
-from fastapi import Depends, HTTPException, Request
-from sqlalchemy import Engine, select, text
-from sqlalchemy.orm import Session, sessionmaker
+from fastapi import Depends, Request
+from sqlalchemy import text
+from sqlalchemy.engine import make_url
 
 from dem.api import DemApi, DemServices
 from dem.db.triggers import INCOMPLETE_FORMULAS_SQL
-from webapi.management.database import (
-    create_management_engine,
-    ensure_development_account,
-    upgrade_management_schema,
-)
-from webapi.management.deployment_lock import (
-    DeploymentLock,
-    deployment_lock_path,
-)
-from webapi.management.models import Workspace
-from webapi.management.schema_revision import content_schema_head
-from webapi.management.schema_state import READY
-from webapi.management.workspace import (
-    DEFAULT_WORKSPACE_TEMPLATE_PATH,
-    validate_workspace_template,
-)
+from webapi.schema_revision import content_schema_head
 
-DEFAULT_SQLITE_URL = "sqlite:///./dem_dev.db"
 MANAGEMENT_DATABASE_ENV = "DEM_MANAGEMENT_DATABASE_URL"
-WORKSPACE_TEMPLATE_ENV = "DEM_WORKSPACE_TEMPLATE_PATH"
-WORKSPACE_HEADER = "X-Workspace-ID"
 WORKSPACE_ENGINE_CACHE_MAX_SIZE = 16
 DEVELOPMENT_ACCOUNT_ID = UUID("00000000-0000-0000-0000-000000000001")
 DEVELOPMENT_EXTERNAL_SUBJECT = "development:single-account"
-_LEGACY_WORKSPACE_KEY = "legacy-single-database"
+_SINGLE_DATABASE_KEY = "single-database"
 LOCAL_WORKSPACE_NAMESPACE = "local.workspace"
 _API_LOCAL_NAMESPACE_KEY = "api_local_namespace"
 
 
+def _require_postgresql_url(url: str) -> str:
+    value = url.strip()
+    if not value:
+        raise RuntimeError("DEM_DATABASE_URL is required and must be a PostgreSQL URL")
+    try:
+        parsed = make_url(value)
+    except Exception as exc:
+        raise RuntimeError("DEM_DATABASE_URL is not a valid SQLAlchemy URL") from exc
+    if parsed.get_backend_name() != "postgresql":
+        raise RuntimeError(
+            f"Only PostgreSQL databases are supported (got dialect {parsed.get_backend_name()!r})"
+        )
+    return value
+
+
 def _database_url() -> str:
-    return os.environ.get("DEM_DATABASE_URL", DEFAULT_SQLITE_URL)
-
-
-def _management_database_url() -> str | None:
-    value = os.environ.get(MANAGEMENT_DATABASE_ENV, "").strip()
-    return value or None
-
-
-def _workspace_template_path() -> Path:
-    value = os.environ.get(WORKSPACE_TEMPLATE_ENV, "").strip()
-    return Path(value) if value else DEFAULT_WORKSPACE_TEMPLATE_PATH
-
-
-def _is_sqlite(url: str) -> bool:
-    return url.startswith("sqlite")
+    return _require_postgresql_url(os.environ.get("DEM_DATABASE_URL", ""))
 
 
 def is_read_only() -> bool:
@@ -68,14 +50,14 @@ def is_read_only() -> bool:
 
 @dataclass(frozen=True)
 class RequestAccount:
-    """Account identity resolved at the request boundary, before authorization."""
+    """Account identity resolved at the request boundary."""
 
     id: UUID
 
 
 @dataclass(frozen=True)
 class WorkspaceRequestContext:
-    """Owned workspace metadata and its isolated content-database API."""
+    """Single-database request metadata and its content-database API."""
 
     workspace_id: UUID
     slug: str
@@ -91,7 +73,7 @@ class _CachedWorkspaceApi:
 
 
 class WorkspaceApiCache:
-    """Thread-safe LRU of workspace engines; evicted pools are disposed."""
+    """Thread-safe LRU of PostgreSQL engines; evicted pools are disposed."""
 
     def __init__(self, max_size: int = WORKSPACE_ENGINE_CACHE_MAX_SIZE) -> None:
         if max_size < 1:
@@ -107,6 +89,7 @@ class WorkspaceApiCache:
         *,
         required_revision: str | None = None,
     ) -> DemApi:
+        storage_uri = _require_postgresql_url(storage_uri)
         with self._lock:
             cached = self._entries.get(workspace_key)
             if cached is not None and cached.storage_uri == storage_uri:
@@ -116,25 +99,21 @@ class WorkspaceApiCache:
                 self._entries.pop(workspace_key)
                 cached.api.engine.dispose()
 
-            connect_args = (
-                {"check_same_thread": False} if _is_sqlite(storage_uri) else {}
-            )
-            from sqlalchemy.engine import make_url
-            from webapi.beta import enabled, BETA_POOL_TIMEOUT_SECONDS
-            # In-memory SQLite uses SingletonThreadPool, which has no checkout
-            # wait timeout. File SQLite and PostgreSQL use QueuePool by default.
-            queue_pool = not _is_sqlite(storage_uri) or make_url(storage_uri).database not in (None, "", ":memory:")
-            pool_options = {"pool_timeout": BETA_POOL_TIMEOUT_SECONDS} if enabled() and queue_pool else {}
-            api = DemApi.from_url(storage_uri, connect_args=connect_args, **pool_options)
+            from webapi.beta import BETA_POOL_TIMEOUT_SECONDS, enabled
+
+            pool_options = {"pool_timeout": BETA_POOL_TIMEOUT_SECONDS} if enabled() else {}
+            api = DemApi.from_url(storage_uri, **pool_options)
             try:
                 with api.engine.connect() as connection:
                     if required_revision is not None:
-                        embedded = connection.scalar(
-                            text("SELECT version_num FROM alembic_version")
+                        revisions = list(
+                            connection.scalars(
+                                text("SELECT version_num FROM alembic_version")
+                            )
                         )
-                        if embedded != required_revision:
+                        if revisions != [required_revision]:
                             raise RuntimeError(
-                                "workspace schema revision is not ready for this API"
+                                "database schema revision is not ready for this API"
                             )
                         incomplete = list(
                             connection.execute(text(INCOMPLETE_FORMULAS_SQL))
@@ -142,16 +121,12 @@ class WorkspaceApiCache:
                         if incomplete:
                             formula_id = incomplete[0][0]
                             raise RuntimeError(
-                                f"workspace has incomplete formula {formula_id}"
+                                f"database has incomplete formula {formula_id}"
                             )
             except Exception:
                 api.engine.dispose()
                 raise
             self._entries[workspace_key] = _CachedWorkspaceApi(storage_uri, api)
-            # Known Phase 3 constraint: get() returns before the request opens its
-            # transaction, so > max_size simultaneous resolutions can evict an API
-            # another request still holds. dispose() leaves checked-out connections
-            # alive, but this cache needs leases before multi-workspace concurrency.
             while len(self._entries) > self.max_size:
                 _, evicted = self._entries.popitem(last=False)
                 evicted.api.engine.dispose()
@@ -169,134 +144,27 @@ class WorkspaceApiCache:
             return len(self._entries)
 
 
-@dataclass
-class _ManagementRuntime:
-    database_url: str
-    engine: Engine
-    session_factory: sessionmaker[Session]
-
-
 _workspace_api_cache = WorkspaceApiCache()
-_management_runtime: _ManagementRuntime | None = None
-_management_lock = RLock()
-_deployment_lock: DeploymentLock | None = None
-
-
-def _get_management_runtime(database_url: str) -> _ManagementRuntime:
-    global _management_runtime
-    with _management_lock:
-        if (
-            _management_runtime is not None
-            and _management_runtime.database_url == database_url
-        ):
-            return _management_runtime
-        if _management_runtime is not None:
-            _management_runtime.engine.dispose()
-        engine = create_management_engine(database_url)
-        _management_runtime = _ManagementRuntime(
-            database_url=database_url,
-            engine=engine,
-            session_factory=sessionmaker(engine, expire_on_commit=False),
-        )
-        return _management_runtime
 
 
 def resolve_request_account(request: Request) -> RequestAccount:
-    """Phase 3 account seam; an external IdP dependency replaces this in Phase 4."""
+    """Single-account seam for local and public-beta deployments."""
     del request
     return RequestAccount(id=DEVELOPMENT_ACCOUNT_ID)
-
-
-def _workspace_for_request(
-    request: Request, account: RequestAccount, session: Session
-) -> Workspace:
-    requested_id = request.headers.get(WORKSPACE_HEADER)
-    if requested_id is not None:
-        try:
-            workspace_id = UUID(requested_id)
-        except ValueError:
-            workspace_id = None
-        workspace = (
-            session.scalar(
-                select(Workspace).where(
-                    Workspace.id == workspace_id,
-                    Workspace.account_id == account.id,
-                )
-            )
-            if workspace_id is not None
-            else None
-        )
-        if workspace is None:
-            raise HTTPException(status_code=404, detail="Workspace not found")
-        return workspace
-
-    workspaces = list(
-        session.scalars(
-            select(Workspace)
-            .where(Workspace.account_id == account.id)
-            .order_by(Workspace.created_at, Workspace.id)
-            .limit(2)
-        )
-    )
-    if not workspaces:
-        raise HTTPException(status_code=404, detail="Workspace not found")
-    if len(workspaces) > 1:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Select a workspace with the {WORKSPACE_HEADER} header",
-        )
-    return workspaces[0]
 
 
 def get_workspace_request_context(
     request: Request,
     account: RequestAccount = Depends(resolve_request_account),
 ) -> WorkspaceRequestContext:
-    """Resolve a request to exactly one owned workspace and its isolated API."""
-    management_url = _management_database_url()
-    if management_url is None:
-        return WorkspaceRequestContext(
-            workspace_id=UUID(int=0),
-            slug="export",
-            title=None,
-            local_namespace_name=LOCAL_WORKSPACE_NAMESPACE,
-            api=_workspace_api_cache.get(_LEGACY_WORKSPACE_KEY, _database_url()),
-        )
-
-    runtime = _get_management_runtime(management_url)
-    with runtime.session_factory() as session:
-        workspace = _workspace_for_request(request, account, session)
-        expected_revision = content_schema_head()
-        if (
-            workspace.schema_state != READY
-            or workspace.schema_revision != expected_revision
-        ):
-            raise HTTPException(
-                status_code=503,
-                detail="Workspace schema is not ready",
-            )
-        workspace_key = str(workspace.id)
-        storage_uri = workspace.storage_uri
-        workspace_id = workspace.id
-        slug = workspace.slug
-        title = workspace.title
-    try:
-        api = _workspace_api_cache.get(
-            workspace_key,
-            storage_uri,
-            required_revision=expected_revision,
-        )
-    except Exception as exc:
-        raise HTTPException(
-            status_code=503,
-            detail="Workspace schema health check failed",
-        ) from exc
+    """Resolve a request to the configured PostgreSQL content database."""
+    del request, account
     return WorkspaceRequestContext(
-        workspace_id=workspace_id,
-        slug=slug,
-        title=title,
-        local_namespace_name=f"local.ws-{workspace_id.hex}",
-        api=api,
+        workspace_id=UUID(int=0),
+        slug="export",
+        title=None,
+        local_namespace_name=LOCAL_WORKSPACE_NAMESPACE,
+        api=_workspace_api_cache.get(_SINGLE_DATABASE_KEY, _database_url()),
     )
 
 
@@ -304,79 +172,50 @@ def get_dem_api(
     request: Request,
     account: RequestAccount = Depends(resolve_request_account),
 ) -> DemApi:
-    """Resolve a request to the engine for exactly one owned workspace."""
+    """Resolve a request to the content-database API."""
     return get_workspace_request_context(request, account).api
 
 
+def _verify_prepared_database(api: DemApi) -> None:
+    with api.engine.connect() as connection:
+        connection.execute(text("SELECT 1"))
+        revisions = list(
+            connection.scalars(text("SELECT version_num FROM alembic_version"))
+        )
+        if revisions != [content_schema_head()]:
+            raise RuntimeError("schema is not ready")
+        if connection.execute(text(INCOMPLETE_FORMULAS_SQL)).first() is not None:
+            raise RuntimeError("formulas are not complete")
+
+
 def initialize_on_startup() -> None:
-    """Initialize the configured management or legacy single-database deployment.
+    """Verify the prepared PostgreSQL content database on startup.
 
-    A management DB is upgraded through its dedicated Alembic history and gets the
-    fixed Phase 3 development account. Without one, the legacy SQLite path still
-    creates the content schema and seeds it idempotently.
-    Beta instead checks an already prepared single database without bootstrapping.
-
-    Content-database Tier A immutability triggers are installed by both Alembic
-    and ``Base.metadata.create_all()`` from the shared definitions in
-    ``dem.db.triggers``.
+    Both beta and development deployments require an already-migrated
+    PostgreSQL database at the Alembic head revision with no incomplete
+    formulas. Beta runs read-only checks and fails with a sanitized error;
+    development additionally runs idempotent core seeding after verification.
     """
-    global _deployment_lock
-    management_url = _management_database_url()
     from webapi.beta import enabled
 
+    management_url = os.environ.get(MANAGEMENT_DATABASE_ENV, "").strip()
     if enabled():
-        # Beta databases are prepared offline by their owner. Never bootstrap
-        # them with the restricted runtime role, including a misconfigured
-        # management deployment.
         try:
-            if management_url is not None:
+            if management_url:
                 raise RuntimeError("beta requires a single prepared database")
-            api = _workspace_api_cache.get(_LEGACY_WORKSPACE_KEY, _database_url())
-            with api.engine.connect() as connection:
-                connection.execute(text("SELECT 1"))
-                revisions = list(connection.scalars(text("SELECT version_num FROM alembic_version")))
-                if revisions != [content_schema_head()]:
-                    raise RuntimeError("schema is not ready")
-                if connection.execute(text(INCOMPLETE_FORMULAS_SQL)).first() is not None:
-                    raise RuntimeError("formulas are not complete")
+            api = _workspace_api_cache.get(_SINGLE_DATABASE_KEY, _database_url())
+            _verify_prepared_database(api)
         except Exception:
             raise RuntimeError("Beta database startup check failed") from None
         return
-    # Only management-DB deployments have workspace DBs that the schema updater
-    # rewrites.  The legacy single-database mode has nothing for the updater to
-    # touch, so it takes no deployment lock.
-    if management_url is not None and _deployment_lock is None:
-        _deployment_lock = DeploymentLock(
-            deployment_lock_path(management_url), exclusive=False
-        )
-        try:
-            _deployment_lock.acquire()
-        except BaseException:
-            _deployment_lock = None
-            raise
-    try:
-        if management_url is not None:
-            validate_workspace_template(_workspace_template_path())
-            upgrade_management_schema(management_url)
-            runtime = _get_management_runtime(management_url)
-            with runtime.session_factory.begin() as session:
-                ensure_development_account(
-                    session,
-                    account_id=DEVELOPMENT_ACCOUNT_ID,
-                    external_subject=DEVELOPMENT_EXTERNAL_SUBJECT,
-                    display_name="Development account",
-                )
-            return
 
-        api = _workspace_api_cache.get(_LEGACY_WORKSPACE_KEY, _database_url())
-        if _is_sqlite(_database_url()):
-            api.create_schema()
-        api.seed_core()
-    except BaseException:
-        if _deployment_lock is not None:
-            _deployment_lock.release()
-            _deployment_lock = None
-        raise
+    if management_url:
+        raise RuntimeError(
+            "DEM_MANAGEMENT_DATABASE_URL is no longer supported; configure a single PostgreSQL DEM_DATABASE_URL"
+        )
+    api = _workspace_api_cache.get(_SINGLE_DATABASE_KEY, _database_url())
+    _verify_prepared_database(api)
+    api.seed_core()
 
 
 def dem_services(
@@ -391,6 +230,7 @@ def dem_services(
     with context.api.transaction() as dem:
         dem.session.info[_API_LOCAL_NAMESPACE_KEY] = context.local_namespace_name
         from webapi.beta import BetaReject, SESSION_KEY, enabled, settings, write_state
+
         if enabled():
             limits = settings(request.app)
             dem.session.info[SESSION_KEY] = limits
@@ -411,14 +251,5 @@ def get_local_namespace_name(
 
 
 def close_database_connections() -> None:
-    """Dispose cached workspace pools and the management database pool."""
-    global _management_runtime, _deployment_lock
+    """Dispose cached database pools."""
     _workspace_api_cache.close()
-    with _management_lock:
-        runtime = _management_runtime
-        _management_runtime = None
-    if runtime is not None:
-        runtime.engine.dispose()
-    lock, _deployment_lock = _deployment_lock, None
-    if lock is not None:
-        lock.release()

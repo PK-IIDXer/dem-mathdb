@@ -75,3 +75,32 @@ def logical_digest(session):
 def test_complete_seed_has_no_display_collisions(seeded_session):
     assert not collisions(seeded_session)
     validate_display_shapes(seeded_session)
+
+
+
+import pytest
+
+@pytest.fixture
+def ported_session(seed_snapshot_factory):
+    import os
+    with seed_snapshot_factory.session("public_demo") as session:
+        yield session
+
+def test_published_symbol_usage_counts_match_formula_tokens(ported_session):
+    from dem.services.package import publish_release
+    releases = list(ported_session.scalars(select(PackageRelease).order_by(PackageRelease.id)))
+    assert releases
+    for release in releases:
+        publish_release(ported_session, release.id)
+    assert all(release.published_at is not None for release in releases)
+    expected = dict(ported_session.execute(
+        select(FormulaToken.symbol_id, func.count(func.distinct(FormulaToken.formula_id)))
+        .where(FormulaToken.symbol_id.is_not(None))
+        .group_by(FormulaToken.symbol_id)
+    ).all())
+    actual = {
+        symbol.id: count
+        for symbol, count in SymbolService(ported_session).list_with_usage()
+    }
+    symbol_ids = set(ported_session.scalars(select(Symbol.id)))
+    assert actual == {symbol_id: expected.get(symbol_id, 0) for symbol_id in symbol_ids}
