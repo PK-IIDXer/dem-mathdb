@@ -59,6 +59,11 @@ def pagination_session(seeded_session):
             name=f"pagination_definition_{i}",
             param_symbol_ids=(phi.id, psi.id), body_formula_id=body.id,
         ))
+    # Seed enough non-system tags to span multiple limit=7 pages and keep
+    # terminal-page tests independent of test order or sharding.
+    for i in range(8):
+        dem.tags.get_or_create(f"pagination_tag_{i}")
+    seeded_session.commit()
     return seeded_session
 
 
@@ -116,6 +121,7 @@ def api(pagination_session):
     try:
         yield dem, get
     finally:
+        pagination_session.rollback()
         app.dependency_overrides.clear()
         app.dependency_overrides.update(previous)
 

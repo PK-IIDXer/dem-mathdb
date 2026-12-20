@@ -73,6 +73,7 @@ def api(all_seeded_session):
     try:
         yield dem, post
     finally:
+        all_seeded_session.rollback()
         app.dependency_overrides.clear()
         app.dependency_overrides.update(previous)
 

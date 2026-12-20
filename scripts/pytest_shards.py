@@ -12,21 +12,32 @@ from collections.abc import Sequence
 import pytest
 
 # Longest/most-specific prefixes first. Weights are coarse relative durations in
-# seconds used only for deterministic Longest-Processing-Time bin packing of the
-# heaviest tests; all other tests are assigned by SHA-256 of their node ID.
+# seconds calibrated from CI PostgreSQL JUnit timings, used only for
+# deterministic Longest-Processing-Time bin packing of the heaviest tests; all
+# other tests are assigned by SHA-256 of their node ID.
 HEAVY_TEST_WEIGHTS: tuple[tuple[str, int], ...] = (
-    ("tests/test_beta_admin.py::test_build_reset_backup_restore_and_readonly_status", 730),
-    ("tests/test_beta_admin.py::test_tampered_dump_with_forged_digest_never_becomes_live", 570),
-    ("tests/test_beta_writes.py::test_published_write_matrix[", 260),
-    ("tests/test_beta_writes.py::test_published_all_releases_reject_writes_and_compute[", 220),
-    ("tests/test_beta_writes.py::test_allowlisted_edges_do_not_change_exports", 200),
-    ("tests/test_beta_compatibility.py::", 200),
-    ("tests/test_public_workspace_roundtrip.py::", 180),
-    ("tests/test_beta_mathematics.py::", 150),
-    ("tests/test_beta_guard_matrix.py::", 100),
-    ("tests/test_beta_base.py::", 80),
-    ("tests/test_pg_write_audit.py::", 60),
-    ("tests/test_beta_admin_lifecycle.py::", 50),
+    ("tests/test_public_workspace_roundtrip.py::test_workspace_roundtrip", 980),
+    ("tests/test_beta_admin.py::test_tampered_dump_with_forged_digest_never_becomes_live", 400),
+    ("tests/test_beta_admin.py::test_build_reset_backup_restore_and_readonly_status", 380),
+    ("tests/test_lean_mk_portability.py::test_mk_portable_hashes_and_all_proofs_match", 290),
+    ("tests/test_beta_writes.py::test_allowlisted_edges_do_not_change_exports", 260),
+    ("tests/test_beta_mathematics.py::test_invalid_proofs_never_verify[", 240),
+    ("tests/test_beta_mathematics.py::test_malformed_formulas_are_atomic[", 210),
+    ("tests/test_beta_writes.py::test_published_write_matrix[", 160),
+    ("tests/test_beta_writes.py::test_published_all_releases_reject_writes_and_compute[", 125),
+    ("tests/test_public_ring_restrictions.py::test_definition_mutation", 125),
+    ("tests/test_beta_mathematics.py::", 110),
+    ("tests/test_beta_guard_matrix.py::", 95),
+    ("tests/test_beta_base.py::", 85),
+    ("tests/test_public_quotients.py::test_definition_mutation[", 85),
+    ("tests/test_public_quotient_rings.py::test_definition_mutation[", 75),
+    ("tests/test_public_groups.py::test_definition_mutation[", 65),
+    ("tests/test_public_quotient_groups.py::test_definition_mutation[", 65),
+    ("tests/test_public_ring_kernels.py::test_definition_mutation[", 55),
+    ("tests/test_public_rings.py::test_definition_mutation[", 50),
+    ("tests/test_beta_compatibility.py::", 50),
+    ("tests/test_pg_write_audit.py::", 40),
+    ("tests/test_beta_admin_lifecycle.py::", 35),
 )
 
 _COLLECT_WARNING_OR_ERROR = re.compile(
