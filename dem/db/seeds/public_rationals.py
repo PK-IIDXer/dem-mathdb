@@ -1,11 +1,17 @@
 """Validated proofs for the integral domain of integers and the field of rationals."""
 
+from contextlib import contextmanager
+
 from dem.db.seeds._variable_pool import ensure_variable
 from dem.db.seeds.public_fields import FieldProofs
 from dem.db.seeds.public_grothendieck import GrothendieckProofs
-from dem.db.seeds.public_integers import IntegerProofs
+from dem.db.seeds.public_integers import IntegerProofs, STATEMENTS as INTEGER_STATEMENTS
+from dem.db.seeds.public_ordered_rings import OrderedRingProofs
 from dem.db.seeds.public_rationals_data import (
+    DENOMINATORS,
     RATIONAL_DEFINITIONS,
+    SOLUTION,
+    SQRT_Q,
     STATEMENTS,
     THEOREM_NAMES,
 )
@@ -14,12 +20,16 @@ from dem.services.definition import DefinitionPublicIdKeys, DefinitionService
 from dem.services.formula import FormulaService
 
 
+ORDERED_KEYS = {"ℚ"}
+
+
 def register_definitions(session):
     formulas = FormulaService(session)
     definitions = DefinitionService(session, authoring_via="seed")
     ensure_variable(session, "p")
     for name, kind, parameters, body, latex in RATIONAL_DEFINITIONS:
-        key = f"dem.public.rationals::{name}"
+        birth_name = f"ordered.{name}" if name in ORDERED_KEYS else name
+        key = f"dem.public.rationals::{birth_name}"
         formula = formulas.register(formulas.parse_text(body)[0])
         definitions.register(
             kind(name, parameters, formula.id, latex_template=latex),
@@ -55,6 +65,7 @@ class RationalProofs(IntegerProofs, FieldProofs):
         self.qrel = self.op("LocRel", self.Z, self.nz)
         self.qpairs = self.op("×", self.car, self.nz)
         self.qfrac = self.op("Frac", self.Z)
+        self.qloc = self.op("Loc", self.Z, self.nz)
         self.qmap = self.op("LocMap", self.Z, self.nz)
 
     def seed(self):
@@ -63,6 +74,7 @@ class RationalProofs(IntegerProofs, FieldProofs):
         self.seed_rational_structure()
         self.seed_rational_embeddings()
         self.seed_rational_universal()
+        RationalOrderProofs(self.session, "rationals").seed()
 
     def begin_rat(self, key):
         premises = self.start(tuple(map(self.parse, STATEMENTS[key][1])))
@@ -145,7 +157,7 @@ class RationalProofs(IntegerProofs, FieldProofs):
             self.conjoin(ma, mb_nz, self.refl(qcls)),
         )
         in_loc = self.iff_out(lr7, ex_loc, True)
-        return self.replace(self.sym(self.rat("Q0")), in_loc, lambda t: self.member(qcls, self.carrier(t)))
+        return self.replace(self.sym(self.left(self.rat("Q0"))), in_loc, lambda t: self.member(qcls, t))
 
     # ------------------------------------------------------------------
     # Section R1: Integral domain of ℤ (ZD1..ZD5)
@@ -608,9 +620,22 @@ class RationalProofs(IntegerProofs, FieldProofs):
     def seed_rational_structure(self):
         a, b, c, d, z = map(self.atom, ("a", "b", "c", "d", "z"))
 
-        # Q0: ℚ = Loc(ℤ, NonZero(ℤ))
+        # Q0: the ordered record and the localization have the same ring operations.
         self.begin_rat("Q0")
-        self.trans(self.definition("ℚ"), self.definition("Frac", self.Z))
+        frac = self.ordered_ring("FO3", self.rat("ZD4"), R=self.Z)
+        ordered_frac = self.sym(self.definition("ℚ"))
+        frac_to_loc = self.definition("Frac", self.Z)
+        car, add, mul = self.unpack(frac, 2)
+        projections = ("Car", "AddOpr", "Opr")
+        equalities = []
+        for projection, fact in zip(projections, (car, add, mul), strict=True):
+            comparison = self.replace(ordered_frac, fact, lambda t: self.eq(
+                self.op(projection, t), self.op(projection, self.qfrac),
+            ))
+            equalities.append(self.replace(frac_to_loc, comparison, lambda t: self.eq(
+                self.op(projection, self.Q), self.op(projection, t),
+            )))
+        self.conjoin(*equalities)
         self.finish_rat("Q0")
 
         # Q1: Car(ℚ) = Quot(Car(ℤ) × NonZero(ℤ), LocRel(ℤ, NonZero(ℤ)))
@@ -618,7 +643,7 @@ class RationalProofs(IntegerProofs, FieldProofs):
         dom = self.rat("ZD4")
         comm = self.field("DM1", dom, R=self.Z)
         mult = self.field("NZ3", dom, R=self.Z)
-        self.trans(self.congruence(self.rat("Q0"), self.carrier),
+        self.trans(self.left(self.rat("Q0")),
                    self.field("LR6", comm, mult, R=self.Z, S=self.nz))
         self.finish_rat("Q1")
 
@@ -628,13 +653,13 @@ class RationalProofs(IntegerProofs, FieldProofs):
         comm = self.field("DM1", dom, R=self.Z)
         mult = self.field("NZ3", dom, R=self.Z)
         set_z = self.z_car_set()
-        q0 = self.rat("Q0")
+        q0 = self.left(self.rat("Q0"))
         lr7 = self.field("LR7", comm, mult, R=self.Z, S=self.nz, z=z)
         rhs_q2 = self.parts(self.parse(STATEMENTS["Q2"][2]))[1]
         _, rhs_lr7 = self.parts(self.tokens(lr7))
 
         def fwd_2(mz):
-            in_loc = self.replace(q0, mz, lambda t: self.member(z, self.carrier(t)))
+            in_loc = self.replace(q0, mz, lambda t: self.member(z, t))
             ex_loc = self.iff_out(lr7, in_loc)
 
             def use_loc(wit):
@@ -651,7 +676,7 @@ class RationalProofs(IntegerProofs, FieldProofs):
                 mb_nz = self.nz_member(b, mb_, nb_)
                 ex_loc = self.nested_witness(rhs_lr7, (("a", a), ("s", b)), self.conjoin(ma_, mb_nz, eq_))
                 in_loc = self.iff_out(lr7, ex_loc, True)
-                return self.replace(self.sym(q0), in_loc, lambda t: self.member(z, self.carrier(t)))
+                return self.replace(self.sym(q0), in_loc, lambda t: self.member(z, t))
 
             return self.witness_many(ex_q, "ab", use_q)
 
@@ -675,7 +700,7 @@ class RationalProofs(IntegerProofs, FieldProofs):
         mb_nz = self.nz_member(b, mb, nb)
         md_nz = self.nz_member(d, md, nd)
         self.trans(
-            self.congruence(self.rat("Q0"), lambda t: self.add(t, self.qclass(a, b), self.qclass(c, d))),
+            self.transfer_component("CT2", x=self.qclass(a, b), y=self.qclass(c, d)),
             self.field("LR9", comm, mult, ma, mb_nz, mc, md_nz, R=self.Z, S=self.nz, a=a, s=b, b=c, t=d),
         )
         self.finish_rat("Q4")
@@ -688,7 +713,7 @@ class RationalProofs(IntegerProofs, FieldProofs):
         mb_nz = self.nz_member(b, mb, nb)
         md_nz = self.nz_member(d, md, nd)
         self.trans(
-            self.congruence(self.rat("Q0"), lambda t: self.multiply(t, self.qclass(a, b), self.qclass(c, d))),
+            self.transfer_component("CT1", x=self.qclass(a, b), y=self.qclass(c, d)),
             self.field("LR10", comm, mult, ma, mb_nz, mc, md_nz, R=self.Z, S=self.nz, a=a, s=b, b=c, t=d),
         )
         self.finish_rat("Q5")
@@ -696,14 +721,14 @@ class RationalProofs(IntegerProofs, FieldProofs):
         # Q6: zero(ℚ)
         self.begin_rat("Q6")
         dom = self.rat("ZD4")
-        self.trans(self.congruence(self.rat("Q0"), self.zero),
+        self.trans(self.transfer_component("CT3"),
                    self.field("LR12a", self.field("DM1", dom, R=self.Z), self.field("NZ3", dom, R=self.Z), R=self.Z, S=self.nz))
         self.finish_rat("Q6")
 
         # Q7: unit(ℚ)
         self.begin_rat("Q7")
         dom = self.rat("ZD4")
-        self.trans(self.congruence(self.rat("Q0"), lambda t: self.op("unit", t)),
+        self.trans(self.sym(self.right(self.loc_transfer("CT5"))),
                    self.field("LR12b", self.field("DM1", dom, R=self.Z), self.field("NZ3", dom, R=self.Z), R=self.Z, S=self.nz))
         self.finish_rat("Q7")
 
@@ -712,7 +737,7 @@ class RationalProofs(IntegerProofs, FieldProofs):
         dom = self.rat("ZD4")
         mb_nz = self.nz_member(b, mb, nb)
         self.trans(
-            self.congruence(self.rat("Q0"), lambda t: self.negative(t, self.qclass(a, b))),
+            self.transfer_component("CT4", x=self.qclass(a, b)),
             self.field("LR12c", self.field("DM1", dom, R=self.Z), self.field("NZ3", dom, R=self.Z), ma, mb_nz,
                        R=self.Z, S=self.nz, a=a, s=b),
         )
@@ -720,16 +745,19 @@ class RationalProofs(IntegerProofs, FieldProofs):
 
         # Q10: IsField(ℚ) (before Q9 so Q9 can use IsField(ℚ))
         self.begin_rat("Q10")
-        self.replace(self.sym(self.definition("ℚ")), self.field("FR1", self.rat("ZD4"), R=self.Z),
-                     lambda t: self.op("IsField", t))
+        fld_loc = self.replace(self.definition("Frac", self.Z), self.field("FR1", self.rat("ZD4"), R=self.Z),
+                               lambda t: self.op("IsField", t))
+        self.ordered_ring("CT10", *map(self.sym, self.unpack(self.rat("Q0"), 2)), fld_loc,
+                          R=self.qloc, T=self.Q)
         self.finish_rat("Q10")
 
         # Q9: inv(ℚ, [a, b]) = [b, a]
-        ma, mb, na, nb = self.begin_rat("Q9")
-        fld_q = self.rat("Q10")
-        comm_q = self.field("FD1", fld_q, F=self.Q)
-        ring_q = self.ring("CR1", comm_q, R=self.Q)
-        mon_q = self.ring("R2", ring_q, R=self.Q)
+        ma, mb, na, nb = self.begin_rat("QinvLoc")
+        dom = self.rat("ZD4")
+        mult = self.field("NZ3", dom, R=self.Z)
+        comm_q = self.field("LR11", self.field("DM1", dom, R=self.Z), mult, R=self.Z, S=self.nz)
+        ring_q = self.ring("CR1", comm_q, R=self.qloc)
+        mon_q = self.ring("R2", ring_q, R=self.qloc)
         comm_z = self.integer("Z16")
         ring_z = self.integer("Z15")
         mon_z = self.ring("R2", ring_z, R=self.Z)
@@ -738,8 +766,9 @@ class RationalProofs(IntegerProofs, FieldProofs):
         eq_u0 = self.assume(self.eq(self.op("unit", self.Z), self.zero(self.Z)))
         u_ne0 = self.not_in(self.close(eq_u0, self.not_out(self.integer("Z17"), self.sym(eq_u0))))
         zab, zba = self.qclass(a, b), self.qclass(b, a)
-        mzab = self.q_class_member(a, b, ma, mb, nb)
-        mzba = self.q_class_member(b, a, mb, ma, na)
+        car_eq = self.left(self.rat("Q0"))
+        mzab = self.replace(car_eq, self.q_class_member(a, b, ma, mb, nb), lambda t: self.member(zab, t))
+        mzba = self.replace(car_eq, self.q_class_member(b, a, mb, ma, na), lambda t: self.member(zba, t))
         mab = self.algebra(7, semi_z, ma, mb, G=self.Z, x=a, y=b)
         mba = self.algebra(7, semi_z, mb, ma, G=self.Z, x=b, y=a)
         nba = self.field("DM4", self.rat("ZD4"), mb, ma, nb, na, R=self.Z, x=b, y=a)
@@ -749,14 +778,23 @@ class RationalProofs(IntegerProofs, FieldProofs):
             self.sym(self.algebra(14, mon_z, mba, G=self.Z, x=self.zmul(b, a))),
         )
         prod_r = self.chain(
-            self.rat("Q5", ma, mb, mb, ma, nb, na, a=a, b=b, c=b, d=a),
+            self.field("LR10", comm_z, mult, ma, self.nz_member(b, mb, nb), mb, self.nz_member(a, ma, na),
+                       R=self.Z, S=self.nz, a=a, s=b, b=b, t=a),
             self.iff_out(self.rat("Q3", mab, mba, mu_z, mu_z, nba, u_ne0,
                                   a=self.zmul(a, b), b=self.zmul(b, a), c=self.op("unit", self.Z), d=self.op("unit", self.Z)),
                          cross_r, True),
-            self.sym(self.rat("Q7")),
+            self.sym(self.field("LR12b", comm_z, mult, R=self.Z, S=self.nz)),
         )
-        prod_l = self.trans(self.ring("CR2", comm_q, mzba, mzab, R=self.Q, x=zba, y=zab), prod_r)
-        self.group(5, mon_q, mzab, mzba, prod_r, prod_l, S=self.Q, g=zab, h=zba)
+        prod_l = self.trans(self.ring("CR2", comm_q, mzba, mzab, R=self.qloc, x=zba, y=zab), prod_r)
+        inv = self.group(3, mzab, mzba, prod_r, prod_l, S=self.qloc, g=zab, h=zba)
+        value = self.group(5, mon_q, mzab, mzba, prod_r, prod_l, S=self.qloc, g=zab, h=zba)
+        self.pair(inv, value)
+        self.finish_rat("QinvLoc")
+
+        ma, mb, na, nb = self.begin_rat("Q9")
+        invertible, value = self.unpack(self.rat("QinvLoc", ma, mb, na, nb), 1)
+        inverse_agrees = self.right(self.loc_transfer("CT8", invertible, x=zab))
+        self.trans(self.sym(inverse_agrees), value)
         self.finish_rat("Q9")
 
     # ------------------------------------------------------------------
@@ -777,9 +815,12 @@ class RationalProofs(IntegerProofs, FieldProofs):
 
         # QE2: IsRingHom(ιℚ, ℤ, ℚ)
         self.begin_rat("QE2")
-        h = self.field("FR3a", self.rat("ZD4"), R=self.Z)
-        h = self.replace(self.sym(self.definition("ιℚ")), h, lambda t: self.op("IsRingHom", t, self.Z, self.qfrac))
-        self.replace(self.sym(self.definition("ℚ")), h, lambda t: self.op("IsRingHom", self.iota_q, self.Z, t))
+        dom = self.rat("ZD4")
+        h = self.field("LR15", self.field("DM1", dom, R=self.Z), self.field("NZ3", dom, R=self.Z),
+                       R=self.Z, S=self.nz)
+        transferred = self.iff_out(self.loc_transfer("CT12", f=self.qmap, S=self.Z), h)
+        self.replace(self.sym(self.definition("ιℚ")), transferred,
+                     lambda t: self.op("IsRingHom", t, self.Z, self.Q))
         self.finish_rat("QE2")
 
         # QE3: IsInjection(ιℚ, Car(ℤ), Car(ℚ))
@@ -787,32 +828,30 @@ class RationalProofs(IntegerProofs, FieldProofs):
         inj = self.field("FR3b", self.rat("ZD4"), R=self.Z)
         inj = self.replace(self.sym(self.definition("ιℚ")), inj,
                            lambda t: self.op("IsInjection", t, self.car, self.carrier(self.qfrac)))
-        self.replace(self.sym(self.definition("ℚ")), inj,
-                     lambda t: self.op("IsInjection", self.iota_q, self.car, self.carrier(t)))
+        eq = self.trans(self.congruence(self.definition("Frac", self.Z), self.carrier),
+                        self.sym(self.left(self.rat("Q0"))))
+        self.replace(eq, inj, lambda t: self.op("IsInjection", self.iota_q, self.car, t))
         self.finish_rat("QE3")
 
-        # QE4: every rational is ιℚ(a) · ιℚ(b)⁻¹
-        mz, = self.begin_rat("QE4")
+        ma, mb, nb = self.begin_rat("Qdecomp")
         dom = self.rat("ZD4")
         comm = self.field("DM1", dom, R=self.Z)
         mult = self.field("NZ3", dom, R=self.Z)
-        q0 = self.rat("Q0")
-        iq_def = self.sym(self.definition("ιℚ"))
+        decomp, invertible = self.loc_decomposition(comm, mult, a, b, ma, self.nz_member(b, mb, nb))
+        self.replace(self.sym(self.definition("ιℚ")), self.pair(decomp, invertible), lambda t: self.conj(
+            self.eq(self.qclass(a, b), self.multiply(self.Q, self.ev(t, a), self.inverse(self.Q, self.ev(t, b)))),
+            self.op("IsInvertible", self.Q, self.ev(t, b)),
+        ))
+        self.finish_rat("Qdecomp")
+
+        # QE4: every rational is ιℚ(a) · ιℚ(b)⁻¹
+        mz, = self.begin_rat("QE4")
         target = self.parse(STATEMENTS["QE4"][2])
         ex_q = self.iff_out(self.rat("Q2", z=z), mz)
 
         def use_q(wit):
             ma_, mb_, nb_, eq_z = self.unpack(wit, 3)
-            mb_nz = self.nz_member(b, mb_, nb_)
-            decomp = self.field("LR17", comm, mult, ma_, mb_nz, R=self.Z, S=self.nz, a=a, s=b)
-            decomp = self.replace(self.sym(q0), decomp,
-                                  lambda t: self.eq(self.qclass(a, b),
-                                                    self.multiply(t, self.ev(self.qmap, a),
-                                                                  self.inverse(t, self.ev(self.qmap, b)))))
-            decomp = self.replace(iq_def, decomp,
-                                  lambda t: self.eq(self.qclass(a, b),
-                                                    self.multiply(self.Q, self.ev(t, a),
-                                                                  self.inverse(self.Q, self.ev(t, b)))))
+            decomp = self.left(self.rat("Qdecomp", ma_, mb_, nb_))
             return self.nested_witness(target, (("a", a), ("b", b)), self.conjoin(ma_, mb_, nb_, self.trans(eq_z, decomp)))
 
         self.witness_many(ex_q, "ab", use_q)
@@ -837,12 +876,19 @@ class RationalProofs(IntegerProofs, FieldProofs):
 
         # QE6b: IsMonoidHom(ιℚ ∘ ιℤ, mag(ω, Mul), ℚ)
         self.begin_rat("QE6b")
-        hom_q = self.rat("QE2")
-        mp_q = self.ring("RH1", hom_q, R=self.Z, S=self.Q, f=self.iota_q)
-        u_q = self.ring("RH2", hom_q, R=self.Z, S=self.Q, f=self.iota_q)
-        mul_law = self.on_product(self.car, lambda mx_, my_: self.ring("RH4", hom_q, mx_, my_, R=self.Z, S=self.Q, f=self.iota_q))
-        mh_q = self.algebra("MH4", mp_q, u_q, mul_law, f=self.iota_q, G=self.Z, H=self.Q)
-        self.algebra("MH7", self.arithmetic("G6"), self.integer("E8"), mh_q,
+        dom = self.rat("ZD4")
+        hom_loc = self.field("LR15", self.field("DM1", dom, R=self.Z), self.field("NZ3", dom, R=self.Z),
+                             R=self.Z, S=self.nz)
+        mp = self.ring("RH1", hom_loc, R=self.Z, S=self.qloc, f=self.qmap)
+        unit = self.ring("RH2", hom_loc, R=self.Z, S=self.qloc, f=self.qmap)
+        mul_law = self.on_product(self.car, lambda mx, my: self.ring(
+            "RH4", hom_loc, mx, my, R=self.Z, S=self.qloc, f=self.qmap,
+        ))
+        mh = self.algebra("MH4", mp, unit, mul_law, f=self.qmap, G=self.Z, H=self.qloc)
+        mh = self.iff_out(self.loc_transfer("CT14", f=self.qmap, G=self.Z), mh)
+        mh = self.replace(self.sym(self.definition("ιℚ")), mh,
+                          lambda t: self.op("IsMonoidHom", t, self.Z, self.Q))
+        self.algebra("MH7", self.arithmetic("G6"), self.integer("E8"), mh,
                      f=self.iota, G=self.Nmul, H=self.Z, K=self.Q, **{"f′": self.iota_q})
         self.finish_rat("QE6b")
 
@@ -938,13 +984,7 @@ class RationalProofs(IntegerProofs, FieldProofs):
         inv_s = self.apply(self.ui(inv_law, s), self.left(ps), self.right(ps))
         inv_nz = self.close_all((ms,), inv_s, ("s",))
         u_loc = self.field("LR20", comm, mult, ring_t, hom_f, inv_nz, R=self.Z, S=self.nz, T=T)
-        u_q = self.replace(
-            self.sym(self.rat("Q0")), u_loc,
-            lambda term: self.ps.compute_substituted_tokens(
-                self.fid(self.parse("(∃! g. (IsRingHom(g, v, T) ∧ (∀ x. (x ∈ Car(ℤ) → ev(g, ev(LocMap(ℤ, NonZero(ℤ)), x)) = ev(f, x)))))")),
-                self.sigma(terms={"v": term}),
-            ),
-        )
+        u_q = self.transfer_unique_extension(u_loc, T)
         self.replace(
             self.sym(self.definition("ιℚ")), u_q,
             lambda term: self.ps.compute_substituted_tokens(
@@ -957,13 +997,14 @@ class RationalProofs(IntegerProofs, FieldProofs):
         # QU2: unique extension of injective ring hom ℤ → F to ℚ → F
         fld_f, hom_f, inj_f = self.begin_rat("QU2")
         u_frac = self.field("FR4", self.rat("ZD4"), fld_f, hom_f, inj_f, R=self.Z, F=F)
-        u_q = self.replace(
-            self.sym(self.definition("ℚ")), u_frac,
+        u_loc = self.replace(
+            self.definition("Frac", self.Z), u_frac,
             lambda term: self.ps.compute_substituted_tokens(
                 self.fid(self.parse("(∃! g. (IsRingHom(g, v, F) ∧ (∀ x. (x ∈ Car(ℤ) → ev(g, ev(LocMap(ℤ, NonZero(ℤ)), x)) = ev(f, x)))))")),
                 self.sigma(terms={"v": term}),
             ),
         )
+        u_q = self.transfer_unique_extension(u_loc, F)
         self.replace(
             self.sym(self.definition("ιℚ")), u_q,
             lambda term: self.ps.compute_substituted_tokens(
@@ -1075,20 +1116,21 @@ class RationalProofs(IntegerProofs, FieldProofs):
         )
         ag_g = self.close_all((mx,), eq_g_x, ("x",))
         ag_h = self.close_all((mx,), eq_h_x, ("x",))
-        hom_g_loc = self.replace(self.rat("Q0"), hom_g, lambda t: self.op("IsRingHom", g, t, T))
-        hom_h_loc = self.replace(self.rat("Q0"), hom_h, lambda t: self.op("IsRingHom", h, t, T))
+        hom_g_loc = self.iff_out(self.loc_transfer("CT11", f=g, S=T), hom_g, True)
+        hom_h_loc = self.iff_out(self.loc_transfer("CT11", f=h, S=T), hom_h, True)
         self.field("LRu7", comm, mult, ring_t, hom_g_loc, ag_g, hom_h_loc, ag_h,
                    R=self.Z, S=self.nz, T=T, f=gi, g=g, h=h)
         self.finish_rat("QU3")
 
+        self.seed_rational_isomorphism()
+
+    def seed_rational_isomorphism(self):
+        F, a, b, f, g, h, x, y = map(self.atom, ("F", "a", "b", "f", "g", "h", "x", "y"))
         # QU4a: surjectivity of extension g : ℚ → F when F has quotient representation
         fld_f, hom_f, inj_f, surj_f, hom_g, ag_g = self.begin_rat("QU4a")
         fld_q = self.rat("Q10")
         ring_q = self.ring("CR1", self.field("FD1", fld_q, F=self.Q), R=self.Q)
         ring_f = self.ring("CR1", self.field("FD1", fld_f, F=F), R=F)
-        dom = self.rat("ZD4")
-        comm = self.field("DM1", dom, R=self.Z)
-        mult = self.field("NZ3", dom, R=self.Z)
         map_g = self.ring("RH1", hom_g, R=self.Q, S=F, f=g)
         my = self.assume(self.member(y, self.carrier(F)))
         ex_ab = self.mp(self.ui(surj_f, y), my)
@@ -1096,24 +1138,12 @@ class RationalProofs(IntegerProofs, FieldProofs):
 
         def use_ab(wit):
             ma_, mb_, nb_, eq_y = self.unpack(wit, 3)
-            mb_nz = self.nz_member(b, mb_, nb_)
             qab = self.qclass(a, b)
             mqab = self.q_class_member(a, b, ma_, mb_, nb_)
-            decomp = self.field("LR17", comm, mult, ma_, mb_nz, R=self.Z, S=self.nz, a=a, s=b)
-            decomp = self.replace(self.sym(self.rat("Q0")), decomp,
-                                  lambda t: self.eq(qab, self.multiply(t, self.ev(self.qmap, a),
-                                                                       self.inverse(t, self.ev(self.qmap, b)))))
-            decomp = self.replace(self.sym(self.definition("ιℚ")), decomp,
-                                  lambda t: self.eq(qab, self.multiply(self.Q, self.ev(t, a),
-                                                                       self.inverse(self.Q, self.ev(t, b)))))
+            decomp, inv_b_q = self.unpack(self.rat("Qdecomp", ma_, mb_, nb_), 1)
             iq_a, iq_b = self.ev(self.iota_q, a), self.ev(self.iota_q, b)
             miq_a = self.ring("RH6", self.rat("QE2"), ma_, R=self.Z, S=self.Q, f=self.iota_q, x=a)
             miq_b = self.ring("RH6", self.rat("QE2"), mb_, R=self.Z, S=self.Q, f=self.iota_q, x=b)
-            inv_b_loc = self.field("LR16a", comm, mult, mb_nz, R=self.Z, S=self.nz, s=b)
-            inv_b_q = self.replace(self.sym(self.rat("Q0")), inv_b_loc,
-                                   lambda t: self.op("IsInvertible", t, self.ev(self.qmap, b)))
-            inv_b_q = self.replace(self.sym(self.definition("ιℚ")), inv_b_q,
-                                   lambda t: self.op("IsInvertible", self.Q, self.ev(t, b)))
             minv_b = self.group(7, self.ring("R2", ring_q, R=self.Q), inv_b_q, S=self.Q, g=iq_b)
             eq_ga = self.mp(self.ui(ag_g, a), ma_)
             eq_gb = self.mp(self.ui(ag_g, b), mb_)
@@ -1146,7 +1176,11 @@ class RationalProofs(IntegerProofs, FieldProofs):
             inj_g = self.field("FD13", fld_q, ring_f, self.field("FD2", fld_f, F=F), hom_g_, F=self.Q, S=F, f=g)
             surj_g = self.rat("QU4a", fld_f, hom_f, inj_f, surj_f, hom_g_, ag_g_, g=g)
             bij_g = self.quote("BJ3", inj_g, surj_g, f=g, X=self.carrier(self.Q), Y=self.carrier(F))
-            iso_g = self.cite("環同型:導入", args=(hom_g_, bij_g), terms={"f": g, "R": self.Q, "S": F})
+            hom_loc = self.iff_out(self.loc_transfer("CT11", f=g, S=F), hom_g_, True)
+            bij_loc = self.replace(self.left(self.rat("Q0")), bij_g,
+                                   lambda t: self.op("IsBijection", g, t, self.carrier(F)))
+            iso_loc = self.cite("環同型:導入", args=(hom_loc, bij_loc), terms={"f": g, "R": self.qloc, "S": F})
+            iso_g = self.iff_out(self.loc_transfer("CT13", f=g, S=F), iso_loc)
             return self.ei(self.pair(iso_g, ag_g_), "g", phi_iso, g)
 
         ex_iso = self.using_witness(ex_g, "g", use_g)
@@ -1158,3 +1192,600 @@ class RationalProofs(IntegerProofs, FieldProofs):
         uniq_iso = self.close_all((pg, ph), eq_gh, ("g", "h"))
         self.cite("一意存在:存在と一意性から", props={"φ¹": (phi_iso, ("g",))}, args=(ex_iso, uniq_iso))
         self.finish_rat("QU4")
+
+    def transfer_component(self, key, **terms):
+        car, add, mul = self.unpack(self.rat("Q0"), 2)
+        arguments = {"CT1": (mul,), "CT2": (add,), "CT3": (car, add), "CT4": (car, add)}
+        return self.ordered_ring(key, *arguments[key], R=self.Q, T=self.qloc, **terms)
+
+    def loc_transfer(self, key, *facts, **terms):
+        car, add, mul = self.unpack(self.rat("Q0"), 2)
+        dom = self.rat("ZD4")
+        ring = self.ring("CR1", self.field("LR11", self.field("DM1", dom, R=self.Z),
+                         self.field("NZ3", dom, R=self.Z), R=self.Z, S=self.nz), R=self.qloc)
+        monoid = self.ring("R2", ring, R=self.qloc)
+        equalities = (car, mul) if key in ("CT5", "CT8", "CT14") else (car, add, mul)
+        return self.ordered_ring(key, *map(self.sym, equalities), monoid, *facts,
+                                 R=self.qloc, T=self.Q, **terms)
+
+    def loc_decomposition(self, comm, mult, a, b, ma, mb_nz):
+        decomp = self.field("LR17", comm, mult, ma, mb_nz, R=self.Z, S=self.nz, a=a, s=b)
+        inv = self.field("LR16a", comm, mult, mb_nz, R=self.Z, S=self.nz, s=b)
+        left, right = self.ev(self.qmap, a), self.ev(self.qmap, b)
+        transferred = self.loc_transfer("CT8", inv, x=right)
+        equality = self.chain(
+            decomp, self.sym(self.transfer_component("CT1", x=left, y=self.inverse(self.qloc, right))),
+            self.congruence(self.right(transferred), lambda t: self.multiply(self.Q, left, t)),
+        )
+        return equality, self.left(transferred)
+
+    def transfer_unique_extension(self, unique, target):
+        # Apply component transport to each homomorphism under the quantifier.
+        predicates = self.opened(self.tokens(unique), "g")
+        g, h = map(self.atom, "gh")
+        _, agreement = self.parts(predicates)
+        predicate_q = self.conj(self.op("IsRingHom", g, self.Q, target), agreement)
+        source_props = {"φ¹": (predicates, ("g",))}
+        target_props = {"φ¹": (predicate_q, ("g",))}
+        exists = self.cite("一意存在:存在", props=source_props, args=(unique,))
+
+        def introduce(fact):
+            hom = self.iff_out(self.loc_transfer("CT11", f=g, S=target), self.left(fact))
+            return self.ei(self.pair(hom, self.right(fact)), "g", predicate_q, g)
+
+        existence = self.using_witness(exists, "g", introduce)
+        qg = self.assume(predicate_q)
+        qh = self.assume(self.ps.compute_substituted_tokens(
+            self.fid(predicate_q), self.sigma(terms={"g": h}),
+        ))
+        source_facts = tuple(self.pair(
+            self.iff_out(self.loc_transfer("CT11", f=v, S=target), self.left(fact), True),
+            self.right(fact),
+        ) for v, fact in ((g, qg), (h, qh)))
+        equality = self.cite("一意存在:一意性", props=source_props, terms={"y": g, "t": h},
+                             args=(unique, *source_facts))
+        pairwise = self.close_all((qg, qh), equality, ("g", "h"))
+        return self.cite("一意存在:存在と一意性から", props=target_props, args=(existence, pairwise))
+
+
+class RationalOrderProofs(OrderedRingProofs):
+    @contextmanager
+    def proving(self, key, base="ℤ"):
+        name, texts, target = STATEMENTS[key]
+        self.base = self.atom(base)
+        self.goal = self.parse(target)
+        premises = tuple(map(self.parse, texts))
+        yield self.start(premises)
+        self.finish(name, self.goal, premises=premises)
+
+    def claim(self, key, **terms):
+        name, texts, _ = (STATEMENTS if key in STATEMENTS else INTEGER_STATEMENTS)[key]
+        subs = {self.atom(v)[0].symbol_id: t for v, t in terms.items()}
+        arguments = [self.need([item for token in self.parse(text)
+                                for item in subs.get(token.symbol_id, [token])]) for text in texts]
+        return self.cite(name, args=arguments, terms=terms)
+
+    ev = GrothendieckProofs.ev
+
+    def qclass(self, a, b):
+        return self.op("EqClass", self.parse("LocRel(ℤ, NonZero(ℤ))"), self.ordered(a, b))
+
+    def seed(self):
+        self.projections()
+        self.embedding()
+        self.archimedean()
+        self.square_descent()
+        self.incompleteness()
+        self.absolute_value()
+
+    def projections(self):
+        Z, Q = map(self.atom, ("ℤ", "ℚ"))
+        a, b, c, d, z, A = map(self.atom, "abcdzA")
+        use, rw, claim = self.use, self.rw, self.claim
+        with self.proving("QO1"):
+            claim("ZD4")
+            rw(use("FO4"), self.sym(self.definition("ℚ")))
+
+        with self.proving("QO2"):
+            claim("ZO10")
+            for term in (b, d):
+                self.iff_out(use("NZ2", term), self.pair(self.mem(term), self.need(self.neg(
+                    self.eq(term, self.op("zero", Z)),
+                ))), True)
+            row = rw(self.definition("le", Q, self.qclass(a, b), self.qclass(c, d)), claim("QO1"))
+            other = use("FO1", a=a, s=b, b=c, t=d)
+            self.iff_chain(row, other)
+
+        for key, rule in (("QO3", "FO12"), ("QO4", "FO11"), ("QO5", "FO8")):
+            with self.proving(key) as facts:
+                claim("ZO10")
+                if key == "QO4":
+                    rw(facts[0], self.definition("ℚ"))
+                terms = {"a": a, "s": b, "b": c, "t": d} if key == "QO3" else {}
+                result = use(rule, **terms)
+                if key != "QO4":
+                    rw(result, self.sym(self.definition("ℚ")))
+
+        with self.proving("QO13"):
+            self.definition("IsBoundedAbove", A, Q)
+
+    def embedding(self):
+        Z, Q, iz, iq = map(self.atom, ("ℤ", "ℚ", "ιℤ", "ιℚ"))
+        x, u, n = map(self.atom, "xun")
+        omega = self.atom("ω")
+        use, rw, claim = self.use, self.rw, self.claim
+        with self.proving("QO6"):
+            claim("ZO10")
+            rw(use("FO9"), self.sym(self.definition("ℚ")), self.sym(self.definition("ιℚ")))
+
+        with self.proving("QO7", "ℚ"):
+            claim("QO5")
+            use("OF6")
+
+        with self.proving("QO8"):
+            claim("ZO10")
+            image = self.op("Image", iz, omega)
+            composed = self.op("∘", iq, iz)
+            eq = rw(use("FO13"), self.sym(self.definition("ℚ")),
+                    self.sym(self.definition("ιℚ")), claim("ZO12"))
+            claim("E2")
+            claim("QE3")
+            claim("QE5")
+            sc, sz, sw = self.carrier_is_set(Q), self.carrier_is_set(Z), self.cite("自然数:ωの集合性")
+            cz, cq = self.carrier(Z), self.carrier(Q)
+            miz = use("IJ1", f=iz, X=omega, Y=cz)
+            miq = use("IJ1", f=iq, X=cz, Y=cq)
+            use("IJ1", f=composed, X=omega, Y=cq)
+            left = use("IM2", f=iq, X=cz, Y=cq, a=image, y=x)
+            right = use("IM2", f=composed, X=omega, Y=cq, a=omega, y=x)
+            li, le = self.parts(self.tokens(left))
+            ri, re = self.parts(self.tokens(right))
+
+            def value(mn):
+                return self.cite("写像:合成の値", args=(sw, sz, sc, miz, miq, mn),
+                                 terms={"f": iz, "g": iq, "X": omega, "Y": cz, "Z": cq, "x": n})
+
+            def forward(h):
+                def at_u(facts):
+                    _, in_image, val = self.unpack(facts, 3)
+                    raw = self.iff_out(claim("ZOimg", x=u), in_image)
+                    def at_n(witness):
+                        mn, un = self.unpack(witness, 2)
+                        uv = self.congruence(self.sym(un), lambda t: self.ev(iq, t))
+                        return self.introduce(re, (n,), self.join(mn, mn, self.chain(value(mn), uv, val)))
+                    return self.witnesses(raw, "n", at_n)
+                return self.iff_out(right, self.witnesses(self.iff_out(left, h), "u", at_u), True)
+
+            def backward(h):
+                def at_n(facts):
+                    mn, _, val = self.unpack(facts, 3)
+                    i = self.ev(iz, n)
+                    ix = claim("ZOimg", x=i)
+                    _p, p = self.parts(self.tokens(ix))
+                    member = self.iff_out(ix, self.introduce(p, (n,), self.pair(mn, self.refl(i))), True)
+                    in_z = claim("Zimage")
+                    agreement = self.trans(self.sym(value(mn)), val)
+                    return self.introduce(le, (i,), self.join(in_z, member, agreement))
+                return self.iff_out(left, self.witnesses(self.iff_out(right, h), "n", at_n), True)
+
+            pointwise = self.gen(self.both(forward, backward, self.iff(li, ri)), "x")
+            equality = self.apply(self.uis(self.ax("ZF外延性公理"), self.op("Image", iq, image), self.op("Image", composed, omega)),
+                                  use("IM1", f=iq, X=cz, Y=cq, a=image),
+                                  use("IM1", f=composed, X=omega, Y=cq, a=omega), pointwise)
+            self.trans(eq, equality)
+
+    def archimedean(self):
+        Z, Q, iq = map(self.atom, ("ℤ", "ℚ", "ιℚ"))
+        a, b, n, u, z = map(self.atom, "abnuz")
+        use, rw, claim = self.use, self.rw, self.claim
+
+        with self.proving("QOlargeRep"):
+            claim("ZO13")
+            claim("QO5")
+            zero, one, _, _, mul = self.arithmetic()
+            ab = self.op("abs", Z, a)
+            use("AB4", a)
+            exists = use("AR4", ab)
+
+            def larger(witness):
+                mn, larger_abs = self.unpack(witness, 2)
+                self.natural_member(n)
+                self.right(use("AB7", a))
+                use("LT4", zero, ab, n)
+                use("LT4", a, ab, n)
+                claim("ZO14", x=b)
+                rw(use("ORG14", one, b, n), use("A15", n))
+                use("LT5", a, n, mul(n, b))
+                pos_b = self.need(self.op("lt", Z, zero, b))
+                use("ORG13")
+                y = self.ev(iq, n)
+                q = self.qclass(a, b)
+                i_eq = claim("QE1", x=n)
+                backward = rw(claim("QO3", a=n, b=one, c=a, d=b), self.sym(i_eq), use("A15", a))
+                no_le = use("LT3", a, mul(n, b))
+                no_reverse = self.deny(self.op("le", Q, y, q),
+                                       lambda h: self.not_out(no_le, self.iff_out(backward, h)))
+                claim("QE2")
+                use("RH6", n, f=iq, S=Q)
+                # Carrier membership for the fraction class is independent of its order.
+                self.iff_out(use("NZ2", b), self.pair(self.mem(b), self.opposite(self.unequal(pos_b))), True)
+                claim("ZD4")
+                base_class = use("FOclass", a=a, s=b)
+                q0_car = self.left(claim("Q0"))
+                rw(base_class, self.congruence(self.definition("Frac", Z), self.carrier), self.sym(q0_car))
+                large = self.iff_out(use("LO4", y, q, base=Q), no_reverse)
+                return self.introduce(self.goal, (n,), self.pair(mn, large))
+
+            self.witnesses(exists, "n", larger)
+
+        with self.proving("QOnatImage"):
+            claim("Z15")
+            claim("Q10")
+            claim("QE2")
+            all_members = use("NIa", f=iq, S=Q)
+            self.mp(self.ui(all_members, n), self.need(self.member(n, self.op("NatIn", Z))))
+
+        with self.proving("QOlarge", "ℚ"):
+            exists = claim("QO4")
+
+            def choose(facts):
+                *_, eq = self.unpack(facts, 4)
+                def record(witness):
+                    mn, large = self.unpack(witness, 2)
+                    y = self.ev(iq, n)
+                    return self.introduce(self.goal, (y,), self.pair(claim("QOnatImage"), rw(large, self.sym(eq))))
+
+                return self.witnesses(claim("QOlargeRep"), "n", record)
+
+            self.witnesses(exists, "ab", choose)
+
+        with self.proving("QO9", "ℚ"):
+            claim("QO5")
+            field = self.op("NatIn", Q)
+            bounded = self.op("IsBoundedAbove", field, Q)
+
+            def impossible(h):
+                rule = use("UB4", A=field)
+                owners = self.right(self.iff_out(rule, h))
+
+                def at_upper(upper):
+                    use("UB1", u=u, A=field)
+
+                    def at_larger(facts):
+                        self.unpack(facts, 2)
+                        self.natural_member(n)
+                        return self.not_out(use("LT3", u, n), use("UB2", u=u, a=n, A=field))
+
+                    return self.witnesses(claim("QOlarge", z=u), "n", at_larger)
+
+                return self.witnesses(owners, "u", at_upper)
+
+            self.deny(bounded, impossible)
+            use("AR3")
+
+    def absolute_value(self):
+        Z, Q, iq = map(self.atom, ("ℤ", "ℚ", "ιℚ"))
+        a, b, x = map(self.atom, "abx")
+        z0, q0, q1 = self.op("zero", Z), self.op("zero", Q), self.op("unit", Q)
+        use, rw, claim = self.use, self.rw, self.claim
+
+        def abs_z(t):
+            return self.op("abs", Z, t)
+
+        def abs_q(t):
+            return self.op("abs", Q, t)
+
+        def inv(t):
+            return self.op("inv", Q, t)
+
+        with self.proving("QO15"):
+            claim("ZO10")
+            claim("QO5")
+            claim("QE2")
+            iz = self.ev(iq, x)
+            use("RH6", x, f=iq, S=Q)
+            zero = use("RH8", f=iq, S=Q)
+
+            def by_sign(fact, positive):
+                t, u = (z0, x) if positive else (x, z0)
+                key = "AB1" if positive else "AB2"
+                mapped = rw(self.iff_out(claim("QO6", x=t, y=u), fact), zero)
+                eq = use(key, iz, base=Q)
+                eq_z = use(key, x)
+                if not positive:
+                    eq = self.trans(eq, self.sym(use("RH9", x, f=iq, S=Q)))
+                return self.trans(eq, self.congruence(self.sym(eq_z), lambda t: self.ev(iq, t)))
+
+            order = use("LO2", z0, x)
+            self.split(order, lambda h: by_sign(h, True), lambda h: by_sign(h, False))
+
+        with self.proving("QOabsInv", "ℚ"):
+            claim("QO5")
+            use("ORG13")
+            self.weaken(use("ORG13"))
+            unit_abs = use("AB1", q1)
+            abs_zero = use("AB5", x)
+            self.deny(self.eq(abs_q(x), q0), lambda h: self.not_out(self.need(self.neg(self.eq(x, q0))),
+                                                                  self.iff_out(abs_zero, h)))
+            pair = use("FD8", x)
+            eq = self.chain(self.sym(use("AB8", x, inv(x))), self.congruence(self.left(pair), abs_q), unit_abs)
+            solution = self.iff_out(use("FD10", a=abs_q(x), b=q1, x=abs_q(inv(x))), eq)
+            rw(solution, use("A15", inv(abs_q(x))))
+
+        with self.proving("QOabsNZ"):
+            claim("ZO10")
+            test = use("AB5", b)
+            self.deny(self.eq(abs_z(b), z0), lambda h: self.not_out(self.need(self.neg(self.eq(b, z0))),
+                                                                  self.iff_out(test, h)))
+
+        with self.proving("QO14"):
+            claim("ZO10")
+            claim("QO5")
+            claim("QE2")
+            aa, bb = self.ev(iq, a), self.ev(iq, b)
+            for value in (a, b):
+                use("RH6", value, f=iq, S=Q)
+            decomp, invertible = self.unpack(claim("Qdecomp"), 2)
+            use("ORG2", base=Q)
+            noninvertible_zero = use("FD6", R=Q)
+            self.deny(self.eq(bb, q0), lambda h: self.not_out(noninvertible_zero, rw(invertible, h)))
+            abs_multiplication = use("AB8", aa, inv(bb), base=Q)
+            abs_inverse = claim("QOabsInv", x=bb)
+            abs_a, abs_b = (claim("QO15", x=value) for value in (a, b))
+            self.mem(abs_z(a))
+            self.mem(abs_z(b))
+            claim("QOabsNZ")
+            absolute_decomp = self.left(claim("Qdecomp", a=abs_z(a), b=abs_z(b)))
+            self.trans(self.congruence(decomp, abs_q),
+                       self.trans(rw(abs_multiplication, abs_inverse, abs_a, abs_b), self.sym(absolute_decomp)))
+
+    def incompleteness(self):
+        Q = self.atom("ℚ")
+        s = self.atom("s")
+        use, claim = self.use, self.claim
+        with self.proving("QO11", "ℚ"):
+            claim("QO5")
+            def impossible(h):
+                use("CF2", F=Q)
+                exists = use("SQ1")
+                absent = claim("QO10")
+                raw, = self.parts(self.tokens(absent))
+
+                def witness(facts):
+                    ms, _, eq = self.unpack(facts, 3)
+                    return self.introduce(raw, (s,), self.pair(ms, eq))
+
+                return self.not_out(absent, self.witnesses(exists, "s", witness))
+
+            self.deny(self.op("HasLubProperty", Q), impossible)
+
+        with self.proving("QO12", "ℚ"):
+            no_lub = claim("QO11")
+            self.deny(self.op("IsCompleteOrderedField", Q),
+                      lambda h: self.not_out(no_lub, self.right(use("CF1", F=Q))))
+
+    def square_descent(self):
+        self.square_identities()
+        self.square_comparison()
+        self.square_denominators()
+        self.square_rational()
+
+    def square_identities(self):
+        x, y, a, b, c, d = map(self.atom, "xyabcd")
+        use, rw, claim = self.use, self.rw, self.claim
+        with self.proving("QOtwice"):
+            claim("Z15")
+            _, one, _, _, _ = self.arithmetic()
+            rw(use("R4", one, one, x), use("A14", x))
+
+        with self.proving("QOsqAdd"):
+            claim("Z16")
+            _, _, add, _, _ = self.arithmetic()
+            rw(use("R4", x, y, add(x, y)), use("R3", x, x, y), use("R3", y, x, y), use("CR2", y, x))
+
+        with self.proving("QOshuffle"):
+            claim("Z15")
+            _, _, add, _, _ = self.arithmetic()
+            self.chain(
+                use("R7", a, b, add(c, d)),
+                self.congruence(self.sym(use("R7", b, c, d)), lambda t: add(a, t)),
+                self.congruence(self.congruence(use("R8", b, c), lambda t: add(t, d)), lambda t: add(a, t)),
+                self.congruence(use("R7", c, b, d), lambda t: add(a, t)),
+                self.sym(use("R7", a, c, add(b, d))),
+            )
+
+        with self.proving("QOsqPair"):
+            claim("Z15")
+            _, _, add, neg, mul = self.arithmetic()
+            left, cross, right = mul(x, x), mul(x, y), mul(y, y)
+            minus = neg(cross)
+            expand_plus = claim("QOsqAdd")
+            expand_minus = rw(claim("QOsqAdd", y=neg(y)), use("R22", y, y), use("R21", x, y))
+            both = self.chain(
+                self.congruence(expand_plus, lambda t: add(t, mul(add(x, neg(y)), add(x, neg(y))))),
+                self.congruence(expand_minus, lambda t: add(add(add(left, cross), add(cross, right)), t)),
+            )
+            shuffle = claim("QOshuffle", a=add(left, cross), b=add(cross, right),
+                            c=add(left, minus), d=add(minus, right))
+            grouped = rw(shuffle, claim("QOshuffle", a=left, b=cross, c=left, d=minus),
+                         claim("QOshuffle", a=cross, b=right, c=minus, d=right), use("R13", cross),
+                         use("R10", add(left, left)), use("R11", add(right, right)),
+                         self.sym(claim("QOtwice", x=left)), self.sym(claim("QOtwice", x=right)))
+            self.trans(both, grouped)
+
+        with self.proving("QOc") as (_, _, equation):
+            claim("Z15")
+            _, _, add, neg, mul = self.arithmetic()
+            gap = add(a, neg(b))
+            numerator = add(b, neg(gap))
+            to_sum = self.chain(
+                use("R8", b, gap), use("R7", a, neg(b), b),
+                self.congruence(use("R14", b), lambda t: add(a, t)), use("R10", a),
+            )
+            pair = rw(claim("QOsqPair", x=b, y=gap), to_sum, equation)
+            _, one, _, _, _ = self.arithmetic()
+            common = mul(add(one, one), mul(b, b))
+            lower_square = mul(numerator, numerator)
+            target_square = mul(add(one, one), mul(gap, gap))
+            rw(pair, use("R8", common, lower_square), use("R8", common, target_square))
+            use("R15", lower_square, target_square, common)
+
+    def square_comparison(self):
+        a, b = map(self.atom, "ab")
+        use, rw, claim = self.use, self.rw, self.claim
+        with self.proving("QOb") as (*_, equation):
+            claim("ZO10")
+            zero, one, add, _, mul = self.arithmetic()
+            two = add(one, one)
+            aa, bb, ab, ba = mul(a, a), mul(b, b), mul(a, b), mul(b, a)
+            db = mul(two, b)
+            two_bb = mul(two, bb)
+            use("ORGq")
+            use("ORG5", b, b)
+            rw(use("ORG15", one, two, bb), use("A15", bb), use("CR2", bb, two))
+
+            def bad_first(h):
+                use("ORG14", a, b, a)
+                rw(use("ORG14", a, b, b), use("CR2", b, a))
+                violation = rw(use("PS2", aa, ab, bb), equation)
+                return self.not_out(use("LT3", bb, two_bb), violation)
+
+            no_first = self.deny(self.op("le", self.base, a, b), bad_first)
+            below_a = self.iff_out(use("LO4", a, b), no_first)
+            rw(use("ORG15", b, a, a), equation)
+
+            def bad_second(h):
+                bad = rw(use("ORG14", db, a, b), use("CR2", b, db), use("A8", two, b, b), use("CR2", b, a))
+                return self.not_out(use("LT3", ab, two_bb), bad)
+
+            no_second = self.deny(self.op("le", self.base, db, a), bad_second)
+            self.pair(below_a, self.iff_out(use("LO4", db, a), no_second))
+
+        with self.proving("QOabsSquare") as (*_, equation):
+            claim("ZO10")
+            zero, one, add, _, mul = self.arithmetic()
+            aa, bb, ab = mul(a, a), mul(b, b), self.op("abs", self.base, a)
+            use("ORG12", a)
+            original = self.chain(self.sym(use("AB8", a, a)), use("AB1", aa), equation)
+            use("ORG5", b, b)
+            use("ORG18")
+            product_pos = use("ORG5", add(one, one), bb)
+            le = use("AB4", a)
+
+            def zero_abs(h):
+                eq = rw(original, h, use("R18", zero))
+                return self.not_out(self.unequal(product_pos), eq)
+
+            ne = self.deny(self.eq(ab, zero), zero_abs)
+            self.pair(self.strict(le, self.opposite(ne)), original)
+
+    def square_denominators(self):
+        Z, a, b, u = map(self.atom, ("ℤ", "a", "b", "u"))
+        den = self.parse(DENOMINATORS)
+        use, rw, claim = self.use, self.rw, self.claim
+        with self.proving("QOdenSet"):
+            self.carrier_is_set(Z)
+            self.separation(self.carrier(Z), "b", self.conj(self.parse("lt(ℤ, zero(ℤ), b)"), self.parse(SOLUTION)))
+
+        with self.proving("QOdenMem"):
+            rule = self.criterion(claim("QOdenSet"), b)
+            self.both(lambda h: self.right(self.iff_out(rule, h)),
+                      lambda h: self.iff_out(rule, self.pair(self.element(self.set_member(self.left(h))), h), True))
+
+        with self.proving("QOdenBound"):
+            claim("Z15")
+            zero = self.op("zero", Z)
+            member = self.assume(self.member(b, den))
+            mb, pos, _ = self.unpack(self.iff_out(claim("QOdenMem"), member), 3)
+            lower = self.gen(self.close(member, self.weaken(pos)), "b")
+            self.fold("IsLowerBound", zero, den, Z, fact=self.pair(self.mem(zero), lower))
+            mb = self.assume(self.member(b, den))
+            inclusion = self.subset_in(den, self.carrier(Z), self.gen(self.close(mb, self.left(self.iff_out(claim("QOdenMem"), mb))), "b"))
+            rule = use("LB4", A=den)
+            _, p = self.parts(self.tokens(rule))
+            _, exists = self.parts(p)
+            bound = self.need(self.op("IsLowerBound", zero, den, Z))
+            self.iff_out(rule, self.pair(inclusion, self.introduce(exists, (zero,), bound)), True)
+
+        with self.proving("QOd") as (minimum,):
+            claim("ZO10")
+            zero, one, add, neg, mul = self.arithmetic()
+            b_in = self.left(self.unfold(minimum))
+            _, pos, witness = self.unpack(self.iff_out(claim("QOdenMem"), b_in), 3)
+            lb = self.right(self.unfold(minimum))
+
+            def smaller(solution):
+                self.unpack(solution, 2)
+                positive, _ = self.unpack(claim("QOabsSquare"), 2)
+                v = self.op("abs", Z, a)
+                db = mul(add(one, one), b)
+                smaller, larger = self.unpack(claim("QOb", a=v), 2)
+                gap = add(v, neg(b))
+                next_den = add(b, neg(gap))
+                pos_gap = rw(use("ORG8", b, v, neg(b)), use("R13", b))
+                less = rw(use("ORG8", v, db, neg(b)), claim("QOtwice", x=b), use("R7", b, b, neg(b)),
+                          use("R13", b), use("R10", b))
+                descent = claim("QOc", a=v)
+                criterion = claim("QOdenMem", b=gap)
+                _, packed = self.parts(self.tokens(criterion))
+                _, tail = self.parts(packed)
+                _, ex = self.parts(tail)
+                smaller_in = self.iff_out(criterion, self.join(
+                    self.mem(gap), pos_gap, self.introduce(ex, (next_den,), self.pair(self.mem(next_den), descent)),
+                ), True)
+                order = self.mp(self.ui(lb, gap), smaller_in)
+                return self.not_out(use("LT3", gap, b), order)
+
+            self.witnesses(witness, "a", smaller)
+
+        with self.proving("QOa") as (ma, mb, pos, eq):
+            rule = claim("QOdenMem")
+            _, packed = self.parts(self.tokens(rule))
+            _, tail = self.parts(packed)
+            _, exists = self.parts(tail)
+            hit = self.iff_out(rule, self.join(mb, pos, self.introduce(exists, (a,), self.pair(ma, eq))), True)
+            self.ei(hit, "b", self.member(b, den), b)
+            claim("QOdenBound")
+            minimum = claim("ZO15", A=den)
+            self.witnesses(minimum, "u", lambda fact: claim("QOd", b=u))
+
+    def square_rational(self):
+        Z, Q, iq = map(self.atom, ("ℤ", "ℚ", "ιℚ"))
+        a, b, q = map(self.atom, "abq")
+        use, rw, claim = self.use, self.rw, self.claim
+        with self.proving("QOtwo"):
+            claim("Z15")
+            claim("QE2")
+            _, one, add, _, _ = self.arithmetic()
+            unit = use("RH2", f=iq, S=Q)
+            representation = rw(use("RH3", one, one, f=iq, S=Q), unit)
+            self.trans(self.sym(representation), claim("QE1", x=add(one, one)))
+
+        with self.proving("QOclear") as (*_, equation):
+            claim("ZO10")
+            zero, one, add, _, mul = self.arithmetic()
+            aa, bb = mul(a, a), mul(b, b)
+            two = add(one, one)
+            pos = self.need(self.op("lt", Z, zero, b))
+            self.opposite(self.unequal(pos))
+            prod = self.chain(self.sym(claim("Q5", c=a, d=b)), equation, claim("QOtwo"))
+            self.opposite(self.unequal(use("ORG5", b, b)))
+            self.opposite(self.unequal(use("ORG13")))
+            compare = claim("Q3", a=aa, b=bb, c=two, d=one)
+            rw(self.iff_out(compare, prod), use("A15", aa))
+
+        with self.proving("QO10", "ℚ"):
+            def impossible(exists):
+                def with_q(fact):
+                    mq, eq = self.unpack(fact, 2)
+                    def with_rep(rep):
+                        _, _, _, same = self.unpack(rep, 4)
+                        rw(eq, same)
+                        claim("QOclear")
+                        return claim("QOa")
+
+                    return self.witnesses(claim("QO4", z=q), "ab", with_rep)
+
+                return self.witnesses(exists, "q", with_q)
+
+            self.deny(self.parse(SQRT_Q), impossible)

@@ -16,7 +16,9 @@ LEGACY_NAMES = {
 FIXTURES = ("public-relations-maps-spec.json", "public-algebra-spec.json",
             "public-zfc-mk-spec.json", "public-natural-numbers-spec.json",
             "public-arithmetic-spec.json", "public-groups-spec.json", "public-rings-spec.json",
-            "public-integers-spec.json", "public-fields-spec.json", "public-rationals-spec.json")
+            "public-integers-spec.json", "public-fields-spec.json", "public-rationals-spec.json",
+            "public-orders-spec.json", "public-ordered-rings-spec.json",
+            "public-proof-pinning-spec.json")
 
 
 def identity(key, *, allow_legacy=False):

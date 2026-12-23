@@ -68,9 +68,15 @@ def _theorem_rows(spec):
 def _removal_candidates(rows):
     for name in reversed(rows):
         row = rows[name]
-        for system in row.get("valid", ()):
-            for axiom in row.get("axioms", ()):
-                yield name, system, axiom
+        if "proofs" in row:
+            for proof_row in row["proofs"]:
+                for system in proof_row.get("valid", ()):
+                    for axiom in proof_row.get("axioms", ()):
+                        yield name, proof_row["proof_id"], system, axiom
+        else:
+            for system in row.get("valid", ()):
+                for axiom in row.get("axioms", ()):
+                    yield name, None, system, axiom
 
 
 def _proof_candidates(rows, *, premises=False):
@@ -175,9 +181,13 @@ def test_all_release_digests_dependencies_ownership_and_quiet_seed(fresh_seeded_
     _assert_frozen(session)
 
 
-def _verified_proof(theorems, proofs, name):
+def _verified_proof(theorems, proofs, name, proof_id=None):
     theorem = theorems.get_by_name(name)
-    proof, = (proof for proof in proofs.list_for_theorem(theorem.id) if proof.status == "verified")
+    verified = [proof for proof in proofs.list_for_theorem(theorem.id) if proof.status == "verified"]
+    if proof_id is not None:
+        proof, = (proof for proof in verified if proof.public_id == proof_id)
+    else:
+        proof, = verified
     return theorem, proof
 
 
@@ -195,13 +205,13 @@ def test_removing_used_axiom_changes_validity_per_spec(fresh_seeded_session):
     for fixture, spec in _load_specs().items():
         rows = _theorem_rows(spec)
         target = next(
-            ((name, system, axiom) for name, system, axiom in _removal_candidates(rows)
+            ((name, proof_id, system, axiom) for name, proof_id, system, axiom in _removal_candidates(rows)
              if (systems[system], axioms.get(axiom)) in members),
             None,
         )
         assert target is not None, f"{fixture}: no pinned theorem with a removable axiom"
-        name, system, axiom = target
-        _, proof = _verified_proof(theorems, proofs, name)
+        name, proof_id, system, axiom = target
+        _, proof = _verified_proof(theorems, proofs, name, proof_id=proof_id)
         sid, aid = systems[system], axioms[axiom]
         assert proofs.is_valid_in_system(proof.id, sid), (fixture, target)
         with _rolled_back(session):
@@ -224,10 +234,13 @@ def test_removing_used_axiom_changes_validity_per_spec(fresh_seeded_session):
 
 def _proof_with_step(theorems, proofs, rows, kind):
     for name in _proof_candidates(rows, premises=kind == "premise"):
-        theorem, proof = _verified_proof(theorems, proofs, name)
-        steps = proofs.list_steps(proof.id)
-        if step := next((step for step in reversed(steps) if step.step_kind == kind), None):
-            return theorem, proof, step
+        row = rows[name]
+        candidate_ids = [p["proof_id"] for p in row["proofs"]] if "proofs" in row else [None]
+        for proof_id in candidate_ids:
+            theorem, proof = _verified_proof(theorems, proofs, name, proof_id=proof_id)
+            steps = proofs.list_steps(proof.id)
+            if step := next((step for step in reversed(steps) if step.step_kind == kind), None):
+                return theorem, proof, step
     return None
 
 
@@ -288,7 +301,9 @@ def test_proof_tampering_is_rejected_per_spec(fresh_seeded_session):
     for fixture, spec in _load_specs().items():
         rows = _theorem_rows(spec)
         target = _proof_with_step(theorems, proofs, rows, "axiom")
-        assert target is not None, f"{fixture}: no verified proof with an axiom step"
+        if target is None and any("proofs" in row for row in rows.values()):
+            target = _proof_with_step(theorems, proofs, rows, "theorem")
+        assert target is not None, f"{fixture}: no verified proof with an axiom or theorem step"
         theorem, original, _ = target
         _replace_reference(session, *target, fixture)
 

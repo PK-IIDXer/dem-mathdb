@@ -11,6 +11,8 @@ from beta_fixture import base_phase
 from dem.db.models import AxiomSystem, Formula, ProofStep, Theorem
 from dem.db.models.inference import AxiomSystemMember
 from dem.db.seeds._notation import validate_display_shapes
+from dem.db.seeds.public_integers_data import STATEMENTS as INTEGER_STATEMENTS
+from dem.db.seeds.public_orders import OrderProofs
 from dem.db.seeds.public_rationals_data import (
     NONZERO_INV_Z,
     QUOTIENT_SURJ_F,
@@ -71,16 +73,15 @@ def test_seed_leaves_room_for_beta_writes(all_seeded_session):
     session = all_seeded_session
     limits = beta.Limits()
     engine = session.connection().engine
-    assert base_phase() == SEED_PHASE
+    assert base_phase() == "public_proof_pinning"
     for model, limit, headroom in (
         (Formula, limits.formulas, 10_000),
         (Theorem, limits.theorems, 500),
         (ProofStep, limits.steps, 20_000),
     ):
         assert session.scalar(select(func.count()).select_from(model)) + headroom <= limit
-    if engine.dialect.name == "sqlite":
-        size = session.scalar(text("PRAGMA page_count")) * session.scalar(text("PRAGMA page_size"))
-        assert size < limits.database_bytes
+    size = session.scalar(text("SELECT pg_database_size(current_database())"))
+    assert size < limits.database_bytes
     assert not beta.runtime.is_full(engine, limits, force=True)
 
 
@@ -104,7 +105,7 @@ def verify_unmodified_copy(session, original):
 
 @pytest.mark.content_mutation
 @pytest.mark.parametrize(("symbol", "old", "new", "keys"), [
-    pytest.param("ℚ", "Frac(ℤ)", "Loc(ℤ, Car(ℤ))", ("Q1", "Q10"), id="FLR-M15-Q"),
+    pytest.param("ℚ", "ordFrac(ℤ)", "Frac(ℤ)", ("QO1", "QO5"), id="FLR-M15-Q"),
     pytest.param("ιℚ", "LocMap(ℤ, NonZero(ℤ))", "LocMap(ℤ, Car(ℤ))", ("QE1", "QE3"), id="FLR-M16-iotaQ"),
 ])
 def test_rational_definition_mutation(fresh_seeded_session, symbol, old, new, keys):
@@ -151,6 +152,7 @@ def test_rational_definition_mutation(fresh_seeded_session, symbol, old, new, ke
     pytest.param("QU1", NONZERO_INV_Z, id="FLR-M13-QU1-inv"),
     pytest.param("QU2", "IsInjection(f, Car(ℤ), Car(F))", id="FLR-M13-QU2-inj"),
     pytest.param("QU4", QUOTIENT_SURJ_F, id="FLR-M13-QU4-surj"),
+    pytest.param("QOa", "lt(ℤ, zero(ℤ), b)", id="Q-P1"),
 ])
 def test_missing_hypothesis_rejects_proof(fresh_seeded_session, key, dropped):
     session = fresh_seeded_session
@@ -177,7 +179,7 @@ def test_missing_hypothesis_rejects_proof(fresh_seeded_session, key, dropped):
 def test_rational_proofs_require_extensionality(fresh_seeded_session):
     session = fresh_seeded_session
     axs, ps = AxiomService(session), ProofService(session)
-    proofs = [original_proof(session, key) for key in ("Q1", "QE7", "QU3")]
+    proofs = [original_proof(session, key) for key in ("Q1", "QE7", "QU3", "QO1", "Q0")]
     zf = axs.get_system_by_name("ZF").id
     extensionality = axs.get_by_name("ZF外延性公理").id
     members = session.scalars(select(AxiomSystemMember.axiom_id).where(
@@ -200,3 +202,67 @@ def test_rational_display_shapes(fresh_seeded_session):
     with session.no_autoflush, pytest.raises(ConflictError) as error:
         validate_display_shapes(session)
     assert error.value.code == "symbol.display_collision"
+
+def test_upper_bound_statement_matches_spec(fresh_seeded_session):
+    session = fresh_seeded_session
+    proof = original_proof(session, "QO13")
+    theorem = TheoremService(session).get(proof.theorem_id)
+    formula = FormulaService(session).get(theorem.conclusion_formula_id)
+    expected = next(row for row in SPEC["theorems"] if row["key"] == "QO13")
+    assert (theorem.status, proof.status, formula.hash) == ("proven", "verified", expected["hash"])
+
+
+def test_upper_bound_definition_instantiates_to_qo13(fresh_seeded_session):
+    session = fresh_seeded_session
+    seeded = original_proof(session, "QO13")
+    theorem = TheoremService(session).get(seeded.theorem_id)
+    builder = OrderProofs(session, "rationals")
+    builder.start()
+    # The definition axiom binds both arguments universally. Each UI emits an
+    # axiom instance and an MP after the definition axiom itself.
+    step = builder.definition("IsBoundedAbove", builder.atom("A"), builder.atom("ℚ"))
+    expected = builder.ps._tokens_for_formula(theorem.conclusion_formula_id)
+    assert builder.tokens(step) == expected
+    standalone = builder.finish("Standalone instance of IsBoundedAbove", expected)
+    builder.ps.validate(standalone.id)
+    result = builder.ts.get(standalone.theorem_id)
+    assert standalone.status == "verified"
+    assert builder.fs.get(result.conclusion_formula_id).hash == builder.fs.get(theorem.conclusion_formula_id).hash
+    # The dependency report includes the logical axiom used by both UI steps.
+    assert {axiom.name for axiom in builder.ps.list_used_axioms(standalone.id)} == {
+        "IsBoundedAbove 定義公理", "全称除去公理",
+    }
+    steps = builder.ps.list_steps(standalone.id)
+    assert len(steps) == 5
+    assert all(step.step_kind != "theorem" for step in steps)
+
+
+def test_unbounded_natural_order_has_default_supremum_value(fresh_seeded_session):
+    # A totalized term may equal 0 even though the set has no upper bound.
+    builder = OrderProofs(fresh_seeded_session, "rationals")
+    omega, order, s = map(builder.atom, ("ω", "ordN", "s"))
+    builder.start()
+    not_bounded = builder.cite(INTEGER_STATEMENTS["NO12"][0])
+    carrier = builder.left(builder.cite(INTEGER_STATEMENTS["NO2"][0]))
+    subset = builder.cite("包含:反射律", terms={"a": omega})
+    subset = builder.rewrite(builder.sym(carrier), subset, lambda t: builder.subset(omega, t))
+    goal = builder.some("s", builder.op("IsSupremum", s, omega, order))
+    exists = builder.assume(goal)
+    rule = builder.order("UB4", A=omega, P=order)
+
+    def contradict(supremum):
+        upper = builder.order("SP1", supremum, A=omega, P=order)
+        _, body = builder.parts(builder.tokens(rule))
+        _, exists_upper = builder.parts(body)
+        witness = builder.ei(upper, "s", builder.opened(exists_upper, "s"), s)
+        bounded = builder.iff_out(rule, builder.pair(subset, witness), True)
+        return builder.not_out(not_bounded, bounded)
+
+    impossible = builder.using_witness(exists, "s", contradict)
+    no_supremum = builder.not_in(builder.close(exists, impossible))
+    default = builder.order("SP5", no_supremum, A=omega, P=order)
+    builder.rewrite(builder.sym(builder.definition("0")), default,
+                    lambda t: builder.eq(builder.op("sup", order, omega), t))
+    proof = builder.finish("Default supremum of the natural order", builder.parse("sup(ordN, ω) = 0"))
+    builder.ps.validate(proof.id)
+    assert proof.status == "verified"

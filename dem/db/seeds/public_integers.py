@@ -3,13 +3,16 @@
 from dem.db.seeds.public_arithmetic import STATEMENTS as ARITHMETIC
 from dem.db.seeds.public_grothendieck import GrothendieckProofs
 from dem.db.seeds.public_natural_numbers import NaturalProofs
+from dem.db.seeds.public_ordered_rings_data import STATEMENTS as ORDERED_RINGS
+from dem.db.seeds.public_orders_data import STATEMENTS as ORDERS
 from dem.db.seeds.public_rings import RingProofs
 from dem.db.seeds.public_set_tools import completed
-from dem.db.seeds.public_integers_data import INTEGER_DEFINITIONS, RSTR, STATEMENTS
+from dem.db.seeds.public_integers_data import INTEGER_DEFINITIONS, ORDER_CANDIDATE, RSTR, STATEMENTS
 from dem.services.definition import DefinitionPublicIdKeys, DefinitionService
 from dem.services.formula import FormulaService
 
 
+ORDERED_KEYS = {"ℤ"}
 THEOREM_NAMES = tuple(name for name, _, _ in STATEMENTS.values())
 
 
@@ -17,7 +20,8 @@ def register_definitions(session):
     formulas = FormulaService(session)
     definitions = DefinitionService(session, authoring_via="seed")
     for name, kind, parameters, body, latex in INTEGER_DEFINITIONS:
-        key = f"dem.public.integers::{name}"
+        birth_name = f"ordered.{name}" if name in ORDERED_KEYS else name
+        key = f"dem.public.integers::{birth_name}"
         formula = formulas.register(formulas.parse_text(body)[0])
         definitions.register(
             kind(name, parameters, formula.id, latex_template=latex),
@@ -61,6 +65,11 @@ class IntegerProofs(GrothendieckProofs, RingProofs):
         self.seed_pair_mult_compatibility()
         self.seed_pair_mult_congruence()
         self.seed_projections()
+        self.seed_natural_order()
+        self.seed_natural_comparisons()
+        self.seed_natural_well_order()
+        self.seed_natural_order_operations()
+        self.seed_integer_order_membership()
         self.seed_class_operations()
         self.seed_commutation()
         self.seed_associativity_calculation()
@@ -73,6 +82,13 @@ class IntegerProofs(GrothendieckProofs, RingProofs):
         self.seed_uniqueness_on_classes()
         self.seed_unique_multiplication()
         self.seed_unique_ring()
+        self.seed_integer_comparisons()
+        self.seed_integer_linear_order()
+        self.seed_integer_positive_cone()
+        self.seed_integer_naturals()
+        self.seed_integer_discreteness()
+        self.seed_integer_least()
+        self.seed_integer_order_uniqueness()
 
     def begin(self, key):
         premises = self.start(tuple(map(self.parse, STATEMENTS[key][1])))
@@ -86,6 +102,12 @@ class IntegerProofs(GrothendieckProofs, RingProofs):
 
     def integer(self, key, *args, **terms):
         return self.cite(STATEMENTS[key][0], terms=terms, args=args)
+
+    def order(self, key, *args, **terms):
+        return self.cite(ORDERS[key][0], terms=terms, args=args)
+
+    def ordered_ring(self, key, *args, **terms):
+        return self.cite(ORDERED_RINGS[key][0], terms=terms, args=args)
 
     def arithmetic(self, key, *args, props=None, **terms):
         return self.cite(ARITHMETIC[key][0], props=props, terms=terms, args=args)
@@ -628,13 +650,18 @@ class IntegerProofs(GrothendieckProofs, RingProofs):
         self.conjoin(set_car, set_add, set_mul)
         self.end("Zsets")
 
+        order = self.atom("LeqZ")
+        self.seed_order_relation("LeqZ", group_car, "xy", "Zrel", "ZsetsOrd",
+                                 lambda: self.left(self.integer("Zsets")))
+
         for key, rule, symbol, rhs in (
-            ("Z1", "RS1", "Car", group_car), ("Z10", "RS2", "Opr", self.qmul),
-            ("ZaddProjection", "RS3", "AddOpr", group_opr),
+            ("Z1", "ORS1", "Car", group_car), ("Z10", "ORS2", "Opr", self.qmul),
+            ("ZaddProjection", "ORS3", "AddOpr", group_opr), ("ZO2", "ORS4", "OrdRel", order),
         ):
             self.begin(key)
             sets = self.unpack(self.integer("Zsets"), 2)
-            projection = self.ring(rule, *sets, X=group_car, a=group_opr, m=self.qmul)
+            projection = self.ordered_ring(rule, *sets, self.integer("ZsetsOrd"),
+                                           X=group_car, a=group_opr, m=self.qmul, O=order)
             self.replace(self.sym(self.definition("ℤ")), projection, lambda t: self.eq(self.op(symbol, t), rhs))
             self.end(key)
 
@@ -1239,8 +1266,10 @@ class IntegerProofs(GrothendieckProofs, RingProofs):
         sc = self.integer_carrier_set()
         actual_add = self.named(33, f=self.Z, x=self.atom("ℓadd"))
         set_add = self.replace(self.sym(self.definition("AddOpr", self.Z)), actual_add, self.isset)
-        self.conjoin(*(self.ring(rule, sc, set_add, sm, X=self.car, a=addition)
-                       for rule in ("RS1", "RS2", "RS3")))
+        order = self.op("OrdRel", self.Z)
+        so = self.replace(self.sym(self.integer("ZO2")), self.integer("ZsetsOrd"), self.isset)
+        self.conjoin(*(self.ordered_ring(rule, sc, set_add, sm, so, X=self.car, a=addition, O=order)
+                       for rule in ("ORS1", "ORS2", "ORS3")))
         self.end("Zu")
 
         def add_eq_at(left, right):
@@ -1301,12 +1330,1239 @@ class IntegerProofs(GrothendieckProofs, RingProofs):
         pointwise = self.trans(self.sym(equality), pointwise)
         pointwise = self.close_all((mn, mk), pointwise, ("n", "k"))
         unique = self.integer("U1", map_fact, distribution, pointwise)
-        rhs = self.parts(self.tokens(self.definition("ℤ")))[1]
-        group_car, group_add, _ = self.parts(rhs)
+        definition = self.definition("ℤ")
+        group_car, group_add, _, _ = self.parts(self.parts(self.tokens(definition))[1])
+        multiplication = self.op("Opr", self.Z)
         self.chain(
-            self.congruence(self.integer("Z1"), lambda t: self.op("ringStr", t, addition, m)),
-            self.congruence(self.integer("ZaddProjection"), lambda t: self.op("ringStr", group_car, t, m)),
-            self.congruence(self.trans(unique, self.integer("Z10")), lambda t: self.op("ringStr", group_car, group_add, t)),
-            self.sym(self.definition("ℤ")),
+            self.congruence(unique, lambda t: self.op("ordRingStr", self.car, addition, t, order)),
+            self.congruence(self.integer("Z1"),
+                            lambda t: self.op("ordRingStr", t, addition, multiplication, order)),
+            self.congruence(self.integer("ZaddProjection"),
+                            lambda t: self.op("ordRingStr", group_car, t, multiplication, order)),
+            self.congruence(self.integer("Z10"),
+                            lambda t: self.op("ordRingStr", group_car, group_add, t, order)),
+            self.congruence(self.integer("ZO2"),
+                            lambda t: self.op("ordRingStr", group_car, group_add, self.qmul, t)),
+            self.sym(definition),
         )
         self.end("U2")
+
+    def seed_order_relation(self, name, carrier, variables, relation_key, set_key, carrier_set):
+        self.begin(relation_key)
+        sc = carrier_set()
+        term = self.atom(name)
+        definition = self.definition(name)
+        left, right = map(self.atom, variables)
+
+        def include(exists):
+            def pair_in_product(facts):
+                ml, mr, _, equal = self.unpack(facts, 3)
+                pair = self.pair_in_square(sc, carrier, ml, mr, left, right)
+                return self.replace(self.sym(equal), pair, lambda t: self.member(t, self.square(carrier)))
+
+            return self.witness_many(exists, variables, pair_in_product)
+
+        self.graph_relation(term, self.definition_predicate(definition, "q"),
+                            carrier, carrier, (sc, sc), include, definition)
+        self.end(relation_key)
+
+        self.begin(set_key)
+        self.left(self.predicate_body(self.integer(relation_key)))
+        self.end(set_key)
+
+    def pair_difference(self, name, set_key, left, right, ml, mr, witnesses):
+        pair = self.ordered(left, right)
+        expansion = self.defined_membership(self.definition(name), "q", pair, self.integer(set_key))
+        _, condition = self.parts(self.tokens(expansion))
+        _, existence = self.parts(condition)
+        a, b = map(self.atom, witnesses)
+        body = self.opened(self.opened(existence, witnesses[0]), witnesses[1])
+        _, tail = self.parts(body)
+        _, tail = self.parts(tail)
+        difference, _ = self.parts(tail)
+
+        def forward(fact):
+            def identify(facts):
+                ma, mb, gap, equal = self.unpack(facts, 3)
+                coords = self.equal_coordinates(
+                    left, right, a, b, tuple(self.set_member(h) for h in (ml, mr, ma, mb)), equal,
+                )
+                moved = self.replace(self.sym(self.left(coords)), gap,
+                                     lambda t: self.substitute_term(gap, witnesses[0], t))
+                return self.replace(self.sym(self.right(coords)), moved,
+                                    lambda t: self.substitute_term(moved, witnesses[1], t))
+
+            return self.witness_many(self.right(self.iff_out(expansion, fact)), witnesses, identify)
+
+        def backward(gap):
+            exists = self.nested_witness(existence, tuple(zip(witnesses, (left, right), strict=True)),
+                                         self.conjoin(ml, mr, gap, self.refl(pair)))
+            return self.iff_out(expansion, self.pair(self.pair_element(left, right), exists), True)
+
+        difference = self.ps.compute_substituted_tokens(
+            self.fid(difference), self.sigma(terms=dict(zip(witnesses, (left, right), strict=True))),
+        )
+        return self.iff_in(self.by_assumption(self.member(pair, self.atom(name)), forward),
+                           self.by_assumption(difference, backward))
+
+    def substitute_term(self, fact, variable, term):
+        return self.ps.compute_substituted_tokens(self.fid(self.tokens(fact)), self.sigma(terms={variable: term}))
+
+    def seed_natural_order(self):
+        omega, leqn, ordn = self.omega, self.atom("LeqN"), self.atom("ordN")
+        self.seed_order_relation("LeqN", omega, "nm", "Nrel", "NsetsOrd", lambda: self.nat(4))
+        n, m = map(self.atom, "nm")
+
+        mn, mm = self.begin("NO1")
+        self.pair_difference("LeqN", "NsetsOrd", n, m, mn, mm, "xy")
+        self.end("NO1")
+
+        self.begin("NO2")
+        arguments = (self.nat(4), self.integer("NsetsOrd"))
+        projections = self.pair(*(self.order(key, *arguments, X=omega, R=leqn) for key in ("OS1", "OS2")))
+        self.replace(self.sym(self.definition("ordN")), projections, lambda t: self.conj(
+            self.eq(self.carrier(t), omega), self.eq(self.op("OrdRel", t), leqn),
+        ))
+        self.end("NO2")
+
+        mn, mm = self.begin("NO3")
+        self.order_difference(ordn, n, m, self.right(self.integer("NO2")), self.integer("NO1", mn, mm))
+        self.end("NO3")
+
+    def order_difference(self, structure, left, right, relation, difference):
+        expansion = self.definition("le", structure, left, right)
+        pair = self.ordered(left, right)
+        membership = self.replace(relation, expansion, lambda t: self.iff(
+            self.op("le", structure, left, right), self.member(pair, t),
+        ))
+        le, _ = self.parts(self.tokens(membership))
+        _, gap = self.parts(self.tokens(difference))
+        return self.iff_in(
+            self.by_assumption(le, lambda h: self.iff_out(difference, self.iff_out(membership, h))),
+            self.by_assumption(gap, lambda h: self.iff_out(membership, self.iff_out(difference, h, True), True)),
+        )
+
+    def seed_integer_order_membership(self):
+        x, y, n = map(self.atom, "xyn")
+        mx, my = self.begin("ZO1")
+        raw = tuple(self.replace(self.integer("Z1"), h, lambda t: self.member(v, t))
+                    for v, h in ((x, mx), (y, my)))
+        equivalence = self.pair_difference("LeqZ", "ZsetsOrd", x, y, *raw, "ab")
+        pair_in, raw_gap = self.parts(self.tokens(equivalence))
+        _, desired_gap = self.parts(self.parse(STATEMENTS["ZO1"][2]))
+        added = self.integer("Zred", x=x, y=self.image(n))
+        raw_to_add = self.by_assumption(raw_gap, lambda h: self.using_witness(
+            h, "n", lambda facts: self.nested_witness(desired_gap, (("n", n),),
+                self.pair(self.left(facts), self.trans(self.right(facts), added))),
+        ))
+        add_to_raw = self.by_assumption(desired_gap, lambda h: self.using_witness(
+            h, "n", lambda facts: self.nested_witness(raw_gap, (("n", n),),
+                self.pair(self.left(facts), self.trans(self.right(facts), self.sym(added)))),
+        ))
+        self.iff_in(
+            self.by_assumption(pair_in, lambda h: self.mp(raw_to_add, self.iff_out(equivalence, h))),
+            self.by_assumption(desired_gap, lambda h: self.iff_out(equivalence, self.mp(add_to_raw, h), True)),
+        )
+        self.end("ZO1")
+
+        mx, my = self.begin("ZO3")
+        self.order_difference(self.Z, x, y, self.integer("ZO2"), self.integer("ZO1", mx, my))
+        self.end("ZO3")
+
+    def split_cases(self, choice, left, right):
+        a, b = self.parts(self.tokens(choice))
+        return self.cases(choice, self.by_assumption(a, left), self.by_assumption(b, right))
+
+    def iff_chain(self, first, second):
+        a, _ = self.parts(self.tokens(first))
+        _, c = self.parts(self.tokens(second))
+        return self.iff_in(
+            self.by_assumption(a, lambda h: self.iff_out(second, self.iff_out(first, h))),
+            self.by_assumption(c, lambda h: self.iff_out(first, self.iff_out(second, h, True), True)),
+        )
+
+    def absurd(self, bottom, goal):
+        return self.mp(self.ax("false", {"φ": goal}), bottom)
+
+    def seed_natural_comparisons(self):
+        n, m, k, j = map(self.atom, "nmkj")
+        ordn, leqn = map(self.atom, ("ordN", "LeqN"))
+        mn, mm = self.begin("NO4")
+        le = self.op("le", ordn, n, m)
+        rule = self.integer("NO3", mn, mm)
+        difference = self.parts(self.tokens(rule))[1]
+        member = self.member(n, m)
+        equal = self.eq(n, m)
+        strict = self.arithmetic("O1", mn, mm, m=n, n=m)
+        strict_witness = self.parts(self.tokens(strict))[1]
+
+        def from_difference(fact):
+            def from_k(witness):
+                mk, equation = self.left(witness), self.right(witness)
+                alternatives = self.nat(12, mk, n=k)
+
+                def zero(zero_k):
+                    m_eq_n = self.trans(self.replace(zero_k, equation, lambda t: self.eq(m, self.nadd(n, t))),
+                                        self.law("D1", n))
+                    return self.or_in(self.sym(m_eq_n), member, right=True)
+
+                def successor(exists):
+                    def from_j(h):
+                        mj, k_eq = self.left(h), self.right(h)
+                        eq = self.trans(equation, self.congruence(k_eq, lambda t: self.nadd(n, t)))
+                        converted = self.nested_witness(strict_witness, (("k", j),), self.pair(mj, eq))
+                        return self.or_in(self.iff_out(strict, converted, True), equal)
+
+                    return self.using_witness(exists, "j", from_j)
+
+                return self.split_cases(alternatives, zero, successor)
+
+            return self.using_witness(self.iff_out(rule, fact), "k", from_k)
+
+        def to_order(fact):
+            def from_member(h):
+                def from_j(witness):
+                    mj, eq = self.left(witness), self.right(witness)
+                    ms = self.nat(8, mj, n=j)
+                    return self.nested_witness(difference, (("k", self.op("succ", j)),), self.pair(ms, eq))
+
+                return self.using_witness(self.iff_out(strict, h), "j", from_j)
+
+            def from_equal(h):
+                eq = self.sym(self.trans(self.law("D1", n), h))
+                return self.nested_witness(difference, (("k", self.nzero),), self.pair(self.natural(self.nzero), eq))
+
+            return self.iff_out(rule, self.split_cases(fact, from_member, from_equal), True)
+
+        self.iff_in(self.by_assumption(le, from_difference), self.by_assumption(self.disj(member, equal), to_order))
+        self.end("NO4")
+
+        mn, mm = self.begin("NO5")
+        lt = self.op("lt", ordn, n, m)
+        rule = self.integer("NO4", mn, mm)
+        definition = self.definition("lt", ordn, n, m)
+
+        def forward(fact):
+            l, ne = self.unpack(self.iff_out(definition, fact), 1)
+            return self.split_cases(self.iff_out(rule, l), lambda h: h,
+                                    lambda h: self.absurd(self.not_out(ne, h), member))
+
+        def backward(fact):
+            def contradict(eq):
+                reflexive = self.replace(self.sym(eq), fact, lambda t: self.member(n, t))
+                return self.not_out(self.nat(14, mn, n=n), reflexive)
+
+            ne = self.not_in(self.by_assumption(equal, contradict))
+            l = self.iff_out(rule, self.or_in(fact, equal), True)
+            return self.iff_out(definition, self.pair(l, ne), True)
+
+        self.iff_in(self.by_assumption(lt, forward), self.by_assumption(member, backward))
+        self.end("NO5")
+
+        self.begin("NOrel")
+        self.replace(self.right(self.integer("NO2")), self.definition("le", ordn, n, m),
+                     lambda t: self.iff(le, self.member(self.ordered(n, m), t)))
+        self.end("NOrel")
+
+        mn, mm = self.begin("NOle")
+        rule = self.integer("NOrel")
+        l, pair = self.parts(self.tokens(rule))
+        self.iff_chain(self.iff_in(self.by_assumption(pair, lambda h: self.iff_out(rule, h, True)),
+                                  self.by_assumption(l, lambda h: self.iff_out(rule, h))),
+                       self.integer("NO4", mn, mm))
+        self.end("NOle")
+
+    def seed_natural_well_order(self):
+        omega = self.omega
+        ordn, relation, A, x, y, z, m, a = map(self.atom, ("ordN", "LeqN", "A", "x", "y", "z", "m", "a"))
+
+        def raw(u, v):
+            return self.member(self.ordered(u, v), relation)
+
+        def rule(mu, mv, u, v):
+            return self.integer("NOle", mu, mv, n=u, m=v)
+
+        def reflexive(mx):
+            equal = self.refl(x)
+            return self.iff_out(rule(mx, mx, x, x), self.or_in(equal, self.member(x, x), right=True), True)
+
+        self.begin("NOtotal")
+        mx = self.assume(self.member(x, omega))
+        refl = self.close_all((mx,), reflexive(mx), "x")
+
+        mx, my, mz = (self.assume(self.member(v, omega)) for v in (x, y, z))
+        rxy = self.assume(raw(x, y))
+        ryz = self.assume(raw(y, z))
+        xy = self.iff_out(rule(mx, my, x, y), rxy)
+        yz = self.iff_out(rule(my, mz, y, z), ryz)
+        xz_rule = rule(mx, mz, x, z)
+
+        def transitive(hit_xy):
+            def both_members(hit_yz):
+                trans = self.nat(13, mz, n=z)
+                xz = self.apply(self.uis(trans, x, y), hit_xy, hit_yz)
+                return self.iff_out(xz_rule, self.or_in(xz, self.eq(x, z)), True)
+
+            return self.split_cases(yz, both_members, lambda eq: self.replace(
+                eq, rxy, lambda t: raw(x, t),
+            ))
+
+        trans = self.split_cases(xy, transitive, lambda eq: self.replace(
+            self.sym(eq), ryz, lambda t: raw(t, z),
+        ))
+        trans = self.close_all((mx, my, mz, rxy, ryz), trans, "xyz")
+        pre = self.order("OR5", self.nat(4), self.integer("Nrel"), refl, trans, R=relation, X=omega)
+
+        mx, my = (self.assume(self.member(v, omega)) for v in (x, y))
+        rxy = self.assume(raw(x, y))
+        ryx = self.assume(raw(y, x))
+        xy = self.iff_out(rule(mx, my, x, y), rxy)
+        yx = self.iff_out(rule(my, mx, y, x), ryx)
+
+        def no_cycle(xy_member):
+            xx = self.nat(14, mx, n=x)
+
+            def from_members(yx_member):
+                trans = self.nat(13, mx, n=x)
+                cycle = self.apply(self.uis(trans, x, y), xy_member, yx_member)
+                return self.absurd(self.not_out(xx, cycle), self.eq(x, y))
+
+            return self.split_cases(yx, from_members, self.sym)
+
+        anti = self.split_cases(xy, no_cycle, lambda h: h)
+        po = self.order("OR8", pre, self.close_all((mx, my, rxy, ryx), anti, "xy"), R=relation, X=omega)
+
+        mx, my = (self.assume(self.member(v, omega)) for v in (x, y))
+        xy, yx = rule(mx, my, x, y), rule(my, mx, y, x)
+        tri = self.nat(19, mx, my, k=x, n=y)
+        total = self.split_cases(
+            tri, lambda h: self.or_in(self.iff_out(xy, self.or_in(h, self.eq(x, y)), True), raw(y, x)),
+            lambda tail: self.split_cases(
+                tail, lambda eq: self.or_in(self.iff_out(xy, self.or_in(eq, self.member(x, y), right=True), True), raw(y, x)),
+                lambda h: self.or_in(self.iff_out(yx, self.or_in(h, self.eq(y, x)), True), raw(x, y), right=True),
+            ),
+        )
+        self.order("OR11", po, self.close_all((mx, my), total, "xy"), R=relation, X=omega)
+        self.end("NOtotal")
+
+        self.begin("NO6")
+        included = self.assume(self.subset(A, omega))
+        inhabited = self.assume(self.some("x", self.member(x, A)))
+        n = self.atom("n")
+        restricted = self.some("n", self.conj(self.member(n, omega), self.member(n, A)))
+        member_in_omega = self.using_witness(inhabited, "n", lambda h: self.nested_witness(
+            restricted, (("n", n),), self.pair(self.subset_at(included, n, h), h),
+        ))
+        minimum = self.cite("自然数:最小元の存在", args=(member_in_omega,),
+                            props={"φ¹": (self.member(n, A), ("n",))})
+        exists_minimum = self.some("m", self.conj(
+            self.member(m, A), self.all("a", self.imp(self.member(a, A), raw(m, a))),
+        ))
+
+        def least(facts):
+            mm, in_A, no_smaller = self.unpack(facts, 2)
+            ma_A = self.assume(self.member(a, A))
+            ma = self.subset_at(included, a, ma_A)
+            tri = self.nat(19, mm, ma, k=m, n=a)
+            comparison = rule(mm, ma, m, a)
+
+            def impossible(smaller):
+                return self.absurd(self.not_out(self.mp(self.ui(no_smaller, a), smaller), ma_A), raw(m, a))
+
+            ma_order = self.split_cases(
+                tri, lambda h: self.iff_out(comparison, self.or_in(h, self.eq(m, a)), True),
+                lambda tail: self.split_cases(tail, lambda eq: self.iff_out(
+                    comparison, self.or_in(eq, self.member(m, a), right=True), True,
+                ), impossible),
+            )
+            return self.nested_witness(exists_minimum, (("m", m),),
+                                       self.pair(in_A, self.close_all((ma_A,), ma_order, "a")))
+
+        extremum = self.using_witness(minimum, "m", least)
+        self.order("OR14", self.integer("NOtotal"), self.close_all((included, inhabited), extremum, ("A",)),
+                   R=relation, X=omega)
+        self.end("NO6")
+
+        self.begin("NO7")
+        total = self.order("OR12", self.integer("NO6"), R=relation, X=omega)
+        self.replace(self.sym(self.definition("ordN")), self.order("OS4", total, R=relation, X=omega),
+                     lambda t: self.op("IsLinearOrder", t))
+        self.end("NO7")
+
+        included, inhabited = self.begin("NO13")
+        ext = self.order("OR13", self.integer("NO6"), included, inhabited, R=relation, X=omega)
+        target = self.parse(STATEMENTS["NO13"][2])
+
+        def as_least(facts):
+            in_A, raw_order = self.unpack(facts, 1)
+            ma = self.assume(self.member(a, A))
+            le = self.iff_out(self.integer("NOrel", n=m, m=a), self.mp(self.ui(raw_order, a), ma), True)
+            least = self.iff_out(self.definition("IsLeast", m, A, ordn),
+                                 self.pair(in_A, self.close_all((ma,), le, "a")), True)
+            return self.nested_witness(target, (("m", m),), least)
+
+        self.using_witness(ext, "m", as_least)
+        self.end("NO13")
+
+    def seed_natural_order_operations(self):
+        n, m, k, j, u = map(self.atom, "nmkju")
+        ordn = self.atom("ordN")
+        for key, operation, law in (("NO8", self.nadd, "A4"), ("NO9", self.nmul, "M5")):
+            mn, mm, mk, le = self.begin(key)
+            difference = self.iff_out(self.integer("NO3", mn, mm), le)
+            nk, mk_term = operation(n, k), operation(m, k)
+            rule = self.integer("NO3", self.natural(nk), self.natural(mk_term), n=nk, m=mk_term)
+            target = self.parts(self.tokens(rule))[1]
+
+            def translate(witness):
+                mj, eq_m = self.left(witness), self.right(witness)
+                self.remember_naturals(mj)
+                start = self.congruence(eq_m, lambda t: operation(t, k))
+                if law == "M5":
+                    gap = self.nmul(j, k)
+                    eq = self.trans(start, self.law(law, n, j, k))
+                else:
+                    gap = j
+                    eq = self.chain(
+                        start, self.law(law, n, j, k),
+                        self.congruence(self.law("A5", j, k), lambda t: self.nadd(n, t)),
+                        self.sym(self.law(law, n, k, j)),
+                    )
+                result = self.nested_witness(target, (("w", gap),), self.pair(self.natural(gap), eq))
+                return self.iff_out(rule, result, True)
+
+            self.using_witness(difference, "j", translate)
+            self.end(key)
+
+        mn, = self.begin("NO10")
+        rule = self.integer("NO3", self.natural(self.nzero), mn, n=self.nzero, m=n)
+        witness = self.pair(mn, self.sym(self.law("A1", n)))
+        self.iff_out(rule, self.nested_witness(self.parts(self.tokens(rule))[1], (("k", n),), witness), True)
+        self.end("NO10")
+
+        mn, mm = self.begin("NO11")
+        succ = self.op("succ", n)
+        ms = self.nat(8, mn, n=n)
+        first = self.integer("NO5", mn, mm)
+        second = self.integer("NO4", ms, mm, n=succ)
+        l, _ = self.parts(self.tokens(first))
+        r, _ = self.parts(self.tokens(second))
+
+        def implies_successor(h):
+            member = self.iff_out(first, h)
+            return self.iff_out(second, self.nat(18, mn, mm, member, k=n, n=m), True)
+
+        def implies_lt(h):
+            bare = self.iff_out(second, h)
+            n_in_succ = self.nat(3, self.set_member(mn), a=n)
+
+            def transitive(in_m):
+                return self.apply(self.uis(self.nat(13, mm, n=m), n, succ), n_in_succ, in_m)
+
+            nm = self.split_cases(bare, transitive,
+                                  lambda eq: self.replace(eq, n_in_succ, lambda t: self.member(n, t)))
+            return self.iff_out(first, nm, True)
+
+        self.iff_in(self.by_assumption(l, implies_successor), self.by_assumption(r, implies_lt))
+        self.end("NO11")
+
+        self.begin("NO12")
+        bounded = self.assume(self.op("IsBoundedAbove", self.omega, ordn))
+        expanded = self.predicate_body(bounded)
+        car = self.left(self.integer("NO2"))
+
+        def contradict(facts):
+            mu_car, upper = self.unpack(facts, 1)
+            mu = self.replace(car, mu_car, lambda t: self.member(u, t))
+            succ = self.op("succ", u)
+            ms = self.nat(8, mu, n=u)
+            down = self.mp(self.ui(upper, succ), ms)
+            leap = self.nat(3, self.set_member(mu), a=u)
+            up = self.iff_out(self.integer("NO5", mu, ms, n=u, m=succ), leap, True)
+            poset = self.order("LO1", self.integer("NO7"), P=ordn)
+            ms_car = self.replace(self.sym(car), ms, lambda t: self.member(succ, t))
+            ne = self.order("LT3", poset, mu_car, ms_car, up, P=ordn, x=u, y=succ)
+            return self.not_out(ne, down)
+
+        self.not_in(self.close(bounded, self.using_witness(self.right(expanded), "u", contradict)))
+        self.end("NO12")
+
+    def seed_integer_comparisons(self):
+        a, b, c, d, n, m, x, y = map(self.atom, "abcdnmxy")
+        ordn = self.atom("ordN")
+        zero = self.zero(self.Z)
+        *_, mn = self.begin("ZOgap")
+        left, right = self.zclass(a, b), self.zclass(c, d)
+        add_eq = self.chain(
+            self.congruence(self.integer("E1", mn), lambda t: self.zadd(left, t)),
+            self.class_value("Z6", a, b, n, self.nzero),
+            self.congruence(self.law("D1", b), lambda t: self.zclass(self.nadd(a, n), t)),
+        )
+        same = self.class_value("Z5", self.nadd(a, n), b, c, d)
+        rearrange = self.chain(
+            self.law("A4", a, n, d),
+            self.congruence(self.law("A5", n, d), lambda t: self.nadd(a, t)),
+            self.sym(self.law("A4", a, d, n)),
+        )
+        lhs, rhs = self.parts(self.parse(STATEMENTS["ZOgap"][2]))
+        self.iff_in(
+            self.by_assumption(lhs, lambda h: self.trans(self.sym(self.iff_out(
+                same, self.trans(self.sym(add_eq), h),
+            )), rearrange)),
+            self.by_assumption(rhs, lambda h: self.trans(add_eq, self.iff_out(
+                same, self.trans(rearrange, self.sym(h)), True,
+            ))),
+        )
+        self.end("ZOgap")
+
+        members = self.begin("ZO4")
+        l = self.integer("ZO3", self.class_member(a, b), self.class_member(c, d), x=left, y=right)
+        ad, cb = self.nadd(a, d), self.nadd(c, b)
+        r = self.integer("NO3", self.natural(ad), self.natural(cb), n=ad, m=cb)
+        _, gap_z = self.parts(self.tokens(l))
+        _, gap_n = self.parts(self.tokens(r))
+        le_z, le_n = (self.parts(self.tokens(h))[0] for h in (l, r))
+
+        def translate(h, source, destination, target, reverse):
+            def witness(facts):
+                mn, eq = self.unpack(facts, 1)
+                test = self.integer("ZOgap", *members, mn)
+                converted = self.iff_out(test, self.sym(eq) if not reverse else eq, reverse)
+                output = self.sym(converted) if reverse else converted
+                return self.nested_witness(target, (("n" if reverse else "k", n),), self.pair(mn, output))
+
+            return self.iff_out(destination, self.using_witness(self.iff_out(source, h), "n", witness), True)
+
+        self.iff_in(self.by_assumption(le_z, lambda h: translate(h, l, r, gap_n, False)),
+                    self.by_assumption(le_n, lambda h: translate(h, r, l, gap_z, True)))
+        self.end("ZO4")
+
+        mx, = self.begin("ZO5")
+        ring = self.integer("Z15")
+        mz = self.ring("R9", ring, R=self.Z)
+        z3 = self.integer("ZO3", mz, mx, x=zero, y=x)
+        l, desired = self.parts(self.parse(STATEMENTS["ZO5"][2]))
+        _, raw = self.parts(self.tokens(z3))
+
+        def move(exists, reverse=False):
+            def witness(facts):
+                mn, eq = self.unpack(facts, 1)
+                identity = self.ring("R11", ring, self.integer("Zimage", mn), R=self.Z, x=self.image(n))
+                converted = self.trans(eq, self.sym(identity) if reverse else identity)
+                return self.nested_witness(raw if reverse else desired, (("n", n),), self.pair(mn, converted))
+
+            return self.using_witness(exists, "n", witness)
+
+        self.iff_in(self.by_assumption(l, lambda h: move(self.iff_out(z3, h))),
+                    self.by_assumption(desired, lambda h: self.iff_out(z3, move(h, True), True)))
+        self.end("ZO5")
+
+        ma, mb = self.begin("ZOa")
+        relation = self.atom("LeqN")
+        tri = self.order("OR10", self.integer("NOtotal"), ma, mb, R=relation, X=self.omega, x=a, y=b)
+        target = self.parse(STATEMENTS["ZOa"][2])
+        rep = self.zclass(a, b)
+        ni = self.image(n)
+        neg_ni = self.negative(self.Z, ni)
+
+        def signed(h, reverse):
+            u, v, mu, mv = (b, a, mb, ma) if reverse else (a, b, ma, mb)
+            raw_to_le = self.integer("NOrel", n=u, m=v)
+            gap = self.iff_out(self.integer("NO3", mu, mv, n=u, m=v), self.iff_out(raw_to_le, h, True))
+
+            def witness(facts):
+                mn, gap_eq = self.unpack(facts, 1)
+                self.remember_naturals(mn)
+                if reverse:
+                    # a = b + n gives [a,b] = [n,0].
+                    cross = self.chain(self.law("D1", a), gap_eq, self.law("A5", b, n))
+                    eq = self.iff_out(self.class_value("Z5", a, b, n, self.nzero), cross, True)
+                    value = self.trans(eq, self.sym(self.integer("E1", mn)))
+                    disj = self.or_in(value, self.eq(rep, neg_ni))
+                else:
+                    # b = a + n gives [a,b] = [0,n].
+                    cross = self.trans(self.sym(gap_eq), self.sym(self.law("A1", b)))
+                    eq = self.iff_out(self.class_value("Z5", a, b, self.nzero, n), cross, True)
+                    value = self.chain(
+                        eq, self.sym(self.integer("Z14", mn, self.natural(self.nzero), a=n, b=self.nzero)),
+                        self.congruence(self.sym(self.integer("E1", mn)), lambda t: self.negative(self.Z, t)),
+                    )
+                    disj = self.or_in(value, self.eq(rep, ni), right=True)
+                return self.nested_witness(target, (("n", n),), self.pair(mn, disj))
+
+            return self.using_witness(gap, "n", witness)
+
+        self.split_cases(tri, lambda h: signed(h, False), lambda h: signed(h, True))
+        self.end("ZOa")
+
+        mx, = self.begin("ZO6")
+        self.with_integer_classes(
+            (mx,), lambda t: self.some("n", self.conj(self.member(n, self.omega), self.disj(
+                self.eq(t, ni), self.eq(t, neg_ni),
+            ))), lambda a, b: self.integer("ZOa", self.natural(a), self.natural(b), a=a, b=b),
+        )
+        self.end("ZO6")
+
+        mn, mm = self.begin("ZO11")
+        a, b = self.image(n), self.image(m)
+        equivalence = self.integer("ZO4", mn, self.natural(self.nzero), mm, self.natural(self.nzero),
+                                   a=n, b=self.nzero, c=m, d=self.nzero)
+        equivalence = self.replace(self.law("D1", n), equivalence, lambda t: self.iff(
+            self.op("le", self.Z, self.zclass(n, self.nzero), self.zclass(m, self.nzero)),
+            self.op("le", ordn, t, self.nadd(m, self.nzero)),
+        ))
+        natural, integer = (self.op("le", ordn, n, m), self.op("le", self.Z, a, b))
+        equivalence = self.replace(self.law("D1", m), equivalence, lambda t: self.iff(
+            self.op("le", self.Z, self.zclass(n, self.nzero), self.zclass(m, self.nzero)),
+            self.op("le", ordn, n, t),
+        ))
+        equivalence = self.replace(self.sym(self.integer("E1", mn)), equivalence, lambda t: self.iff(
+            self.op("le", self.Z, t, self.zclass(m, self.nzero)), natural,
+        ))
+        equivalence = self.replace(self.sym(self.integer("E1", mm, n=m)), equivalence,
+                                   lambda t: self.iff(self.op("le", self.Z, a, t), natural))
+        self.iff_in(self.by_assumption(natural, lambda h: self.iff_out(equivalence, h, True)),
+                    self.by_assumption(integer, lambda h: self.iff_out(equivalence, h)))
+        self.end("ZO11")
+
+    def seed_integer_linear_order(self):
+        x, y, z, n, m = map(self.atom, "xyznm")
+        ordn, leqz = map(self.atom, ("ordN", "LeqZ"))
+        def le(a, b):
+            return self.op("le", self.Z, a, b)
+
+        def raw(a, b):
+            return self.member(self.ordered(a, b), leqz)
+
+        def gap_rule(a, b, ma, mb):
+            return self.integer("ZO3", ma, mb, x=a, y=b)
+
+        mx, = self.begin("ZOb")
+        rule = gap_rule(x, x, mx, mx)
+        ring = self.integer("Z15")
+        equality = self.chain(self.sym(self.ring("R10", ring, mx, R=self.Z)),
+                              self.congruence(self.sym(self.integer("E5")), lambda t: self.zadd(x, t)))
+        exists = self.nested_witness(self.parts(self.tokens(rule))[1], (("n", self.nzero),),
+                                     self.pair(self.natural(self.nzero), equality))
+        self.iff_out(rule, exists, True)
+        self.end("ZOb")
+
+        mx, my, mz, xy, yz = self.begin("ZOc")
+        ring = self.integer("Z15")
+        first = self.iff_out(gap_rule(x, y, mx, my), xy)
+        second = self.iff_out(gap_rule(y, z, my, mz), yz)
+        rule = gap_rule(x, z, mx, mz)
+        target = self.parts(self.tokens(rule))[1]
+
+        def transitive(first_facts):
+            mn, eq_y = self.unpack(first_facts, 1)
+            mi = self.integer("Zimage", mn)
+
+            def finish(second_facts):
+                mm, eq_z = self.unpack(second_facts, 1)
+                mj = self.integer("Zimage", mm, n=m)
+                result = self.chain(
+                    eq_z, self.congruence(eq_y, lambda t: self.zadd(t, self.image(m))),
+                    self.ring("R7", ring, mx, mi, mj, R=self.Z, x=x, y=self.image(n), z=self.image(m)),
+                    self.congruence(self.sym(self.integer("E3", mn, mm)), lambda t: self.zadd(x, t)),
+                )
+                sum_member = self.arithmetic("C1", mn, mm)
+                exists = self.nested_witness(target, (("k", self.nadd(n, m)),), self.pair(sum_member, result))
+                return self.iff_out(rule, exists, True)
+
+            return self.using_witness(second, "m", finish)
+
+        self.using_witness(first, "n", transitive)
+        self.end("ZOc")
+
+        def prove_on_classes(key):
+            members = self.begin(key)
+            mx, my, *rest = members
+            if key == "ZOd":
+                def goal(u, v):
+                    return self.imp(le(u, v), self.imp(le(v, u), self.eq(u, v)))
+            else:
+                def goal(u, v):
+                    return self.disj(le(u, v), le(v, u))
+
+            def compare(a, b, c, d):
+                ab, cd = self.zclass(a, b), self.zclass(c, d)
+                left, right = self.nadd(a, d), self.nadd(c, b)
+                facts = tuple(self.natural(t) for t in (a, b, c, d))
+                forward = self.integer("ZO4", *facts, a=a, b=b, c=c, d=d)
+                backward = self.integer("ZO4", *facts[2:], *facts[:2], a=c, b=d, c=a, d=b)
+                if key == "ZOd":
+                    xy = self.assume(le(ab, cd))
+                    yx = self.assume(le(cd, ab))
+                    nxy, nyx = self.iff_out(forward, xy), self.iff_out(backward, yx)
+                    car = self.sym(self.left(self.integer("NO2")))
+                    mx = self.replace(car, self.natural(left), lambda t: self.member(left, t))
+                    my = self.replace(car, self.natural(right), lambda t: self.member(right, t))
+                    po = self.order("LO1", self.integer("NO7"), P=ordn)
+                    equal = self.order("PS3", po, mx, my, nxy, nyx, P=ordn, x=left, y=right)
+                    return self.close_many((xy, yx), self.iff_out(self.class_value("Z5", a, b, c, d), equal, True))
+                tri = self.order("OR10", self.integer("NOtotal"), self.natural(left), self.natural(right),
+                                 R=self.atom("LeqN"), X=self.omega, x=left, y=right)
+                return self.split_cases(
+                    tri,
+                    lambda h: self.or_in(self.iff_out(forward, self.iff_out(
+                        self.integer("NOrel", n=left, m=right), h, True,
+                    ), True), le(cd, ab)),
+                    lambda h: self.or_in(self.iff_out(backward, self.iff_out(
+                        self.integer("NOrel", n=right, m=left), h, True,
+                    ), True), le(ab, cd), right=True),
+                )
+
+            result = self.with_integer_classes((mx, my), goal, compare)
+            if rest:
+                self.apply(result, *rest)
+            self.end(key)
+
+        prove_on_classes("ZOd")
+        prove_on_classes("ZOe")
+
+        self.begin("ZOrel")
+        self.replace(self.integer("ZO2"), self.definition("le", self.Z, x, y),
+                     lambda t: self.iff(le(x, y), self.member(self.ordered(x, y), t)))
+        self.end("ZOrel")
+
+        self.begin("ZO7")
+        sc = self.integer_carrier_set()
+        rel = self.replace(self.sym(self.integer("Z1")), self.integer("Zrel"),
+                           lambda t: self.op("IsRelation", leqz, t, t))
+
+        def to_le(a, b, h):
+            return self.iff_out(self.integer("ZOrel", x=a, y=b), h, True)
+
+        def to_pair(a, b, h):
+            return self.iff_out(self.integer("ZOrel", x=a, y=b), h)
+
+        mx = self.assume(self.member(x, self.car))
+        refl = self.close_all((mx,), to_pair(x, x, self.integer("ZOb", mx)), "x")
+        mx, my, mz = (self.assume(self.member(v, self.car)) for v in (x, y, z))
+        xy, yz = self.assume(raw(x, y)), self.assume(raw(y, z))
+        transit = self.integer("ZOc", mx, my, mz, to_le(x, y, xy), to_le(y, z, yz))
+        trans = self.close_all((mx, my, mz, xy, yz), to_pair(x, z, transit), "xyz")
+        pre = self.order("OR5", sc, rel, refl, trans, R=leqz, X=self.car)
+        mx, my = (self.assume(self.member(v, self.car)) for v in (x, y))
+        xy, yx = self.assume(raw(x, y)), self.assume(raw(y, x))
+        anti = self.integer("ZOd", mx, my, to_le(x, y, xy), to_le(y, x, yx))
+        po = self.order("OR8", pre, self.close_all((mx, my, xy, yx), anti, "xy"), R=leqz, X=self.car)
+        mx, my = (self.assume(self.member(v, self.car)) for v in (x, y))
+        choices = self.split_cases(self.integer("ZOe", mx, my),
+                                   lambda h: self.or_in(to_pair(x, y, h), raw(y, x)),
+                                   lambda h: self.or_in(to_pair(y, x, h), raw(x, y), right=True))
+        total = self.order("OR11", po, self.close_all((mx, my), choices, "xy"), R=leqz, X=self.car)
+        total = self.replace(self.sym(self.integer("ZO2")), total, lambda t: self.op("IsTotalOrder", t, self.car))
+        self.iff_out(self.definition("IsLinearOrder", self.Z), total, True)
+        self.end("ZO7")
+
+    def seed_integer_positive_cone(self):
+        x, y, z, n, m = map(self.atom, "xyznm")
+        zero = self.zero(self.Z)
+        self.begin("ZO8")
+        ring = self.integer("Z15")
+        mx, my, mz = (self.assume(self.member(v, self.car)) for v in (x, y, z))
+        le = self.assume(self.op("le", self.Z, x, y))
+        gap = self.iff_out(self.integer("ZO3", mx, my), le)
+        xz, yz = self.zadd(x, z), self.zadd(y, z)
+        m_xz = self.ring("R6", ring, mx, mz, R=self.Z, x=x, y=z)
+        m_yz = self.ring("R6", ring, my, mz, R=self.Z, x=y, y=z)
+        rule = self.integer("ZO3", m_xz, m_yz, x=xz, y=yz)
+
+        def shift(facts):
+            mn, eq = self.unpack(facts, 1)
+            a = self.image(n)
+            ma = self.integer("Zimage", mn)
+            equality = self.chain(
+                self.congruence(eq, lambda t: self.zadd(t, z)),
+                self.ring("R7", ring, mx, ma, mz, R=self.Z, x=x, y=a, z=z),
+                self.congruence(self.ring("R8", ring, ma, mz, R=self.Z, x=a, y=z), lambda t: self.zadd(x, t)),
+                self.sym(self.ring("R7", ring, mx, mz, ma, R=self.Z, x=x, y=z, z=a)),
+            )
+            exists = self.nested_witness(self.parts(self.tokens(rule))[1], (("n", n),), self.pair(mn, equality))
+            return self.iff_out(rule, exists, True)
+
+        self.close_all((mx, my, mz, le), self.using_witness(gap, "n", shift), "xyz")
+        self.end("ZO8")
+
+        mx, strict = self.begin("ZOpos")
+        nz_zero = self.integer("E5")
+        le, ne = self.unpack(self.iff_out(self.definition("lt", self.Z, zero, x), strict), 1)
+        exists = self.iff_out(self.integer("ZO5", mx), le)
+        target = self.parse(STATEMENTS["ZOpos"][2])
+
+        def nonzero(facts):
+            mn, eq = self.unpack(facts, 1)
+            assumed = self.assume(self.eq(n, self.nzero))
+            bad = self.chain(eq, self.congruence(assumed, self.image), nz_zero)
+            not_zero = self.not_in(self.close(assumed, self.not_out(ne, self.sym(bad))))
+            return self.nested_witness(target, (("n", n),), self.conjoin(mn, not_zero, eq))
+
+        self.using_witness(exists, "n", nonzero)
+        self.end("ZOpos")
+
+        self.begin("ZO9")
+        ring = self.integer("Z15")
+        mx, my = (self.assume(self.member(v, self.car)) for v in (x, y))
+        px, py = (self.assume(self.op("lt", self.Z, zero, v)) for v in (x, y))
+        ex = self.integer("ZOpos", mx, px)
+        ey = self.integer("ZOpos", my, py, x=y)
+        prod = self.zmul(x, y)
+        monoid = self.ring("R2", ring, R=self.Z)
+        semigroup = self.algebra(12, monoid, G=self.Z)
+        mp = self.algebra(7, semigroup, mx, my, G=self.Z)
+        rule = self.integer("ZO5", mp, x=prod)
+
+        def with_n(facts):
+            mn, nn, ex = self.unpack(facts, 2)
+
+            def with_m(other):
+                mm, nm, ey = self.unpack(other, 2)
+                prod_n = self.nmul(n, m)
+                member = self.arithmetic("C2", mn, mm)
+                value = self.chain(
+                    self.congruence(ex, lambda t: self.zmul(t, y)),
+                    self.congruence(ey, lambda t: self.zmul(self.image(n), t)),
+                    self.sym(self.integer("E4", mn, mm)),
+                )
+                witness = self.nested_witness(self.parts(self.tokens(rule))[1], (("k", prod_n),),
+                                              self.pair(member, value))
+                nonnegative = self.iff_out(rule, witness, True)
+                zero_product = self.assume(self.eq(zero, prod))
+                equal = self.chain(self.integer("E5"), zero_product, value)
+                natural_zero = self.quote("IJ2", self.integer("E2"), self.natural(self.nzero), member, equal,
+                                          f=self.iota, X=self.omega, Y=self.car, x=self.nzero, y=prod_n)
+                factors = self.arithmetic("M8", mn, mm, self.sym(natural_zero))
+                bottom = self.split_cases(factors, lambda h: self.not_out(nn, h), lambda h: self.not_out(nm, h))
+                nonzero = self.not_in(self.close(zero_product, bottom))
+                return self.iff_out(self.definition("lt", self.Z, zero, prod), self.pair(nonnegative, nonzero), True)
+
+            return self.using_witness(ey, "m", with_m)
+
+        self.close_all((mx, my, px, py), self.using_witness(ex, "n", with_n), "xy")
+        self.end("ZO9")
+
+        self.begin("ZO10")
+        self.ordered_ring("ORG6", *(self.integer(k) for k in ("Z16", "Z17", "ZO7", "ZO8", "ZO9")), R=self.Z)
+        self.end("ZO10")
+
+    def seed_integer_naturals(self):
+        n, x = map(self.atom, "nx")
+        image = self.op("Image", self.iota, self.omega)
+        naturals = self.op("NatIn", self.Z)
+        zero, one = self.zero(self.Z), self.op("unit", self.Z)
+
+        self.begin("ZOimg")
+        sc, sw = self.integer_carrier_set(), self.nat(4)
+        map_i = self.quote("IJ1", self.integer("E2"), f=self.iota, X=self.omega, Y=self.car)
+        criterion = self.quote("IM2", sw, sc, map_i, f=self.iota, X=self.omega, Y=self.car, a=self.omega, y=x)
+        source, right = self.parts(self.tokens(criterion))
+        _, target = self.parts(self.parse(STATEMENTS["ZOimg"][2]))
+
+        def forward(h):
+            def witness(facts):
+                mn, _, eq = self.unpack(facts, 2)
+                return self.nested_witness(target, (("n", n),), self.pair(mn, self.sym(eq)))
+
+            return self.using_witness(self.iff_out(criterion, h), "n", witness)
+
+        def backward(h):
+            def witness(facts):
+                mn, eq = self.unpack(facts, 1)
+                return self.nested_witness(right, (("n", n),), self.conjoin(mn, mn, self.sym(eq)))
+
+            return self.iff_out(criterion, self.using_witness(h, "n", witness), True)
+
+        self.iff_in(self.by_assumption(source, forward), self.by_assumption(target, backward))
+        self.end("ZOimg")
+
+        mn, = self.begin("ZOsucc")
+        self.chain(
+            self.congruence(self.sym(self.law("A3", n)), self.image),
+            self.integer("E3", mn, self.natural(self.none), m=self.none),
+            self.congruence(self.integer("E6"), lambda t: self.zadd(self.image(n), t)),
+        )
+        self.end("ZOsucc")
+
+        self.begin("ZO12")
+        ring = self.integer("Z15")
+        criterion = self.integer("ZOimg")
+        n_zero = self.ordered_ring("NI3", ring, R=self.Z)
+        ni_body = self.member(self.image(n), naturals)
+        ni_props = {"φ¹": (ni_body, ("n",))}
+        base = self.replace(self.sym(self.integer("E5")), n_zero, lambda t: self.member(t, naturals))
+        mn = self.assume(self.member(n, self.omega))
+        ni = self.assume(ni_body)
+        advanced = self.ordered_ring("NI4", ring, ni, R=self.Z, x=self.image(n))
+        advanced = self.replace(self.sym(self.integer("ZOsucc", mn)), advanced, lambda t: self.member(t, naturals))
+        all_n = self.cite("自然数:帰納法", props=ni_props, args=(base, self.close_all((mn, ni), advanced, "n")))
+
+        def from_image(fact):
+            def at_witness(facts):
+                mn, eq = self.unpack(facts, 1)
+                return self.replace(self.sym(eq), self.mp(self.ui(all_n, n), mn), lambda t: self.member(t, naturals))
+
+            return self.using_witness(self.iff_out(criterion, fact), "n", at_witness)
+
+        right_to_left = self.by_assumption(self.member(x, image), from_image)
+        img_zero = self.integer("ZOimg", x=zero)
+        eq_zero = self.sym(self.integer("E5"))
+        base = self.iff_out(img_zero, self.nested_witness(
+            self.parts(self.tokens(img_zero))[1], (("n", self.nzero),),
+            self.pair(self.natural(self.nzero), eq_zero),
+        ), True)
+
+        h1 = self.assume(self.member(x, naturals))
+        h2 = self.assume(self.member(x, image))
+        succ = self.zadd(x, one)
+        img_succ = self.integer("ZOimg", x=succ)
+
+        def image_successor(facts):
+            mn, eq = self.unpack(facts, 1)
+            result = self.trans(self.congruence(eq, lambda t: self.zadd(t, one)), self.sym(self.integer("ZOsucc", mn)))
+            ms = self.nat(8, mn, n=n)
+            return self.iff_out(img_succ, self.nested_witness(
+                self.parts(self.tokens(img_succ))[1], (("n", self.op("succ", n)),), self.pair(ms, result),
+            ), True)
+
+        step = self.using_witness(self.iff_out(criterion, h2), "n", image_successor)
+        induct = self.cite(ORDERED_RINGS["NI5"][0], terms={"R": self.Z},
+                           props={"φ¹": (self.member(x, image), ("x",))},
+                           args=(ring, base, self.close_all((h1, h2), step, "x")))
+        left_to_right = self.by_assumption(self.member(x, naturals), lambda h: self.mp(self.ui(induct, x), h))
+        sc, sw = self.integer_carrier_set(), self.nat(4)
+        set_img = self.quote("IM1", sw, sc, self.quote("IJ1", self.integer("E2"), f=self.iota, X=self.omega, Y=self.car),
+                             f=self.iota, X=self.omega, Y=self.car, a=self.omega)
+        self.apply(self.uis(self.ax("ZF外延性公理"), naturals, image),
+                   self.ordered_ring("NI1", R=self.Z), set_img, self.gen(self.iff_in(left_to_right, right_to_left), "x"))
+        self.end("ZO12")
+
+        self.begin("ZO13")
+        oring = self.integer("ZO10")
+        ring = self.integer("Z15")
+        mx0 = self.ring("R9", ring, R=self.Z)
+        m_one = self.algebra(13, self.ring("R2", ring, R=self.Z), G=self.Z)
+        bounded = self.assume(self.op("IsBoundedAbove", naturals, self.Z))
+        bounds = self.iff_out(self.order("UB4", A=naturals, P=self.Z), bounded)
+        u = self.atom("u")
+        upper_exists = self.right(bounds)
+
+        def no_upper(bound):
+            mu = self.order("UB1", bound, P=self.Z, A=naturals)
+            nonnegative = self.order("UB2", bound, self.ordered_ring("NI3", ring, R=self.Z),
+                                     P=self.Z, A=naturals, a=zero)
+            img = self.iff_out(self.integer("ZO5", mu, x=u), nonnegative)
+            img = self.iff_out(self.integer("ZOimg", x=u), img, True)
+            nat_member = self.replace(self.sym(self.integer("ZO12")), img, lambda t: self.member(u, t))
+            succ_member = self.ordered_ring("NI4", ring, nat_member, R=self.Z, x=u)
+            succ = self.zadd(u, one)
+            down = self.order("UB2", bound, succ_member, P=self.Z, A=naturals, a=succ)
+            rise = self.ordered_ring("ORG8", oring, mx0, m_one, mu,
+                                     self.ordered_ring("ORG13", oring, R=self.Z),
+                                     R=self.Z, x=zero, y=one, z=u)
+            rise = self.replace(self.ring("R11", ring, mu, R=self.Z, x=u), rise,
+                                lambda t: self.op("lt", self.Z, t, self.zadd(one, u)))
+            rise = self.replace(self.ring("R8", ring, m_one, mu, R=self.Z, x=one, y=u), rise,
+                                lambda t: self.op("lt", self.Z, u, t))
+            po = self.order("LO1", self.integer("ZO7"), P=self.Z)
+            ms = self.subset_at(self.ordered_ring("NI6", R=self.Z), succ, succ_member)
+            return self.not_out(self.order("LT3", po, mu, ms, rise, P=self.Z, x=u, y=succ), down)
+
+        not_bounded = self.not_in(self.close(bounded, self.using_witness(upper_exists, "u", no_upper)))
+        self.ordered_ring("AR3", oring, not_bounded, R=self.Z)
+        self.end("ZO13")
+
+    def seed_integer_discreteness(self):
+        x, n = map(self.atom, "xn")
+        zero, unit = self.zero(self.Z), self.op("unit", self.Z)
+        ordn = self.atom("ordN")
+
+        mx, pos = self.begin("ZO14")
+        positive = self.integer("ZOpos", mx, pos)
+
+        def at_n(facts):
+            mn, nonzero, eq = self.unpack(facts, 2)
+            n_zero = self.nat(17, mn)
+            membership = self.split_cases(n_zero, lambda h: self.absurd(
+                self.not_out(nonzero, h), self.member(self.nzero, n),
+            ), lambda h: h)
+            m0 = self.natural(self.nzero)
+            lt = self.iff_out(self.integer("NO5", m0, mn, n=self.nzero, m=n), membership, True)
+            next_le = self.iff_out(self.integer("NO11", m0, mn, n=self.nzero, m=n), lt)
+            le = self.replace(self.sym(self.definition("1")), next_le, lambda t: self.op("le", ordn, t, n))
+            in_z = self.iff_out(self.integer("ZO11", self.natural(self.none), mn, n=self.none, m=n), le)
+            from_one = self.replace(self.integer("E6"), in_z, lambda t: self.op("le", self.Z, t, self.image(n)))
+            return self.replace(self.sym(eq), from_one, lambda t: self.op("le", self.Z, unit, t))
+
+        self.using_witness(positive, "n", at_n)
+        self.end("ZO14")
+
+        self.begin("ZO17")
+        dense = self.assume(self.op("IsDense", self.Z))
+        ring = self.integer("Z15")
+        oring = self.integer("ZO10")
+        mu = self.algebra(13, self.ring("R2", ring, R=self.Z), G=self.Z)
+        mz = self.ring("R9", ring, R=self.Z)
+        one_positive = self.ordered_ring("ORG13", oring, R=self.Z)
+        between = self.order("DN1", dense, mz, mu, one_positive, P=self.Z, x=zero, y=unit)
+
+        def impossible(witness):
+            mx, lo, hi = self.unpack(witness, 2)
+            le = self.integer("ZO14", mx, lo)
+            po = self.order("LO1", self.integer("ZO7"), P=self.Z)
+            return self.not_out(self.order("LT3", po, mx, mu, hi, P=self.Z, x=x, y=unit), le)
+
+        self.not_in(self.close(dense, self.using_witness(between, "x", impossible)))
+        self.end("ZO17")
+
+    def seed_integer_least(self):
+        A, a, u, m, n, x = map(self.atom, "Aaumnx")
+
+        def translated(v):
+            return self.zadd(u, self.image(v))
+
+        bound, sub, ma = self.begin("ZOshift")
+        mu = self.order("LB1", bound, P=self.Z)
+        lower = self.order("LB2", bound, ma, P=self.Z)
+        self.iff_out(self.integer("ZO3", mu, self.subset_at(sub, a, ma), x=u, y=a), lower)
+        self.end("ZOshift")
+
+        bound, sub, mm, min_member, minimum = self.begin("ZOleast")
+        ring = self.integer("Z15")
+        mu = self.order("LB1", bound, P=self.Z)
+        mi = self.integer("Zimage", mm, n=m)
+        ma = self.assume(self.member(a, A))
+        witness = self.integer("ZOshift", bound, sub, ma)
+
+        def compare(facts):
+            mn, equal = self.unpack(facts, 1)
+            tri = self.nat(19, mm, mn, k=m, n=n)
+            m_n = self.member(m, n)
+            eq = self.eq(m, n)
+            alternatives = self.disj(m_n, eq)
+
+            def no_smaller(smaller):
+                hit = self.replace(equal, ma, lambda t: self.member(t, A))
+                bottom = self.not_out(self.mp(self.ui(minimum, n), smaller), hit)
+                return self.absurd(bottom, alternatives)
+
+            either = self.split_cases(tri, lambda h: self.or_in(h, eq),
+                                      lambda tail: self.split_cases(tail, lambda h: self.or_in(h, m_n, right=True),
+                                                                    no_smaller))
+            le = self.iff_out(self.integer("NO4", mm, mn, n=m, m=n), either, True)
+            le = self.iff_out(self.integer("ZO11", mm, mn, n=m, m=n), le)
+            mj = self.integer("Zimage", mn)
+            shifted = self.ordered_ring("ORG7", self.integer("ZO10"), mi, mj, mu, le,
+                                        R=self.Z, x=self.image(m), y=self.image(n), z=u)
+            return self.replace(self.sym(equal), shifted,
+                                lambda t: self.op("le", self.Z, translated(m), t))
+
+        least = self.close_all((ma,), self.using_witness(witness, "n", compare), "a")
+        self.iff_out(self.definition("IsLeast", translated(m), A, self.Z), self.pair(min_member, least), True)
+        self.end("ZOleast")
+
+        bounded, inhabited = self.begin("ZO15")
+        conditions = self.iff_out(self.order("LB4", P=self.Z), bounded)
+        sub, lower = self.unpack(conditions, 1)
+        target = self.parse(STATEMENTS["ZO15"][2])
+
+        def choose_minimum(bound):
+            predicate = self.member(translated(n), A)
+
+            def inhabited_shift(h):
+                def from_difference(facts):
+                    mn, equal = self.unpack(facts, 1)
+                    translated_in_A = self.replace(equal, h, lambda t: self.member(t, A))
+                    return self.ei(self.pair(mn, translated_in_A), "n",
+                                   self.conj(self.member(n, self.omega), predicate), n)
+
+                gap = self.integer("ZOshift", bound, sub, h, a=x)
+                return self.using_witness(gap, "n", from_difference)
+
+            found = self.using_witness(inhabited, "x", inhabited_shift)
+            minimum = self.cite("自然数:最小元の存在", props={"φ¹": (predicate, ("n",))}, args=(found,))
+
+            def finish(facts):
+                mm, mi, no_smaller = self.unpack(facts, 2)
+                least = self.integer("ZOleast", bound, sub, mm, mi, no_smaller)
+                return self.nested_witness(target, (("m", translated(m)),), least)
+
+            return self.using_witness(minimum, "m", finish)
+
+        self.using_witness(lower, "u", choose_minimum)
+        self.end("ZO15")
+
+    def seed_integer_order_uniqueness(self):
+        T = self.parse(ORDER_CANDIDATE)
+        O, n, x, y, q = map(self.atom, "Onxyq")
+        z0, t0 = self.zero(self.Z), self.zero(T)
+        unit_t, unit_z = self.op("unit", T), self.op("unit", self.Z)
+        relation = self.atom("LeqZ")
+
+        def le(structure, a, b):
+            return self.op("le", structure, a, b)
+
+        def parts(so):
+            return self.unpack(self.integer("ZOringParts", so), 3)
+
+        def in_candidate(car, h):
+            a, _ = self.parts(self.tokens(h))
+            return self.replace(self.sym(car), h, lambda t: self.member(a, t))
+
+        so, = self.begin("ZOringParts")
+        add, mul = self.op("AddOpr", self.Z), self.op("Opr", self.Z)
+        sets = (self.carrier_is_set(self.Z),
+                self.replace(self.sym(self.definition("AddOpr", self.Z)), self.named(33, f=self.Z, x=self.atom("ℓadd")),
+                             self.isset),
+                self.replace(self.sym(self.definition("Opr", self.Z)), self.named(33, f=self.Z, x=self.atom("ℓop")),
+                             self.isset), so)
+        self.conjoin(*(self.ordered_ring(f"ORS{i}", *sets, X=self.car, a=add, m=mul, O=O) for i in (1, 3, 2, 4)))
+        self.end("ZOringParts")
+
+        so, ordered = self.begin("ZOcandN")
+        car, add, mul, _ = parts(so)
+        zeros = self.ordered_ring("CT3", car, add, R=T, T=self.Z)
+        one = self.right(self.ordered_ring(
+            "CT5", self.sym(car), self.sym(mul), self.ring("R2", self.integer("Z15"), R=self.Z), R=self.Z, T=T,
+        ))
+        unit_pos = self.ordered_ring("ORG13", ordered, R=T)
+        unit_nonnegative = self.left(self.predicate_body(unit_pos))
+        poset = self.order("LO1", self.ordered_ring("ORG3", ordered, R=T), P=T)
+        comm = self.ordered_ring("ORG1", ordered, R=T)
+        ring = self.ring("CR1", comm, R=T)
+        refl = self.order("PS1", poset, self.ring("R9", ring, R=T), P=T, x=t0)
+        image_zero = self.trans(zeros, self.sym(self.integer("E5")))
+        base = self.replace(image_zero, refl, lambda t: le(T, t0, t))
+
+        mn = self.assume(self.member(n, self.omega))
+        nonnegative = self.assume(le(T, t0, self.image(n)))
+        mi = in_candidate(car, self.integer("Zimage", mn))
+        mu = self.algebra(13, self.ring("R2", ring, R=T), G=T)
+        next_ge = self.ordered_ring("ORG17", ordered, mi, mu, nonnegative, unit_nonnegative,
+                                    R=T, x=self.image(n), y=unit_t)
+        add_transfer = self.chain(
+            self.ordered_ring("CT2", add, R=T, T=self.Z, x=self.image(n), y=unit_t),
+            self.congruence(self.sym(one), lambda t: self.zadd(self.image(n), t)),
+            self.sym(self.integer("ZOsucc", mn)),
+        )
+        step = self.replace(add_transfer, next_ge, lambda t: le(T, t0, t))
+        self.cite("自然数:帰納法", props={"φ¹": (le(T, t0, self.image(n)), ("n",))},
+                  args=(base, self.close_all((mn, nonnegative), step, "n")))
+        self.end("ZOcandN")
+
+        so, ordered, mx = self.begin("ZOcandSign")
+        car, add, _, _ = parts(so)
+        zeros = self.ordered_ring("CT3", car, add, R=T, T=self.Z)
+        z5 = self.integer("ZO5", mx)
+        images_nonnegative = self.integer("ZOcandN", so, ordered)
+        mx_t = in_candidate(car, mx)
+
+        def image_is_nonnegative(facts):
+            mn, equal = self.unpack(facts, 1)
+            nonnegative = self.mp(self.ui(images_nonnegative, n), mn)
+            return self.replace(self.sym(equal), nonnegative, lambda t: le(T, t0, t))
+
+        def to_z(nonnegative):
+            def signed(facts):
+                mn, choice = self.unpack(facts, 1)
+                def on_positive(eq):
+                    exists = self.nested_witness(self.parts(self.tokens(z5))[1], (("n", n),), self.pair(mn, eq))
+                    return self.iff_out(z5, exists, True)
+
+                def on_negative(eq):
+                    mi_t = in_candidate(car, self.integer("Zimage", mn))
+                    flipped = self.ordered_ring("ORG10", ordered, mi_t, R=T, x=self.image(n))
+                    nonpositive = self.iff_out(flipped, self.mp(self.ui(images_nonnegative, n), mn))
+                    neg_eq = self.ordered_ring("CT4", car, add, R=T, T=self.Z, x=self.image(n))
+                    nonpositive = self.replace(self.trans(neg_eq, self.sym(eq)), nonpositive, lambda t: le(T, t, t0))
+                    po = self.order("LO1", self.ordered_ring("ORG3", ordered, R=T), P=T)
+                    ring = self.ring("CR1", self.ordered_ring("ORG1", ordered, R=T), R=T)
+                    mzero = self.ring("R9", ring, R=T)
+                    equal = self.order("PS3", po, mx_t, mzero, nonpositive, nonnegative, P=T, x=x, y=t0)
+                    zz = self.ring("R9", self.integer("Z15"), R=self.Z)
+                    return self.replace(self.sym(self.trans(equal, zeros)), self.integer("ZOb", zz, x=z0),
+                                        lambda t: le(self.Z, z0, t))
+
+                return self.split_cases(choice, on_positive, on_negative)
+
+            return self.using_witness(self.integer("ZO6", mx), "n", signed)
+
+        self.iff_in(self.by_assumption(le(T, t0, x), to_z),
+                    self.by_assumption(le(self.Z, z0, x), lambda h: self.using_witness(
+                        self.iff_out(z5, h), "n", image_is_nonnegative,
+                    )))
+        self.end("ZOcandSign")
+
+        so, ordered, mx, my = self.begin("ZOcandLe")
+        car, add, _, _ = parts(so)
+        mx_t, my_t = (in_candidate(car, h) for h in (mx, my))
+        zneg, tneg = self.negative(self.Z, x), self.negative(T, x)
+        diff_z, diff_t = self.zadd(y, zneg), self.add(T, y, tneg)
+        eq_neg = self.ordered_ring("CT4", car, add, R=T, T=self.Z)
+        eq_diff = self.trans(self.ordered_ring("CT2", add, R=T, T=self.Z, x=y, y=tneg),
+                             self.congruence(eq_neg, lambda t: self.zadd(y, t)))
+        ring = self.integer("Z15")
+        mn = self.ring("R12", ring, mx, R=self.Z)
+        md = self.ring("R6", ring, my, mn, R=self.Z, x=y, y=zneg)
+        sign = self.integer("ZOcandSign", so, ordered, md, x=diff_z)
+        candidate_diff = self.ordered_ring("ORG9", ordered, mx_t, my_t, R=T)
+        candidate_diff = self.replace(eq_diff, candidate_diff, lambda t: self.iff(le(T, x, y), le(T, t0, t)))
+        integer_diff = self.ordered_ring("ORG9", self.integer("ZO10"), mx, my, R=self.Z)
+        sign_link = self.iff_chain(candidate_diff, sign)
+        self.iff_in(
+            self.by_assumption(le(T, x, y), lambda h: self.iff_out(integer_diff, self.iff_out(sign_link, h), True)),
+            self.by_assumption(le(self.Z, x, y), lambda h: self.iff_out(sign_link, self.iff_out(integer_diff, h), True)),
+        )
+        self.end("ZOcandLe")
+
+        so, ordered = self.begin("ZOcandRel")
+        car, _, _, order = parts(so)
+        lo = self.ordered_ring("ORG3", ordered, R=T)
+        total = self.predicate_body(lo)
+        partial = self.order("OR9", total, R=self.op("OrdRel", T), X=self.carrier(T))
+        pre = self.order("OR6", partial, R=self.op("OrdRel", T), X=self.carrier(T))
+        is_relation = self.order("OR2", pre, R=self.op("OrdRel", T), X=self.carrier(T))
+        is_relation = self.replace(car, is_relation, lambda t: self.op("IsRelation", self.op("OrdRel", T), t, t))
+        self.replace(order, is_relation, lambda t: self.op("IsRelation", t, self.car, self.car))
+        self.end("ZOcandRel")
+
+        so, ordered, mx, my = self.begin("ZOcandPair")
+        _, _, _, order = parts(so)
+        pair = self.ordered(x, y)
+        defn = self.replace(order, self.definition("le", T, x, y),
+                            lambda t: self.iff(le(T, x, y), self.member(pair, t)))
+        compare = self.integer("ZOcandLe", so, ordered, mx, my)
+        equiv = self.iff_chain(compare, self.integer("ZOrel"))
+        self.iff_in(
+            self.by_assumption(self.member(pair, O), lambda h: self.iff_out(equiv, self.iff_out(defn, h, True))),
+            self.by_assumption(self.member(pair, relation), lambda h: self.iff_out(defn, self.iff_out(equiv, h, True))),
+        )
+        self.end("ZOcandPair")
+
+        so, ordered = self.begin("ZO16")
+        sc = self.carrier_is_set(self.Z)
+        cand_rel = self.integer("ZOcandRel", so, ordered)
+        z_rel = self.replace(self.sym(self.integer("Z1")), self.integer("Zrel"),
+                             lambda t: self.op("IsRelation", relation, t, t))
+
+        def convert(fact, forward):
+            rel = cand_rel if forward else z_rel
+            target = relation if forward else O
+            subset = self.right(self.predicate_body(rel))
+            in_square = self.subset_at(subset, q, fact)
+
+            def paired(terms, pair, mx, my, equal):
+                x, y = terms
+                agreement = self.integer("ZOcandPair", so, ordered, mx, my, x=x, y=y)
+                member = self.replace(equal, fact, lambda t: self.member(t, O if forward else relation))
+                return self.replace(self.sym(equal), self.iff_out(agreement, member, not forward),
+                                    lambda t: self.member(t, target))
+
+            return self.components_in(self.car, sc, in_square, "xy", paired)
+
+        forward = self.by_assumption(self.member(q, O), lambda h: convert(h, True))
+        backward = self.by_assumption(self.member(q, relation), lambda h: convert(h, False))
+        self.apply(self.uis(self.ax("ZF外延性公理"), O, relation), so, self.integer("ZsetsOrd"),
+                   self.gen(self.iff_in(forward, backward), "q"))
+        self.end("ZO16")

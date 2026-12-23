@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy import and_, func, select
 from sqlalchemy.exc import ProgrammingError
 
+from beta_fixture import base_phase
 from dem.db.models import Package, PackageRelease, SharedVariable, Symbol
 from dem.db.seeds.public_catalog import PACKAGE_ENTITIES
 from dem.db.seeds.public_packages import MODELS, PACKAGE_GROUPS, package_name
@@ -14,7 +15,7 @@ import dem.services.package as package_service
 from webapi.package_export import write_package_export
 from webapi.workspace_export import write_workspace_export, WorkspaceExportMetadata
 
-SEED_PHASE = "public_rationals"
+SEED_PHASE = base_phase()
 
 # Public packages currently use explicit comprehension/predicate/function definitions
 # without descriptive existence-uniqueness proof links.

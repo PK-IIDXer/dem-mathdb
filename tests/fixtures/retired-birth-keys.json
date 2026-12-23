@@ -30,6 +30,26 @@
       ],
       "retired_after": "beta-2026-11.23",
       "reason": "Changed meaning for bundled structures; see design §9.1."
+    },
+    {
+      "key": "dem.public.integers::ℤ",
+      "kinds": [
+        "symbol",
+        "definition",
+        "axiom"
+      ],
+      "retired_after": "beta-2026-12.2",
+      "reason": "Changed meaning for ordered structures: ℤ now carries an order component."
+    },
+    {
+      "key": "dem.public.rationals::ℚ",
+      "kinds": [
+        "symbol",
+        "definition",
+        "axiom"
+      ],
+      "retired_after": "beta-2026-12.2",
+      "reason": "Changed meaning for ordered structures: ℚ now carries an order component."
     }
   ]
 }

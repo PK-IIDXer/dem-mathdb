@@ -21,7 +21,7 @@ def qcls(a, b):
 
 
 RATIONAL_DEFINITIONS = (
-    ("ℚ", FunctionDefinitionInput, (), "Frac(ℤ)", r"\mathbb{Q}"),
+    ("ℚ", FunctionDefinitionInput, (), "ordFrac(ℤ)", r"\mathbb{Q}"),
     ("ιℚ", FunctionDefinitionInput, (), "LocMap(ℤ, NonZero(ℤ))", r"\iota_{\mathbb{Q}}"),
 )
 
@@ -107,7 +107,7 @@ STATEMENTS = {
     "ZD7": ("整数:体ではない", (), "¬(IsField(ℤ))"),
 
     # Rational field structure
-    "Q0": ("有理数:局所化との一致", (), f"{Q} = {LOC_Z}"),
+    "Q0": ("有理数:局所化との一致", (), f"Car(ℚ) = Car({LOC_Z}) ∧ (AddOpr(ℚ) = AddOpr({LOC_Z}) ∧ Opr(ℚ) = Opr({LOC_Z}))"),
     "Q1": ("有理数:台", (), f"Car({Q}) = Quot({Q_PAIRS}, {Q_REL})"),
     "Q2": (
         "有理数:所属",
@@ -205,5 +205,80 @@ STATEMENTS = {
         f"(∃! g. (IsRingIso(g, {Q}, F) ∧ (∀ x. (x ∈ Car(ℤ) → ev(g, ev({IOTA_Q}, x)) = ev(f, x)))))",
     ),
 }
+
+TWO_Z = "add(ℤ, unit(ℤ), unit(ℤ))"
+TWO_Q = "add(ℚ, unit(ℚ), unit(ℚ))"
+AB_Z = ABCD_Z[:2]
+POS_B = "lt(ℤ, zero(ℤ), b)"
+SQUARE_TWO = f"op(ℤ, a, a) = op(ℤ, {TWO_Z}, op(ℤ, b, b))"
+SQRT_Q = f"∃ q. (q ∈ Car(ℚ) ∧ op(ℚ, q, q) = {TWO_Q})"
+DIFF_Z = "add(ℤ, a, neg(ℤ, b))"
+NEW_NUMERATOR = f"add(ℤ, b, neg(ℤ, {DIFF_Z}))"
+SOLUTION = f"∃ a. (a ∈ Car(ℤ) ∧ {SQUARE_TWO})"
+DENOMINATORS = f"({{|}} b. (b ∈ Car(ℤ) ∧ ({POS_B} ∧ {SOLUTION})))"
+STATEMENTS.update({
+    "QinvLoc": ("有理数:局所化での類の逆元", AB_BOTH_NZ,
+                f"IsInvertible({LOC_Z}, {qcls('a', 'b')}) ∧ inv({LOC_Z}, {qcls('a', 'b')}) = {qcls('b', 'a')}"),
+    "Qdecomp": ("有理数:成分表示の商と分母の可逆性", AB_NZ,
+                f"{qcls('a', 'b')} = op(ℚ, ev(ιℚ, a), inv(ℚ, ev(ιℚ, b))) ∧ IsInvertible(ℚ, ev(ιℚ, b))"),
+    "QO1": ("有理数の大小:順序の成分", (), "OrdRel(ℚ) = FracOrd(ℤ)"),
+    "QO2": ("有理数の大小:成分表示", ABCD_NZ,
+             f"(le(ℚ, {qcls('a', 'b')}, {qcls('c', 'd')}) ↔ "
+             "le(ℤ, zero(ℤ), op(ℤ, add(ℤ, op(ℤ, c, b), neg(ℤ, op(ℤ, a, d))), op(ℤ, b, d))))"),
+    "QO3": ("有理数の大小:正の分母での大小", (*ABCD_Z, POS_B, "lt(ℤ, zero(ℤ), d)"),
+             f"(le(ℚ, {qcls('a', 'b')}, {qcls('c', 'd')}) ↔ le(ℤ, op(ℤ, a, d), op(ℤ, c, b)))"),
+    "QO4": ("有理数:正の分母による表示", ("z ∈ Car(ℚ)",),
+             f"(∃ a. ∃ b. (a ∈ Car(ℤ) ∧ (b ∈ Car(ℤ) ∧ ({POS_B} ∧ z = {qcls('a', 'b')}))))"),
+    "QO5": ("有理数:順序体である", (), "IsOrderedField(ℚ)"),
+    "QO6": ("有理数の大小:埋め込みは大小を保ち反映する", ("x ∈ Car(ℤ)", "y ∈ Car(ℤ)"),
+             "(le(ℤ, x, y) ↔ le(ℚ, ev(ιℚ, x), ev(ιℚ, y)))"),
+    "QO7": ("有理数:稠密である", (), "IsDense(ℚ)"),
+    "QO8": ("有理数:環内自然数は自然数の像", (), "NatIn(ℚ) = Image(ιℚ ∘ ιℤ, ω)"),
+    "QO9": ("有理数:アルキメデス的", (), "IsArchimedean(ℚ)"),
+    "QO10": ("有理数:二乗して二になる有理数は無い", (), f"¬({SQRT_Q})"),
+    "QO11": ("有理数:上限性質を持たない", (), "¬(HasLubProperty(ℚ))"),
+    "QO12": ("有理数:完備順序体ではない", (), "¬(IsCompleteOrderedField(ℚ))"),
+    "QO13": ("有理数:上に有界の言い換え", (),
+             "(IsBoundedAbove(A, ℚ) ↔ (A ⊂ Car(ℚ) ∧ (∃ r. (r ∈ Car(ℚ) ∧ (∀ a. (a ∈ A → le(ℚ, a, r)))))))"),
+    "QO14": ("有理数:絶対値の成分表示", AB_NZ,
+              f"abs(ℚ, {qcls('a', 'b')}) = {qcls('abs(ℤ, a)', 'abs(ℤ, b)')}"),
+    "QO15": ("有理数:埋め込みは絶対値を保つ", ("x ∈ Car(ℤ)",), "abs(ℚ, ev(ιℚ, x)) = ev(ιℚ, abs(ℤ, x))"),
+    "QOa": ("整数:正の整数の平方の二倍となる平方は無い", (*AB_Z, POS_B, SQUARE_TWO), "⊥"),
+    "QOlarge": ("有理数:どの元より大きい環内自然数がある", ("z ∈ Car(ℚ)",),
+                "∃ n. (n ∈ NatIn(ℚ) ∧ lt(ℚ, z, n))"),
+    "QOlargeRep": ("有理数:正の分母の商を超える自然数", (*AB_Z, POS_B),
+                   f"∃ n. (n ∈ NatIn(ℤ) ∧ lt(ℚ, {qcls('a', 'b')}, ev(ιℚ, n)))"),
+    "QOnatImage": ("有理数:埋め込みは環内自然数を保つ", ("n ∈ NatIn(ℤ)",), "ev(ιℚ, n) ∈ NatIn(ℚ)"),
+    "QOabsInv": ("有理数:逆元の絶対値", ("x ∈ Car(ℚ)", "¬(x = zero(ℚ))"),
+                 "abs(ℚ, inv(ℚ, x)) = inv(ℚ, abs(ℚ, x))"),
+    "QOabsNZ": ("整数:絶対値は非零性を保つ", ("b ∈ Car(ℤ)", "¬(b = zero(ℤ))"),
+                "¬(abs(ℤ, b) = zero(ℤ))"),
+    "QOb": ("整数:平方が二倍になる正の分子の範囲",
+             (*AB_Z, "lt(ℤ, zero(ℤ), a)", POS_B, SQUARE_TWO),
+             f"lt(ℤ, b, a) ∧ lt(ℤ, a, op(ℤ, {TWO_Z}, b))"),
+    "QOc": ("整数:平方の二倍の降下の恒等式", (*AB_Z, SQUARE_TWO),
+             f"op(ℤ, {NEW_NUMERATOR}, {NEW_NUMERATOR}) = op(ℤ, {TWO_Z}, op(ℤ, {DIFF_Z}, {DIFF_Z}))"),
+    "QOd": ("整数:平方の二倍の分母に最小元は無い", (f"IsLeast(b, {DENOMINATORS}, ℤ)",), "⊥"),
+    "QOdenSet": ("整数:平方の二倍の正の分母の集合性", (), f"IsSet({DENOMINATORS})"),
+    "QOdenMem": ("整数:平方の二倍の正の分母の所属", (),
+                 f"(b ∈ {DENOMINATORS} ↔ (b ∈ Car(ℤ) ∧ ({POS_B} ∧ {SOLUTION})))"),
+    "QOdenBound": ("整数:平方の二倍の正の分母は下に有界", (), f"IsBoundedBelow({DENOMINATORS}, ℤ)"),
+    "QOabsSquare": ("整数:平方の二倍の分子を正に取る", (*AB_Z, POS_B, SQUARE_TWO),
+                    f"lt(ℤ, zero(ℤ), abs(ℤ, a)) ∧ op(ℤ, abs(ℤ, a), abs(ℤ, a)) = op(ℤ, {TWO_Z}, op(ℤ, b, b))"),
+    "QOsqAdd": ("整数:和の平方の展開", ("x ∈ Car(ℤ)", "y ∈ Car(ℤ)"),
+                "op(ℤ, add(ℤ, x, y), add(ℤ, x, y)) = "
+                "add(ℤ, add(ℤ, op(ℤ, x, x), op(ℤ, x, y)), add(ℤ, op(ℤ, x, y), op(ℤ, y, y)))"),
+    "QOshuffle": ("整数:四項の和の入れ替え", ABCD_Z,
+                  "add(ℤ, add(ℤ, a, b), add(ℤ, c, d)) = add(ℤ, add(ℤ, a, c), add(ℤ, b, d))"),
+    "QOsqPair": ("整数:和と差の平方の和", ("x ∈ Car(ℤ)", "y ∈ Car(ℤ)"),
+                 "add(ℤ, op(ℤ, add(ℤ, x, y), add(ℤ, x, y)), op(ℤ, add(ℤ, x, neg(ℤ, y)), add(ℤ, x, neg(ℤ, y)))) = "
+                 f"add(ℤ, op(ℤ, {TWO_Z}, op(ℤ, x, x)), op(ℤ, {TWO_Z}, op(ℤ, y, y)))"),
+    "QOtwice": ("整数:二倍は同じ元の和", ("x ∈ Car(ℤ)",), f"op(ℤ, {TWO_Z}, x) = add(ℤ, x, x)"),
+    "QOtwo": ("有理数:二の成分表示", (), f"{TWO_Q} = {qcls(TWO_Z, 'unit(ℤ)')}"),
+    "QOclear": ("有理数:平方が二なら分母を払った平方の等式", (
+        *AB_Z, POS_B, f"op(ℚ, {qcls('a', 'b')}, {qcls('a', 'b')}) = {TWO_Q}",
+    ), SQUARE_TWO),
+})
+
 
 THEOREM_NAMES = tuple(name for name, _, _ in STATEMENTS.values())

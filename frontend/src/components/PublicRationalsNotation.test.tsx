@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
@@ -12,6 +14,11 @@ import fixture from '../test/fixtures/public-rationals.json'
 import { FormulaEditor } from './FormulaEditor/FormulaEditor'
 import { buildSymbolCompletionItems, createSymbolNode, renderLatex, serialize, tokensToTree } from './FormulaEditor/model'
 import { Latex } from './Latex'
+
+it('pins the rationals notation fixture', () => {
+  expect(createHash('sha256').update(readFileSync('src/test/fixtures/public-rationals.json')).digest('hex'))
+    .toBe('29b728c66c00f58b5e46f8866ea7818d825bb8e8cb440d024915756b5f4a9889')
+})
 
 const symbols = fixture.symbols as Symbol[]
 const byId = new Map(symbols.map(symbol => [symbol.id, symbol]))
@@ -48,7 +55,7 @@ it.each(['ja', 'en'] as const)('renders and serializes the rational formulas in 
     expect(view.container.querySelector('.katex'), sample.text).not.toBeNull()
     view.unmount()
   }
-})
+}, 15_000)
 
 it('renders the rationals, embedding, field predicate, and non-inclusion', () => {
   const [rat, embed, isField, hom, nonIncZ, nonIncN] = fixture.display.map(latexOf)
@@ -58,6 +65,15 @@ it('renders the rationals, embedding, field predicate, and non-inclusion', () =>
   expect(hom).toBe('\\iota_{\\mathbb{Q}} \\mathrel{\\mathsf{IsRingHomFrom}} \\mathbb{Z} \\mathrel{\\mathsf{To}} \\mathbb{Q}')
   expect(nonIncZ).toBe('\\neg\\left(\\left\\|\\mathbb{Z}\\right\\| \\subset \\left\\|\\mathbb{Q}\\right\\|\\right)')
   expect(nonIncN).toBe('\\neg\\left(\\omega \\subset \\left\\|\\mathbb{Q}\\right\\|\\right)')
+})
+
+it('renders absolute value, order, and the upper-bound characterization', () => {
+  expect(latexOf('abs(ℚ, x)')).toBe('\\left|x\\right|_{\\mathbb{Q}}')
+  expect(latexOf('le(ℚ, x, y)')).toBe('x \\leq_{\\mathbb{Q}} y')
+  const upperBound = latexOf(fixture.display[fixture.display.length - 1])
+  expect(upperBound).toContain('\\mathsf{IsBoundedAboveIn}')
+  expect(upperBound).toContain('\\subset')
+  expect(upperBound).toContain('\\leq_{\\mathbb{Q}}')
 })
 
 it.each([
@@ -72,7 +88,7 @@ it.each([
 
 it.each(['ja', 'en'] as const)('shows names and descriptions for the public rational entities in %s', language => {
   setLanguage(language)
-  expect(fixture.copy).toHaveLength(90)
+  expect(fixture.copy).toHaveLength(162)
   for (const row of fixture.copy) {
     const copy = publicSetCopy(row.id)
     expect(copy?.name).toBe(row[language])

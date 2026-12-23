@@ -1,0 +1,4790 @@
+{
+  "systems": [
+    "ヒルベルト体系（コア）",
+    "ヒルベルト体系（古典）",
+    "直観主義論理",
+    "古典論理",
+    "直観主義論理（同値つき）",
+    "古典論理（同値つき）",
+    "ZF",
+    "ZFC",
+    "MK"
+  ],
+  "definitions": [
+    {
+      "name": "IsPreorder",
+      "id": "a7c1bb04-a063-5e77-9c05-80b482c5ece7",
+      "symbol_id": "e2010ed5-a27d-5b89-85f7-364f8374cc99",
+      "axiom_id": "66a1b395-c73c-55fa-af20-de10195bcf15",
+      "kind": "predicate",
+      "hash": "93d6db040b131aff3cb1d863188c1dfbaf2558eeae7debf54547582b9e4f4981",
+      "dss": "∀ x. ∀ y. (IsPreorder(x, y)) ↔ ((IsSet(y)) ∧ (IsRelation(x, y, y)) ∧ (∀ z. (z ∈ y) → ((⟨,⟩(z, z)) ∈ x)) ∧ (∀ z. ∀ x_1. ∀ y_1. (z ∈ y) → (x_1 ∈ y) → (y_1 ∈ y) → ((⟨,⟩(z, x_1)) ∈ x) → ((⟨,⟩(x_1, y_1)) ∈ x) → ((⟨,⟩(z, y_1)) ∈ x)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsPreorderOn}} #2"
+    },
+    {
+      "name": "IsPartialOrder",
+      "id": "59d37325-cef9-5f58-84b9-d40f94055383",
+      "symbol_id": "e94bd811-b55f-5a05-befb-5831b510669a",
+      "axiom_id": "266f6f19-1a76-53db-bac9-9f4ca95bbf82",
+      "kind": "predicate",
+      "hash": "108e5b036a961aff8d0ba5187a98872e6fca2923537805a6e988b6c85c05db18",
+      "dss": "∀ x. ∀ y. (IsPartialOrder(x, y)) ↔ ((IsPreorder(x, y)) ∧ (∀ z. ∀ x_1. (z ∈ y) → (x_1 ∈ y) → ((⟨,⟩(z, x_1)) ∈ x) → ((⟨,⟩(x_1, z)) ∈ x) → (z = x_1)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsPartialOrderOn}} #2"
+    },
+    {
+      "name": "IsTotalOrder",
+      "id": "01fa6724-2039-5685-b83c-d1335bb4a171",
+      "symbol_id": "85251574-5e13-549c-b24c-03e30d2c5aab",
+      "axiom_id": "fe028712-d3b8-51b8-876a-095e710464d6",
+      "kind": "predicate",
+      "hash": "9625b17dfe582295f99f90dfaa3f0cab862239294a1905512f410e473ac7ebd5",
+      "dss": "∀ x. ∀ y. (IsTotalOrder(x, y)) ↔ ((IsPartialOrder(x, y)) ∧ (∀ z. ∀ x_1. (z ∈ y) → (x_1 ∈ y) → (((⟨,⟩(z, x_1)) ∈ x) ∨ ((⟨,⟩(x_1, z)) ∈ x))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsTotalOrderOn}} #2"
+    },
+    {
+      "name": "IsWellOrder",
+      "id": "91d35118-8fc9-5823-8cc0-52e2fbf2e833",
+      "symbol_id": "c7d9dcff-2590-567f-b738-99b026a125f6",
+      "axiom_id": "f7631cdd-f247-573b-ab1c-50b5fc9f352c",
+      "kind": "predicate",
+      "hash": "052df78c8f2c2604d4e3c80e36a389074612ed70d0545b31f436e8296cf765d8",
+      "dss": "∀ x. ∀ y. (IsWellOrder(x, y)) ↔ ((IsTotalOrder(x, y)) ∧ (∀ z. (z ⊂ y) → (∃ x_1. x_1 ∈ z) → (∃ x_1. (x_1 ∈ z) ∧ (∀ y_1. (y_1 ∈ z) → ((⟨,⟩(x_1, y_1)) ∈ x)))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsWellOrderOn}} #2"
+    },
+    {
+      "name": "ℓord",
+      "id": "68e034e5-14b5-5e5c-b01e-4d69431d9ba3",
+      "symbol_id": "4212badb-1c03-5d26-91f7-afd29a463608",
+      "axiom_id": "39ae3293-8f13-5665-b1e7-18f6522b3301",
+      "kind": "function",
+      "hash": "08f7d7401d4591af240afb321d8644634029ee5f143a9d141cd76981db10e523",
+      "dss": "ℓord = ({}({}({}(∅))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\mathsf{ord}"
+    },
+    {
+      "name": "OrdRel",
+      "id": "84f52ef1-fb62-51b0-9bc8-25a84f055d62",
+      "symbol_id": "1a835aa7-697e-539b-b899-520b4765a0ac",
+      "axiom_id": "41341b00-5c0a-516b-8ef2-d86fc954d5c1",
+      "kind": "function",
+      "hash": "b28638b02ff9df171b91e9edc8737cb7f1b1629dc9a25f8d57fb25ca5c58b419",
+      "dss": "∀ x. (OrdRel(x)) = (ev(x, ℓord))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "{\\leq}_{#1}"
+    },
+    {
+      "name": "ordStr",
+      "id": "0e540549-6849-57f1-b2a3-b64c602200bd",
+      "symbol_id": "817e0902-1d13-51db-8e17-42405001dfd1",
+      "axiom_id": "a69afa81-42a5-5830-8f97-94ea610a5aa8",
+      "kind": "function",
+      "hash": "eea003d6aa991b03d8f839c10f94bf8ccd5582de657a48598ba8bb7e2d2585c1",
+      "dss": "∀ x. ∀ y. (ordStr(x, y)) = ({,}(⟨,⟩(ℓcar, x), ⟨,⟩(ℓord, y)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\left(#1, #2\\right)_{\\leq}"
+    },
+    {
+      "name": "le",
+      "id": "5a7f27ce-a898-5663-a848-e1924c0d498f",
+      "symbol_id": "a8b3946b-8070-5ba8-8a72-f826067a5bd8",
+      "axiom_id": "0cee322b-6205-5379-9f1c-a8a5af2bf90d",
+      "kind": "predicate",
+      "hash": "e685cf8d1bad8cd28f49fe0535829259eecaf19905aaef2417cb2cd076b6edb5",
+      "dss": "∀ x. ∀ y. ∀ z. (le(x, y, z)) ↔ ((⟨,⟩(y, z)) ∈ (OrdRel(x)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#2 \\leq_{#1} #3"
+    },
+    {
+      "name": "lt",
+      "id": "6f5b6486-abc7-55f8-8a62-46b5424fbad9",
+      "symbol_id": "a19f65bb-b832-5441-9e29-4f324f14a3af",
+      "axiom_id": "810d3ca4-6723-58e9-b153-38e7abf751f4",
+      "kind": "predicate",
+      "hash": "4effb3d98e2c6b6ff0194701ea9fbd83bad51e2ccff4ad02bb9ed33d6857bd34",
+      "dss": "∀ x. ∀ y. ∀ z. (lt(x, y, z)) ↔ ((le(x, y, z)) ∧ (¬(y = z)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#2 <_{#1} #3"
+    },
+    {
+      "name": "IsPoset",
+      "id": "d5dd3499-6a45-5c32-9508-8f13d02040a6",
+      "symbol_id": "524ca311-a97f-51ab-9d2d-a4e1108b4429",
+      "axiom_id": "a3371934-7ab9-5d56-a3e5-6e410e3d162e",
+      "kind": "predicate",
+      "hash": "f7755d74ada61fc3a25dc17f28957361a0ea18de1cb77840a3000ab8a6b14daf",
+      "dss": "∀ x. (IsPoset(x)) ↔ (IsPartialOrder(OrdRel(x), Car(x)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsPoset}}"
+    },
+    {
+      "name": "IsLinearOrder",
+      "id": "b8cb0777-861c-5607-838f-78046d78a639",
+      "symbol_id": "37efa8d7-9379-57c2-9021-5b6a3f7f77ac",
+      "axiom_id": "1dcf0c58-d4c4-55a8-8e79-0969b4fb05c8",
+      "kind": "predicate",
+      "hash": "782f730c231ef81759a2e714cc387a6a820d1129bf023a13758f24530c9371ee",
+      "dss": "∀ x. (IsLinearOrder(x)) ↔ (IsTotalOrder(OrdRel(x), Car(x)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsLinearlyOrdered}}"
+    },
+    {
+      "name": "IsUpperBound",
+      "id": "8aa34532-cd75-5b3b-89ba-fada4981d64c",
+      "symbol_id": "cf3103d9-05f9-5875-a0bf-437d87120e8d",
+      "axiom_id": "a485ef26-19f6-5134-8bf3-fbc09065a804",
+      "kind": "predicate",
+      "hash": "07c262a81a7d854fade1987912bf89e50c543e67866506d1a7a115a70f9a4251",
+      "dss": "∀ x. ∀ y. ∀ z. (IsUpperBound(x, y, z)) ↔ ((x ∈ (Car(z))) ∧ (∀ x_1. (x_1 ∈ y) → (le(z, x_1, x))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsUpperBoundOf}} #2 \\mathrel{\\mathsf{In}} #3"
+    },
+    {
+      "name": "IsLowerBound",
+      "id": "025168b9-ed37-5d0b-9862-1a7d7be3b4b1",
+      "symbol_id": "af1e8390-d6bf-5a06-968b-8eb24e8497ea",
+      "axiom_id": "189be826-5fec-576f-823b-ab8b781f7e51",
+      "kind": "predicate",
+      "hash": "8707258927f90d29870e2d667b3eccd859cc84e19e79ad3457d06f4923cb92e9",
+      "dss": "∀ x. ∀ y. ∀ z. (IsLowerBound(x, y, z)) ↔ ((x ∈ (Car(z))) ∧ (∀ x_1. (x_1 ∈ y) → (le(z, x, x_1))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsLowerBoundOf}} #2 \\mathrel{\\mathsf{In}} #3"
+    },
+    {
+      "name": "IsBoundedAbove",
+      "id": "8d3f0458-6608-5cd9-875f-d34f02944d02",
+      "symbol_id": "2a3dc3a2-12a6-54ac-9814-90ea22869364",
+      "axiom_id": "74b99e03-6e10-558d-9248-90c4a4046286",
+      "kind": "predicate",
+      "hash": "ebb16f22cef83953497677cced5974385455165ead63c725b00d25b3525529fe",
+      "dss": "∀ x. ∀ y. (IsBoundedAbove(x, y)) ↔ ((x ⊂ (Car(y))) ∧ (∃ z. (z ∈ (Car(y))) ∧ (∀ x_1. (x_1 ∈ x) → (le(y, x_1, z)))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsBoundedAboveIn}} #2"
+    },
+    {
+      "name": "IsBoundedBelow",
+      "id": "bcac04df-3480-542d-b60d-2f8b5554e877",
+      "symbol_id": "78cfa854-ba38-5b0b-99cc-b5f44e39de54",
+      "axiom_id": "daaef99c-50cd-561c-94ba-46ce51a8a5bb",
+      "kind": "predicate",
+      "hash": "08c3fc856776fcc03c55d24e221730fae471d294a80d5661a3c6165d381fe8ca",
+      "dss": "∀ x. ∀ y. (IsBoundedBelow(x, y)) ↔ ((x ⊂ (Car(y))) ∧ (∃ z. (z ∈ (Car(y))) ∧ (∀ x_1. (x_1 ∈ x) → (le(y, z, x_1)))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsBoundedBelowIn}} #2"
+    },
+    {
+      "name": "IsGreatest",
+      "id": "a69013bd-37e4-56ca-94b0-bd1456cc461b",
+      "symbol_id": "959da1df-974d-5110-bbaf-327ad15b37a7",
+      "axiom_id": "65766efa-749f-58fe-9fcd-dc59bf62cc12",
+      "kind": "predicate",
+      "hash": "9bb1848d049c2f01c9e864e2df58c52f7327cf202964b086b24daa874cb9e4d9",
+      "dss": "∀ x. ∀ y. ∀ z. (IsGreatest(x, y, z)) ↔ ((x ∈ y) ∧ (∀ x_1. (x_1 ∈ y) → (le(z, x_1, x))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsGreatestOf}} #2 \\mathrel{\\mathsf{In}} #3"
+    },
+    {
+      "name": "IsLeast",
+      "id": "4290fc55-b7fa-5490-8c15-4b695c72df79",
+      "symbol_id": "f3dadfda-7a51-54e0-8a8b-78636b94f578",
+      "axiom_id": "6de4a2b1-11ce-505b-8ff3-dda1f0d5888f",
+      "kind": "predicate",
+      "hash": "9ff0764fb1250c1e983f4dba2343ba9450a9df167b0f5d308eeed4909fce06d9",
+      "dss": "∀ x. ∀ y. ∀ z. (IsLeast(x, y, z)) ↔ ((x ∈ y) ∧ (∀ x_1. (x_1 ∈ y) → (le(z, x, x_1))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsLeastOf}} #2 \\mathrel{\\mathsf{In}} #3"
+    },
+    {
+      "name": "IsSupremum",
+      "id": "f1791b48-fb87-5d12-86da-655fb133287e",
+      "symbol_id": "e2f28b21-4325-5a98-be0c-9ef2c35f82bc",
+      "axiom_id": "918fb16d-8fe6-5a48-8db5-b931e94ad2da",
+      "kind": "predicate",
+      "hash": "a876ebb05c83a9214180777a8e5cd0d53ce124c5a9be4faa3f220e05c208c19e",
+      "dss": "∀ x. ∀ y. ∀ z. (IsSupremum(x, y, z)) ↔ ((IsUpperBound(x, y, z)) ∧ (∀ x_1. (IsUpperBound(x_1, y, z)) → (le(z, x, x_1))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsSupremumOf}} #2 \\mathrel{\\mathsf{In}} #3"
+    },
+    {
+      "name": "IsInfimum",
+      "id": "4d889aff-3e0f-5739-b729-17bb665bf8be",
+      "symbol_id": "9b099b53-629c-5860-a5c3-7a4e7f120f2a",
+      "axiom_id": "9700bb2f-99e7-51d3-9e7c-beb3e561357d",
+      "kind": "predicate",
+      "hash": "6adf3fc8bd5c955f288a9bb7fdb83f1d72aceafa1a2d3bb0095745eec3d22dcd",
+      "dss": "∀ x. ∀ y. ∀ z. (IsInfimum(x, y, z)) ↔ ((IsLowerBound(x, y, z)) ∧ (∀ x_1. (IsLowerBound(x_1, y, z)) → (le(z, x_1, x))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsInfimumOf}} #2 \\mathrel{\\mathsf{In}} #3"
+    },
+    {
+      "name": "sup",
+      "id": "28c1b5a7-7b9f-552a-b9b3-03de22463464",
+      "symbol_id": "bb341273-4973-567a-9ef8-565446fdd921",
+      "axiom_id": "090a27f5-9cdd-5ece-9b80-cbf7c153706d",
+      "kind": "function",
+      "hash": "5b44dcdb8f8226e6f859722acc41a6bfd1e74951afa6002e8c2c7fbb0f59f107",
+      "dss": "∀ x. ∀ y. (sup(x, y)) = ({|} z. ∃ x_1. (IsSet(x_1)) ∧ (IsSupremum(x_1, y, x)) ∧ (z ∈ x_1))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\sup_{#1}\\left(#2\\right)"
+    },
+    {
+      "name": "inf",
+      "id": "4ee3a07a-4bc3-562c-84c3-60cd58eb0a30",
+      "symbol_id": "0e5cb7db-9fc9-5d5b-8478-4a725f46bee8",
+      "axiom_id": "f584416b-4013-52f7-be74-2fe828b420e2",
+      "kind": "function",
+      "hash": "f58a792a514bb8daa921a29bf94d62bcd448e674e5fc153ab9d1226f490e5545",
+      "dss": "∀ x. ∀ y. (inf(x, y)) = ({|} z. ∃ x_1. (IsSet(x_1)) ∧ (IsInfimum(x_1, y, x)) ∧ (z ∈ x_1))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\inf_{#1}\\left(#2\\right)"
+    },
+    {
+      "name": "max",
+      "id": "0f08f959-21c1-514a-a5f5-78cd964aa1fa",
+      "symbol_id": "406f6d75-1ce2-5aec-b3f7-63c8c59021b3",
+      "axiom_id": "e25a7dea-df2d-515e-bb6c-27f15187532d",
+      "kind": "function",
+      "hash": "b4516c78d02c704a1c8f7b3f53dfdaba49104f363dd122f51ccc0904a8f5528a",
+      "dss": "∀ x. ∀ y. ∀ z. (max(x, y, z)) = ({|} x_1. ((le(x, y, z)) ∧ (x_1 ∈ z)) ∨ ((¬(le(x, y, z))) ∧ (x_1 ∈ y)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\max_{#1}\\left(#2, #3\\right)"
+    },
+    {
+      "name": "min",
+      "id": "a24f8c7c-5dd8-5838-a369-84f496658c31",
+      "symbol_id": "b980e48f-ddef-537b-bc22-9e82ebbae820",
+      "axiom_id": "682f11b0-3c0f-5bd0-9aa8-1c28253a9680",
+      "kind": "function",
+      "hash": "c54ab61ede71a0e550688442a86c4056e2a0207df3ce82b6c887226ba9854051",
+      "dss": "∀ x. ∀ y. ∀ z. (min(x, y, z)) = ({|} x_1. ((le(x, y, z)) ∧ (x_1 ∈ y)) ∨ ((¬(le(x, y, z))) ∧ (x_1 ∈ z)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "\\min_{#1}\\left(#2, #3\\right)"
+    },
+    {
+      "name": "IsDense",
+      "id": "918e70f7-ee3d-53d5-b8ae-dc6608c8e1fe",
+      "symbol_id": "cd379113-6fc1-54de-af16-8685d70443d1",
+      "axiom_id": "7cbba17b-b883-5d8c-86d1-b7f10a8479b5",
+      "kind": "predicate",
+      "hash": "2301903294fef4d5e2a8bddc4ee6acff5cf4d2ab9e3d070a934d4fc6056a78ab",
+      "dss": "∀ x. (IsDense(x)) ↔ (∀ y. ∀ z. (y ∈ (Car(x))) → (z ∈ (Car(x))) → (lt(x, y, z)) → (∃ x_1. (x_1 ∈ (Car(x))) ∧ (lt(x, y, x_1)) ∧ (lt(x, x_1, z))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsDense}}"
+    },
+    {
+      "name": "HasLubProperty",
+      "id": "d2542c26-dc8b-5cd6-870a-7a461b6244c0",
+      "symbol_id": "02b44c90-4b7e-593f-871b-6c58b424aa7a",
+      "axiom_id": "32fd7c0a-5aba-5882-ab1e-cf8d0cd9c7ab",
+      "kind": "predicate",
+      "hash": "4187b2852192c2298aaf5b329a40517fdcb4958ac55eb82669a5f01fca98c885",
+      "dss": "∀ x. (HasLubProperty(x)) ↔ (∀ y. ((IsBoundedAbove(y, x)) ∧ (∃ z. z ∈ y)) → (∃ z. IsSupremum(z, y, x)))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{HasLeastUpperBounds}}"
+    }
+  ],
+  "theorems": [
+    {
+      "key": "OR1",
+      "name": "前順序:台の集合性",
+      "id": "7ba4637e-0d0b-50c0-b5ea-e43210781a98",
+      "proof_id": "2c36cb04-f066-57fc-bde0-4cd2cc574043",
+      "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02",
+      "dss": "IsSet(X)",
+      "premises": [
+        {
+          "dss": "IsPreorder(R, X)",
+          "hash": "ca701c088c3c7bc5e90ce1fad5202aa15621c8ba4d7234f3026900bd449ca572"
+        }
+      ],
+      "steps": 11,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPreorder 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "OR2",
+      "name": "前順序:関係である",
+      "id": "5793c391-acda-544d-b96b-5fe0e4304fbc",
+      "proof_id": "781e6676-446a-5ffd-8fb3-5e162af6a967",
+      "hash": "5e1f3cb06a17cd68144c37a4f01e4fca031708036e74d4f6d10eb33d0c501bc6",
+      "dss": "IsRelation(R, X, X)",
+      "premises": [
+        {
+          "dss": "IsPreorder(R, X)",
+          "hash": "ca701c088c3c7bc5e90ce1fad5202aa15621c8ba4d7234f3026900bd449ca572"
+        }
+      ],
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPreorder 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "OR3",
+      "name": "前順序:反射律",
+      "id": "c6b14228-bb73-5960-9407-392424152b07",
+      "proof_id": "f2acb5f4-0f15-5eae-812f-4f033eedd794",
+      "hash": "f48c3a612557b07f75fc0340b4b401aff255487ca41b8c881e8c74ff65e39f79",
+      "dss": "⟨,⟩(x, x) ∈ R",
+      "premises": [
+        {
+          "dss": "IsPreorder(R, X)",
+          "hash": "ca701c088c3c7bc5e90ce1fad5202aa15621c8ba4d7234f3026900bd449ca572"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        }
+      ],
+      "steps": 19,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPreorder 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "OR4",
+      "name": "前順序:推移律",
+      "id": "59b45c6d-6126-5310-908f-e9070c9d3b6a",
+      "proof_id": "1235a0ca-c95a-548d-8b00-bce42b05efd7",
+      "hash": "04471383aa933c23f5d0e0ebce10358d3cb0da452707835854f1bb6c9b445335",
+      "dss": "⟨,⟩(x, z) ∈ R",
+      "premises": [
+        {
+          "dss": "IsPreorder(R, X)",
+          "hash": "ca701c088c3c7bc5e90ce1fad5202aa15621c8ba4d7234f3026900bd449ca572"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ X",
+          "hash": "d3e746a639bc53eb754db9cb77f8b9e2d7c45b64625ace0c99626f7a4acc5a60"
+        },
+        {
+          "dss": "z ∈ X",
+          "hash": "e0e53c9febe4949337ed726998c57a131c6e257e996c6c67672c209214728075"
+        },
+        {
+          "dss": "⟨,⟩(x, y) ∈ R",
+          "hash": "6202fa077f7e8438d34ef7904bddc2fc4d5303a7a5bd97959cf979406b4a3cbd"
+        },
+        {
+          "dss": "⟨,⟩(y, z) ∈ R",
+          "hash": "883fd4e36d50639ee7e68a9b2a3b133b356ba9f83a33956788e58ff63ee59028"
+        }
+      ],
+      "steps": 31,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPreorder 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ]
+    },
+    {
+      "key": "OR5",
+      "name": "前順序:導入",
+      "id": "c20535b4-ebe3-5120-a2fd-ebd8c63cb98e",
+      "proof_id": "c0da1e5b-9793-589e-8a22-ffe99f4147fc",
+      "hash": "ca701c088c3c7bc5e90ce1fad5202aa15621c8ba4d7234f3026900bd449ca572",
+      "dss": "IsPreorder(R, X)",
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsRelation(R, X, X)",
+          "hash": "5e1f3cb06a17cd68144c37a4f01e4fca031708036e74d4f6d10eb33d0c501bc6"
+        },
+        {
+          "dss": "(∀ x. (x ∈ X → ⟨,⟩(x, x) ∈ R))",
+          "hash": "8f8f16e635f97658c118ddf5b4e79ebe78b5750e2380b0fa87bb3d4ca6accff1"
+        },
+        {
+          "dss": "(∀ x. ∀ y. ∀ z. (x ∈ X → (y ∈ X → (z ∈ X → (⟨,⟩(x, y) ∈ R → (⟨,⟩(y, z) ∈ R → ⟨,⟩(x, z) ∈ R))))))",
+          "hash": "c8d418f15b15b22541ce959c28dc647e4a2fb29b0da950ae0b5ecceb77b493e9"
+        }
+      ],
+      "steps": 21,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPreorder 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ]
+    },
+    {
+      "key": "OR6",
+      "name": "半順序:前順序である",
+      "id": "a182d23c-b7e6-5f9c-9b5b-fbc440b1ca3d",
+      "proof_id": "3c6ca527-982a-5470-bacd-243f6fa89142",
+      "hash": "ca701c088c3c7bc5e90ce1fad5202aa15621c8ba4d7234f3026900bd449ca572",
+      "dss": "IsPreorder(R, X)",
+      "premises": [
+        {
+          "dss": "IsPartialOrder(R, X)",
+          "hash": "5da1d7e1fcf656c461915ef48e763c02595b85a9155fa1fedc05f8e57971d3b4"
+        }
+      ],
+      "steps": 11,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "OR7",
+      "name": "半順序:反対称律",
+      "id": "ab9ec83e-e1a9-5af8-acd6-37a04c55b7bd",
+      "proof_id": "ecfe5bf2-206c-5bd4-9e28-19a4af2c3a0a",
+      "hash": "96c1855c435c54d4e4c5af1cfdb0d2e9686b0c328e6898ae7ddb05b8a71e6ac8",
+      "dss": "x = y",
+      "premises": [
+        {
+          "dss": "IsPartialOrder(R, X)",
+          "hash": "5da1d7e1fcf656c461915ef48e763c02595b85a9155fa1fedc05f8e57971d3b4"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ X",
+          "hash": "d3e746a639bc53eb754db9cb77f8b9e2d7c45b64625ace0c99626f7a4acc5a60"
+        },
+        {
+          "dss": "⟨,⟩(x, y) ∈ R",
+          "hash": "6202fa077f7e8438d34ef7904bddc2fc4d5303a7a5bd97959cf979406b4a3cbd"
+        },
+        {
+          "dss": "⟨,⟩(y, x) ∈ R",
+          "hash": "5e822c4bc98b682dc4c85ad86d7df078cb4291165a9c1d9ab9827b256d88ba73"
+        }
+      ],
+      "steps": 23,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ]
+    },
+    {
+      "key": "OR8",
+      "name": "半順序:導入",
+      "id": "6b56e96b-14de-53d9-88b9-57ecc578bef1",
+      "proof_id": "50e67cb6-2078-5e88-b7ee-c3ef74dfd046",
+      "hash": "5da1d7e1fcf656c461915ef48e763c02595b85a9155fa1fedc05f8e57971d3b4",
+      "dss": "IsPartialOrder(R, X)",
+      "premises": [
+        {
+          "dss": "IsPreorder(R, X)",
+          "hash": "ca701c088c3c7bc5e90ce1fad5202aa15621c8ba4d7234f3026900bd449ca572"
+        },
+        {
+          "dss": "(∀ x. ∀ y. (x ∈ X → (y ∈ X → (⟨,⟩(x, y) ∈ R → (⟨,⟩(y, x) ∈ R → x = y)))))",
+          "hash": "881f800fb67ebf5f6994148fdebaed0d8a4828e54759ad59b77677eb75e08660"
+        }
+      ],
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ]
+    },
+    {
+      "key": "OR9",
+      "name": "全順序:半順序である",
+      "id": "fa8ea6a0-10e5-5375-bb78-052f57e10c71",
+      "proof_id": "3a4b08e4-8b0f-5e8a-9c85-fecbef277171",
+      "hash": "5da1d7e1fcf656c461915ef48e763c02595b85a9155fa1fedc05f8e57971d3b4",
+      "dss": "IsPartialOrder(R, X)",
+      "premises": [
+        {
+          "dss": "IsTotalOrder(R, X)",
+          "hash": "f152ed618d7b3e4f2e2b92d6dd438df889b6e760f92ea983c51a91ebd1d0588d"
+        }
+      ],
+      "steps": 11,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsTotalOrder 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "OR10",
+      "name": "全順序:比較可能性",
+      "id": "7e66d41b-ccf4-5f18-80b1-744919628ea9",
+      "proof_id": "6196e221-20b8-54a1-a31c-5843d8c55fe3",
+      "hash": "ba5d4fc3f7e49e69ac9913a0012ec23a55145637d7de4867a968090cc10100dc",
+      "dss": "⟨,⟩(x, y) ∈ R ∨ ⟨,⟩(y, x) ∈ R",
+      "premises": [
+        {
+          "dss": "IsTotalOrder(R, X)",
+          "hash": "f152ed618d7b3e4f2e2b92d6dd438df889b6e760f92ea983c51a91ebd1d0588d"
+        },
+        {
+          "dss": "x ∈ X",
+          "hash": "fc48ebf2988c1c70651a312f9ee3d59d1359ae5783438ff8c07825332f0e1b8a"
+        },
+        {
+          "dss": "y ∈ X",
+          "hash": "d3e746a639bc53eb754db9cb77f8b9e2d7c45b64625ace0c99626f7a4acc5a60"
+        }
+      ],
+      "steps": 19,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsTotalOrder 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ]
+    },
+    {
+      "key": "OR11",
+      "name": "全順序:導入",
+      "id": "79527947-176d-543a-863f-5ebbc97db69c",
+      "proof_id": "454cef15-fd86-55a6-b4e5-a9dc14cb01a0",
+      "hash": "f152ed618d7b3e4f2e2b92d6dd438df889b6e760f92ea983c51a91ebd1d0588d",
+      "dss": "IsTotalOrder(R, X)",
+      "premises": [
+        {
+          "dss": "IsPartialOrder(R, X)",
+          "hash": "5da1d7e1fcf656c461915ef48e763c02595b85a9155fa1fedc05f8e57971d3b4"
+        },
+        {
+          "dss": "(∀ x. ∀ y. (x ∈ X → (y ∈ X → (⟨,⟩(x, y) ∈ R ∨ ⟨,⟩(y, x) ∈ R))))",
+          "hash": "22fcdd12f2dc636630b949d23974c3b89a0f79d00b562c34b8fc559f5a980c4b"
+        }
+      ],
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsTotalOrder 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ]
+    },
+    {
+      "key": "OR12",
+      "name": "整列順序:全順序である",
+      "id": "b23799f8-71ec-515f-9e88-50693a1f1f9b",
+      "proof_id": "d54318e3-bb90-5ab7-8cf7-a55bf16b52ce",
+      "hash": "f152ed618d7b3e4f2e2b92d6dd438df889b6e760f92ea983c51a91ebd1d0588d",
+      "dss": "IsTotalOrder(R, X)",
+      "premises": [
+        {
+          "dss": "IsWellOrder(R, X)",
+          "hash": "c83ecc0916ac7fed501d686885ae969d63c73200f0fdde195cae5286f7e1fd32"
+        }
+      ],
+      "steps": 11,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsWellOrder 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "OR13",
+      "name": "整列順序:最小元の存在",
+      "id": "f05de31e-53b5-591f-b012-2819121bd5af",
+      "proof_id": "2d181ede-771e-583f-bc09-4a05dfefd7e3",
+      "hash": "c75b9b9188650f95b55a75c122f4cbcdc053e6bc828b909666de801d51599e12",
+      "dss": "(∃ m. (m ∈ A ∧ (∀ a. (a ∈ A → ⟨,⟩(m, a) ∈ R))))",
+      "premises": [
+        {
+          "dss": "IsWellOrder(R, X)",
+          "hash": "c83ecc0916ac7fed501d686885ae969d63c73200f0fdde195cae5286f7e1fd32"
+        },
+        {
+          "dss": "A ⊂ X",
+          "hash": "b6a266e811338a5ed596c6eec96fd69d369f6efe6a3c3e1d104f36a284ab8071"
+        },
+        {
+          "dss": "(∃ x. x ∈ A)",
+          "hash": "19a260d84b0da536fc3c52bddd0003dd1fd078619531cf61d5d6ffe2d7370665"
+        }
+      ],
+      "steps": 17,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsWellOrder 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ]
+    },
+    {
+      "key": "OR14",
+      "name": "整列順序:導入",
+      "id": "bedd96b8-80ed-5746-992c-6e4b316f39ec",
+      "proof_id": "dbd26c00-42b9-5aff-96a6-5e957b1ae01b",
+      "hash": "c83ecc0916ac7fed501d686885ae969d63c73200f0fdde195cae5286f7e1fd32",
+      "dss": "IsWellOrder(R, X)",
+      "premises": [
+        {
+          "dss": "IsTotalOrder(R, X)",
+          "hash": "f152ed618d7b3e4f2e2b92d6dd438df889b6e760f92ea983c51a91ebd1d0588d"
+        },
+        {
+          "dss": "(∀ A. (A ⊂ X → ((∃ x. x ∈ A) → (∃ m. (m ∈ A ∧ (∀ a. (a ∈ A → ⟨,⟩(m, a) ∈ R)))))))",
+          "hash": "0db31d06458221e160387030d5b8d3fd52e029bc934bd293075af1478202e1ba"
+        }
+      ],
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsWellOrder 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ]
+    },
+    {
+      "key": "OR15",
+      "name": "整列順序:最小元の一意性",
+      "id": "8f694dc6-75da-50ef-95eb-6db137bb6ab5",
+      "proof_id": "63cef40b-c6e4-582a-a0a1-3e9b87a4a38c",
+      "hash": "0a2fd667713428aaac33c8383906b8db566335a97e3f36b6f65daefcedaa9c25",
+      "dss": "m = n",
+      "premises": [
+        {
+          "dss": "IsWellOrder(R, X)",
+          "hash": "c83ecc0916ac7fed501d686885ae969d63c73200f0fdde195cae5286f7e1fd32"
+        },
+        {
+          "dss": "A ⊂ X",
+          "hash": "b6a266e811338a5ed596c6eec96fd69d369f6efe6a3c3e1d104f36a284ab8071"
+        },
+        {
+          "dss": "m ∈ A",
+          "hash": "59fe4fe9b47b8c1d435423e62e919cb18062e4ed175f9e99182c2b8b3956255f"
+        },
+        {
+          "dss": "n ∈ A",
+          "hash": "04b3e9c2c1a760390ac4a89e5db5bb09c96ec92c718cfee6c5a040eb4df7c30c"
+        },
+        {
+          "dss": "(∀ a. (a ∈ A → ⟨,⟩(m, a) ∈ R))",
+          "hash": "a79d932921d220aeb9c1c335461bfaef2371dd09cdfb9e5a3bf6f4c91f76870b"
+        },
+        {
+          "dss": "(∀ a. (a ∈ A → ⟨,⟩(n, a) ∈ R))",
+          "hash": "f4b317abfc505587153707b6fe296d74fd871ac2a3387c0528bd1effe1d4096d"
+        }
+      ],
+      "steps": 37,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsTotalOrder 定義公理",
+        "IsWellOrder 定義公理",
+        "⊂ 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "EX1",
+      "name": "整列順序:空集合",
+      "id": "50bee30a-b95f-5f4e-b841-e59be2109d83",
+      "proof_id": "27624cd5-ca7a-5ba5-a4d8-8c1b3c9f7ba9",
+      "hash": "e14b056da3b12946d86d3ea88fcaa60c7dda087e66b5aa0151c1308028931c3a",
+      "dss": "IsWellOrder(∅, ∅)",
+      "premises": [],
+      "steps": 100,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPreorder 定義公理",
+        "IsRelation 定義公理",
+        "IsTotalOrder 定義公理",
+        "IsWellOrder 定義公理",
+        "ZF内包項所属公理図式",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "∅ 定義公理",
+        "⊂ 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "EX2",
+      "name": "整列順序:一点集合",
+      "id": "586df9fd-5e07-5423-9fc4-3553ea1685aa",
+      "proof_id": "5378f594-36d7-521f-bf37-555304d4639c",
+      "hash": "c13cc9ca9025b7520a81a4d99b7357becd62296ae256dbbcce43a4ddd410f7a2",
+      "dss": "IsWellOrder({}(⟨,⟩(a, a)), {}(a))",
+      "premises": [
+        {
+          "dss": "IsSet(a)",
+          "hash": "7c0c71b0b576cda1c56510926ce4ae6a027a8748f7c9c58c11591e73d47f484f"
+        }
+      ],
+      "steps": 68,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPreorder 定義公理",
+        "IsRelation 定義公理",
+        "IsTotalOrder 定義公理",
+        "IsWellOrder 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "EX3",
+      "name": "半順序:二点の相等関係は全順序でない",
+      "id": "c1c47808-5c08-557c-83e5-d7dda56aa98f",
+      "proof_id": "ab57ab0c-78ef-50a8-bb2b-7ce22ecec9b0",
+      "hash": "1368201259c68eeb3329b5d24e83f11a9d2342de330e3631dab12b38178073f6",
+      "dss": "IsPartialOrder(id({,}(a, b)), {,}(a, b)) ∧ ¬(IsTotalOrder(id({,}(a, b)), {,}(a, b)))",
+      "premises": [
+        {
+          "dss": "IsSet(a)",
+          "hash": "7c0c71b0b576cda1c56510926ce4ae6a027a8748f7c9c58c11591e73d47f484f"
+        },
+        {
+          "dss": "IsSet(b)",
+          "hash": "0df98b28b6d050ffbefd27252d0ff368b0db1d00fc6bf33b530e8960ff6332b5"
+        },
+        {
+          "dss": "¬(a = b)",
+          "hash": "707ec2128a1ee4ddf43b94192abfb4cc09bed15608987f3eb952fb95719299a8"
+        }
+      ],
+      "steps": 54,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPreorder 定義公理",
+        "IsRelation 定義公理",
+        "IsTotalOrder 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "id 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "EX4",
+      "name": "前順序:二点の全関係は半順序でない",
+      "id": "3d9ae971-b39e-5f9f-a3be-f5bf11590599",
+      "proof_id": "4a7181ae-78fa-5385-acb6-8a57bf5cd721",
+      "hash": "e1f543786f8387d398f5e7108ecf29ed2777098d9d21009cfff1ef97fe82cf7b",
+      "dss": "IsPreorder({,}(a, b) × {,}(a, b), {,}(a, b)) ∧ ¬(IsPartialOrder({,}(a, b) × {,}(a, b), {,}(a, b)))",
+      "premises": [
+        {
+          "dss": "IsSet(a)",
+          "hash": "7c0c71b0b576cda1c56510926ce4ae6a027a8748f7c9c58c11591e73d47f484f"
+        },
+        {
+          "dss": "IsSet(b)",
+          "hash": "0df98b28b6d050ffbefd27252d0ff368b0db1d00fc6bf33b530e8960ff6332b5"
+        },
+        {
+          "dss": "¬(a = b)",
+          "hash": "707ec2128a1ee4ddf43b94192abfb4cc09bed15608987f3eb952fb95719299a8"
+        }
+      ],
+      "steps": 68,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPreorder 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "OS0a",
+      "name": "順序構造:順序のラベルは台のラベルと異なる",
+      "id": "a3f5b8f0-119d-56e6-82b1-e493637bec41",
+      "proof_id": "014de0bf-a21b-5131-9679-64c657078a47",
+      "hash": "ac23b4418ca0482d6818760b59c482b521d4f78992cf86e1b7aac571f88a3ac6",
+      "dss": "¬(ℓord = ℓcar)",
+      "premises": [],
+      "steps": 25,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "{} 定義公理",
+        "ℓcar 定義公理",
+        "ℓord 定義公理",
+        "∅ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "OS0b",
+      "name": "順序構造:順序のラベルは演算のラベルと異なる",
+      "id": "3d1f485f-2bbd-598f-816d-03928935762e",
+      "proof_id": "34534430-22f6-597b-a9b1-a05757aaf5c3",
+      "hash": "d0c02103cd73516464c13bb69bbd8d5e799d477bd7eb1c7d26af907ca239e4dc",
+      "dss": "¬(ℓord = ℓop)",
+      "premises": [],
+      "steps": 39,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "{} 定義公理",
+        "ℓop 定義公理",
+        "ℓord 定義公理",
+        "∅ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "OS1",
+      "name": "順序構造:台",
+      "id": "126e61db-092c-5e64-9986-a5fe71404713",
+      "proof_id": "485158e3-3760-5b42-8e03-816a6934fec2",
+      "hash": "d0ae1e9f791ed58d0bcb093e49390de4a0651a27f525abf5f3e6f605432a2d0f",
+      "dss": "Car(ordStr(X, R)) = X",
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(R)",
+          "hash": "531f2b3dcd4e16b9eafb2731d01df68720e9450ef77c8472800d666bd2f037a3"
+        }
+      ],
+      "steps": 86,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Car 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "ordStr 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "ℓcar 定義公理",
+        "ℓord 定義公理",
+        "∅ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "OS2",
+      "name": "順序構造:順序",
+      "id": "b40218b3-af20-5df5-b85e-52a56ecd953f",
+      "proof_id": "6d812ea6-2aa5-513e-a513-a78fd60b137c",
+      "hash": "6000147f0529ffdb8363710829b07247baef102668d3aa788a3b0982f06ce0f7",
+      "dss": "OrdRel(ordStr(X, R)) = R",
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(R)",
+          "hash": "531f2b3dcd4e16b9eafb2731d01df68720e9450ef77c8472800d666bd2f037a3"
+        }
+      ],
+      "steps": 82,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "OrdRel 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "ordStr 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "ℓcar 定義公理",
+        "ℓord 定義公理",
+        "∅ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "OS3",
+      "name": "順序構造:半順序から作る",
+      "id": "49e34758-439d-56a1-8f12-dfb87c8e9a81",
+      "proof_id": "bdfcae88-0670-5d7b-a270-ed8be81eb745",
+      "hash": "97e72d02790ddf5d65f57bae3e97e720b35ab42088c6360ab294772e0710cc31",
+      "dss": "IsPoset(ordStr(X, R))",
+      "premises": [
+        {
+          "dss": "IsPartialOrder(R, X)",
+          "hash": "5da1d7e1fcf656c461915ef48e763c02595b85a9155fa1fedc05f8e57971d3b4"
+        }
+      ],
+      "steps": 38,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Car 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsRelation 定義公理",
+        "OrdRel 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "ordStr 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "ℓcar 定義公理",
+        "ℓord 定義公理",
+        "∅ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "OS4",
+      "name": "順序構造:全順序から作る",
+      "id": "9b79a876-b81e-50e4-a991-c83efa6b136c",
+      "proof_id": "0eed9860-ae89-5143-8de3-74e02950fa2f",
+      "hash": "6e27b3e0884b807ca0d58e04bf994d56d373635b2b5af19f13b3cea6cfb9eb52",
+      "dss": "IsLinearOrder(ordStr(X, R))",
+      "premises": [
+        {
+          "dss": "IsTotalOrder(R, X)",
+          "hash": "f152ed618d7b3e4f2e2b92d6dd438df889b6e760f92ea983c51a91ebd1d0588d"
+        }
+      ],
+      "steps": 39,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Car 定義公理",
+        "IsLinearOrder 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPreorder 定義公理",
+        "IsRelation 定義公理",
+        "IsTotalOrder 定義公理",
+        "OrdRel 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "ordStr 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "ℓcar 定義公理",
+        "ℓord 定義公理",
+        "∅ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "OS5",
+      "name": "順序構造:大小関係の値",
+      "id": "4eba5c26-49fd-5a65-b0b0-466239b6755d",
+      "proof_id": "e8f86024-418a-5705-9687-e2cc10fd8ea8",
+      "hash": "f6216dd28a2d7fd95536d2d5d63af909c4a025c5e7f4d499661205a781ff2d78",
+      "dss": "(le(ordStr(X, R), x, y) ↔ ⟨,⟩(x, y) ∈ R)",
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        },
+        {
+          "dss": "IsSet(R)",
+          "hash": "531f2b3dcd4e16b9eafb2731d01df68720e9450ef77c8472800d666bd2f037a3"
+        }
+      ],
+      "steps": 13,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "OrdRel 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "le 定義公理",
+        "ordStr 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "ℓcar 定義公理",
+        "ℓord 定義公理",
+        "∅ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "PS1",
+      "name": "大小関係:反射律",
+      "id": "82079c07-9e71-5653-a07c-50843cf30da3",
+      "proof_id": "f55c331d-34f3-5e27-8f78-766f15ad0217",
+      "hash": "d4112005895f1918464dad3e3214e9dea137e435e25667b3925e6ab96e4b44d7",
+      "dss": "le(P, x, x)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        }
+      ],
+      "steps": 20,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "le 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "PS2",
+      "name": "大小関係:推移律",
+      "id": "18917a56-627c-5299-9e5b-4970de49fe91",
+      "proof_id": "e784cc72-9f64-5d70-9715-faab176531ff",
+      "hash": "b91057ba19f9810dcb1021ca2cca5069e18734aa5f8a841e6453da5225abd6c7",
+      "dss": "le(P, x, z)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        },
+        {
+          "dss": "z ∈ Car(P)",
+          "hash": "6fa505e34fd5c8d61b123b7edee73ac494b0a8cb66d06b083f277b6537946007"
+        },
+        {
+          "dss": "le(P, x, y)",
+          "hash": "337647bf30446ead3d576ac724e85c635c60e84735b755d97d950ca975121c25"
+        },
+        {
+          "dss": "le(P, y, z)",
+          "hash": "ec44e27c658388c01055ddba73735505f4ae98cf6a77e5160a1c08e392d18a1a"
+        }
+      ],
+      "steps": 44,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "le 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "PS3",
+      "name": "大小関係:反対称律",
+      "id": "039d1c0b-b5d2-57e3-aace-940f7c8b8d46",
+      "proof_id": "56d36aa8-d294-5a02-a6db-b158d1b6d84c",
+      "hash": "96c1855c435c54d4e4c5af1cfdb0d2e9686b0c328e6898ae7ddb05b8a71e6ac8",
+      "dss": "x = y",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        },
+        {
+          "dss": "le(P, x, y)",
+          "hash": "337647bf30446ead3d576ac724e85c635c60e84735b755d97d950ca975121c25"
+        },
+        {
+          "dss": "le(P, y, x)",
+          "hash": "3fdc22bbd8af6ef01a07b5b2a488a0dd739e451b2bed59627732981448ab6ecf"
+        }
+      ],
+      "steps": 33,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "le 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "PS4",
+      "name": "大小関係:台の元の間の関係",
+      "id": "40cf3050-03f7-55da-8dd7-d1c64d7e5c4e",
+      "proof_id": "0ec95103-b0dd-5f6a-b4cd-e03739a6e0eb",
+      "hash": "50bae563207395324c66d3caa8913f79b408f10c57f5b814a4d6008552a86ac2",
+      "dss": "x ∈ Car(P) ∧ y ∈ Car(P)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "IsSet(y)",
+          "hash": "753d2d9ac3fab8291cc8e8059b39ac1c15d086c31a39910012441c0f9119430e"
+        },
+        {
+          "dss": "le(P, x, y)",
+          "hash": "337647bf30446ead3d576ac724e85c635c60e84735b755d97d950ca975121c25"
+        }
+      ],
+      "steps": 174,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "le 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "PS5",
+      "name": "大小関係:台の集合性",
+      "id": "624cb3b3-5922-582e-be9c-d6bed17d0041",
+      "proof_id": "cb91816e-3585-5ef8-b8a6-4577e4d1cb33",
+      "hash": "e4315d11d0e91868a0b5e93f6d7bfc02bca0133c663d95611c596c92635beb4e",
+      "dss": "IsSet(Car(P))",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        }
+      ],
+      "steps": 9,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "LT1",
+      "name": "狭義の大小:非反射律",
+      "id": "adbfe864-14ba-5b58-8239-8cb65ca7fb2b",
+      "proof_id": "9b714a12-bae0-5e9a-bf51-2c82d4accecb",
+      "hash": "086d4cb5ca38fe3f9b4c4199b1ddb005be184bc64a0f95edd3c06e02068b4d22",
+      "dss": "¬(lt(P, x, x))",
+      "premises": [],
+      "steps": 20,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "lt 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "等号反射律公理",
+        "連言除去公理（右）"
+      ]
+    },
+    {
+      "key": "LT2",
+      "name": "狭義の大小:推移律",
+      "id": "8a5aeb33-657f-5a8a-8a03-7ed107f454f8",
+      "proof_id": "9cf01884-6a6f-5e8f-9ebd-daec6d474fd6",
+      "hash": "6f61dbe017f9ab918795a162ff95989f47887c322069cf92fdfb90ca96f49ebb",
+      "dss": "lt(P, x, z)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        },
+        {
+          "dss": "z ∈ Car(P)",
+          "hash": "6fa505e34fd5c8d61b123b7edee73ac494b0a8cb66d06b083f277b6537946007"
+        },
+        {
+          "dss": "lt(P, x, y)",
+          "hash": "5aa70dcc7c72489f59a5f232c97e58bbc626b86804a31e62e0b02070e13dda4f"
+        },
+        {
+          "dss": "lt(P, y, z)",
+          "hash": "d94a149424733317cf195a3ea9ca3125515dab2d473044813ba70472d415038a"
+        }
+      ],
+      "steps": 59,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "le 定義公理",
+        "lt 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "LT3",
+      "name": "狭義の大小:非対称",
+      "id": "e65eada8-4715-55f1-96ac-3b150b3328d9",
+      "proof_id": "4e620049-0bc1-556e-a367-fd3a8b76006f",
+      "hash": "de18dc819eb5a0baed55424405a3856963c7505dfa1e897349c1a09c64d8dd8c",
+      "dss": "¬(le(P, y, x))",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        },
+        {
+          "dss": "lt(P, x, y)",
+          "hash": "5aa70dcc7c72489f59a5f232c97e58bbc626b86804a31e62e0b02070e13dda4f"
+        }
+      ],
+      "steps": 26,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "le 定義公理",
+        "lt 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "LT4",
+      "name": "狭義の大小:左の混合推移律",
+      "id": "b384d741-1a1b-5a3a-b9cc-f7363cdff65e",
+      "proof_id": "9236318a-2389-560d-be10-14806b95bc9e",
+      "hash": "6f61dbe017f9ab918795a162ff95989f47887c322069cf92fdfb90ca96f49ebb",
+      "dss": "lt(P, x, z)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        },
+        {
+          "dss": "z ∈ Car(P)",
+          "hash": "6fa505e34fd5c8d61b123b7edee73ac494b0a8cb66d06b083f277b6537946007"
+        },
+        {
+          "dss": "le(P, x, y)",
+          "hash": "337647bf30446ead3d576ac724e85c635c60e84735b755d97d950ca975121c25"
+        },
+        {
+          "dss": "lt(P, y, z)",
+          "hash": "d94a149424733317cf195a3ea9ca3125515dab2d473044813ba70472d415038a"
+        }
+      ],
+      "steps": 43,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "le 定義公理",
+        "lt 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "等号代入公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "LT5",
+      "name": "狭義の大小:右の混合推移律",
+      "id": "3d27a188-aa30-5f9f-9a3e-fbbad1e9052b",
+      "proof_id": "3131beb4-a7e2-5b80-b51e-1c81f29a77f7",
+      "hash": "6f61dbe017f9ab918795a162ff95989f47887c322069cf92fdfb90ca96f49ebb",
+      "dss": "lt(P, x, z)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        },
+        {
+          "dss": "z ∈ Car(P)",
+          "hash": "6fa505e34fd5c8d61b123b7edee73ac494b0a8cb66d06b083f277b6537946007"
+        },
+        {
+          "dss": "lt(P, x, y)",
+          "hash": "5aa70dcc7c72489f59a5f232c97e58bbc626b86804a31e62e0b02070e13dda4f"
+        },
+        {
+          "dss": "le(P, y, z)",
+          "hash": "ec44e27c658388c01055ddba73735505f4ae98cf6a77e5160a1c08e392d18a1a"
+        }
+      ],
+      "steps": 47,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "le 定義公理",
+        "lt 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "LO1",
+      "name": "全順序集合:半順序集合である",
+      "id": "e1635cd8-6723-5f51-b3b2-105328d81ccd",
+      "proof_id": "a2d64495-80db-5127-a8d0-b1adc2404336",
+      "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2",
+      "dss": "IsPoset(P)",
+      "premises": [
+        {
+          "dss": "IsLinearOrder(P)",
+          "hash": "aca52933a2a5796a008a9d7de199f372a1ef515d318f522f8f94859ebab9397b"
+        }
+      ],
+      "steps": 14,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLinearOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsTotalOrder 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "LO2",
+      "name": "全順序集合:比較可能性",
+      "id": "66049942-6855-5363-ba0a-4679cf09064e",
+      "proof_id": "e822f537-f014-5b5e-adcf-691af5855d3f",
+      "hash": "b69abab8ab91214226389cf74eec0d0cc6566337fdb3a4978d9ca3d297d442cc",
+      "dss": "le(P, x, y) ∨ le(P, y, x)",
+      "premises": [
+        {
+          "dss": "IsLinearOrder(P)",
+          "hash": "aca52933a2a5796a008a9d7de199f372a1ef515d318f522f8f94859ebab9397b"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        }
+      ],
+      "steps": 42,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLinearOrder 定義公理",
+        "IsTotalOrder 定義公理",
+        "le 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "連言除去公理（右）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "LO3",
+      "name": "全順序集合:三分律",
+      "id": "5c3947b9-da1c-5fd2-b360-cfd331edb8c6",
+      "proof_id": "eaa3614b-a113-57ea-b774-5df2d55b8e8f",
+      "hash": "d941c2257e51bc215b576b89c8d188b3f493c5685de292005e32db2f35d7c8d2",
+      "dss": "lt(P, x, y) ∨ (x = y ∨ lt(P, y, x))",
+      "premises": [
+        {
+          "dss": "IsLinearOrder(P)",
+          "hash": "aca52933a2a5796a008a9d7de199f372a1ef515d318f522f8f94859ebab9397b"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        }
+      ],
+      "steps": 48,
+      "valid": [
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLinearOrder 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsTotalOrder 定義公理",
+        "le 定義公理",
+        "lt 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "LO4",
+      "name": "全順序集合:大小の否定",
+      "id": "48c00c0f-4d36-5a88-a913-d95ddb169b0f",
+      "proof_id": "0b319cae-cd5f-5228-bf98-9044160cdb8c",
+      "hash": "721a1946e32085ce2bd92bc1c97a7ef6144331029ca8ef0932d3965aabb116e7",
+      "dss": "(¬(le(P, x, y)) ↔ lt(P, y, x))",
+      "premises": [
+        {
+          "dss": "IsLinearOrder(P)",
+          "hash": "aca52933a2a5796a008a9d7de199f372a1ef515d318f522f8f94859ebab9397b"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        }
+      ],
+      "steps": 54,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLinearOrder 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsTotalOrder 定義公理",
+        "le 定義公理",
+        "lt 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "LO5",
+      "name": "全順序集合:導入",
+      "id": "d4ea2510-6129-58ce-867f-6a59976d9123",
+      "proof_id": "d257fd3f-ca8e-5ab4-abfb-5f9176565f94",
+      "hash": "aca52933a2a5796a008a9d7de199f372a1ef515d318f522f8f94859ebab9397b",
+      "dss": "IsLinearOrder(P)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "(∀ x. ∀ y. (x ∈ Car(P) → (y ∈ Car(P) → (le(P, x, y) ∨ le(P, y, x)))))",
+          "hash": "5909df47aa4b7c35b936adfd248317c52196ee393f32c3899da9bfc6feb64d59"
+        }
+      ],
+      "steps": 59,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLinearOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsTotalOrder 定義公理",
+        "le 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "連言導入公理",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "UB1",
+      "name": "上界:台の元",
+      "id": "a878119a-8ee5-5dd5-862f-e57717c7b452",
+      "proof_id": "2d19c9b0-bd03-5df5-90f4-1e3119f5e4a3",
+      "hash": "3a2f1025c366d93a05dcf29fdb7686665f70e8ead87df6916ead80e0729bf98f",
+      "dss": "u ∈ Car(P)",
+      "premises": [
+        {
+          "dss": "IsUpperBound(u, A, P)",
+          "hash": "e77b2fa177862f33fcd6e6e970e0b36af587d1573f9008998024028c86911693"
+        }
+      ],
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsUpperBound 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "LB1",
+      "name": "下界:台の元",
+      "id": "d7774a9b-937e-5477-82e7-f9879fed29f5",
+      "proof_id": "86c9dfd6-cebf-5f2f-9bf7-215be8f08432",
+      "hash": "3a2f1025c366d93a05dcf29fdb7686665f70e8ead87df6916ead80e0729bf98f",
+      "dss": "u ∈ Car(P)",
+      "premises": [
+        {
+          "dss": "IsLowerBound(u, A, P)",
+          "hash": "cab6f6e2397c18b65e6bf1c3af04e55c1d276d0886642c91d2eec8bf23b7fda8"
+        }
+      ],
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLowerBound 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "UB2",
+      "name": "上界:元より大きい",
+      "id": "a9ee7c3a-7c20-5987-810d-27e04755c1fc",
+      "proof_id": "f0d7ed81-4205-5097-a437-fa75bd9b1a33",
+      "hash": "32fe07c61e4bd4a06ee5fccbb8c1f9ced370fc378ef413c31b4c7af19e6eec2c",
+      "dss": "le(P, a, u)",
+      "premises": [
+        {
+          "dss": "IsUpperBound(u, A, P)",
+          "hash": "e77b2fa177862f33fcd6e6e970e0b36af587d1573f9008998024028c86911693"
+        },
+        {
+          "dss": "a ∈ A",
+          "hash": "0fd32fd1621158343c0cbc767f2c53505d463f4b9ab99f7f7602e8566c6a1258"
+        }
+      ],
+      "steps": 17,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsUpperBound 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ]
+    },
+    {
+      "key": "LB2",
+      "name": "下界:元より小さい",
+      "id": "05cbe076-56c0-52fc-ab74-c604c4c795d3",
+      "proof_id": "906e30c3-d7df-5836-bc79-c53e2744cef9",
+      "hash": "bcb7ff8dfd18c3de44f0a7f112f2dda8a897d56dd09c96f80aec2af9d67ce4ac",
+      "dss": "le(P, u, a)",
+      "premises": [
+        {
+          "dss": "IsLowerBound(u, A, P)",
+          "hash": "cab6f6e2397c18b65e6bf1c3af04e55c1d276d0886642c91d2eec8bf23b7fda8"
+        },
+        {
+          "dss": "a ∈ A",
+          "hash": "0fd32fd1621158343c0cbc767f2c53505d463f4b9ab99f7f7602e8566c6a1258"
+        }
+      ],
+      "steps": 17,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLowerBound 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ]
+    },
+    {
+      "key": "UB3",
+      "name": "上界:導入",
+      "id": "21d10742-622e-5122-a1ba-bb77ce22f735",
+      "proof_id": "036f8987-5e82-5378-9f8c-863d17cd981f",
+      "hash": "e77b2fa177862f33fcd6e6e970e0b36af587d1573f9008998024028c86911693",
+      "dss": "IsUpperBound(u, A, P)",
+      "premises": [
+        {
+          "dss": "u ∈ Car(P)",
+          "hash": "3a2f1025c366d93a05dcf29fdb7686665f70e8ead87df6916ead80e0729bf98f"
+        },
+        {
+          "dss": "(∀ a. (a ∈ A → le(P, a, u)))",
+          "hash": "c4b5bb093a2775518dc9ff588a8f3f864d8cf0c6c58d792931ba66c780cc4b1a"
+        }
+      ],
+      "steps": 15,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsUpperBound 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ]
+    },
+    {
+      "key": "LB3",
+      "name": "下界:導入",
+      "id": "8ef376da-ab29-5c88-9d1d-ad928267f213",
+      "proof_id": "667dca4f-f169-579c-88a6-c03e89c561b2",
+      "hash": "cab6f6e2397c18b65e6bf1c3af04e55c1d276d0886642c91d2eec8bf23b7fda8",
+      "dss": "IsLowerBound(u, A, P)",
+      "premises": [
+        {
+          "dss": "u ∈ Car(P)",
+          "hash": "3a2f1025c366d93a05dcf29fdb7686665f70e8ead87df6916ead80e0729bf98f"
+        },
+        {
+          "dss": "(∀ a. (a ∈ A → le(P, u, a)))",
+          "hash": "b4b7eef5eafcc67060500b9abc4c7beb69a60a9c0db22285ebfee194beb9fde0"
+        }
+      ],
+      "steps": 15,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLowerBound 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ]
+    },
+    {
+      "key": "UB4",
+      "name": "上に有界:上界による言い換え",
+      "id": "0cf27162-ab97-5440-920f-b559232d5d4e",
+      "proof_id": "0d0f75a0-2877-5308-b5e2-ae738be6cdff",
+      "hash": "3b96eb65d17e55180de119ba43d216289803a94fa39ed52e081c039f1ed7caf1",
+      "dss": "(IsBoundedAbove(A, P) ↔ (A ⊂ Car(P) ∧ (∃ u. IsUpperBound(u, A, P))))",
+      "premises": [],
+      "steps": 80,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsBoundedAbove 定義公理",
+        "IsUpperBound 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "LB4",
+      "name": "下に有界:下界による言い換え",
+      "id": "51cdd782-7c50-526c-870c-bd499c9f1956",
+      "proof_id": "3ffeb5bd-92a4-5387-be87-c7d6abbe17fd",
+      "hash": "bc8867f32488f29c792802823edf78fc50b4dbe97f38b5b00d5e0fac83e04579",
+      "dss": "(IsBoundedBelow(A, P) ↔ (A ⊂ Car(P) ∧ (∃ u. IsLowerBound(u, A, P))))",
+      "premises": [],
+      "steps": 80,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsBoundedBelow 定義公理",
+        "IsLowerBound 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "UB5",
+      "name": "上に有界:台に含まれる",
+      "id": "0476e9eb-e918-5315-996c-e045543c2daa",
+      "proof_id": "b3408c4b-cdf1-50cd-8b39-6eaf1af28d2b",
+      "hash": "2a1b218f169f6fc762bcebf3021c2955146b0a056d2827ecd47526be4c1278a8",
+      "dss": "A ⊂ Car(P)",
+      "premises": [
+        {
+          "dss": "IsBoundedAbove(A, P)",
+          "hash": "5ba7afe06484260d4437fdeea3da8c1a12c802603a628a1bb6bbc7294b21f395"
+        }
+      ],
+      "steps": 11,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsBoundedAbove 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "LB5",
+      "name": "下に有界:台に含まれる",
+      "id": "d0c19b36-7743-57b7-8cb6-acecb64da1a5",
+      "proof_id": "33ce19eb-a0d3-58f3-a6b4-6f8236abbcab",
+      "hash": "2a1b218f169f6fc762bcebf3021c2955146b0a056d2827ecd47526be4c1278a8",
+      "dss": "A ⊂ Car(P)",
+      "premises": [
+        {
+          "dss": "IsBoundedBelow(A, P)",
+          "hash": "96eab339f82dd1ac79593172dc3952887c92b00d4f7055905d2f98ccb38e65b8"
+        }
+      ],
+      "steps": 11,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsBoundedBelow 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "UB6",
+      "name": "上界:それより大きい元も上界",
+      "id": "6aec2064-e25d-594f-a2a8-e166c0ab6298",
+      "proof_id": "224e0653-58d4-5f06-b3dd-8783a532955c",
+      "hash": "9ebd8f0dd8250be3e5d36559334fb6c9392f10c275e125cac29f81d63803cb90",
+      "dss": "IsUpperBound(v, A, P)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "IsUpperBound(u, A, P)",
+          "hash": "e77b2fa177862f33fcd6e6e970e0b36af587d1573f9008998024028c86911693"
+        },
+        {
+          "dss": "IsSet(v)",
+          "hash": "f7097966d2c599aa4cd8a8a1c83b6eb0a56cb2819731c9f933aa0c152d292db1"
+        },
+        {
+          "dss": "le(P, u, v)",
+          "hash": "3336edec0c7bdba68ec3c27148ea3c0baf3e2a231475259a960f349d0ed60a49"
+        }
+      ],
+      "steps": 23,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsRelation 定義公理",
+        "IsUpperBound 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "le 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "LB6",
+      "name": "下界:それより小さい元も下界",
+      "id": "ef7871a8-4d48-53b7-9c63-841f4d3af5fe",
+      "proof_id": "770c9f5a-d138-5a07-866f-4349de80557b",
+      "hash": "dcdbdd3b25df6889a6642419e3fd20c96f3a935f891027fbb16dba898b71a49a",
+      "dss": "IsLowerBound(v, A, P)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "IsLowerBound(u, A, P)",
+          "hash": "cab6f6e2397c18b65e6bf1c3af04e55c1d276d0886642c91d2eec8bf23b7fda8"
+        },
+        {
+          "dss": "le(P, v, u)",
+          "hash": "ab584a418a1418f64dfa8fc5e2ad94ae76ab53c7559de8c0b4255f6365b399b7"
+        }
+      ],
+      "steps": 28,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLowerBound 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "le 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "GT1",
+      "name": "最大元:上界である",
+      "id": "909a0eb3-b10e-59bb-9544-d4aed61d6bc1",
+      "proof_id": "65daa27a-d6ec-5efc-87a1-e05141594d91",
+      "hash": "e77b2fa177862f33fcd6e6e970e0b36af587d1573f9008998024028c86911693",
+      "dss": "IsUpperBound(u, A, P)",
+      "premises": [
+        {
+          "dss": "IsGreatest(u, A, P)",
+          "hash": "da7a0557d569d3fe4e5a18a9b18ba0bbc754e748f92a4c86b27051a99f4542d5"
+        },
+        {
+          "dss": "A ⊂ Car(P)",
+          "hash": "2a1b218f169f6fc762bcebf3021c2955146b0a056d2827ecd47526be4c1278a8"
+        }
+      ],
+      "steps": 28,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsGreatest 定義公理",
+        "IsUpperBound 定義公理",
+        "⊂ 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "LS1",
+      "name": "最小元:下界である",
+      "id": "c8efd4c1-9683-5116-b5c8-47bf8d18ee80",
+      "proof_id": "c24f9d31-d0a2-56e4-bcd8-146187a16db8",
+      "hash": "cab6f6e2397c18b65e6bf1c3af04e55c1d276d0886642c91d2eec8bf23b7fda8",
+      "dss": "IsLowerBound(u, A, P)",
+      "premises": [
+        {
+          "dss": "IsLeast(u, A, P)",
+          "hash": "dd17285486185a281c317bee0c3454d39aedc27b00af8ae353b77af889d49dc0"
+        },
+        {
+          "dss": "A ⊂ Car(P)",
+          "hash": "2a1b218f169f6fc762bcebf3021c2955146b0a056d2827ecd47526be4c1278a8"
+        }
+      ],
+      "steps": 28,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLeast 定義公理",
+        "IsLowerBound 定義公理",
+        "⊂ 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "GT2",
+      "name": "最大元:一意性",
+      "id": "1add42c3-2465-5223-a208-f7eb725ebc5f",
+      "proof_id": "87d6787e-d2a1-52fd-b52f-ff0f7899d084",
+      "hash": "313802f4b4b4476c6a549b8ffa338c44993cc40ea8ceb6de314503ca3d22b008",
+      "dss": "u = v",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "A ⊂ Car(P)",
+          "hash": "2a1b218f169f6fc762bcebf3021c2955146b0a056d2827ecd47526be4c1278a8"
+        },
+        {
+          "dss": "IsGreatest(u, A, P)",
+          "hash": "da7a0557d569d3fe4e5a18a9b18ba0bbc754e748f92a4c86b27051a99f4542d5"
+        },
+        {
+          "dss": "IsGreatest(v, A, P)",
+          "hash": "1c52fa46888b6a05b9d77e1cbb4925b9c30e60cbf2acb5a9ee07a2e914819b8e"
+        }
+      ],
+      "steps": 35,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsGreatest 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsUpperBound 定義公理",
+        "le 定義公理",
+        "⊂ 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "LS2",
+      "name": "最小元:一意性",
+      "id": "7d89ee76-8c93-5941-bb43-d75d132f3dda",
+      "proof_id": "51635942-6146-5efb-b0f7-082fdf74dcec",
+      "hash": "313802f4b4b4476c6a549b8ffa338c44993cc40ea8ceb6de314503ca3d22b008",
+      "dss": "u = v",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "A ⊂ Car(P)",
+          "hash": "2a1b218f169f6fc762bcebf3021c2955146b0a056d2827ecd47526be4c1278a8"
+        },
+        {
+          "dss": "IsLeast(u, A, P)",
+          "hash": "dd17285486185a281c317bee0c3454d39aedc27b00af8ae353b77af889d49dc0"
+        },
+        {
+          "dss": "IsLeast(v, A, P)",
+          "hash": "cfe0e3799de65418add938d1c1f8db3c999ef00ea3f0c014ec6e439760194442"
+        }
+      ],
+      "steps": 35,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLeast 定義公理",
+        "IsLowerBound 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "le 定義公理",
+        "⊂ 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "GT3",
+      "name": "最大元:上限である",
+      "id": "9fced401-28bc-59bc-b562-6108ed58b0c3",
+      "proof_id": "97cbac68-2c81-5c05-b915-9d221c4ac4e9",
+      "hash": "f2566a55bd61c3762ee7fe5993fbfd04b5ec911aebe388e4684a5505759afdac",
+      "dss": "IsSupremum(u, A, P)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "A ⊂ Car(P)",
+          "hash": "2a1b218f169f6fc762bcebf3021c2955146b0a056d2827ecd47526be4c1278a8"
+        },
+        {
+          "dss": "IsGreatest(u, A, P)",
+          "hash": "da7a0557d569d3fe4e5a18a9b18ba0bbc754e748f92a4c86b27051a99f4542d5"
+        }
+      ],
+      "steps": 33,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsGreatest 定義公理",
+        "IsSupremum 定義公理",
+        "IsUpperBound 定義公理",
+        "⊂ 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "LS3",
+      "name": "最小元:下限である",
+      "id": "5207f553-d4bd-55d0-9821-d073943a2728",
+      "proof_id": "b2465667-1ecc-5127-90e1-95ba675d2c34",
+      "hash": "b02466cdbad8eb8728f5fa960acb9600b7b0cfe1d3b48ab1311e0b2f98bb57dc",
+      "dss": "IsInfimum(u, A, P)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "A ⊂ Car(P)",
+          "hash": "2a1b218f169f6fc762bcebf3021c2955146b0a056d2827ecd47526be4c1278a8"
+        },
+        {
+          "dss": "IsLeast(u, A, P)",
+          "hash": "dd17285486185a281c317bee0c3454d39aedc27b00af8ae353b77af889d49dc0"
+        }
+      ],
+      "steps": 33,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsInfimum 定義公理",
+        "IsLeast 定義公理",
+        "IsLowerBound 定義公理",
+        "⊂ 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "SP1",
+      "name": "上限:上界である",
+      "id": "8639f94f-52df-52c9-a6d9-f84775e3e845",
+      "proof_id": "e17ea949-7e14-5096-a8a7-bbb193c59bc9",
+      "hash": "ae9e9f6c6d02d75f204ffa16ce731f0b65bbfadb687830b7d3cf913c2040a22b",
+      "dss": "IsUpperBound(s, A, P)",
+      "premises": [
+        {
+          "dss": "IsSupremum(s, A, P)",
+          "hash": "2329d69e1b5ad88acd68a9a56093f04dd8cb85d1929785fc6883b9d0de1b71c0"
+        }
+      ],
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsSupremum 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "IF1",
+      "name": "下限:下界である",
+      "id": "acc8e126-840e-5c7c-b1cd-0a7df65545a6",
+      "proof_id": "951dac46-e3bf-5255-9342-3582c7d0939d",
+      "hash": "1ec07849314941eb2be0f1b2a8dafaf1a4973a56fc79c47750bb2d8583999bde",
+      "dss": "IsLowerBound(s, A, P)",
+      "premises": [
+        {
+          "dss": "IsInfimum(s, A, P)",
+          "hash": "87d297aba42b9283e2ff589756693d672e5511bd5cd0b3d73f344648b3eb4f66"
+        }
+      ],
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsInfimum 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "SP2",
+      "name": "上限:最小の上界",
+      "id": "1375ba4c-7084-50a0-9058-5a16c74741c0",
+      "proof_id": "d30a403f-54a9-5ca2-9f65-a25e5f30974f",
+      "hash": "7f6a99672d5465909911e82e6d504ee9e3a5516783ac54f28a98316f6f25e35e",
+      "dss": "le(P, s, u)",
+      "premises": [
+        {
+          "dss": "IsSupremum(s, A, P)",
+          "hash": "2329d69e1b5ad88acd68a9a56093f04dd8cb85d1929785fc6883b9d0de1b71c0"
+        },
+        {
+          "dss": "IsUpperBound(u, A, P)",
+          "hash": "e77b2fa177862f33fcd6e6e970e0b36af587d1573f9008998024028c86911693"
+        }
+      ],
+      "steps": 17,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsSupremum 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ]
+    },
+    {
+      "key": "IF2",
+      "name": "下限:最大の下界",
+      "id": "f6ce2bf4-9aa4-521a-8118-d6a4b404932f",
+      "proof_id": "9e07f5fc-cd27-5014-a8f0-5c4ed39b4856",
+      "hash": "7aac709a94d492d54cfd1b95fa38adb827cda8a69cfc91b0e7bc4b79b156590d",
+      "dss": "le(P, u, s)",
+      "premises": [
+        {
+          "dss": "IsInfimum(s, A, P)",
+          "hash": "87d297aba42b9283e2ff589756693d672e5511bd5cd0b3d73f344648b3eb4f66"
+        },
+        {
+          "dss": "IsLowerBound(u, A, P)",
+          "hash": "cab6f6e2397c18b65e6bf1c3af04e55c1d276d0886642c91d2eec8bf23b7fda8"
+        }
+      ],
+      "steps": 17,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsInfimum 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ]
+    },
+    {
+      "key": "SP3",
+      "name": "上限:一意性",
+      "id": "28c44a14-a97f-5b38-b5b9-55c4f8b3e1a9",
+      "proof_id": "60a7969f-df79-5b2a-9585-8d335900a48b",
+      "hash": "91a4a11711273398ceee8fe66d566082f9b911c4e35fd4c2bc2a839971625af0",
+      "dss": "s = t",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "IsSupremum(s, A, P)",
+          "hash": "2329d69e1b5ad88acd68a9a56093f04dd8cb85d1929785fc6883b9d0de1b71c0"
+        },
+        {
+          "dss": "IsSupremum(t, A, P)",
+          "hash": "15ec677a04c7fe7f80728cf85022d7105c184b62c3131e971954bbcacda8a6f7"
+        }
+      ],
+      "steps": 10,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsSupremum 定義公理",
+        "IsUpperBound 定義公理",
+        "le 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "IF3",
+      "name": "下限:一意性",
+      "id": "4b905322-0534-536b-a198-c77019823c0b",
+      "proof_id": "c4e7630e-43f6-5eb2-ba1c-efe71e09e275",
+      "hash": "91a4a11711273398ceee8fe66d566082f9b911c4e35fd4c2bc2a839971625af0",
+      "dss": "s = t",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "IsInfimum(s, A, P)",
+          "hash": "87d297aba42b9283e2ff589756693d672e5511bd5cd0b3d73f344648b3eb4f66"
+        },
+        {
+          "dss": "IsInfimum(t, A, P)",
+          "hash": "8a087f79e4ee99aaffe78bb04be5402376598c025161cd7a88cc8736ea33c738"
+        }
+      ],
+      "steps": 10,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsInfimum 定義公理",
+        "IsLowerBound 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "le 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "SP4",
+      "name": "上限:値",
+      "id": "e6344a4e-54a4-59ef-bdeb-c45bf1968da3",
+      "proof_id": "004c755b-a977-5936-b178-61829f41c31e",
+      "hash": "11de198ecf6721f6e152693fa7b31f3ee220a6c3b02add56dacfab8ef048cef6",
+      "dss": "sup(P, A) = s",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "IsSupremum(s, A, P)",
+          "hash": "2329d69e1b5ad88acd68a9a56093f04dd8cb85d1929785fc6883b9d0de1b71c0"
+        }
+      ],
+      "steps": 114,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsSupremum 定義公理",
+        "IsUpperBound 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "le 定義公理",
+        "sup 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "IF4",
+      "name": "下限:値",
+      "id": "949c5047-43e8-5a37-931d-005b5b5ba20a",
+      "proof_id": "90438b57-2539-5a16-be86-e30b9aa9268e",
+      "hash": "d0ef8abab9eaf0c17f8361ffd39c10c5528bfe5fec30bb4cfbe5e572b0966f86",
+      "dss": "inf(P, A) = s",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "IsInfimum(s, A, P)",
+          "hash": "87d297aba42b9283e2ff589756693d672e5511bd5cd0b3d73f344648b3eb4f66"
+        }
+      ],
+      "steps": 114,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsInfimum 定義公理",
+        "IsLowerBound 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "inf 定義公理",
+        "le 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "SP5",
+      "name": "上限:無ければ空集合",
+      "id": "76c310aa-e109-5fb7-9032-453e635b670b",
+      "proof_id": "097e6e5c-8aeb-585c-a343-1bc92dbfea98",
+      "hash": "6bc1859d1de34777bf4bcb0d7058bb358e8cd8253d405c0612db11a519315e13",
+      "dss": "sup(P, A) = ∅",
+      "premises": [
+        {
+          "dss": "¬(∃ s. IsSupremum(s, A, P))",
+          "hash": "09ec8301d6ac0ddaf9c5a6c0af02d06c01b1a4fe2c4806eda4609597c3fe5322"
+        }
+      ],
+      "steps": 44,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "ZF内包項外延性公理図式",
+        "sup 定義公理",
+        "∅ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "IF5",
+      "name": "下限:無ければ空集合",
+      "id": "f1aebb24-701d-5ae5-b05c-aa4a0e2e2c67",
+      "proof_id": "627b39b7-4841-55df-aff6-b5f2b22d8fb7",
+      "hash": "49b1238705ed8ce94958539f1ec55c00e68c51fce1feece2f07a92a892962c56",
+      "dss": "inf(P, A) = ∅",
+      "premises": [
+        {
+          "dss": "¬(∃ s. IsInfimum(s, A, P))",
+          "hash": "f9bb04a2a9b7caefb05092149e9e3990c3d1dc1f4b5d195b408f0f6593899b6b"
+        }
+      ],
+      "steps": 44,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "ZF内包項外延性公理図式",
+        "inf 定義公理",
+        "∅ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "SP6",
+      "name": "上限:存在すれば上限",
+      "id": "2f9a63b9-a614-5c6c-9474-5669eade1245",
+      "proof_id": "1522b907-dfbd-506e-b1da-84b45632b28b",
+      "hash": "c2aa82a31869742797ae85b4e64ccd0403f0f50950f4444f7a5390e8b1c2d459",
+      "dss": "IsSupremum(sup(P, A), A, P)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "(∃ s. IsSupremum(s, A, P))",
+          "hash": "b90be611010224ba23d5cb60dce23e7c7e9e684172bb3404a9df7e61da27fc24"
+        }
+      ],
+      "steps": 16,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsSupremum 定義公理",
+        "IsUpperBound 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "le 定義公理",
+        "sup 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "IF6",
+      "name": "下限:存在すれば下限",
+      "id": "ae7354ef-4057-5be7-b6e9-38046cdee735",
+      "proof_id": "9eeb2e59-fb6a-5d27-b5a6-3abef50f442c",
+      "hash": "14238eeaa94fb7a32a8be1d50fcc61f10e38521c9e3f903d60df26f7a0173e65",
+      "dss": "IsInfimum(inf(P, A), A, P)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "(∃ s. IsInfimum(s, A, P))",
+          "hash": "4a9c07e2e492ae65bb4bd24f2fc795a395c826382d1475d0a767cc6e42cd866d"
+        }
+      ],
+      "steps": 16,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsInfimum 定義公理",
+        "IsLowerBound 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "inf 定義公理",
+        "le 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "SP7",
+      "name": "上限:上限より小さい元を超える元がある",
+      "id": "8c29ae8c-0416-5b45-963a-d2e4aab487f5",
+      "proof_id": "7288e327-fbee-5c29-9bbf-6f83b1a16057",
+      "hash": "081f1e0336be883256f64f83738b71a774ebf50bc0a8ec867c1e46deaf183fc0",
+      "dss": "(∃ a. (a ∈ A ∧ lt(P, x, a)))",
+      "premises": [
+        {
+          "dss": "IsLinearOrder(P)",
+          "hash": "aca52933a2a5796a008a9d7de199f372a1ef515d318f522f8f94859ebab9397b"
+        },
+        {
+          "dss": "IsSupremum(s, A, P)",
+          "hash": "2329d69e1b5ad88acd68a9a56093f04dd8cb85d1929785fc6883b9d0de1b71c0"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "lt(P, x, s)",
+          "hash": "aad2896cb250dfbe0d27af9237ff37fe0bf283b92d95b94498d78d1ff003f4d9"
+        }
+      ],
+      "steps": 50,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLinearOrder 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsRelation 定義公理",
+        "IsSupremum 定義公理",
+        "IsTotalOrder 定義公理",
+        "IsUpperBound 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "le 定義公理",
+        "lt 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "IF7",
+      "name": "下限:下限より大きい元を下回る元がある",
+      "id": "dd9c6bcf-a2c4-5e19-b48a-fb7daeddcd5e",
+      "proof_id": "28d9bf5b-08bd-5f76-b6d8-224f0c7e1095",
+      "hash": "6566eb50b4d13feb881bae2112c377e447ff74b62eef8d4314bd158f7af4a5b1",
+      "dss": "(∃ a. (a ∈ A ∧ lt(P, a, x)))",
+      "premises": [
+        {
+          "dss": "IsLinearOrder(P)",
+          "hash": "aca52933a2a5796a008a9d7de199f372a1ef515d318f522f8f94859ebab9397b"
+        },
+        {
+          "dss": "IsInfimum(s, A, P)",
+          "hash": "87d297aba42b9283e2ff589756693d672e5511bd5cd0b3d73f344648b3eb4f66"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "lt(P, s, x)",
+          "hash": "42e2b67ae0c1a85186f654baee43831b8627ddc27a72d5327bbd89976de0aeb5"
+        }
+      ],
+      "steps": 50,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsInfimum 定義公理",
+        "IsLinearOrder 定義公理",
+        "IsLowerBound 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsRelation 定義公理",
+        "IsTotalOrder 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "le 定義公理",
+        "lt 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "SP8",
+      "name": "上限:導入",
+      "id": "bd607dee-e604-5653-ac5f-d19bbb50f26f",
+      "proof_id": "52401d20-c40e-5cb5-989a-95414f26f511",
+      "hash": "2329d69e1b5ad88acd68a9a56093f04dd8cb85d1929785fc6883b9d0de1b71c0",
+      "dss": "IsSupremum(s, A, P)",
+      "premises": [
+        {
+          "dss": "IsUpperBound(s, A, P)",
+          "hash": "ae9e9f6c6d02d75f204ffa16ce731f0b65bbfadb687830b7d3cf913c2040a22b"
+        },
+        {
+          "dss": "(∀ u. (IsUpperBound(u, A, P) → le(P, s, u)))",
+          "hash": "854fa7e0b713d3a04c5bb9975ca7881848d273525aed6834de231978b47bf7a9"
+        }
+      ],
+      "steps": 15,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsSupremum 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ]
+    },
+    {
+      "key": "IF8",
+      "name": "下限:導入",
+      "id": "a4b91a31-a8b6-58ac-91a0-82b231646d03",
+      "proof_id": "b8569333-63ac-5695-8191-e8218303643f",
+      "hash": "87d297aba42b9283e2ff589756693d672e5511bd5cd0b3d73f344648b3eb4f66",
+      "dss": "IsInfimum(s, A, P)",
+      "premises": [
+        {
+          "dss": "IsLowerBound(s, A, P)",
+          "hash": "1ec07849314941eb2be0f1b2a8dafaf1a4973a56fc79c47750bb2d8583999bde"
+        },
+        {
+          "dss": "(∀ u. (IsLowerBound(u, A, P) → le(P, u, s)))",
+          "hash": "03bb8a1683b0fd1e7637ff609a0fab18255d5d7010742f8340423d84cc6e2285"
+        }
+      ],
+      "steps": 15,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsInfimum 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ]
+    },
+    {
+      "key": "MX1",
+      "name": "最大値:小さくない方",
+      "id": "57c055c3-c2bf-5b61-b5fd-7e29e5112fce",
+      "proof_id": "3876af91-26f4-5549-9705-73cd1d137bc0",
+      "hash": "f8872993fa5e8aabfa075dac72d3fefd1d66440145dd2a66acd7a4e6496ec36d",
+      "dss": "max(P, x, y) = y",
+      "premises": [
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        },
+        {
+          "dss": "le(P, x, y)",
+          "hash": "337647bf30446ead3d576ac724e85c635c60e84735b755d97d950ca975121c25"
+        }
+      ],
+      "steps": 109,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "max 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MN1",
+      "name": "最小値:大きくない方",
+      "id": "747b12a8-7f4b-55a8-b7d9-3ab00fc7e11a",
+      "proof_id": "d6ffae93-2c33-5e34-a965-bfd39615300f",
+      "hash": "99b46b6c1997bc0cb128f5bfe7a62bce72f1b1b796fde23902a27bf192418f5e",
+      "dss": "min(P, x, y) = x",
+      "premises": [
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        },
+        {
+          "dss": "le(P, x, y)",
+          "hash": "337647bf30446ead3d576ac724e85c635c60e84735b755d97d950ca975121c25"
+        }
+      ],
+      "steps": 109,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "min 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MX2",
+      "name": "最大値:左が右以下でない場合",
+      "id": "8c4c7e5a-3aef-5f04-bb25-b183769bff3a",
+      "proof_id": "564d6e60-f3c5-559e-8fd4-f6159e053028",
+      "hash": "f3175c053269130a62fdef05a3195f8e69b41b0c874dcc208e80dfc1785bcfd6",
+      "dss": "max(P, x, y) = x",
+      "premises": [
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        },
+        {
+          "dss": "¬(le(P, x, y))",
+          "hash": "836baefb5f6132ae8a497472f8ff95bbc2258dd35492d5fd5d5a073032c946b7"
+        }
+      ],
+      "steps": 109,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "max 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MN2",
+      "name": "最小値:左が右以下でない場合",
+      "id": "e1193554-a1c8-5514-aa77-9b3614d7b9df",
+      "proof_id": "df6a7d7b-d58b-5026-ab0d-732def64ea4f",
+      "hash": "1222388e081f4ae5176f6923a83cfdcd223078bbc202a258d7eb0d424184d704",
+      "dss": "min(P, x, y) = y",
+      "premises": [
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        },
+        {
+          "dss": "¬(le(P, x, y))",
+          "hash": "836baefb5f6132ae8a497472f8ff95bbc2258dd35492d5fd5d5a073032c946b7"
+        }
+      ],
+      "steps": 109,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "min 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MX3",
+      "name": "最大値:台の元",
+      "id": "ec446e85-27c0-56c1-a808-8ad6afdd79a6",
+      "proof_id": "7cfd2a23-fba5-5bf3-ae71-7d5c0006437b",
+      "hash": "cb8148aa87852616cccece9236a1b388e2a45e7eb36733988c21dad9cfa1148f",
+      "dss": "max(P, x, y) ∈ Car(P)",
+      "premises": [
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        }
+      ],
+      "steps": 27,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "max 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MN3",
+      "name": "最小値:台の元",
+      "id": "d6591fb0-e799-56e8-ade4-a257627d195b",
+      "proof_id": "5772b09b-5385-5f9e-8f83-cf5f37fe81e2",
+      "hash": "c053c41605ad7f7cfd720d173ce623aaf791024e7ffa40720c5f95a1ce7b2fe4",
+      "dss": "min(P, x, y) ∈ Car(P)",
+      "premises": [
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        }
+      ],
+      "steps": 27,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "min 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MX4",
+      "name": "最大値:両方以上",
+      "id": "bbd78fe8-8c16-51f4-8d4b-c9ff402098ca",
+      "proof_id": "993ba5ca-7163-5449-bf42-77b0d8014352",
+      "hash": "bd4b26410ba83165cdeae7bb661c0e5ceaea038ec17188e2af50b7e252eae2cb",
+      "dss": "le(P, x, max(P, x, y)) ∧ le(P, y, max(P, x, y))",
+      "premises": [
+        {
+          "dss": "IsLinearOrder(P)",
+          "hash": "aca52933a2a5796a008a9d7de199f372a1ef515d318f522f8f94859ebab9397b"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        }
+      ],
+      "steps": 53,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLinearOrder 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsTotalOrder 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "le 定義公理",
+        "lt 定義公理",
+        "max 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MN4",
+      "name": "最小値:両方以下",
+      "id": "93e3bef2-79b0-54c0-9763-a88b0b20cc0f",
+      "proof_id": "52b90aff-ae87-5128-8a9e-db236b3f9d69",
+      "hash": "afa9c4780d5b7cb79cd5951bbd54ee0d59fccb451e5cbbe197420a6c45018d54",
+      "dss": "le(P, min(P, x, y), x) ∧ le(P, min(P, x, y), y)",
+      "premises": [
+        {
+          "dss": "IsLinearOrder(P)",
+          "hash": "aca52933a2a5796a008a9d7de199f372a1ef515d318f522f8f94859ebab9397b"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        }
+      ],
+      "steps": 53,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLinearOrder 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsTotalOrder 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "le 定義公理",
+        "lt 定義公理",
+        "min 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MX5",
+      "name": "最大値:最小の上界",
+      "id": "211152e6-5955-557e-91ea-97a4356b4db2",
+      "proof_id": "d5cc1bcc-2fa9-5969-9553-431687c54532",
+      "hash": "cefe8c7cbe601d073f74393b1ed1770f35ffbfc675e421b1c383f68993f9cbff",
+      "dss": "le(P, max(P, x, y), z)",
+      "premises": [
+        {
+          "dss": "IsLinearOrder(P)",
+          "hash": "aca52933a2a5796a008a9d7de199f372a1ef515d318f522f8f94859ebab9397b"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        },
+        {
+          "dss": "z ∈ Car(P)",
+          "hash": "6fa505e34fd5c8d61b123b7edee73ac494b0a8cb66d06b083f277b6537946007"
+        },
+        {
+          "dss": "le(P, x, z)",
+          "hash": "b91057ba19f9810dcb1021ca2cca5069e18734aa5f8a841e6453da5225abd6c7"
+        },
+        {
+          "dss": "le(P, y, z)",
+          "hash": "ec44e27c658388c01055ddba73735505f4ae98cf6a77e5160a1c08e392d18a1a"
+        }
+      ],
+      "steps": 32,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLinearOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsTotalOrder 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "max 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MN5",
+      "name": "最小値:最大の下界",
+      "id": "b9d401bc-a83d-56e7-8d3c-991d34db6994",
+      "proof_id": "7a1c9ada-7ea8-5dae-a46d-cf1085f5dfd0",
+      "hash": "4064377adb6ea55230e5a515da00e517d266adf9e3596c41d57cfa57dd4bf687",
+      "dss": "le(P, z, min(P, x, y))",
+      "premises": [
+        {
+          "dss": "IsLinearOrder(P)",
+          "hash": "aca52933a2a5796a008a9d7de199f372a1ef515d318f522f8f94859ebab9397b"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        },
+        {
+          "dss": "z ∈ Car(P)",
+          "hash": "6fa505e34fd5c8d61b123b7edee73ac494b0a8cb66d06b083f277b6537946007"
+        },
+        {
+          "dss": "le(P, z, x)",
+          "hash": "6b1437fa5dc80d0f63e7b1aeaecf8700b0e345cdb8ea41a961313878b0447680"
+        },
+        {
+          "dss": "le(P, z, y)",
+          "hash": "293787e71c1575ef686e0952080f3a0205522aace49c427c42b1ef850e79637c"
+        }
+      ],
+      "steps": 32,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLinearOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsTotalOrder 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "min 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MX6",
+      "name": "最大値:可換律",
+      "id": "81f4200d-0214-54a6-a832-01241febb6b5",
+      "proof_id": "2f126aab-d24e-50aa-ade9-97e064629993",
+      "hash": "0b6be5fba3affb22d394bb7c9b93209b7de900964d24ddbad0b024f695a922ea",
+      "dss": "max(P, x, y) = max(P, y, x)",
+      "premises": [
+        {
+          "dss": "IsLinearOrder(P)",
+          "hash": "aca52933a2a5796a008a9d7de199f372a1ef515d318f522f8f94859ebab9397b"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        }
+      ],
+      "steps": 19,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLinearOrder 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsTotalOrder 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "le 定義公理",
+        "lt 定義公理",
+        "max 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MN6",
+      "name": "最小値:可換律",
+      "id": "c411cd53-6b83-5754-b91a-ca3be5fdf9e7",
+      "proof_id": "3faeb6c0-3e35-54e6-9e22-ea69010e5573",
+      "hash": "954a5a3a1bde632938c71a363dcac2c8934e22eed548a3a89b7ef370f3f82398",
+      "dss": "min(P, x, y) = min(P, y, x)",
+      "premises": [
+        {
+          "dss": "IsLinearOrder(P)",
+          "hash": "aca52933a2a5796a008a9d7de199f372a1ef515d318f522f8f94859ebab9397b"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        }
+      ],
+      "steps": 19,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLinearOrder 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsTotalOrder 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "le 定義公理",
+        "lt 定義公理",
+        "min 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MX7",
+      "name": "最大値:二元集合の最大元",
+      "id": "9094b418-b03f-5e7d-85df-15fa6ab1347c",
+      "proof_id": "f5e69321-3c50-53f4-9544-01b013746305",
+      "hash": "7526574d48cfedf3c2e6d7fc6491e539150544890a56c50bdb8a0241e297bdc0",
+      "dss": "IsGreatest(max(P, x, y), {,}(x, y), P)",
+      "premises": [
+        {
+          "dss": "IsLinearOrder(P)",
+          "hash": "aca52933a2a5796a008a9d7de199f372a1ef515d318f522f8f94859ebab9397b"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        }
+      ],
+      "steps": 126,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsGreatest 定義公理",
+        "IsLinearOrder 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsTotalOrder 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "le 定義公理",
+        "lt 定義公理",
+        "max 定義公理",
+        "{,} 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "MN7",
+      "name": "最小値:二元集合の最小元",
+      "id": "bfd82a47-9bd2-5a1e-9a8b-be0cbf057ab6",
+      "proof_id": "144e63b3-3f0c-5343-a129-14900e32bf5d",
+      "hash": "b757b8c68c42a4b1beef033dda28038000728287931b22a9932b4c84febabef1",
+      "dss": "IsLeast(min(P, x, y), {,}(x, y), P)",
+      "premises": [
+        {
+          "dss": "IsLinearOrder(P)",
+          "hash": "aca52933a2a5796a008a9d7de199f372a1ef515d318f522f8f94859ebab9397b"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        }
+      ],
+      "steps": 126,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLeast 定義公理",
+        "IsLinearOrder 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsTotalOrder 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "le 定義公理",
+        "lt 定義公理",
+        "min 定義公理",
+        "{,} 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "DN1",
+      "name": "稠密:間の元",
+      "id": "718fc527-17c4-5db7-b9a6-16a11cbf262d",
+      "proof_id": "923cd78a-bba3-58a9-813e-5b5d75b3cdf2",
+      "hash": "4e963489fa71c6b3cd87cf3b0e0a775f15c1b6c91882168ecf7eddcf906e4071",
+      "dss": "(∃ z. (z ∈ Car(P) ∧ (lt(P, x, z) ∧ lt(P, z, y))))",
+      "premises": [
+        {
+          "dss": "IsDense(P)",
+          "hash": "e01b87790c00a4549a9cc2eeb3ec86f8545de79e1fd80e6c455fe365ee3b3d8f"
+        },
+        {
+          "dss": "x ∈ Car(P)",
+          "hash": "68a9fcdba7c7b962d390b336ce108ba56b2e7e9eb4bb08d1563ee56a9c793614"
+        },
+        {
+          "dss": "y ∈ Car(P)",
+          "hash": "38441e54ca146cfbfe9197507cbc17a881130b45ce6601fa6d08817a674f700b"
+        },
+        {
+          "dss": "lt(P, x, y)",
+          "hash": "5aa70dcc7c72489f59a5f232c97e58bbc626b86804a31e62e0b02070e13dda4f"
+        }
+      ],
+      "steps": 17,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsDense 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）"
+      ]
+    },
+    {
+      "key": "DN2",
+      "name": "稠密:導入",
+      "id": "bc360c15-151f-530b-9520-b73bf59e2cc0",
+      "proof_id": "42a72a61-8bb5-5b0c-b701-75d7b7c26088",
+      "hash": "e01b87790c00a4549a9cc2eeb3ec86f8545de79e1fd80e6c455fe365ee3b3d8f",
+      "dss": "IsDense(P)",
+      "premises": [
+        {
+          "dss": "∀ x. ∀ y. (x ∈ Car(P) → (y ∈ Car(P) → (lt(P, x, y) → (∃ z. (z ∈ Car(P) ∧ (lt(P, x, z) ∧ lt(P, z, y)))))))",
+          "hash": "b5112da214cb1db7dd7aaf4a8627818d8dbdcaf4936d5130cb94ceea3dbb69b4"
+        }
+      ],
+      "steps": 7,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsDense 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）"
+      ]
+    },
+    {
+      "key": "LUB1",
+      "name": "上限性質:上に有界な空でない集合の上限",
+      "id": "e3d9647b-2a0b-582d-8772-a9aeec7e5acb",
+      "proof_id": "46c40413-8149-5ecb-ac47-4e2ba3bdd42d",
+      "hash": "c2aa82a31869742797ae85b4e64ccd0403f0f50950f4444f7a5390e8b1c2d459",
+      "dss": "IsSupremum(sup(P, A), A, P)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "HasLubProperty(P)",
+          "hash": "e35652a21be0d3023d88aa54e59a2f0ad6b25b0728c42298213bbc47b4967239"
+        },
+        {
+          "dss": "IsBoundedAbove(A, P)",
+          "hash": "5ba7afe06484260d4437fdeea3da8c1a12c802603a628a1bb6bbc7294b21f395"
+        },
+        {
+          "dss": "(∃ x. x ∈ A)",
+          "hash": "19a260d84b0da536fc3c52bddd0003dd1fd078619531cf61d5d6ffe2d7370665"
+        }
+      ],
+      "steps": 17,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "HasLubProperty 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsSupremum 定義公理",
+        "IsUpperBound 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "le 定義公理",
+        "sup 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "LUB2",
+      "name": "上限性質:下に有界な空でない集合の下限",
+      "id": "1751f794-7711-583e-8043-1de416767256",
+      "proof_id": "444c632b-223d-5ea2-83c3-2375952150b7",
+      "hash": "14238eeaa94fb7a32a8be1d50fcc61f10e38521c9e3f903d60df26f7a0173e65",
+      "dss": "IsInfimum(inf(P, A), A, P)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "HasLubProperty(P)",
+          "hash": "e35652a21be0d3023d88aa54e59a2f0ad6b25b0728c42298213bbc47b4967239"
+        },
+        {
+          "dss": "IsBoundedBelow(A, P)",
+          "hash": "96eab339f82dd1ac79593172dc3952887c92b00d4f7055905d2f98ccb38e65b8"
+        },
+        {
+          "dss": "(∃ x. x ∈ A)",
+          "hash": "19a260d84b0da536fc3c52bddd0003dd1fd078619531cf61d5d6ffe2d7370665"
+        }
+      ],
+      "steps": 33,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "HasLubProperty 定義公理",
+        "IsBoundedAbove 定義公理",
+        "IsBoundedBelow 定義公理",
+        "IsInfimum 定義公理",
+        "IsLowerBound 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsSupremum 定義公理",
+        "IsUpperBound 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF外延性公理",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "inf 定義公理",
+        "le 定義公理",
+        "sup 定義公理",
+        "⊂ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "EXa",
+      "name": "半順序:相等関係",
+      "id": "67931bb1-ff6c-5550-8f77-d33f5ac44d4b",
+      "proof_id": "a2503768-8293-51f8-92f2-530a27005a34",
+      "hash": "1e1d9abd828f3bb0083e1dafe4751e3cf2c7625c252f61644eb69a768216ec55",
+      "dss": "IsPartialOrder(id(X), X)",
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        }
+      ],
+      "steps": 126,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPreorder 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "id 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "EXb",
+      "name": "前順序:全関係",
+      "id": "26749c26-bc48-5aef-9f14-3e5b8f20a7ee",
+      "proof_id": "c6b41089-a695-56ac-a38b-2d9eb8ce36f4",
+      "hash": "d03876222c145ed951119ebb71f9df1e26e83d72ca6321e7c465501990f7a42c",
+      "dss": "IsPreorder(X × X, X)",
+      "premises": [
+        {
+          "dss": "IsSet(X)",
+          "hash": "96e7081e669d0a64d2f13cbb4a486788bc825e7aec5170b70911019a08597d02"
+        }
+      ],
+      "steps": 57,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPreorder 定義公理",
+        "IsRelation 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "EXc",
+      "name": "全順序:一点集合の全関係",
+      "id": "801e6686-33ed-5cda-bb56-cbcabf3b964e",
+      "proof_id": "8838aad0-691a-5f35-9a61-86458af290aa",
+      "hash": "205ec59348ffc5bb0f4ed843826f431ab5ee5aebf376e313ea49a988a4061a94",
+      "dss": "IsTotalOrder({}(⟨,⟩(a, a)), {}(a))",
+      "premises": [
+        {
+          "dss": "IsSet(a)",
+          "hash": "7c0c71b0b576cda1c56510926ce4ae6a027a8748f7c9c58c11591e73d47f484f"
+        }
+      ],
+      "steps": 187,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsPartialOrder 定義公理",
+        "IsPreorder 定義公理",
+        "IsRelation 定義公理",
+        "IsTotalOrder 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "LUBb",
+      "name": "下界全体:所属",
+      "id": "eed666ed-7031-5d74-8e7f-14de58f36a2d",
+      "proof_id": "e78c2f36-565c-526a-9e86-4306789dcb48",
+      "hash": "f298b3e53f7459d6e9254399252147e828d26ca44681642aef3fb754850f46e1",
+      "dss": "(∀ u. (u ∈ ({|} w. IsLowerBound(w, A, P)) ↔ IsLowerBound(u, A, P)))",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        }
+      ],
+      "steps": 63,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLowerBound 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "LUBc",
+      "name": "下界全体:元は下界全体の上界",
+      "id": "012b51e0-e7aa-5aaa-bf69-b73a3de1ba28",
+      "proof_id": "8481ee31-5144-5f1a-8d18-f5b8e8fa70af",
+      "hash": "2eff33de86da3dbcd641657f72a275b051700b4f16423507746fb2dd3a96474d",
+      "dss": "IsUpperBound(a, ({|} u. IsLowerBound(u, A, P)), P)",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "a ∈ A",
+          "hash": "0fd32fd1621158343c0cbc767f2c53505d463f4b9ab99f7f7602e8566c6a1258"
+        },
+        {
+          "dss": "A ⊂ Car(P)",
+          "hash": "2a1b218f169f6fc762bcebf3021c2955146b0a056d2827ecd47526be4c1278a8"
+        }
+      ],
+      "steps": 25,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsLowerBound 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsUpperBound 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "⊂ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "LUBa",
+      "name": "下界全体:上に有界で空でない",
+      "id": "ca68ff1e-766a-5be9-bc33-67fcff3c3159",
+      "proof_id": "e8a60421-a559-5033-bb82-4506da483f07",
+      "hash": "34dfe3079e8a5cf6c5a4ad60c07b65aa07ece541afcdf4d452d954890f85716a",
+      "dss": "IsBoundedAbove(({|} u. IsLowerBound(u, A, P)), P) ∧ (∃ x. x ∈ ({|} u. IsLowerBound(u, A, P)))",
+      "premises": [
+        {
+          "dss": "IsPoset(P)",
+          "hash": "638dcd42ea6f91aef9097f4c9b9bd39d4947ab0f93c3e210fbdf7f00f40df1c2"
+        },
+        {
+          "dss": "IsBoundedBelow(A, P)",
+          "hash": "96eab339f82dd1ac79593172dc3952887c92b00d4f7055905d2f98ccb38e65b8"
+        },
+        {
+          "dss": "(∃ x. x ∈ A)",
+          "hash": "19a260d84b0da536fc3c52bddd0003dd1fd078619531cf61d5d6ffe2d7370665"
+        }
+      ],
+      "steps": 59,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsBoundedAbove 定義公理",
+        "IsBoundedBelow 定義公理",
+        "IsLowerBound 定義公理",
+        "IsPartialOrder 定義公理",
+        "IsPoset 定義公理",
+        "IsPreorder 定義公理",
+        "IsUpperBound 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF純粋性公理",
+        "ZF集合元性公理",
+        "⊂ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    }
+  ],
+  "digests": {
+    "dem.public.orders@1.0.0": "3ef95c1b40c2a1354274317ff2264bf496728405809cd3be9bbd654904b8f153"
+  }
+}

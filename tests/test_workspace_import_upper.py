@@ -6,6 +6,5 @@ from test_workspace_import import engines, test_seed_roundtrip as roundtrip
 SEED_PHASE = os.environ.get("DEM_PACKAGE_IMPORT_PHASE", "public_class_relations")
 
 
-def test_unique_existence_roundtrip(request, tmp_path, engines):
-    fixture = "all_seeded_session" if SEED_PHASE == "public_rationals" else "seeded_session"
-    roundtrip(request.getfixturevalue(fixture), tmp_path, engines)
+def test_unique_existence_roundtrip(seeded_session, tmp_path, engines):
+    roundtrip(seeded_session, tmp_path, engines)

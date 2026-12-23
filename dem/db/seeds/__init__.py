@@ -178,19 +178,38 @@ def seed_public_rings_layer(session):
     return _extend(session, seed_public_groups_layer(session), seed_public_rings, (), (), THEOREM_NAMES)
 
 
-def seed_public_integers_layer(session):
-    from dem.db.seeds.public_integers import THEOREM_NAMES, seed_public_integers
-    return _extend(session, seed_public_rings_layer(session), seed_public_integers, (), (), THEOREM_NAMES)
-
-
 def seed_public_fields_layer(session):
     from dem.db.seeds.public_fields import THEOREM_NAMES, seed_public_fields
-    return _extend(session, seed_public_integers_layer(session), seed_public_fields, (), (), THEOREM_NAMES)
+    return _extend(session, seed_public_rings_layer(session), seed_public_fields, (), (), THEOREM_NAMES)
+
+
+def seed_public_orders_layer(session):
+    from dem.db.seeds.public_orders import THEOREM_NAMES, seed_public_orders
+    return _extend(session, seed_public_fields_layer(session), seed_public_orders, (), (), THEOREM_NAMES)
+
+
+def seed_public_ordered_rings_layer(session):
+    from dem.db.seeds.public_ordered_rings import THEOREM_NAMES, seed_public_ordered_rings
+    return _extend(session, seed_public_orders_layer(session), seed_public_ordered_rings, (), (), THEOREM_NAMES)
+
+
+def seed_public_integers_layer(session):
+    from dem.db.seeds.public_integers import THEOREM_NAMES, seed_public_integers
+    return _extend(session, seed_public_ordered_rings_layer(session), seed_public_integers, (), (), THEOREM_NAMES)
+
+
+def seed_public_rationals_layer(session):
+    from dem.db.seeds.public_rationals import THEOREM_NAMES, seed_public_rationals
+    return _extend(session, seed_public_integers_layer(session), seed_public_rationals, (), (), THEOREM_NAMES)
+
+
+def seed_public_proof_pinning_layer(session):
+    from dem.db.seeds._notation import validate_display_shapes
+    from dem.db.seeds.public_proof_pinning import THEOREM_NAMES, seed_public_proof_pinning
+    summary = _extend(session, seed_public_rationals_layer(session), seed_public_proof_pinning, (), (), THEOREM_NAMES)
+    validate_display_shapes(session)
+    return summary
 
 
 def seed_all(session):
-    from dem.db.seeds._notation import validate_display_shapes
-    from dem.db.seeds.public_rationals import THEOREM_NAMES, seed_public_rationals
-    summary = _extend(session, seed_public_fields_layer(session), seed_public_rationals, (), (), THEOREM_NAMES)
-    validate_display_shapes(session)
-    return summary
+    return seed_public_proof_pinning_layer(session)

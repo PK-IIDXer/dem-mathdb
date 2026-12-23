@@ -7,6 +7,7 @@ from statistics import median
 from sqlalchemy import func, select
 from sqlalchemy.orm import aliased
 
+from beta_fixture import base_phase
 from dem.db.models.language import FormulaToken
 from dem.db.models.theorem import Proof, ProofStep, ProofStepArg, Theorem, TheoremPremise
 from dem.db.seeds.public_catalog import PACKAGE_ENTITIES
@@ -15,9 +16,9 @@ from dem.services.theorem import LemmaCandidate, TheoremService, rank_lemma_cand
 from dem.types import FormulaTypeName, SymbolMeta, SymbolTypeName, Token
 
 
-SEED_PHASE = "public_rationals"
+SEED_PHASE = base_phase()
 _SAMPLE_MODULUS = 1_000_000
-# 35% of public_rationals theorem steps yields >2,000 stably sampled steps.
+# 35% of the public corpus's theorem steps yields >2,000 stably sampled steps.
 _SAMPLE_CUTOFF = 350_000
 
 
@@ -265,7 +266,7 @@ def test_lemma_ranking_hit_rates(seeded_session, capsys):
     assert with_args_metrics["top1"] >= 0.86
     assert with_args_metrics["top5"] >= 0.90
     assert with_args_metrics["top20"] >= 0.92
-    # Measured public_rationals corpus median with args is 3.0 (top1=96.3%, top20=100%).
+    # Baseline corpus median with args is 3.0 (top1=96.3%, top20=100%).
     assert with_args_metrics["median_candidates"] <= 4
     assert with_args_metrics["miss_rate"] == 0
 

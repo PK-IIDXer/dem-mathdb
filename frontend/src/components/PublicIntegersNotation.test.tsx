@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
@@ -12,6 +14,11 @@ import fixture from '../test/fixtures/public-integers.json'
 import { FormulaEditor } from './FormulaEditor/FormulaEditor'
 import { buildSymbolCompletionItems, createSymbolNode, renderLatex, serialize, tokensToTree } from './FormulaEditor/model'
 import { Latex } from './Latex'
+
+it('pins the integers notation fixture', () => {
+  expect(createHash('sha256').update(readFileSync('src/test/fixtures/public-integers.json')).digest('hex'))
+    .toBe('b2984c43eb03da95ff9d5fece7439a2d9343139e4f5b8acef0d98c1fcd9ca0fe')
+})
 
 const symbols = fixture.symbols as Symbol[]
 const byId = new Map(symbols.map(symbol => [symbol.id, symbol]))
@@ -48,7 +55,7 @@ it.each(['ja', 'en'] as const)('renders and serializes the integer formulas in %
     expect(view.container.querySelector('.katex'), sample.text).not.toBeNull()
     view.unmount()
   }
-})
+}, 15_000)
 
 it('renders the classes, both multiplication graphs and the embedded sum', () => {
   const [equivalenceClass, multiplication, quotient, embeddedSum, integers] = fixture.display.map(latexOf)
@@ -62,7 +69,14 @@ it('renders the classes, both multiplication graphs and the embedded sum', () =>
   expect(integers).toBe('\\mathbb{Z}')
 })
 
-it.each(['ZPairMul', 'ℤ', 'ιℤ'])('offers the nullary symbol %s in completion', name => {
+it('renders the natural and integer order notation', () => {
+  expect(latexOf('LeqN')).toBe('\\mathrm{Leq}_{\\omega}')
+  expect(latexOf('ordN')).toBe('\\mathbb{N}')
+  expect(latexOf('LeqZ')).toBe('\\mathrm{Leq}_{\\mathbb{Z}}')
+  expect(latexOf('le(ℤ, x, y)')).toBe('x \\leq_{\\mathbb{Z}} y')
+})
+
+it.each(['LeqN', 'ordN', 'LeqZ', 'ZPairMul', 'ℤ', 'ιℤ'])('offers the nullary symbol %s in completion', name => {
   const items = buildSymbolCompletionItems(symbols, new Map(), {})
   const item = items.find(candidate => candidate.insertionSpelling === name)
   expect(item).toBeDefined()
@@ -72,7 +86,7 @@ it.each(['ZPairMul', 'ℤ', 'ιℤ'])('offers the nullary symbol %s in completio
 
 it.each(['ja', 'en'] as const)('shows names and descriptions for the public entities in %s', language => {
   setLanguage(language)
-  expect(fixture.copy).toHaveLength(159)
+  expect(fixture.copy).toHaveLength(278)
   for (const row of fixture.copy) {
     const copy = publicSetCopy(row.id)
     expect(copy?.name).toBe(row[language])

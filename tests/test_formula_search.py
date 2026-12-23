@@ -120,7 +120,7 @@ def test_structural_prefilter_preserves_full_scan_matches(
     }
     filtered = {
         formula_id
-        for formula_id, _ in dem.formulas.search(pattern, limit=40_000)
+        for formula_id, _ in dem.formulas.search(pattern, limit=len(tokens_by_formula))
     }
     assert filtered == full_scan
 
@@ -188,9 +188,9 @@ def test_structural_search_schema_root_arity_measurement(api, capsys):
 @pytest.mark.timing_sensitive
 def test_structural_search_response_time_and_pagination(api, capsys):
     dem, post = api
-    assert dem.session.scalar(select(func.count()).select_from(Formula)) == 34516
+    assert dem.session.scalar(select(func.count()).select_from(Formula)) == 45436
     request = {"pattern": "φ → ψ", "context": {}, "limit": 50}
-    assert post(request)[0] == 200  # warm SQLite pages and service caches
+    assert post(request)[0] == 200  # warm PostgreSQL pages and service caches
     samples = []
     for _ in range(3):
         started = perf_counter()

@@ -118,15 +118,17 @@ RELATION_PACKAGES = (
     package_name("public-arithmetic"),
     package_name("public-groups"),
     package_name("public-rings"),
-    package_name("public-integers"),
     package_name("public-fields"),
+    package_name("public-orders"),
+    package_name("public-ordered-rings"),
+    package_name("public-integers"),
     package_name("public-rationals"),
 )
 
 
 ALL_RELEASE_PACKAGES = tuple(spec["name"] for spec in PACKAGES)
 REPRESENTATIVE_PACKAGES = (
-    "dem.public.logic", "dem.public.zfc", "dem.public.unique-existence", PACKAGES[-1]["name"],
+    "dem.public.logic", "dem.public.zfc", "dem.public.unique-existence", RELATION_PACKAGES[-1],
 )
 ORIGINAL_MATRIX_PACKAGES = {
     "dem.public.logic", "dem.public.natural-deduction", "dem.public.equivalence",
@@ -159,6 +161,8 @@ def select_package_targets(session, package, tag_id=None):
             package_name("public-rings"): "neg",
             package_name("public-integers"): "ℤ",
             package_name("public-fields"): "IsField",
+            package_name("public-orders"): "le",
+            package_name("public-ordered-rings"): "IsOrderedRing",
             package_name("public-rationals"): "ℚ",
         }
         if package in special:
@@ -419,7 +423,7 @@ def test_allowlisted_edges_do_not_change_exports(published_api):
     auditor.assert_catalog_unchanged()
 
 
-DEFINITION_NAMES = ['∅', '0', 'succ', 'ω', 'rec', '1', '+', '·', '^', 'Add', 'Mul', 'ℓcar', 'ℓop', 'mag', 'Car', 'Opr', 'op', 'unit', 'IsSemigroup', 'IsMonoid', 'IsCommMonoid', 'IsMonoidHom', 'IsInvertible', 'inv', 'IsGroup', 'IsGroupHom', 'IsSubgroup', 'IsNormalSubgroup', 'Ker', 'IsAbelianGroup', 'GrRel', 'GrOp', 'Groth', 'GrMap', 'ℓadd', 'ringStr', 'AddOpr', 'add', 'zero', 'neg', 'IsRing', 'IsCommRing', 'IsRingHom', 'IsIdeal', 'IsSubring', 'QuotRing', 'IsRingIso', 'RingRes', 'ZPairMul', 'ℤ', 'ιℤ', 'IsIntegralDomain', 'IsField', 'IsMultSubset', 'LocRel', 'LocAdd', 'LocMul', 'Loc', 'LocMap', 'NonZero', 'Frac', 'ℚ', 'ιℚ', 'IsEquivRel', 'EqClass', 'Quot', 'QuotMap', 'IsCongruence', 'QuotOp', 'Image', 'IsInjection', 'IsSurjection', 'IsBijection', 'KerRel', 'Cos', 'QuotGroup', 'IsGroupIso', 'Res']
+DEFINITION_NAMES = ['∅', '0', 'succ', 'ω', 'rec', '1', '+', '·', '^', 'Add', 'Mul', 'ℓcar', 'ℓop', 'mag', 'Car', 'Opr', 'op', 'unit', 'IsSemigroup', 'IsMonoid', 'IsCommMonoid', 'IsMonoidHom', 'IsInvertible', 'inv', 'IsGroup', 'IsGroupHom', 'IsSubgroup', 'IsNormalSubgroup', 'Ker', 'IsAbelianGroup', 'GrRel', 'GrOp', 'Groth', 'GrMap', 'ℓadd', 'ringStr', 'AddOpr', 'add', 'zero', 'neg', 'IsRing', 'IsCommRing', 'IsRingHom', 'IsIdeal', 'IsSubring', 'QuotRing', 'IsRingIso', 'RingRes', 'ZPairMul', 'ℤ', 'ιℤ', 'LeqN', 'ordN', 'LeqZ', 'IsIntegralDomain', 'IsField', 'IsMultSubset', 'LocRel', 'LocAdd', 'LocMul', 'Loc', 'LocMap', 'NonZero', 'Frac', 'IsPreorder', 'IsPartialOrder', 'IsTotalOrder', 'IsWellOrder', 'ℓord', 'OrdRel', 'ordStr', 'le', 'lt', 'IsPoset', 'IsLinearOrder', 'IsUpperBound', 'IsLowerBound', 'IsBoundedAbove', 'IsBoundedBelow', 'IsGreatest', 'IsLeast', 'IsSupremum', 'IsInfimum', 'sup', 'inf', 'max', 'min', 'IsDense', 'HasLubProperty', 'ordRingStr', 'IsOrderedRing', 'IsOrderedField', 'abs', 'NatIn', 'IsArchimedean', 'IsCompleteOrderedField', 'FracOrd', 'ordFrac', 'ℚ', 'ιℚ', 'IsEquivRel', 'EqClass', 'Quot', 'QuotMap', 'IsCongruence', 'QuotOp', 'Image', 'IsInjection', 'IsSurjection', 'IsBijection', 'KerRel', 'Cos', 'QuotGroup', 'IsGroupIso', 'Res']
 
 
 def definition_write_cases(session, definition_name):
@@ -489,7 +493,8 @@ def definition_write_cases(session, definition_name):
                                         for key, row in section.STATEMENTS.items()}
         names = tuple(statements[key][0] for key in ring_checks[definition_name])
     integer_checks = {"ZPairMul": ("Z7", "Z8", "Z9"), "ℤ": ("Z2", "Z15", "Z16"),
-                      "ιℤ": ("E1", "E2", "E4", "E6")}
+                      "ιℤ": ("E1", "E2", "E4", "E6"), "LeqN": ("NO1", "NO6"),
+                      "ordN": ("NO2", "NO7"), "LeqZ": ("ZO1", "ZO2", "ZO7")}
     if definition_name in integer_checks:
         from dem.db.seeds.public_integers_data import STATEMENTS as INTEGER_STATEMENTS
 
@@ -505,6 +510,32 @@ def definition_write_cases(session, definition_name):
         from dem.db.seeds.public_fields_data import STATEMENTS as FIELD_STATEMENTS
 
         names = tuple(FIELD_STATEMENTS[key][0] for key in field_checks[definition_name])
+    order_checks = {
+        "IsPreorder": ("OR3", "OR4"), "IsPartialOrder": ("OR7", "EX4"),
+        "IsTotalOrder": ("OR10", "EX3"), "IsWellOrder": ("OR13", "EX2"),
+        "ℓord": ("OS0a", "OS0b"), "OrdRel": ("OS2", "OS5"), "ordStr": ("OS1", "OS2"),
+        "le": ("OS5", "PS2"), "lt": ("LT1", "LT3"), "IsPoset": ("PS1", "PS3"),
+        "IsLinearOrder": ("LO2", "LO3"), "IsUpperBound": ("UB1", "UB2"),
+        "IsLowerBound": ("LB1", "LB2"), "IsBoundedAbove": ("UB4", "UB5"),
+        "IsBoundedBelow": ("LB4", "LB5"), "IsGreatest": ("GT1", "GT2"), "IsLeast": ("LS1", "LS2"),
+        "IsSupremum": ("SP2", "SP3"), "IsInfimum": ("IF2", "IF3"),
+        "sup": ("SP4", "SP5"), "inf": ("IF4", "IF5"), "max": ("MX1", "MX7"), "min": ("MN1", "MN7"),
+        "IsDense": ("DN1", "DN2"), "HasLubProperty": ("LUB1", "LUB2"),
+    }
+    if definition_name in order_checks:
+        from dem.db.seeds.public_orders_data import STATEMENTS as ORDER_STATEMENTS
+
+        names = tuple(ORDER_STATEMENTS[key][0] for key in order_checks[definition_name])
+    ordered_ring_checks = {
+        "ordRingStr": ("ORS1", "ORS4"), "IsOrderedRing": ("ORG5", "ORG16"),
+        "IsOrderedField": ("OF4", "OF6"), "abs": ("AB8", "AB9"), "NatIn": ("NI5", "NI10"),
+        "IsArchimedean": ("AR4", "AR6"), "IsCompleteOrderedField": ("AR5", "SQ1"),
+        "FracOrd": ("FO1", "FO9"), "ordFrac": ("FO3", "FO8"),
+    }
+    if definition_name in ordered_ring_checks:
+        from dem.db.seeds.public_ordered_rings_data import STATEMENTS as ORDERED_RING_STATEMENTS
+
+        names = tuple(ORDERED_RING_STATEMENTS[key][0] for key in ordered_ring_checks[definition_name])
     rational_checks = {"ℚ": ("Q1", "Q10", "QU2"), "ιℚ": ("QE1", "QE2", "QE3")}
     if definition_name in rational_checks:
         from dem.db.seeds.public_rationals_data import STATEMENTS as RATIONAL_STATEMENTS

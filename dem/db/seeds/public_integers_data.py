@@ -1,6 +1,7 @@
 """Definitions and statement signatures for the public integers package."""
 
 from dem.db.seeds.public_grothendieck_data import QUAD
+from dem.db.seeds.public_ordered_rings_data import add_compat, pos_mul
 from dem.types import FunctionDefinitionInput
 
 
@@ -15,14 +16,22 @@ def zcls(x, y):
 
 PAIR_MULT = "⟨,⟩((a · c) + (b · d), (a · d) + (b · c))"
 INTEGER_DEFINITIONS = (
+    ("LeqN", FunctionDefinitionInput, (),
+     "{|} q. (∃ n. ∃ m. (n ∈ ω ∧ (m ∈ ω ∧ ((∃ k. (k ∈ ω ∧ m = n + k)) ∧ q = ⟨,⟩(n, m)))))",
+     r"\mathrm{Leq}_{\omega}"),
+    ("ordN", FunctionDefinitionInput, (), "ordStr(ω, LeqN)", r"\mathbb{N}"),
     ("ZPairMul", FunctionDefinitionInput, (),
      "{|} q. (∃ a. ∃ b. ∃ c. ∃ d. (a ∈ ω ∧ (b ∈ ω ∧ (c ∈ ω ∧ (d ∈ ω ∧ "
      f"q = ⟨,⟩({QUAD}, {PAIR_MULT}))))))",
      r"\mathrm{mul}_{\omega \times \omega}"),
-    ("ℤ", FunctionDefinitionInput, (),
-     f"ringStr(Car(Groth({N})), Opr(Groth({N})), QuotOp(ZPairMul, ω × ω, {NREL}))",
-     r"\mathbb{Z}"),
     ("ιℤ", FunctionDefinitionInput, (), f"GrMap({N})", r"\iota_{\mathbb{Z}}"),
+    ("LeqZ", FunctionDefinitionInput, (),
+     f"{{|}} q. (∃ x. ∃ y. (x ∈ Car(Groth({N})) ∧ (y ∈ Car(Groth({N})) ∧ "
+     f"((∃ n. (n ∈ ω ∧ y = op(Groth({N}), x, ev(ιℤ, n)))) ∧ q = ⟨,⟩(x, y)))))",
+     r"\mathrm{Leq}_{\mathbb{Z}}"),
+    ("ℤ", FunctionDefinitionInput, (),
+     f"ordRingStr(Car(Groth({N})), Opr(Groth({N})), QuotOp(ZPairMul, ω × ω, {NREL}), LeqZ)",
+     r"\mathbb{Z}"),
 )
 CANCEL_N = ("(∀ x. ∀ y. ∀ z. (x ∈ Car(mag(ω, Add)) → (y ∈ Car(mag(ω, Add)) → (z ∈ Car(mag(ω, Add)) → "
             "(op(mag(ω, Add), x, z) = op(mag(ω, Add), y, z) → x = y)))))")
@@ -32,7 +41,7 @@ DIST_M = ("(∀ x. ∀ y. ∀ z. (x ∈ Car(ℤ) → (y ∈ Car(ℤ) → (z ∈ 
           "(ev(m, ⟨,⟩(x, add(ℤ, y, z))) = add(ℤ, ev(m, ⟨,⟩(x, y)), ev(m, ⟨,⟩(x, z))) ∧ "
           "ev(m, ⟨,⟩(add(ℤ, x, y), z)) = add(ℤ, ev(m, ⟨,⟩(x, z)), ev(m, ⟨,⟩(y, z))))))))")
 AGREE_M = "(∀ n. ∀ k. (n ∈ ω → (k ∈ ω → ev(m, ⟨,⟩(ev(ιℤ, n), ev(ιℤ, k))) = ev(ιℤ, n · k))))"
-RSTR = "ringStr(Car(ℤ), AddOpr(ℤ), m)"
+RSTR = "ordRingStr(Car(ℤ), AddOpr(ℤ), m, OrdRel(ℤ))"
 AGREE_R = f"(∀ n. ∀ k. (n ∈ ω → (k ∈ ω → op({RSTR}, ev(ιℤ, n), ev(ιℤ, k)) = ev(ιℤ, n · k))))"
 NM = ("n ∈ ω", "m ∈ ω")
 
@@ -188,3 +197,94 @@ AUXILIARY = {
 }
 STATEMENTS.update({key: ("整数:" + name, premises, conclusion)
                    for key, (name, premises, conclusion) in AUXILIARY.items()})
+
+NATURAL_DIFFERENCE = "(∃ k. (k ∈ ω ∧ m = n + k))"
+INTEGER_DIFFERENCE = "(∃ n. (n ∈ ω ∧ y = add(ℤ, x, ev(ιℤ, n))))"
+Z2_MEMBERS = ("x ∈ Car(ℤ)", "y ∈ Car(ℤ)")
+ORDER_CANDIDATE = "ordRingStr(Car(ℤ), AddOpr(ℤ), Opr(ℤ), O)"
+CANDIDATE_SET = ("IsSet(O)",)
+ORDER_CANDIDATE_PREMISES = (*CANDIDATE_SET, f"IsOrderedRing({ORDER_CANDIDATE})")
+STATEMENTS.update({
+    "Nrel": ("自然数の大小:台上の関係", (), "IsRelation(LeqN, ω, ω)"),
+    "NsetsOrd": ("自然数の大小:関係の集合性", (), "IsSet(LeqN)"),
+    "NO1": ("自然数の大小:関係の所属", NM, f"(⟨,⟩(n, m) ∈ LeqN ↔ {NATURAL_DIFFERENCE})"),
+    "NO2": ("自然数の大小:構造の成分", (), "Car(ordN) = ω ∧ OrdRel(ordN) = LeqN"),
+    "NO3": ("自然数の大小:差による特徴づけ", NM, f"(le(ordN, n, m) ↔ {NATURAL_DIFFERENCE})"),
+    "NO4": ("自然数の大小:所属との関係", NM, "(le(ordN, n, m) ↔ (n ∈ m ∨ n = m))"),
+    "NO5": ("自然数の大小:狭義の大小は所属", NM, "(lt(ordN, n, m) ↔ n ∈ m)"),
+    "NO6": ("自然数の大小:整列順序", (), "IsWellOrder(LeqN, ω)"),
+    "NO7": ("自然数の大小:全順序構造", (), "IsLinearOrder(ordN)"),
+    "NO8": ("自然数の大小:加法は大小を保つ", (*NM, "k ∈ ω", "le(ordN, n, m)"),
+            "le(ordN, n + k, m + k)"),
+    "NO9": ("自然数の大小:乗法は大小を保つ", (*NM, "k ∈ ω", "le(ordN, n, m)"),
+            "le(ordN, n · k, m · k)"),
+    "NO10": ("自然数の大小:零は最小", NM[:1], "le(ordN, 0, n)"),
+    "NO11": ("自然数の大小:後続は直後", NM, "(lt(ordN, n, m) ↔ le(ordN, succ(n), m))"),
+    "NO12": ("自然数の大小:ωは上に有界でない", (), "¬(IsBoundedAbove(ω, ordN))"),
+    "NO13": ("自然数の大小:空でない部分集合の最小元", ("A ⊂ ω", "(∃ x. x ∈ A)"),
+             "(∃ m. IsLeast(m, A, ordN))"),
+    "NOrel": ("自然数の大小:対の所属と大小", (), "(le(ordN, n, m) ↔ ⟨,⟩(n, m) ∈ LeqN)"),
+    "NOle": ("自然数の大小:対の所属の言い換え", NM, "(⟨,⟩(n, m) ∈ LeqN ↔ (n ∈ m ∨ n = m))"),
+    "NOtotal": ("自然数の大小:台上の全順序", (), "IsTotalOrder(LeqN, ω)"),
+    "Zrel": ("整数の大小:台上の関係", (), f"IsRelation(LeqZ, Car(Groth({N})), Car(Groth({N})))"),
+    "ZsetsOrd": ("整数の大小:関係の集合性", (), "IsSet(LeqZ)"),
+    "ZO1": ("整数の大小:関係の所属", Z2_MEMBERS, f"(⟨,⟩(x, y) ∈ LeqZ ↔ {INTEGER_DIFFERENCE})"),
+    "ZO2": ("整数の大小:順序の成分", (), "OrdRel(ℤ) = LeqZ"),
+    "ZO3": ("整数の大小:差による特徴づけ", Z2_MEMBERS, f"(le(ℤ, x, y) ↔ {INTEGER_DIFFERENCE})"),
+    "ZO4": ("整数の大小:成分表示", ABCD_W,
+            f"(le(ℤ, {zcls('a', 'b')}, {zcls('c', 'd')}) ↔ le(ordN, a + d, c + b))"),
+    "ZO5": ("整数の大小:非負の整数は自然数の像", Z2_MEMBERS[:1],
+            "(le(ℤ, zero(ℤ), x) ↔ (∃ n. (n ∈ ω ∧ x = ev(ιℤ, n))))"),
+    "ZO6": ("整数の大小:自然数の像か負の像", Z2_MEMBERS[:1],
+            "(∃ n. (n ∈ ω ∧ (x = ev(ιℤ, n) ∨ x = neg(ℤ, ev(ιℤ, n)))))"),
+    "ZO7": ("整数の大小:全順序", (), "IsLinearOrder(ℤ)"),
+    "ZO8": ("整数の大小:加法と両立", (), add_compat("ℤ")),
+    "ZO9": ("整数の大小:正の元の積は正", (), pos_mul("ℤ")),
+    "ZO10": ("整数:順序環である", (), "IsOrderedRing(ℤ)"),
+    "ZO11": ("整数の大小:埋め込みは大小を保ち反映する", NM,
+             "(le(ordN, n, m) ↔ le(ℤ, ev(ιℤ, n), ev(ιℤ, m)))"),
+    "ZOa": ("整数の大小:自然数の差による符号", ABCD_W[:2],
+            f"∃ n. (n ∈ ω ∧ ({zcls('a', 'b')} = ev(ιℤ, n) ∨ {zcls('a', 'b')} = neg(ℤ, ev(ιℤ, n))))"),
+    "ZOb": ("整数の大小:反射律", Z2_MEMBERS[:1], "le(ℤ, x, x)"),
+    "ZOc": ("整数の大小:推移律", (*Z2_MEMBERS, "z ∈ Car(ℤ)", "le(ℤ, x, y)", "le(ℤ, y, z)"),
+            "le(ℤ, x, z)"),
+    "ZOd": ("整数の大小:反対称律", (*Z2_MEMBERS, "le(ℤ, x, y)", "le(ℤ, y, x)"), "x = y"),
+    "ZOe": ("整数の大小:比較可能性", Z2_MEMBERS, "le(ℤ, x, y) ∨ le(ℤ, y, x)"),
+    "ZOrel": ("整数の大小:対の所属と大小", (), "(le(ℤ, x, y) ↔ ⟨,⟩(x, y) ∈ LeqZ)"),
+    "ZOgap": ("整数の大小:類の差の証人", (*ABCD_W, "n ∈ ω"),
+              f"(add(ℤ, {zcls('a', 'b')}, ev(ιℤ, n)) = {zcls('c', 'd')} ↔ c + b = (a + d) + n)"),
+    "ZOpos": ("整数の大小:正の整数は非零な自然数の像", (*Z2_MEMBERS[:1], "lt(ℤ, zero(ℤ), x)"),
+              "∃ n. (n ∈ ω ∧ (¬(n = 0) ∧ x = ev(ιℤ, n)))"),
+    "ZO12": ("整数:環内自然数は埋め込みの像", (), "NatIn(ℤ) = Image(ιℤ, ω)"),
+    "ZO13": ("整数:アルキメデス的", (), "IsArchimedean(ℤ)"),
+    "ZO14": ("整数の大小:正の整数は一以上", (*Z2_MEMBERS[:1], "lt(ℤ, zero(ℤ), x)"),
+             "le(ℤ, unit(ℤ), x)"),
+    "ZO15": ("整数の大小:下に有界な空でない集合の最小元", ("IsBoundedBelow(A, ℤ)", "(∃ x. x ∈ A)"),
+             "(∃ m. IsLeast(m, A, ℤ))"),
+    "ZO17": ("整数:稠密ではない", (), "¬(IsDense(ℤ))"),
+    "ZOimg": ("整数の大小:埋め込みの像の所属", (),
+              "(x ∈ Image(ιℤ, ω) ↔ (∃ n. (n ∈ ω ∧ x = ev(ιℤ, n))))"),
+    "ZOsucc": ("整数の大小:埋め込みは後続を一の加算に移す", NM[:1],
+               "ev(ιℤ, succ(n)) = add(ℤ, ev(ιℤ, n), unit(ℤ))"),
+    "ZOshift": ("整数の大小:下界からの自然数差",
+                ("IsLowerBound(u, A, ℤ)", "A ⊂ Car(ℤ)", "a ∈ A"),
+                "∃ n. (n ∈ ω ∧ a = add(ℤ, u, ev(ιℤ, n)))"),
+    "ZOleast": ("整数の大小:自然数差が最小の元は最小元", (
+        "IsLowerBound(u, A, ℤ)", "A ⊂ Car(ℤ)", "m ∈ ω", "add(ℤ, u, ev(ιℤ, m)) ∈ A",
+        "∀ n. (n ∈ m → ¬(add(ℤ, u, ev(ιℤ, n)) ∈ A))",
+    ), "IsLeast(add(ℤ, u, ev(ιℤ, m)), A, ℤ)"),
+    "ZO16": ("整数:順序環の順序の一意性", ORDER_CANDIDATE_PREMISES, "O = LeqZ"),
+    "ZOringParts": ("整数の大小:候補の順序環の成分", CANDIDATE_SET,
+                    f"Car({ORDER_CANDIDATE}) = Car(ℤ) ∧ (AddOpr({ORDER_CANDIDATE}) = AddOpr(ℤ) ∧ "
+                    f"(Opr({ORDER_CANDIDATE}) = Opr(ℤ) ∧ OrdRel({ORDER_CANDIDATE}) = O))"),
+    "ZOcandN": ("整数の大小:候補の順序で自然数の像は非負", ORDER_CANDIDATE_PREMISES,
+                f"∀ n. (n ∈ ω → le({ORDER_CANDIDATE}, zero({ORDER_CANDIDATE}), ev(ιℤ, n)))"),
+    "ZOcandSign": ("整数の大小:候補の順序の非負の元", (*ORDER_CANDIDATE_PREMISES, *Z2_MEMBERS[:1]),
+                   f"(le({ORDER_CANDIDATE}, zero({ORDER_CANDIDATE}), x) ↔ le(ℤ, zero(ℤ), x))"),
+    "ZOcandLe": ("整数の大小:候補の順序での比較", (*ORDER_CANDIDATE_PREMISES, *Z2_MEMBERS),
+                 f"(le({ORDER_CANDIDATE}, x, y) ↔ le(ℤ, x, y))"),
+    "ZOcandRel": ("整数の大小:候補の順序は台上の関係", ORDER_CANDIDATE_PREMISES,
+                  "IsRelation(O, Car(ℤ), Car(ℤ))"),
+    "ZOcandPair": ("整数の大小:候補の関係の対の所属", (*ORDER_CANDIDATE_PREMISES, *Z2_MEMBERS),
+                   "(⟨,⟩(x, y) ∈ O ↔ ⟨,⟩(x, y) ∈ LeqZ)"),
+})

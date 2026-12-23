@@ -92,6 +92,11 @@ def verify_unmodified_copy(session, original):
     pytest.param("ZPairMul", PAIR_MULT, "⟨,⟩((a · c) + (b · d), (a · d) + (b · d))", ("Z8",), id="GI-M11"),
     pytest.param("ℤ", f"{Z_ADD}, {Q_MUL}", f"{Q_MUL}, {Z_ADD}", ("Z2", "Z10"), id="GI-M12"),
     pytest.param("ιℤ", "GrMap(mag(ω, Add))", "GrMap(mag(ω, Mul))", ("E1",), id="GI-M13"),
+    pytest.param("LeqZ", "⟨,⟩(x, y)", "⟨,⟩(y, x)", ("ZO1", "ZO9"), id="Z-M1"),
+    pytest.param("LeqZ", "n ∈ ω", "n ∈ {}(0)", ("ZO7",), id="Z-M2"),
+    pytest.param("ℤ", "LeqZ", "∅", ("ZO2", "ZO10"), id="Z-M3"),
+    pytest.param("LeqN", "⟨,⟩(n, m)", "⟨,⟩(m, n)", ("NO10", "NO6"), id="Z-M4"),
+    pytest.param("ordN", "LeqN", "LeqZ", ("NO2", "NO7"), id="Z-M5"),
 ])
 def test_integer_definition_mutation(fresh_seeded_session, symbol, old, new, keys):
     session = fresh_seeded_session
@@ -133,21 +138,27 @@ def test_integer_definition_mutation(fresh_seeded_session, symbol, old, new, key
             child = replay(session, ps.get(parent_id), rewrite=reject_dependency)
 
 
-@pytest.mark.parametrize("old", [pytest.param(AGREE_M, id="GI-M14")])
-def test_missing_uniqueness_premise_rejects_proof(fresh_seeded_session, old):
+@pytest.mark.parametrize(("key", "old"), [
+    pytest.param("U1", AGREE_M, id="GI-M14"),
+    pytest.param("ZO16", STATEMENTS["ZO16"][1][1], id="Z-P1"),
+])
+def test_missing_uniqueness_premise_rejects_proof(fresh_seeded_session, key, old):
     session = fresh_seeded_session
     ts, fs = TheoremService(session), FormulaService(session)
-    original = original_proof(session, "U1")
+    original = original_proof(session, key)
     verify_unmodified_copy(session, original)
     theorem = ts.get(original.theorem_id)
-    premises = STATEMENTS["U1"][1]
+    premises = STATEMENTS[key][1]
     new_ids = [fs.register(fs.parse_text(p)[0]).id for p in premises if p != old]
     copy = ts.register("Altered integer uniqueness premises", theorem.conclusion_formula_id, new_ids)
     removed = premises.index(old)
 
     def keep_unjustified_assumption(step, tokens):
-        if isinstance(step, PremiseStepInput) and step.premise_ord == removed:
-            return AssumptionStepInput(), tokens
+        if isinstance(step, PremiseStepInput):
+            if step.premise_ord == removed:
+                return AssumptionStepInput(), tokens
+            if step.premise_ord > removed:
+                return replace(step, premise_ord=step.premise_ord - 1), tokens
         return step, tokens
 
     replay(session, original, theorem_id=copy.id, rewrite=keep_unjustified_assumption)
@@ -190,7 +201,7 @@ def test_left_distributivity_alone_rejects_uniqueness_proof(fresh_seeded_session
 def test_integer_proofs_require_extensionality(fresh_seeded_session):
     session = fresh_seeded_session
     axs, ps = AxiomService(session), ProofService(session)
-    proofs = [original_proof(session, key) for key in ("Z1", "U1")]
+    proofs = [original_proof(session, key) for key in ("Z1", "U1", "ZO2")]
     zf = axs.get_system_by_name("ZF").id
     extensionality = axs.get_by_name("ZF外延性公理").id
     members = session.scalars(select(AxiomSystemMember.axiom_id).where(
