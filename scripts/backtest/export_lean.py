@@ -2,7 +2,7 @@ r"""DEM の DB から Lean 4 のソースを生成する。
 
 設計: `docs/design/ops/external-verification-backtest.md`
 
-    .\.venv\Scripts\python.exe -m scripts.backtest.export_lean --db dem_dev.db --out backtest\lean
+    .\.venv\Scripts\python.exe -m scripts.backtest.export_lean --database-url $env:DEM_DATABASE_URL --out backtest\lean
 
 B0 の範囲は語彙 (`Dem/Vocabulary.lean`) と公理 (`Dem/Axioms.lean`) まで。定理と証明は B1 以降。
 """
@@ -24,6 +24,7 @@ from scripts.backtest.dem_db import (
     UNIVERSAL,
     DemDatabase,
     Theorem,
+    VerifiedProof,
 )
 from scripts.backtest.formula import (
     Renderer,
@@ -105,48 +106,52 @@ def render_axioms(db: DemDatabase, renderer: Renderer, symbols: dict[int, Symbol
 
 
 def _topological_order(
-    theorems: list, cited: dict[int, set[int]]
-) -> list:
-    """`theorem` step の引用関係で並べ替える。循環は DEM 側のバグなので中止する。"""
-    remaining = {theorem.id: theorem for theorem in theorems}
+    proofs: list[VerifiedProof], cited: dict[int, set[int]]
+) -> list[VerifiedProof]:
+    """`theorem` step の `applied_proof_id` 引用関係で並べ替える。循環は DEM 側のバグなので中止する。"""
+    remaining = {proof.proof_id: proof for proof in proofs}
     emitted: set[int] = set()
-    ordered = []
+    ordered: list[VerifiedProof] = []
     while remaining:
         ready = [
-            theorem
-            for theorem in remaining.values()
-            if cited.get(theorem.id, set()) <= emitted
+            proof
+            for proof in remaining.values()
+            if cited.get(proof.proof_id, set()) <= emitted
         ]
         if not ready:
             raise BacktestError(
-                "theorem citation graph has a cycle: "
-                + ", ".join(str(theorem_id) for theorem_id in sorted(remaining))
+                "proof citation graph has a cycle: "
+                + ", ".join(str(proof_id) for proof_id in sorted(remaining))
             )
-        ready.sort(key=lambda theorem: theorem.id)
-        for theorem in ready:
-            ordered.append(theorem)
-            emitted.add(theorem.id)
-            del remaining[theorem.id]
+        ready.sort(key=lambda proof: (proof.theorem_id, proof.proof_id))
+        for proof in ready:
+            ordered.append(proof)
+            emitted.add(proof.proof_id)
+            del remaining[proof.proof_id]
     return ordered
 
 
 def render_theorems(
     translator: ProofTranslator,
-    theorems: list,
-    steps_by_theorem: dict[int, list],
+    proofs: list[VerifiedProof],
+    steps_by_proof: dict[int, list],
     cited: dict[int, set[int]],
 ) -> list[tuple[str, str]]:
     """(モジュール名, 内容) の列。引用順に並べ、モジュールを鎖にして import する。"""
-    ordered = _topological_order(theorems, cited)
+    ordered = _topological_order(proofs, cited)
     modules: list[tuple[str, str]] = []
     previous = "Dem.Axioms"
     for start in range(0, len(ordered), THEOREMS_PER_MODULE):
         chunk = ordered[start : start + THEOREMS_PER_MODULE]
         name = f"T{start // THEOREMS_PER_MODULE:03d}"
         lines = [GENERATED_HEADER, f"import {previous}", "", "set_option maxRecDepth 100000", ""]
-        for theorem in chunk:
-            lines.append(f"/-- {theorem.name}  (theorem.id = {theorem.id}) -/")
-            lines.append(translator.translate(theorem, steps_by_theorem[theorem.id]))
+        for proof in chunk:
+            lines.append(
+                _doc_comment(
+                    f"{proof.theorem_name}  (theorem.id = {proof.theorem_id}, proof.id = {proof.proof_id})"
+                )
+            )
+            lines.append(translator.translate(proof, steps_by_proof[proof.proof_id]))
             lines.append("")
         modules.append((name, "\n".join(lines)))
         previous = f"Dem.Theorems.{name}"
@@ -160,14 +165,16 @@ def render_root(theorem_modules: list[tuple[str, str]]) -> str:
     return "\n".join(lines)
 
 
-def render_axiom_check(theorems: list, theorem_modules: list[tuple[str, str]]) -> str:
-    """`#print axioms` を全定理ぶん並べたスクリプト (設計 §9)。
+def render_axiom_check(
+    proofs: list[VerifiedProof], theorem_modules: list[tuple[str, str]]
+) -> str:
+    """`#print axioms` を全証明ぶん並べたスクリプト (設計 §9)。
 
     `Dem/` の外に置く。ライブラリの glob に拾わせると `lake build` のたびに
     出力が流れるだけで、olean を作る意味も無い。
 
     root module `Dem` ではなく最後の定理モジュールを import する。モジュールは
-    鎖になっているのでこれで全定理が見えるし、`lake build` が root の olean を
+    鎖になっているのでこれで全証明が見えるし、`lake build` が root の olean を
     作らない構成でも動く。
     """
     last = f"Dem.Theorems.{theorem_modules[-1][0]}" if theorem_modules else "Dem.Axioms"
@@ -177,7 +184,7 @@ def render_axiom_check(theorems: list, theorem_modules: list[tuple[str, str]]) -
         f"import {last}",
         "",
     ]
-    lines += [f"#print axioms dem_t{theorem.id}" for theorem in sorted(theorems, key=lambda t: t.id)]
+    lines += [f"#print axioms dem_p{proof.proof_id}" for proof in sorted(proofs, key=lambda p: p.proof_id)]
     lines.append("")
     return "\n".join(lines)
 
@@ -199,20 +206,24 @@ def _clean(out: Path) -> None:
         (out / name).unlink(missing_ok=True)
 
 
-def _check_definition_selection(db: DemDatabase, theorems: list[Theorem]) -> None:
+def _check_definition_selection(
+    db: DemDatabase, proofs: list[VerifiedProof] | list[Theorem]
+) -> None:
     justifications = db.definition_justifications()
     if not justifications:
         return
-    selected = {theorem.id for theorem in theorems}
-    for theorem in theorems:
-        _, full = db.axiom_closures(theorem.proof_id, justifications)
+    selected_proofs = {item.proof_id for item in proofs}
+    for item in proofs:
+        theorem_id = item.theorem_id if isinstance(item, VerifiedProof) else item.id
+        _, full = db.axiom_closures(item.proof_id, justifications)
         for axiom_id in sorted(full & justifications.keys()):
             justification = justifications[axiom_id]
-            if justification.theorem_id not in selected:
+            if justification.proof_id not in selected_proofs:
                 raise BacktestError(
-                    f"theorem {theorem.id} requires existence-uniqueness theorem "
-                    f"{justification.theorem_id} outside the selection "
-                    f"(definition {justification.name!r}, proof {justification.proof_id})"
+                    f"theorem {theorem_id} (proof {item.proof_id}) requires "
+                    f"existence-uniqueness proof {justification.proof_id} "
+                    f"(theorem {justification.theorem_id}) outside the selection "
+                    f"(definition {justification.name!r})"
                 )
 
 
@@ -264,56 +275,69 @@ def main(argv: list[str] | None = None) -> int:
         }
         theorem_id_for_proof = db.theorem_id_for_proof()
 
-        edges = db.citation_edges()
-        theorems = db.theorems()
+        edges = db.proof_citation_edges()
+        all_proofs = db.verified_proofs()
+        proofs = all_proofs
         if args.theorems is not None:
-            wanted = {int(part) for part in args.theorems.split(",") if part.strip()}
-            pending = list(wanted)
+            wanted_theorems = {int(part) for part in args.theorems.split(",") if part.strip()}
+            wanted_proofs = {
+                proof.proof_id for proof in all_proofs if proof.theorem_id in wanted_theorems
+            }
+            pending = list(wanted_proofs)
             while pending:
                 current = pending.pop()
-                for cited_id in edges.get(current, set()):
-                    if cited_id not in wanted:
-                        wanted.add(cited_id)
-                        pending.append(cited_id)
-            theorems = [theorem for theorem in theorems if theorem.id in wanted]
+                for cited_proof_id in edges.get(current, set()):
+                    if cited_proof_id not in wanted_proofs:
+                        wanted_proofs.add(cited_proof_id)
+                        pending.append(cited_proof_id)
+            proofs = [proof for proof in all_proofs if proof.proof_id in wanted_proofs]
         if args.max_theorems is not None:
-            theorems = theorems[: args.max_theorems]
-        selected = {theorem.id for theorem in theorems}
+            ordered_theorem_ids: list[int] = []
+            seen_theorems: set[int] = set()
+            for proof in proofs:
+                if proof.theorem_id not in seen_theorems:
+                    seen_theorems.add(proof.theorem_id)
+                    ordered_theorem_ids.append(proof.theorem_id)
+            allowed_theorems = set(ordered_theorem_ids[: args.max_theorems])
+            proofs = [proof for proof in proofs if proof.theorem_id in allowed_theorems]
+        selected_proofs = {proof.proof_id for proof in proofs}
 
-        signatures = {
-            theorem.id: Signature(
-                theorem_id=theorem.id,
+        signatures: dict[int, Signature] = {}
+        for proof in all_proofs:
+            if proof.theorem_id in signatures:
+                continue
+            signatures[proof.theorem_id] = Signature(
+                theorem_id=proof.theorem_id,
                 params=tuple(
                     sorted(
-                        formulas.free(theorem.conclusion_formula_id).union(
-                            *(formulas.free(fid) for fid in theorem.premise_formula_ids)
+                        formulas.free(proof.conclusion_formula_id).union(
+                            *(formulas.free(fid) for fid in proof.premise_formula_ids)
                         )
-                        if theorem.premise_formula_ids
-                        else formulas.free(theorem.conclusion_formula_id)
+                        if proof.premise_formula_ids
+                        else formulas.free(proof.conclusion_formula_id)
                     )
                 ),
-                premise_formula_ids=theorem.premise_formula_ids,
+                premise_formula_ids=proof.premise_formula_ids,
             )
-            for theorem in db.theorems()
-        }
 
-        steps_by_theorem = {theorem.id: db.steps(theorem.proof_id) for theorem in theorems}
+        steps_by_proof = {proof.proof_id: db.steps(proof.proof_id) for proof in proofs}
         cited: dict[int, set[int]] = {}
-        for theorem in theorems:
-            references = edges.get(theorem.id, set())
-            missing = references - selected
+        for proof in proofs:
+            references = edges.get(proof.proof_id, set())
+            missing = references - selected_proofs
             if missing:
                 raise BacktestError(
-                    f"theorem {theorem.id} cites theorems outside the selection: {sorted(missing)}"
+                    f"proof {proof.proof_id} (theorem {proof.theorem_id}) cites proofs "
+                    f"outside the selection: {sorted(missing)}"
                 )
-            cited[theorem.id] = references
+            cited[proof.proof_id] = references
 
-        _check_definition_selection(db, theorems)
-        report = TranslationReport()
+        _check_definition_selection(db, proofs)
+        report = TranslationReport(theorems=len({proof.theorem_id for proof in proofs}))
         translator = ProofTranslator(
             formulas, symbols, renderer, signatures, axiom_params, theorem_id_for_proof, report
         )
-        theorem_modules = render_theorems(translator, theorems, steps_by_theorem, cited)
+        theorem_modules = render_theorems(translator, proofs, steps_by_proof, cited)
 
     _clean(out)
     _write(out / "Dem" / "Vocabulary.lean", vocabulary)
@@ -321,7 +345,7 @@ def main(argv: list[str] | None = None) -> int:
     for name, text in theorem_modules:
         _write(out / "Dem" / "Theorems" / f"{name}.lean", text)
     _write(out / "Dem.lean", render_root(theorem_modules))
-    _write(out / "AxiomCheck.lean", render_axiom_check(theorems, theorem_modules))
+    _write(out / "AxiomCheck.lean", render_axiom_check(proofs, theorem_modules))
 
     free_vars = sum(1 for s in symbols.values() if s.is_free_variable)
     print(f"db            : {db.safe_url}")
@@ -329,11 +353,15 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  declared    : {declared}")
     print(f"axiom         : {axiom_count} / {counts['axiom']}")
     print(f"theorem       : {report.theorems} / {counts['theorem']}")
+    print(f"proof         : {report.proofs} / {counts['proof']}")
     print(f"proof_step    : {report.steps} / {counts['proof_step']}")
     print(f"module        : {len(theorem_modules)}")
     print(f"default use   : {len(report.default_uses)}")
     for use in report.default_uses[:20]:
-        print(f"  theorem {use.theorem_id} step {use.step_ord} symbol {use.symbol_id}")
+        print(
+            f"  theorem {use.theorem_id} proof {use.proof_id} "
+            f"step {use.step_ord} symbol {use.symbol_id}"
+        )
     print(f"out           : {out}")
     if declared + free_vars + len(native_ids) != counts["symbol"]:
         raise BacktestError("symbol accounting does not add up")

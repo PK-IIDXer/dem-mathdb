@@ -83,6 +83,16 @@ class Theorem:
 
 
 @dataclass(frozen=True)
+class VerifiedProof:
+    proof_id: int
+    theorem_id: int
+    theorem_name: str
+    proof_name: str | None
+    conclusion_formula_id: int
+    premise_formula_ids: tuple[int, ...]
+
+
+@dataclass(frozen=True)
 class Step:
     ord: int
     kind: str
@@ -297,6 +307,66 @@ class DemDatabase:
                 )
             )
         return result
+
+    def verified_proofs(self) -> list[VerifiedProof]:
+        """`proven` な定理を支えるすべての `verified` proof を `(theorem.id, proof.id)` 順で返す。"""
+        premises: dict[int, list[tuple[int, int]]] = {}
+        for row in self._conn.execute(
+            text("select theorem_id, ord, formula_id from theorem_premise order by theorem_id, ord")
+        ).mappings():
+            premises.setdefault(row["theorem_id"], []).append((row["ord"], row["formula_id"]))
+
+        rows = self._conn.execute(
+            text(
+                """
+                select p.id as proof_id, p.name as proof_name,
+                       t.id as theorem_id, t.name as theorem_name,
+                       t.conclusion_formula_id
+                  from proof p
+                  join theorem t on t.id = p.theorem_id
+                 where p.status = 'verified' and t.status = 'proven'
+                 order by t.id, p.id
+                """
+            )
+        ).mappings().all()
+        result: list[VerifiedProof] = []
+        for row in rows:
+            ordered = premises.get(row["theorem_id"], [])
+            if [ord_ for ord_, _ in ordered] != list(range(len(ordered))):
+                raise BacktestError(
+                    f"theorem {row['theorem_id']} has non-contiguous premise ordinals"
+                )
+            result.append(
+                VerifiedProof(
+                    proof_id=row["proof_id"],
+                    theorem_id=row["theorem_id"],
+                    theorem_name=row["theorem_name"],
+                    proof_name=row["proof_name"],
+                    conclusion_formula_id=row["conclusion_formula_id"],
+                    premise_formula_ids=tuple(fid for _, fid in ordered),
+                )
+            )
+        return result
+
+    def proof_citation_edges(self) -> dict[int, set[int]]:
+        """proof id → その proof が `theorem` step で引用する `applied_proof_id` 集合。
+
+        引用する側だけを `verified` に絞る。引用先まで絞ると壊れた引用が黙って
+        消える。残しておけば exporter が「選択の外」として中止する。
+        """
+        edges: dict[int, set[int]] = {}
+        for row in self._conn.execute(
+            text(
+                """
+                select s.proof_id as citing, s.applied_proof_id as cited
+                  from proof_step s
+                  join proof citing on citing.id = s.proof_id and citing.status = 'verified'
+                 where s.applied_proof_id is not null
+                """
+            )
+        ).mappings():
+            edges.setdefault(row["citing"], set()).add(row["cited"])
+        return edges
 
     def theorem_id_for_proof(self) -> dict[int, int]:
         return {

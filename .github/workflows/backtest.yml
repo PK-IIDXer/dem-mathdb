@@ -12,6 +12,7 @@ on:
     branches: [main]
     paths:
       - "dem/**"
+      - "alembic/**"
       - "scripts/backtest/**"
       - "backtest/lean/**"
       - "tests/test_backtest_*.py"
@@ -21,6 +22,7 @@ on:
     branches: [main]
     paths:
       - "dem/**"
+      - "alembic/**"
       - "scripts/backtest/**"
       - "backtest/lean/**"
       - "tests/test_backtest_*.py"
@@ -124,6 +126,8 @@ jobs:
           if [ -n "$MAX_THEOREMS" ]; then
             python -m scripts.backtest.export_lean --database-url "$DEM_DATABASE_URL" --out backtest/lean \
               --max-theorems "$MAX_THEOREMS"
+            # 上限を付けた手動実行だけは、翻訳していない証明が残ることを許す。
+            echo "CHECK_AXIOMS_ARGS=--allow-partial" >> "$GITHUB_ENV"
           else
             python -m scripts.backtest.export_lean --database-url "$DEM_DATABASE_URL" --out backtest/lean
           fi
@@ -136,7 +140,7 @@ jobs:
 
       # 型検査が通っただけでは公理系の主張までは分からない (設計 §9)。
       - name: Cross-check axiom dependencies
-        run: python -m scripts.backtest.check_axioms --database-url "$DEM_DATABASE_URL" --project backtest/lean
+        run: python -m scripts.backtest.check_axioms --database-url "$DEM_DATABASE_URL" --project backtest/lean ${CHECK_AXIOMS_ARGS:-}
 
       # 翻訳器が壊れた proof を通していないか (設計 §8)。
       - name: Mutation tests

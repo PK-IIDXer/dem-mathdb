@@ -26,6 +26,7 @@ from scripts.backtest.dem_db import (
     Step,
     Symbol,
     Theorem,
+    VerifiedProof,
 )
 from scripts.backtest.formula import Node, Renderer, free_symbol_ids, parse, variable_name
 
@@ -97,11 +98,13 @@ class DefaultUse:
     theorem_id: int
     step_ord: int
     symbol_id: int
+    proof_id: int | None = None
 
 
 @dataclass
 class TranslationReport:
     theorems: int = 0
+    proofs: int = 0
     steps: int = 0
     default_uses: list[DefaultUse] = field(default_factory=list)
 
@@ -184,15 +187,22 @@ class ProofTranslator:
 
     # ---- 翻訳 -------------------------------------------------------------
 
-    def translate(self, theorem: Theorem, steps: list[Step]) -> str:
-        if not steps:
-            raise BacktestError(f"theorem {theorem.id} has a proof with no steps")
+    @staticmethod
+    def _theorem_id(target: Theorem | VerifiedProof) -> int:
+        return target.theorem_id if isinstance(target, VerifiedProof) else target.id
 
-        signature = self._signatures[theorem.id]
+    def translate(self, target: Theorem | VerifiedProof, steps: list[Step]) -> str:
+        theorem_id = self._theorem_id(target)
+        if not steps:
+            raise BacktestError(
+                f"theorem {theorem_id} (proof {target.proof_id}) has a proof with no steps"
+            )
+
+        signature = self._signatures[theorem_id]
         assumptions, premise_deps = self._dependencies(steps)
         premise_free = {
             index: self._formulas.free(formula_id)
-            for index, formula_id in enumerate(theorem.premise_formula_ids)
+            for index, formula_id in enumerate(target.premise_formula_ids)
         }
         premise_fv = {
             ord_: _union(premise_free, tuple(sorted(deps)))
@@ -213,7 +223,7 @@ class ProofTranslator:
             # linter を鳴らさないよう `_` を付ける (参照が無いので改名しても壊れない)。
             name = f"s{step.ord}" if step.ord in referenced else f"_s{step.ord}"
             lines.append(f"  have {name} : {self._step_type(step, closures, assumptions)} :=")
-            lines.append(f"    {self._step_term(theorem, step, steps, closures, assumptions)}")
+            lines.append(f"    {self._step_term(target, step, steps, closures, assumptions)}")
         # 最終 step に仮定が残っていても、ここでは弾かない。仮説を渡さずに置けば
         # 型が `⟦A⟧ → 結論` になり、定理ステートメントと合わないことを Lean が言う。
         # 判定はカーネルの仕事であって、翻訳器の仕事ではない (設計 §1)。
@@ -221,7 +231,7 @@ class ProofTranslator:
         lines.append(
             "  "
             + self._reference(
-                theorem,
+                target,
                 final,
                 closures,
                 assumptions,
@@ -230,23 +240,23 @@ class ProofTranslator:
                 include_hypotheses=False,
             )
         )
-        self._report.theorems += 1
+        self._report.proofs += 1
         self._report.steps += len(steps)
         body = "\n".join(lines)
-        return "\n".join([self._header(theorem, signature, body), body])
+        return "\n".join([self._header(target, signature, body), body])
 
-    def _header(self, theorem: Theorem, signature: Signature, body: str) -> str:
+    def _header(self, target: Theorem | VerifiedProof, signature: Signature, body: str) -> str:
         binders = self._renderer.binders(signature.params)
         # 前提を 1 度も使わない proof は DEM に普通にある。使わない仮説は `_h0` にして
         # linter を鳴らさない (パラメータの方は型に現れるので鳴らない)。
         premises = " ".join(
             f"({binder(f'h{index}', body)} : {self._formulas.text(formula_id)})"
-            for index, formula_id in enumerate(theorem.premise_formula_ids)
+            for index, formula_id in enumerate(target.premise_formula_ids)
         )
         parts = [part for part in (binders, premises) if part]
         prefix = (" " + " ".join(parts)) if parts else ""
-        conclusion = self._formulas.text(theorem.conclusion_formula_id)
-        return f"theorem dem_t{theorem.id}{prefix} : {conclusion} :="
+        conclusion = self._formulas.text(target.conclusion_formula_id)
+        return f"theorem dem_p{target.proof_id}{prefix} : {conclusion} :="
 
     def _step_type(
         self,
@@ -265,15 +275,15 @@ class ProofTranslator:
 
     def _step_term(
         self,
-        theorem: Theorem,
+        target: Theorem | VerifiedProof,
         step: Step,
         steps: list[Step],
         closures: dict[int, tuple[int, ...]],
         assumptions: dict[int, frozenset[int]],
     ) -> str:
-        signature = self._signatures[theorem.id]
+        signature = self._signatures[self._theorem_id(target)]
         scope = set(signature.params) | set(closures[step.ord])
-        core = self._core(theorem, step, steps, closures, assumptions, scope)
+        core = self._core(target, step, steps, closures, assumptions, scope)
         names = [variable_name(symbol_id) for symbol_id in closures[step.ord]]
         names += [f"ha{formula_id}" for formula_id in sorted(assumptions[step.ord])]
         binder_names = [binder(name, core) for name in names]
@@ -283,7 +293,7 @@ class ProofTranslator:
 
     def _core(
         self,
-        theorem: Theorem,
+        target: Theorem | VerifiedProof,
         step: Step,
         steps: list[Step],
         closures: dict[int, tuple[int, ...]],
@@ -294,7 +304,7 @@ class ProofTranslator:
 
         def reference(referenced_ord: int, gen_map: dict[int, str]) -> str:
             return self._reference(
-                theorem, by_ord[referenced_ord], closures, assumptions, scope, gen_map
+                target, by_ord[referenced_ord], closures, assumptions, scope, gen_map
             )
 
         if step.kind == "premise":
@@ -307,7 +317,7 @@ class ProofTranslator:
             if step.axiom_id is None:
                 raise BacktestError(f"axiom step {step.ord} has no axiom_id")
             arguments = self._instantiate(
-                theorem, step, self._axiom_params[step.axiom_id], scope
+                target, step, self._axiom_params[step.axiom_id], scope
             )
             return self._apply(f"dem_ax{step.axiom_id}", arguments)
 
@@ -315,9 +325,9 @@ class ProofTranslator:
             if step.applied_proof_id is None:
                 raise BacktestError(f"theorem step {step.ord} has no applied_proof_id")
             cited = self._signatures[self._theorem_id_for_proof[step.applied_proof_id]]
-            arguments = self._instantiate(theorem, step, cited.params, scope)
+            arguments = self._instantiate(target, step, cited.params, scope)
             arguments += [reference(ord_, {}) for ord_ in step.arg_step_ords]
-            return self._apply(f"dem_t{cited.theorem_id}", arguments)
+            return self._apply(f"dem_p{step.applied_proof_id}", arguments)
 
         if step.rule_kind == "modus_ponens":
             antecedent_ord, implication_ord = self._two_args(step)
@@ -341,7 +351,7 @@ class ProofTranslator:
 
     def _reference(
         self,
-        theorem: Theorem,
+        target: Theorem | VerifiedProof,
         step: Step,
         closures: dict[int, tuple[int, ...]],
         assumptions: dict[int, frozenset[int]],
@@ -357,13 +367,13 @@ class ProofTranslator:
             elif symbol_id in scope:
                 arguments.append(variable_name(symbol_id))
             else:
-                arguments.append(self._default(theorem, step, symbol_id))
+                arguments.append(self._default(target, step, symbol_id))
         if include_hypotheses:
             arguments += [f"ha{formula_id}" for formula_id in sorted(assumptions[step.ord])]
         return self._apply(f"s{step.ord}", arguments)
 
     def _instantiate(
-        self, theorem: Theorem, step: Step, params: tuple[int, ...], scope: set[int]
+        self, target: Theorem | VerifiedProof, step: Step, params: tuple[int, ...], scope: set[int]
     ) -> list[str]:
         """引用先のスキーマ変数へ渡す引数列を、DB の代入から組み立てる。
 
@@ -401,16 +411,18 @@ class ProofTranslator:
             elif symbol_id in scope:
                 arguments.append(variable_name(symbol_id))
             else:
-                arguments.append(self._default(theorem, step, symbol_id))
+                arguments.append(self._default(target, step, symbol_id))
         return arguments
 
-    def _default(self, theorem: Theorem, step: Step, symbol_id: int) -> str:
+    def _default(self, target: Theorem | VerifiedProof, step: Step, symbol_id: int) -> str:
         """結論から消えた変数の既定値 (設計 §5.4)。
 
         値が何であれ結論は変わらない位置にしか現れないが、バックテストが持ち込んだ
         仮定なので全件を記録する。
         """
-        self._report.default_uses.append(DefaultUse(theorem.id, step.ord, symbol_id))
+        self._report.default_uses.append(
+            DefaultUse(self._theorem_id(target), step.ord, symbol_id, target.proof_id)
+        )
         symbol = self._symbols[symbol_id]
         if symbol.type_name == FREE_PROP_VAR:
             if symbol.arity == 0:

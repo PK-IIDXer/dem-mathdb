@@ -190,9 +190,33 @@ def test_export_substitutes_free_terms_in_a_proposition_body(
     generated = "\n".join(
         path.read_text(encoding="utf-8") for path in (tmp_path / "Dem" / "Theorems").glob("*.lean")
     )
-    assert f"theorem dem_t{theorem.id} " in generated
+    assert f"theorem dem_p{proof.id} " in generated
     axiom_args = " ".join(arg for _, arg in sorted(((ids["t"], x), (ids["φ¹"], expected_arg))))
     assert f"(dem_ax{axiom.id} {axiom_args})" in generated
+
+
+def test_export_emits_one_declaration_per_verified_proof(
+    seed_snapshot_factory, tmp_path: Path
+) -> None:
+    """主証明だけを書き出すと、別証明の欠陥は Lean に届かない。"""
+    with seed_snapshot_factory.writable_clone_url("public_demo") as url:
+        export_lean.main(["--database-url", url, "--out", str(tmp_path)])
+        with DemDatabase(url) as db:
+            verified = db.verified_proofs()
+
+    by_theorem: dict[int, list[int]] = {}
+    for proof in verified:
+        by_theorem.setdefault(proof.theorem_id, []).append(proof.proof_id)
+    multiple = [proof_ids for proof_ids in by_theorem.values() if len(proof_ids) > 1]
+    assert multiple, "public_demo に複数の証明を持つ定理が無い"
+
+    generated = "\n".join(
+        path.read_text(encoding="utf-8") for path in (tmp_path / "Dem" / "Theorems").glob("*.lean")
+    )
+    checked = (tmp_path / "AxiomCheck.lean").read_text(encoding="utf-8").splitlines()
+    for proof in verified:
+        assert generated.count(f"theorem dem_p{proof.proof_id} ") == 1
+        assert f"#print axioms dem_p{proof.proof_id}" in checked
 
 
 def test_export_aborts_without_symbol_role(seed_snapshot_factory, tmp_path: Path) -> None:
