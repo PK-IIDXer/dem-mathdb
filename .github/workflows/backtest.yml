@@ -1,11 +1,10 @@
 name: Backtest
 
-# A-only public seed の語彙・公理と、独立した公開デモの定理・証明を
+# 公開 seed 全体 (`python -m dem.db.seeds`) の語彙・公理と、すべての検証済み証明を
 # Lean 4 で再検査する (docs/design/ops/external-verification-backtest.md)。
 #
-# main への push でも走らせる。開発は手元で ff-only マージしてから push する運用で、
-# pull_request だけでは走らないため。push では master に入った後に結果が出るので、
-# 「防ぐ」ではなく「気づく」ための仕組みである。
+# main への push でも走らせる。pull_request を経ない push では main に入った後に
+# 結果が出るので、「防ぐ」ではなく「気づく」ための仕組みである。
 
 on:
   push:

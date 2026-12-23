@@ -16,7 +16,9 @@ Section numbers below are referenced from comments in the source.
 - Whether a proof is correct is decided by Lean, not by the translator.
 - Database states that would make the check meaningless (a defining axiom whose
   definition, origin kind, or justification proof is inconsistent; an unverified
-  justification proof; a citation cycle) abort the run instead of being skipped.
+  justification proof; a justification proof that depends on its own defining
+  axiom; a verified proof whose theorem is missing or not proven; a citation
+  cycle) abort the run instead of being skipped.
 
 ## 2. Running it
 
@@ -119,7 +121,9 @@ The eleventh mutant repins a citation to a sibling proof of the same theorem.
 It still type-checks, and the change must show up in `#print axioms` and fail
 the cross-check against the original database.
 
-A failure of `lake` that is not a Lean type error does not count as a rejection.
+A failure of `lake` that is not a Lean type error does not count as a rejection,
+and an unknown identifier or constant fails the test, because it means the export
+is broken.
 Without a Lean toolchain, the suite still checks that each mutant changes the
 exported declaration. The Lean-backed tests run only when `DEM_BACKTEST_LEAN=1`
 and `lake` is on `PATH`; the suite needs `DEM_TEST_DATABASE=postgresql`.
@@ -156,6 +160,13 @@ A passing run relies on Lean's kernel, the hand-written prelude, the translation
 of formulas and steps in `scripts/backtest/`, and the database reads described
 above. It does not establish that the axioms are consistent or that a definition
 means what its name suggests.
+
+For a definition by description, the back-test checks that the
+existence-uniqueness proof exists, is verified, and does not depend on the
+defining axiom it justifies, directly or through other proofs and definitions.
+It does not check that the proof's statement is the `∃!` formula for that
+definition. `DefinitionService._validate_function_desc` checks that when the
+definition is registered.
 
 ## CI
 

@@ -7,12 +7,19 @@ Lean は使わない。各 proof の DB 上の依存を `#print axioms` の形�
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
+import pytest
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from dem.services.axiom import AxiomService
+from dem.services.used_axioms import (
+    load_definition_axioms,
+    load_proof_edges,
+    used_axiom_ids_by_proof,
+)
 from scripts.backtest.check_axioms import check_output
 from scripts.backtest.dem_db import DemDatabase
 
@@ -33,15 +40,12 @@ def _report(proof_id: int, axioms: set[int]) -> str:
     return f"'dem_p{proof_id}' depends on axioms: [{names}]"
 
 
-def test_every_verified_proof_is_checked(seeded_session: Session) -> None:
+def test_every_verified_proof_is_checked(
+    seeded_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
     url = _database_url(seeded_session)
     with DemDatabase(url) as db:
         verified = db.verified_proofs()
-        justifications = db.definition_justifications()
-        closures = {
-            proof.proof_id: db.axiom_closures(proof.proof_id, justifications)
-            for proof in verified
-        }
         systems = db.axiom_systems()
         derived = db.definition_derived_axiom_ids()
         names = {axiom.id: axiom.name for axiom in db.axioms()}
@@ -53,10 +57,34 @@ def test_every_verified_proof_is_checked(seeded_session: Session) -> None:
         )
 
     assert len(verified) == total > 0
+    definitions = load_definition_axioms(seeded_session)
+    edges = load_proof_edges(seeded_session)
+    service_full = used_axiom_ids_by_proof(edges, definitions)
+    service_own = used_axiom_ids_by_proof(edges, replace(definitions, existence_proof_ids={}))
+
+    # checker が実際に使う閉包を記録して、サービス層の答えと突き合わせる。
+    closures: dict[int, tuple[set[int], set[int]]] = {}
+    compute = DemDatabase.axiom_closures
+
+    def recording(self, proof_id, justifications):
+        closures[proof_id] = compute(self, proof_id, justifications)
+        return closures[proof_id]
+
+    monkeypatch.setattr(DemDatabase, "axiom_closures", recording)
+
     # Lean は引用を辿った公理だけを報告する。定義の根拠は checker が展開する。
     result = check_output(
-        url, "\n".join(_report(proof_id, own) for proof_id, (own, _) in closures.items())
+        url,
+        "\n".join(
+            _report(p.proof_id, service_own.get(p.proof_id, frozenset())) for p in verified
+        ),
     )
+
+    assert set(closures) == {p.proof_id for p in verified}
+    assert any(service_full.values())
+    for proof_id, (own, full) in closures.items():
+        assert own == service_own.get(proof_id, frozenset()), proof_id
+        assert full == service_full.get(proof_id, frozenset()), proof_id
     assert result.mismatches == []
     assert result.forbidden == []
     assert result.missing_from_lean == []

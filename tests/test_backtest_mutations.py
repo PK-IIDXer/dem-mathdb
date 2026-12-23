@@ -21,6 +21,7 @@ import uuid
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, fields
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -70,6 +71,10 @@ _GUARD_NAMES = frozenset(spec.name for spec in PROOF_CONTENT_GUARDS)
 # `error: <file>.lean:<line>:<col>:` の形で出す。lake 自身の失敗 (モジュールが
 # 見つからない等) で returncode が非 0 になっただけでは拒否と数えない。
 _LEAN_ERROR = re.compile(r"\.lean:\d+:\d+: error|^error: .*\.lean:\d+:\d+:")
+# 未解決の名前は型検査の拒否ではなく、書き出しが壊れていることを意味する。
+_LEAN_UNRESOLVED = re.compile(
+    r"lean\.unknownIdentifier|\bunknown (?:identifier|constant)\b", re.IGNORECASE
+)
 
 
 # ---------------------------------------------------------------- 対象の発見
@@ -381,7 +386,12 @@ def _find_pin_swap(corpus: _Corpus) -> Target | None:
     db = corpus.db
     owner = db.theorem_id_for_proof()
     verified = db.verified_proofs()
-    used = check_axioms.used_axioms_from_database(db)
+    justifications = db.definition_justifications()
+
+    @cache
+    def used(proof_id: int) -> set[int]:
+        return db.axiom_closures(proof_id, justifications)[1]
+
     for proof in verified:
         if proof.theorem_id not in corpus.small:
             continue
@@ -393,7 +403,7 @@ def _find_pin_swap(corpus: _Corpus) -> Target | None:
                 if (
                     sibling.theorem_id == cited
                     and sibling.proof_id != step.applied_proof_id
-                    and used[sibling.proof_id] - used[proof.proof_id]
+                    and used(sibling.proof_id) - used(proof.proof_id)
                 ):
                     return Target(
                         proof.theorem_id,
@@ -644,6 +654,12 @@ def _declaration(files: dict[str, str], proof_id: int) -> str:
     return match.group(0)
 
 
+def _used_axioms(url: str, proof_id: int) -> set[int]:
+    with DemDatabase(url) as db:
+        assert proof_id in {proof.proof_id for proof in db.verified_proofs()}
+        return db.axiom_closures(proof_id, db.definition_justifications())[1]
+
+
 def _add_eigenvariable_target(session: Session) -> None:
     from dem.api import DemServices
     from dem.types import (
@@ -717,6 +733,16 @@ def test_lean_error_pattern_accepts_type_errors_only() -> None:
     assert not _LEAN_ERROR.search("Dem/Theorems/T000.lean:12:4: warning: unused variable")
 
 
+def test_lean_unresolved_pattern_detects_broken_exports() -> None:
+    assert _LEAN_UNRESOLVED.search(
+        "Dem/Theorems/T000.lean:2:27: error(lean.unknownIdentifier): Unknown constant `dem_p0`"
+    )
+    assert _LEAN_UNRESOLVED.search(
+        "error: Dem/Theorems/T001.lean:2:27: Unknown identifier `dem_s0`"
+    )
+    assert not _LEAN_UNRESOLVED.search("Dem/Theorems/T000.lean:12:4: error: Type mismatch")
+
+
 @pytest.mark.parametrize("name", MUTANTS)
 def test_mutant_changes_the_exported_lean(
     pristine: Pristine, baseline_export: dict[str, str], tmp_path: Path, name: str
@@ -725,10 +751,8 @@ def test_mutant_changes_the_exported_lean(
     with with_mutation(pristine, name) as url:
         mutated = _export(url, tmp_path / "mutated", pristine.targets)
         if name == "pin_swap":
-            with DemDatabase(url) as db:
-                after = check_axioms.used_axioms_from_database(db)[target.proof_id]
-            with DemDatabase(pristine.url) as db:
-                before = check_axioms.used_axioms_from_database(db)[target.proof_id]
+            after = _used_axioms(url, target.proof_id)
+            before = _used_axioms(pristine.url, target.proof_id)
             assert after - before
     assert _declaration(mutated, target.proof_id) != _declaration(
         baseline_export, target.proof_id
@@ -803,6 +827,7 @@ def test_mutant_is_rejected_by_lean(project: Project, name: str) -> None:
             result = project.check()
             output = result.stdout + result.stderr
             assert result.returncode != 0, "Lean が壊れた proof を受理した"
+            assert not _LEAN_UNRESOLVED.search(output), f"書き出しに未解決の名前がある:\n{output}"
             errors = [line for line in output.splitlines() if _LEAN_ERROR.search(line)]
             assert errors, f"Lean の型エラーではない理由で失敗した:\n{output}"
             print(f"Lean rejected the mutation: {errors[0]}")
@@ -815,12 +840,10 @@ def test_sibling_proof_pin_changes_lean_axioms(project: Project) -> None:
     """同じ定理の別証明へ引用を差し替えると、型検査は通るが `#print axioms` が変わる。"""
     target = project.pristine.targets.pin_swap
     proof_id = target.proof_id
-    with DemDatabase(project.pristine.url) as db:
-        before = check_axioms.used_axioms_from_database(db)[proof_id]
+    before = _used_axioms(project.pristine.url, proof_id)
 
     with with_mutation(project.pristine, "pin_swap") as url:
-        with DemDatabase(url) as db:
-            after = check_axioms.used_axioms_from_database(db)[proof_id]
+        after = _used_axioms(url, proof_id)
         project.export(url)
         try:
             build = project.build()

@@ -10,6 +10,7 @@ DB 側の再帰クエリが `ProofService` を使わずに同じ答えを出す�
 from __future__ import annotations
 
 import os
+import re
 import shutil
 from contextlib import contextmanager
 from pathlib import Path
@@ -312,3 +313,56 @@ def test_export_selection_requires_nested_justifications(seed_snapshot_factory) 
                 _check_definition_selection(db, selected)
             selected.append(proofs[3])
             _check_definition_selection(db, selected)
+
+
+def _execute(database: str, statement: str) -> None:
+    engine = create_engine(database)
+    try:
+        with engine.begin() as connection:
+            connection.exec_driver_sql(statement)
+    finally:
+        engine.dispose()
+
+
+def _verified_proof_readers(database: str, db: DemDatabase):
+    return (db.verified_proofs, db.theorems, lambda: check_axioms.check_output(database, ""))
+
+
+@pytest.mark.parametrize(
+    ("damage", "message"),
+    [
+        pytest.param(
+            "update theorem set status = 'conjecture' where id = 4",
+            "verified proof 104 belongs to theorem 4 with status 'conjecture', not 'proven'",
+            id="conjecture",
+        ),
+        pytest.param(
+            "update theorem set status = null where id = 4",
+            "verified proof 104 belongs to theorem 4 with status None, not 'proven'",
+            id="null-status",
+        ),
+        pytest.param(
+            "delete from theorem where id = 4",
+            "verified proof 104 names missing theorem 4",
+            id="missing-theorem",
+        ),
+    ],
+)
+def test_verified_proof_of_an_unproven_theorem_is_rejected(
+    seed_snapshot_factory, damage, message
+) -> None:
+    with _dependency_database(seed_snapshot_factory, {1}, {2}) as database:
+        _execute(database, damage)
+        with DemDatabase(database) as db:
+            for read in _verified_proof_readers(database, db):
+                with pytest.raises(BacktestError, match=re.escape(message)):
+                    read()
+
+
+def test_draft_proof_of_a_conjecture_is_accepted(seed_snapshot_factory) -> None:
+    with _dependency_database(seed_snapshot_factory, {1}, {2}) as database:
+        _execute(database, "insert into theorem values (5, 'open', 1, 'conjecture')")
+        _execute(database, "insert into proof values (105, 5, null, 'draft')")
+        with DemDatabase(database) as db:
+            for read in _verified_proof_readers(database, db):
+                read()

@@ -267,12 +267,36 @@ class DemDatabase:
 
     # ---- 定理・証明 -------------------------------------------------------
 
+    def _check_verified_proofs_are_proven(self) -> None:
+        """`verified` な proof が、`proven` でない定理の下で黙って検査から漏れるのを防ぐ。"""
+        row = self._conn.execute(
+            text(
+                """
+                select p.id as proof_id, p.theorem_id, t.id as found, t.status
+                  from proof p left join theorem t on t.id = p.theorem_id
+                 where p.status = 'verified' and t.status is distinct from 'proven'
+                 order by p.id limit 1
+                """
+            )
+        ).mappings().first()
+        if row is None:
+            return
+        if row["found"] is None:
+            raise BacktestError(
+                f"verified proof {row['proof_id']} names missing theorem {row['theorem_id']}"
+            )
+        raise BacktestError(
+            f"verified proof {row['proof_id']} belongs to theorem {row['theorem_id']} "
+            f"with status {row['status']!r}, not 'proven'"
+        )
+
     def theorems(self) -> list[Theorem]:
         """`proven` な定理と、それを支える `verified` proof。
 
         1 定理に複数の proof がありうるので、最小の proof.id を採る。どれを採っても
         検査の意味は変わらない (どれか 1 本が通れば定理は導出できている)。
         """
+        self._check_verified_proofs_are_proven()
         premises: dict[int, list[tuple[int, int]]] = {}
         for row in self._conn.execute(
             text("select theorem_id, ord, formula_id from theorem_premise order by theorem_id, ord")
@@ -310,6 +334,7 @@ class DemDatabase:
 
     def verified_proofs(self) -> list[VerifiedProof]:
         """`proven` な定理を支えるすべての `verified` proof を `(theorem.id, proof.id)` 順で返す。"""
+        self._check_verified_proofs_are_proven()
         premises: dict[int, list[tuple[int, int]]] = {}
         for row in self._conn.execute(
             text("select theorem_id, ord, formula_id from theorem_premise order by theorem_id, ord")
@@ -438,6 +463,7 @@ class DemDatabase:
             )
         ).mappings().first()
         if inconsistent is None:
+            self._check_circular_justifications()
             return
         axiom = inconsistent["id"]
         name = inconsistent["name"]
@@ -456,6 +482,43 @@ class DemDatabase:
             f"definition {name!r} of kind {kind!r} (axiom {axiom}) "
             f"names justification proof {inconsistent['proof_id']}"
         )
+
+    def _check_circular_justifications(self) -> None:
+        """存在一意性 proof が、自分の定義公理に (間接にでも) 依存していたら中止する。"""
+        row = self._conn.execute(
+            text(
+                """
+                with recursive edge(citing, cited) as (
+                    select s.proof_id, s.applied_proof_id from proof_step s
+                     where s.applied_proof_id is not null
+                  union all
+                    select s.proof_id, d.existence_uniqueness_proof_id
+                      from proof_step s
+                      join axiom a on a.id = s.axiom_id
+                      join definition d on d.id = a.definition_id
+                     where d.existence_uniqueness_proof_id is not null
+                ), reached(axiom_id, proof_id) as (
+                    select a.id, d.existence_uniqueness_proof_id
+                      from axiom a join definition d on d.id = a.definition_id
+                     where d.existence_uniqueness_proof_id is not null
+                  union
+                    select r.axiom_id, e.cited
+                      from reached r join edge e on e.citing = r.proof_id
+                )
+                select a.id as axiom_id, d.name, d.existence_uniqueness_proof_id as proof_id
+                  from reached r
+                  join proof_step s on s.proof_id = r.proof_id and s.axiom_id = r.axiom_id
+                  join axiom a on a.id = r.axiom_id
+                  join definition d on d.id = a.definition_id
+                 order by a.id limit 1
+                """
+            )
+        ).mappings().first()
+        if row is not None:
+            raise BacktestError(
+                f"definition {row['name']!r} justification proof {row['proof_id']} "
+                f"depends on its own defining axiom {row['axiom_id']}"
+            )
 
     def definition_derived_axiom_ids(self) -> frozenset[int]:
         """定義公理は object theory の仮定ではなく保存的な足場なので、体系判定から外す。

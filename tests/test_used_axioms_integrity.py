@@ -12,7 +12,14 @@ from dem.services.formula import FormulaService
 from dem.services.proof import ProofService
 from dem.services.symbol import SymbolService
 from dem.services.theorem import TheoremService
-from dem.types import AxiomStepInput, PredicateDefinitionInput, SymbolTypeName, Token
+from dem.services.used_axioms import used_axiom_ids_for_dependencies, used_axiom_ids_for_proof
+from dem.types import (
+    AxiomStepInput,
+    PredicateDefinitionInput,
+    SymbolTypeName,
+    TheoremStepInput,
+    Token,
+)
 
 
 @pytest.fixture
@@ -40,12 +47,17 @@ def _definition_rows(session):
 
     cited = define("integrity-cited")
     unused = define("integrity-unused")
-    theorem = TheoremService(session).register("integrity-use", cited.formula_id)
+    proof = _verified_proof(session, "integrity-use", cited.formula_id, AxiomStepInput(cited.id))
+    return cited, unused, proof
+
+
+def _verified_proof(session, name, formula_id, step):
+    theorem = TheoremService(session).register(name, formula_id)
     proofs = ProofService(session)
     proof = proofs.create_proof(theorem.id)
-    proofs.add_step(proof.id, AxiomStepInput(cited.id))
+    proofs.add_step(proof.id, step)
     proofs.validate(proof.id)
-    return cited, unused, proof
+    return proof
 
 
 def _damage(session, case, axiom_id, definition_id, witness_id, used_proof_id):
@@ -113,10 +125,13 @@ def test_corrupt_definition_dependencies(session, case, diagnostic):
     target_id, definition_id = target.id, target.definition_id
     theorem = TheoremService(session).register("justification", unused.formula_id)
     witness = ProofService(session).create_proof(theorem.id)
+    independent = _verified_proof(
+        session, "independent-justification", unused.formula_id, AxiomStepInput(unused.id)
+    )
     session.flush()
 
     # Damage only this disposable database, after verifying the citing proof.
-    _damage(session, case, target_id, definition_id, witness.id, proof.id)
+    _damage(session, case, target_id, definition_id, witness.id, independent.id)
 
     def check_error(error):
         assert not isinstance(error, ValidationError)
@@ -128,20 +143,108 @@ def test_corrupt_definition_dependencies(session, case, diagnostic):
     proofs = ProofService(session)
     if diagnostic is None or case == "U9":
         # U9 damages a definition that this proof does not cite.
-        assert [a.id for a in proofs.list_used_axioms(proof.id)] == [cited.id]
+        expected = [cited.id, unused.id] if case == "control-function_desc" else [cited.id]
+        assert [a.id for a in proofs.list_used_axioms(proof.id)] == expected
     else:
         with pytest.raises(DefinitionIntegrityError) as caught:
             proofs.list_used_axioms(proof.id)
         check_error(caught.value)
 
     axioms = AxiomService(session)
-    if case == "control":
+    if case in ("control", "control-function_desc"):
         provable = axioms.list_theorems_provable_in_system(system.id)
         assert proof.theorem_id in {item.id for item in provable}
-    elif case == "control-function_desc":
-        # The verified witness is this proof itself, so it is accepted as a link.
-        axioms.list_theorems_provable_in_system(system.id)
     else:
         with pytest.raises(DefinitionIntegrityError) as caught:
             axioms.list_theorems_provable_in_system(system.id)
         check_error(caught.value)
+
+
+def _link_justifications(session, links):
+    """Make each defining axiom rest on the given proof, bypassing the services."""
+    session.execute(text("SET CONSTRAINTS ALL IMMEDIATE"))
+    session.execute(text("DROP TRIGGER definition_semantics_immutable_update ON definition"))
+    for axiom, justification in links:
+        session.execute(
+            text("UPDATE definition SET kind = 'function_desc', "
+                 "existence_uniqueness_proof_id = :p WHERE id = :d"),
+            {"p": justification.id, "d": axiom.definition_id},
+        )
+
+
+@pytest.mark.parametrize(
+    "case", ["direct", "via-lemma", "via-definition", "unreached", "nested-control"]
+)
+def test_justification_cycles(session, case):
+    # V cites `cited`, W cites `unused`, L applies V and X cites a primitive axiom.
+    cited, unused, v = _definition_rows(session)
+    w = _verified_proof(session, "cycle-w", unused.formula_id, AxiomStepInput(unused.id))
+    lemma = _verified_proof(session, "cycle-l", cited.formula_id, TheoremStepInput(v.id))
+    symbols = SymbolService(session)
+    x = symbols.get_by_name("integrity-x")
+    equality = symbols.get_by_role("equality")
+    body = FormulaService(session).register(
+        [Token(symbol_id=i) for i in (equality.id, x.id, x.id)]
+    )
+    axioms = AxiomService(session)
+    primitive = axioms.register("integrity-primitive", body.id)
+    x_proof = _verified_proof(session, "cycle-x", body.id, AxiomStepInput(primitive.id))
+    empty = axioms.register_system("reader")
+    with_primitive = axioms.register_system("reader-with-primitive")
+    axioms.add_to_system(with_primitive.id, primitive.id)
+
+    links, rejected_read, rejected_bulk = {
+        "direct": ([(cited, v)], (cited, v), (cited, v)),
+        "via-lemma": ([(cited, lemma)], (cited, lemma), (cited, lemma)),
+        "via-definition": ([(cited, w), (unused, v)], (cited, w), (cited, w)),
+        "unreached": ([(unused, w)], None, (unused, w)),
+        "nested-control": ([(cited, w), (unused, x_proof)], None, None),
+    }[case]
+    _link_justifications(session, links)
+
+    def check_rejected(call, axiom, justification):
+        with pytest.raises(DefinitionIntegrityError) as caught:
+            call()
+        error = caught.value
+        assert not isinstance(error, ValidationError)
+        assert error.code == "definition.integrity"
+        assert error.details["axiom_id"] == axiom.id
+        assert error.details["definition_id"] == axiom.definition_id
+        assert error.details["proof_id"] == justification.id
+        assert "depends on that defining axiom" in str(error)
+
+    proofs = ProofService(session)
+    if rejected_read is None:
+        used = [a.id for a in proofs.list_used_axioms(v.id)]
+        if case == "unreached":
+            assert used == [cited.id]
+        else:
+            assert set(used) == {cited.id, unused.id, primitive.id}
+    else:
+        def read():
+            return proofs.list_used_axioms(v.id)
+
+        check_rejected(read, *rejected_read)
+        check_rejected(read, *rejected_read)  # a rejected closure is never cached
+        check_rejected(
+            lambda: used_axiom_ids_for_dependencies(
+                session, direct_axiom_ids=[cited.id], applied_proof_ids=[]
+            ),
+            *rejected_read,
+        )
+    if case == "via-lemma":
+        check_rejected(
+            lambda: used_axiom_ids_for_proof(
+                session, v.id, known={lemma.id: frozenset({cited.id})}
+            ),
+            *rejected_read,
+        )
+
+    def listed(system):
+        return {item.id for item in axioms.list_theorems_provable_in_system(system.id)}
+
+    if rejected_bulk is None:
+        assert v.theorem_id not in listed(empty)
+        assert v.theorem_id in listed(with_primitive)
+    else:
+        check_rejected(lambda: listed(empty), *rejected_bulk)

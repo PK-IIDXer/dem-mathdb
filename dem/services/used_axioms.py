@@ -34,9 +34,8 @@ from dem.db.models.inference import Axiom
 from dem.db.models.theorem import Proof, ProofStep
 from dem.errors import DefinitionIntegrityError
 
-# SQLite caps the parameters of a single statement, so long id lists are sent
-# in chunks.  The statement count stays bounded by the number of ids, never by
-# the shape of the proof graph.
+# Long id lists are sent in chunks to keep each IN-list small.  The statement
+# count stays bounded by the number of ids, never by the shape of the proof graph.
 _ID_CHUNK = 500
 
 
@@ -56,6 +55,8 @@ class DefinitionAxioms:
 
     defining_axiom_ids: frozenset[int]
     existence_proof_ids: Mapping[int, int]
+    definition_ids: Mapping[int, int]
+    """axiom id -> definition id"""
 
     def drop_defining(self, axiom_ids: Iterable[int]) -> frozenset[int]:
         return frozenset(
@@ -76,6 +77,7 @@ def load_definition_axioms(
     """Read the defining axioms: all of them, or only the ones given."""
     defining: set[int] = set()
     existence: dict[int, int] = {}
+    definition_ids: dict[int, int] = {}
     for chunk in _chunks(axiom_ids):
         stmt = (
             select(
@@ -122,9 +124,10 @@ def load_definition_axioms(
                     axiom_id=a, definition_id=d, proof_id=p, status=status,
                 )
             defining.add(a)
+            definition_ids[a] = d
             if kind == "function_desc":
                 existence[a] = p
-    return DefinitionAxioms(frozenset(defining), existence)
+    return DefinitionAxioms(frozenset(defining), existence, definition_ids)
 
 
 @dataclass(frozen=True)
@@ -193,6 +196,10 @@ def used_axiom_ids_for_proof(
     the walk early (AGENTS.md rule 7)."""
     known = known or {}
     axiom_ids: set[int] = set()
+    direct: dict[int, frozenset[int]] = {}
+    applied: dict[int, frozenset[int]] = {}
+    existence: dict[int, int] = {}
+    definition_ids: dict[int, int] = {}
     seen = {proof_id}
     frontier = [proof_id]
     while frontier:
@@ -201,6 +208,10 @@ def used_axiom_ids_for_proof(
             session,
             {axiom_id for node in frontier for axiom_id in edges.direct_axiom_ids.get(node, ())},
         )
+        direct.update(edges.direct_axiom_ids)
+        applied.update(edges.applied_proof_ids)
+        existence.update(definition_axioms.existence_proof_ids)
+        definition_ids.update(definition_axioms.definition_ids)
         next_frontier: list[int] = []
         for node in frontier:
             axiom_ids.update(edges.direct_axiom_ids.get(node, ()))
@@ -213,7 +224,13 @@ def used_axiom_ids_for_proof(
                     next_frontier.append(reached)
                 else:
                     axiom_ids.update(cached)
+                    direct[reached] = cached  # a cached closure stands in for its proof
         frontier = next_frontier
+    if existence:
+        used_axiom_ids_by_proof(  # raises on a circular justification
+            ProofEdges(direct, applied),
+            DefinitionAxioms(frozenset(), existence, definition_ids),
+        )
     return frozenset(axiom_ids)
 
 
@@ -302,7 +319,22 @@ def used_axiom_ids_by_proof(
                 frozen = frozenset(axiom_ids)
                 for member in component:
                     result[member] = frozen
+    _reject_circular_definitions(result, definition_axioms)
     return result
+
+
+def _reject_circular_definitions(
+    closures: Mapping[int, frozenset[int]], definition_axioms: DefinitionAxioms
+) -> None:
+    """A symbol cannot rest on a proof that already uses its defining axiom."""
+    for axiom_id, proof_id in sorted(definition_axioms.existence_proof_ids.items()):
+        if axiom_id in closures.get(proof_id, frozenset()):
+            definition_id = definition_axioms.definition_ids[axiom_id]
+            raise DefinitionIntegrityError(
+                f"existence/uniqueness proof {proof_id} of definition {definition_id} "
+                f"(axiom {axiom_id}) depends on that defining axiom",
+                axiom_id=axiom_id, definition_id=definition_id, proof_id=proof_id,
+            )
 
 
 def _chunks(ids: Collection[int] | None) -> list[list[int] | None]:
