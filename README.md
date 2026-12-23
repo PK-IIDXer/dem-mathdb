@@ -58,5 +58,6 @@ proof-step checking, database guards and verified-proof requirements.
 
 ## License status
 
-No open-source permission is granted at this stage. See `LICENSE.md` and
-`THIRD_PARTY_NOTICES.md` for separately licensed dependencies.
+`LICENSE.md` permits non-commercial academic research and reproduction only;
+this is not an open-source licence. See `THIRD_PARTY_NOTICES.md` for separately
+licensed dependencies.
