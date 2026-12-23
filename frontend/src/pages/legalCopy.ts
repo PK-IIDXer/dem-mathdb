@@ -34,7 +34,7 @@ export const LEGAL_COPY = {
           "法令または公序良俗に反する行為",
           "本サイトのサーバーやネットワークに過度な負荷をかける行為 (短時間に大量のリクエストを送る自動取得を含みます)",
           "本サイトの運営を妨げる行為、不正にアクセスしようとする行為",
-          "本サイトの内容を、法令で認められる範囲を超えて複製・転載・再配布する行為"
+          "本サイトの内容を、法令または LICENSE.md で認められる範囲を超えて利用する行為 (商用目的の利用、第三者向けのホスティングサービスとしての提供、無断での複製・転載・再配布を含みます)"
         ]
       ],
       [
@@ -43,7 +43,7 @@ export const LEGAL_COPY = {
       ],
       [
         "p",
-        "本サイトのプログラム・文章・データに関する著作権その他の権利は、運営者または正当な権利者に帰属します。著作権法で認められる引用などの範囲を超えて利用することはできません。本サイトへのリンクは自由です。第三者のライセンスに基づく内容がある場合は、「出典とライセンス」のページに記載したとおりとします。"
+        "本サイトのプログラム・文章・データに関する著作権その他の権利は、運営者または正当な権利者に帰属します。著作権法で認められる引用などのほか、非商用の学術研究・査読・教育目的の学習・実験的な再現や検証のための利用は、公開リポジトリの LICENSE.md に定める条件の範囲で認められます。これらの範囲を超える商用目的の利用、第三者向けのホスティングサービスとしての提供、転載・再配布・サブライセンスは、事前の書面による許可がない限り禁止します。本サイトへのリンクは自由です。第三者のライセンスに基づく内容がある場合は、「出典とライセンス」のページに記載したとおりとします。"
       ],
       [
         "h3",
@@ -113,7 +113,7 @@ export const LEGAL_COPY = {
           "break the law or act against public order and morals;",
           "place an excessive load on the Site's servers or network (including automated retrieval that sends many requests in a short time);",
           "interfere with the operation of the Site or attempt unauthorized access;",
-          "copy, republish or redistribute the Site's content beyond what the law permits."
+          "use the Site's content beyond what the law or LICENSE.md permits (including commercial use, offering it as a hosted service to third parties, and unauthorized copying, republication or redistribution)."
         ]
       ],
       [
@@ -122,7 +122,7 @@ export const LEGAL_COPY = {
       ],
       [
         "p",
-        "Copyright and other rights in the Site's programs, text and data belong to the operator or to their rightful holders. You may not use them beyond what copyright law permits, such as quotation. You are free to link to the Site. Content provided under a third-party license, if any, is described on the \"Sources and licenses\" page."
+        "Copyright and other rights in the Site's programs, text and data belong to the operator or to their rightful holders. In addition to uses that copyright law permits, such as quotation, you may use them for non-commercial academic research, peer review, educational study, and experimental reproduction or verification under the conditions of LICENSE.md in the public repository. Beyond that scope, commercial use, offering them as a hosted service to third parties, republication, redistribution and sublicensing are prohibited without prior written permission. You are free to link to the Site. Content provided under a third-party license, if any, is described on the \"Sources and licenses\" page."
       ],
       [
         "h3",

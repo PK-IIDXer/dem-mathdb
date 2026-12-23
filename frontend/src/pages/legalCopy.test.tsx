@@ -14,8 +14,8 @@ import { DisclaimerPage } from './DisclaimerPage'
 // Captured from the approved JSX before moving any text into LEGAL_COPY.
 // Hashes cover every element's type, lang, class and exact text, plus title.
 const expected: Record<string, string> = {
-  "terms/standard/ja": "e782d0405345fd1530e7f826097c0a4c7b29c6fe2fd495676e11fd1d7df36151",
-  "terms/standard/en": "1a4d1d6ad8c34445a8f619e74e42c3366a49fc8007e56be7a5f2729287224757",
+  "terms/standard/ja": "f03df928aed0fe3562386c99b71b64387463df6ba631d2d3ae4ba9d3edafffbc",
+  "terms/standard/en": "a0323324213fafbd8d7ea21a13dc8e3e2b4a9250eec96eeef5646f8aa50e8e0f",
   "terms/beta/ja": "7800fb935bee4dc927e6e5db7e3993002dee38866a442b9a865fc9f51b328d0f",
   "terms/beta/en": "f240bef98ac262b9ce7633722b210ca0a0c6bfed89ef7c95ee4e18ffbd56f1de",
   "privacy/standard/ja": "632da85994bf98e1e7a1cdf9ce375aacca5d7b379c35d704d99627590feeba7b",
