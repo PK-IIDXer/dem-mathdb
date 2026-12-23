@@ -31,7 +31,8 @@ from sqlalchemy.orm import Session
 
 from dem.db.models.definition import Definition
 from dem.db.models.inference import Axiom
-from dem.db.models.theorem import ProofStep
+from dem.db.models.theorem import Proof, ProofStep
+from dem.errors import DefinitionIntegrityError
 
 # SQLite caps the parameters of a single statement, so long id lists are sent
 # in chunks.  The statement count stays bounded by the number of ids, never by
@@ -77,16 +78,52 @@ def load_definition_axioms(
     existence: dict[int, int] = {}
     for chunk in _chunks(axiom_ids):
         stmt = (
-            select(Axiom.id, Definition.kind, Definition.existence_uniqueness_proof_id)
+            select(
+                Axiom.id, Axiom.origin_kind, Axiom.definition_id, Definition.id,
+                Definition.kind, Definition.existence_uniqueness_proof_id,
+                Proof.id, Proof.status,
+            )
             .outerjoin(Definition, Axiom.definition_id == Definition.id)
+            .outerjoin(Proof, Definition.existence_uniqueness_proof_id == Proof.id)
             .where(Axiom.definition_id.is_not(None))
         )
         if chunk is not None:
             stmt = stmt.where(Axiom.id.in_(chunk))
-        for axiom_id, kind, existence_proof_id in session.execute(stmt):
-            defining.add(axiom_id)
-            if kind == "function_desc" and existence_proof_id is not None:
-                existence[axiom_id] = existence_proof_id
+        for a, origin, d, definition_id, kind, p, proof_id, status in session.execute(stmt):
+            if origin != "definition_derived":
+                raise DefinitionIntegrityError(
+                    f"axiom {a} has definition_id {d} but origin_kind {origin!r}",
+                    axiom_id=a, definition_id=d, origin_kind=origin,
+                )
+            if definition_id is None:
+                raise DefinitionIntegrityError(
+                    f"axiom {a} names definition {d}, which does not exist",
+                    axiom_id=a, definition_id=d,
+                )
+            if kind == "function_desc" and p is None:
+                raise DefinitionIntegrityError(
+                    f"function_desc definition {d} (axiom {a}) has no existence/uniqueness proof",
+                    axiom_id=a, definition_id=d, kind=kind,
+                )
+            if kind != "function_desc" and p is not None:
+                raise DefinitionIntegrityError(
+                    f"definition {d} of kind {kind!r} (axiom {a}) names existence/uniqueness proof {p}",
+                    axiom_id=a, definition_id=d, kind=kind, proof_id=p,
+                )
+            if p is not None and proof_id is None:
+                raise DefinitionIntegrityError(
+                    f"existence/uniqueness proof {p} of definition {d} (axiom {a}) does not exist",
+                    axiom_id=a, definition_id=d, proof_id=p,
+                )
+            if p is not None and status != "verified":
+                raise DefinitionIntegrityError(
+                    f"existence/uniqueness proof {p} of definition {d} (axiom {a}) "
+                    f"is {status!r}, not verified",
+                    axiom_id=a, definition_id=d, proof_id=p, status=status,
+                )
+            defining.add(a)
+            if kind == "function_desc":
+                existence[a] = p
     return DefinitionAxioms(frozenset(defining), existence)
 
 

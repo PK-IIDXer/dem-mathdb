@@ -11,6 +11,16 @@ class DemError(Exception):
         self.details = details if details is not None else {}
 
 
+class DefinitionIntegrityError(DemError):
+    """A stored defining axiom has an inconsistent justification."""
+
+    def __init__(self, message: str, *, axiom_id: int, definition_id: int, **context: object):
+        super().__init__(
+            message, code="definition.integrity",
+            details={"axiom_id": axiom_id, "definition_id": definition_id, **context},
+        )
+
+
 class ValidationError(DemError):
     """Raised when input is syntactically or logically invalid."""
 

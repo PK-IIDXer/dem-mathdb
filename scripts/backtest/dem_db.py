@@ -316,12 +316,84 @@ class DemDatabase:
             for row in self._conn.execute(text("select id, name from axiom_system order by id")).mappings()
         ]
 
+    def _check_definition_links(self) -> None:
+        """定義公理の根拠が壊れていたら翻訳を中止する。
+
+        壊れた根拠は、依存していた公理を黙って落とす。
+        """
+        orphan = self._conn.execute(
+            text(
+                """
+                select a.id, a.definition_id from axiom a
+                  left join definition d on d.id = a.definition_id
+                 where a.definition_id is not null and d.id is null
+                 order by a.id limit 1
+                """
+            )
+        ).mappings().first()
+        if orphan is not None:
+            raise BacktestError(
+                f"axiom {orphan['id']} names missing definition {orphan['definition_id']}"
+            )
+        broken = self._conn.execute(
+            text(
+                """
+                select d.name, d.existence_uniqueness_proof_id as proof_id from definition d
+                  left join proof p on p.id = d.existence_uniqueness_proof_id
+                 where d.existence_uniqueness_proof_id is not null
+                   and (p.id is null or p.status is distinct from 'verified')
+                 order by d.id limit 1
+                """
+            )
+        ).mappings().first()
+        if broken is not None:
+            raise BacktestError(
+                f"definition {broken['name']!r} justification proof {broken['proof_id']} "
+                "is missing or not verified"
+            )
+        inconsistent = self._conn.execute(
+            text(
+                """
+                select a.id, a.definition_id, a.origin_kind, d.name, d.kind,
+                       d.existence_uniqueness_proof_id as proof_id
+                  from axiom a
+                  join definition d on d.id = a.definition_id
+                 where a.origin_kind is distinct from 'definition_derived'
+                    or d.kind is null
+                    or (d.kind = 'function_desc' and d.existence_uniqueness_proof_id is null)
+                    or (d.kind is distinct from 'function_desc'
+                        and d.existence_uniqueness_proof_id is not null)
+                 order by a.id limit 1
+                """
+            )
+        ).mappings().first()
+        if inconsistent is None:
+            return
+        axiom = inconsistent["id"]
+        name = inconsistent["name"]
+        kind = inconsistent["kind"]
+        if inconsistent["origin_kind"] != "definition_derived":
+            raise BacktestError(
+                f"axiom {axiom} has definition_id {inconsistent['definition_id']} "
+                f"but origin_kind {inconsistent['origin_kind']!r}"
+            )
+        if inconsistent["proof_id"] is None:
+            raise BacktestError(
+                f"definition {name!r} of kind {kind!r} (axiom {axiom}) "
+                "has no justification proof"
+            )
+        raise BacktestError(
+            f"definition {name!r} of kind {kind!r} (axiom {axiom}) "
+            f"names justification proof {inconsistent['proof_id']}"
+        )
+
     def definition_derived_axiom_ids(self) -> frozenset[int]:
         """定義公理は object theory の仮定ではなく保存的な足場なので、体系判定から外す。
 
         DEM の `is_valid_in_system()` と同じ扱い。根拠まで含めたいときは
         `function_desc` の存在一意性 proof を閉包に入れる (§9)。
         """
+        self._check_definition_links()
         return frozenset(
             row["id"]
             for row in self._conn.execute(
@@ -331,6 +403,7 @@ class DemDatabase:
 
     def definition_justifications(self) -> dict[int, DefinitionJustification]:
         """定義公理 id → 定義名と存在一意性 proof / 定理。"""
+        self._check_definition_links()
         return {
             row["axiom_id"]: DefinitionJustification(
                 row["name"], row["proof_id"], row["theorem_id"]
