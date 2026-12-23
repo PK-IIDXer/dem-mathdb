@@ -154,7 +154,7 @@ def test_namespace_and_service_dependencies_share_one_transaction(live_api):
 
 def test_beta_database_defaults():
     limits = beta.Limits()
-    assert (limits.formulas, limits.theorems, limits.steps) == (50_000, 4000, 100_000)
+    assert (limits.formulas, limits.theorems, limits.steps) == (100_000, 4000, 200_000)
     assert limits.database_bytes == 1024 ** 3
 
 

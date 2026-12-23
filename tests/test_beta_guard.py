@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from uuid import UUID
 
 import pytest
-from sqlalchemy import event, func, select, text
+from sqlalchemy import Select, event, func, select, text
 
 from dem.api import DemServices
 from dem.db.models.language import Formula, FormulaType, Symbol, SymbolAlias
@@ -433,6 +433,32 @@ def test_maintenance_read_only_priority_and_live_flag(boundary, tmp_path, monkey
     monkeypatch.delenv("DEM_READ_ONLY")
     flag.unlink()
     assert request("POST", "/tags", {"name": "betaTag"})[0] == 201
+
+
+@pytest.mark.parametrize("model,count,full", [
+    (Formula, 49_999, False),
+    (Formula, 50_000, False),
+    (Formula, 99_999, False),
+    (Formula, 100_000, True),
+    (ProofStep, 99_999, False),
+    (ProofStep, 100_000, False),
+    (ProofStep, 199_999, False),
+    (ProofStep, 200_000, True),
+])
+def test_default_capacity_boundaries(boundary, model, count, full):
+    _, _, _, _, engine = boundary
+    # Supply only the target count, leaving the other counts and DB size intact.
+
+    @event.listens_for(engine, "before_execute", retval=True)
+    def supply_count(conn, statement, multiparams, params, execution_options):
+        if isinstance(statement, Select) and statement.get_final_froms() == [model.__table__]:
+            statement = select(count)
+        return statement, multiparams, params
+
+    try:
+        assert beta.runtime.is_full(engine, beta.Limits(), force=True) is full
+    finally:
+        event.remove(engine, "before_execute", supply_count)
 
 
 @pytest.mark.parametrize("field,model", [("formulas", Formula), ("theorems", Theorem), ("steps", ProofStep), ("database_bytes", None)])
