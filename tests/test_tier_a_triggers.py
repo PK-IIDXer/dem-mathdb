@@ -15,9 +15,11 @@ from dem.db.engine import make_engine
 from dem.db.package_triggers import PUBLISHED_GUARDS
 from dem.db.shared_variable_triggers import SHARED_VARIABLE_GUARDS
 from dem.db.triggers import (
+    PRE_DEFINITION_METADATA_TIER_A_TRIGGER_SPECS,
     TIER_A_TRIGGER_SPECS,
     TIER_B_IMMUTABILITY_TRIGGER_SPECS,
 )
+from test_definition_delete_guard import exercise_definition_deletes
 
 
 _TEST_DATABASE_ENV = "DEM_TEST_DATABASE"
@@ -146,12 +148,57 @@ def _exercise_guards(database_url: str, origin: str) -> None:
                 },
                 "axiom formula is immutable",
             )
-            with pytest.raises(IntegrityError):
-                with session.begin_nested():
-                    session.execute(
-                        text("DELETE FROM axiom WHERE id = :axiom_id"),
-                        {"axiom_id": referenced_axiom["id"]},
-                    )
+            _assert_forbidden(
+                session,
+                "DELETE FROM axiom WHERE id = :axiom_id",
+                {"axiom_id": referenced_axiom["id"]},
+                "an axiom cited by a verified proof cannot be deleted",
+            )
+            definition_row = session.execute(
+                text(
+                    "SELECT definition.id, definition.kind, axiom.id AS axiom_id "
+                    "FROM definition "
+                    "JOIN axiom ON axiom.definition_id = definition.id "
+                    "ORDER BY definition.id LIMIT 1"
+                )
+            ).mappings().first()
+            assert definition_row is not None, f"{origin}: no definition with an axiom"
+            _assert_forbidden(
+                session,
+                "UPDATE axiom SET origin_kind = 'primitive', definition_id = NULL "
+                "WHERE id = :axiom_id",
+                {"axiom_id": definition_row["axiom_id"]},
+                "axiom definitional classification is immutable",
+            )
+            alt_kind = (
+                "predicate" if definition_row["kind"] != "predicate" else "function"
+            )
+            _assert_forbidden(
+                session,
+                "UPDATE definition SET kind = :kind WHERE id = :definition_id",
+                {"kind": alt_kind, "definition_id": definition_row["id"]},
+                "definition semantics are immutable",
+            )
+            _assert_forbidden(
+                session,
+                "UPDATE definition SET existence_uniqueness_proof_id = :proof_id "
+                "WHERE id = :definition_id",
+                {
+                    "proof_id": verified["proof_id"],
+                    "definition_id": definition_row["id"],
+                },
+                "definition semantics are immutable",
+            )
+            session.execute(
+                text(
+                    "UPDATE definition SET remarks = :remarks "
+                    "WHERE id = :definition_id"
+                ),
+                {
+                    "remarks": "Tier A allowed definition update",
+                    "definition_id": definition_row["id"],
+                },
+            )
 
             premise = session.execute(
                 text(
@@ -245,6 +292,29 @@ def _exercise_guards(database_url: str, origin: str) -> None:
                 text("SELECT name, remarks FROM proof WHERE id = :proof_id"),
                 {"proof_id": verified["proof_id"]},
             ).one() == (proof_name, proof_name)
+
+            # A disposable unreferenced primitive axiom may still be deleted.
+            disposable_axiom_id = session.scalar(
+                text(
+                    "INSERT INTO axiom "
+                    "(public_id, namespace_id, name, formula_id, origin_kind) "
+                    "VALUES (:public_id, :namespace_id, :name, :formula_id, 'primitive') "
+                    "RETURNING id"
+                ),
+                {
+                    "public_id": str(uuid4()),
+                    "namespace_id": session.scalar(
+                        text("SELECT namespace_id FROM axiom WHERE id = :axiom_id"),
+                        {"axiom_id": referenced_axiom["id"]},
+                    ),
+                    "name": f"Tier A disposable axiom {uuid4()}",
+                    "formula_id": referenced_axiom["formula_id"],
+                },
+            )
+            assert session.execute(
+                text("DELETE FROM axiom WHERE id = :axiom_id"),
+                {"axiom_id": disposable_axiom_id},
+            ).rowcount == 1
 
             namespace_id = session.scalar(
                 text("SELECT namespace_id FROM theorem WHERE id = :theorem_id"),
@@ -390,8 +460,17 @@ def _exercise_guards(database_url: str, origin: str) -> None:
                     text(f"SELECT COUNT(*) FROM {table} WHERE proof_id = :proof_id"),
                     {"proof_id": draft_id},
                 ) == 0, f"{origin}: draft cascade left rows in {table}"
+
+            exercise_definition_deletes(session)
     finally:
         engine.dispose()
+
+
+def test_tier_a_trigger_sets_are_pinned() -> None:
+    assert len(TIER_A_TRIGGER_SPECS) == 31
+    # Historical migrations install exactly this set.
+    assert len(PRE_DEFINITION_METADATA_TIER_A_TRIGGER_SPECS) == 27
+    assert set(PRE_DEFINITION_METADATA_TIER_A_TRIGGER_SPECS) < set(TIER_A_TRIGGER_SPECS)
 
 
 def test_tier_a_guards_match_for_alembic_and_create_all_origins(

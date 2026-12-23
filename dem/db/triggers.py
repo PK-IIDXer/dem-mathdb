@@ -57,10 +57,29 @@ PROVEN_REQUIRES_VERIFIED_TRIGGER_SPECS = (
     TriggerSpec("proof_insert_draft_only", "proof", "INSERT"),
 )
 
-TIER_A_TRIGGER_SPECS = (
+# Freeze definitional classification and justification links so direct SQL
+# cannot remove an axiom from Ax(P) or alter a definition's semantics.
+DEFINITION_METADATA_TIER_A_TRIGGER_SPECS = (
+    TriggerSpec("axiom_definition_immutable_update", "axiom", "UPDATE"),
+    TriggerSpec("axiom_no_delete_referenced", "axiom", "DELETE"),
+    TriggerSpec("definition_semantics_immutable_update", "definition", "UPDATE"),
+)
+
+DEFINITION_DELETE_TIER_A_TRIGGER_SPECS = (
+    TriggerSpec("definition_no_delete_referenced", "definition", "DELETE"),
+)
+
+# Frozen: what migrations before 20261221_0001 installed. Never extend.
+PRE_DEFINITION_METADATA_TIER_A_TRIGGER_SPECS = (
     *FOUNDATIONAL_TIER_A_TRIGGER_SPECS,
     *TIER_A_EXTENSION_TRIGGER_SPECS,
     *PROVEN_REQUIRES_VERIFIED_TRIGGER_SPECS,
+)
+
+TIER_A_TRIGGER_SPECS = (
+    *PRE_DEFINITION_METADATA_TIER_A_TRIGGER_SPECS,
+    *DEFINITION_METADATA_TIER_A_TRIGGER_SPECS,
+    *DEFINITION_DELETE_TIER_A_TRIGGER_SPECS,
 )
 
 PROVEN_WITHOUT_VERIFIED_PROOF_SQL = """
@@ -138,6 +157,16 @@ _TIER_A_FIXED_MESSAGES = {
         "a theorem can only be proven by a verified proof"
     ),
     "proof_insert_draft_only": "a proof must be created as a draft",
+    "axiom_definition_immutable_update": (
+        "axiom definitional classification is immutable"
+    ),
+    "axiom_no_delete_referenced": (
+        "an axiom cited by a verified proof cannot be deleted"
+    ),
+    "definition_semantics_immutable_update": "definition semantics are immutable",
+    "definition_no_delete_referenced": (
+        "a definition with a defining axiom cannot be deleted"
+    ),
 }
 
 TIER_A_GUARD_MESSAGES = {
@@ -155,6 +184,35 @@ BEGIN
     IF TG_NAME = 'axiom_formula_immutable_update' THEN
         IF NEW.formula_id IS DISTINCT FROM OLD.formula_id THEN
             RAISE EXCEPTION 'axiom formula is immutable' USING ERRCODE = '23514';
+        END IF;
+    ELSIF TG_NAME = 'axiom_definition_immutable_update' THEN
+        IF NEW.origin_kind IS DISTINCT FROM OLD.origin_kind
+            OR NEW.definition_id IS DISTINCT FROM OLD.definition_id THEN
+            RAISE EXCEPTION 'axiom definitional classification is immutable'
+                USING ERRCODE = '23514';
+        END IF;
+    ELSIF TG_NAME = 'axiom_no_delete_referenced' THEN
+        IF EXISTS (
+            SELECT 1 FROM proof_step
+            JOIN proof ON proof.id = proof_step.proof_id
+            WHERE proof_step.axiom_id = OLD.id AND proof.status = 'verified'
+        ) THEN
+            RAISE EXCEPTION 'an axiom cited by a verified proof cannot be deleted'
+                USING ERRCODE = '23514';
+        END IF;
+    ELSIF TG_NAME = 'definition_semantics_immutable_update' THEN
+        IF NEW.kind IS DISTINCT FROM OLD.kind
+            OR NEW.new_symbol_id IS DISTINCT FROM OLD.new_symbol_id
+            OR NEW.existence_uniqueness_proof_id IS DISTINCT FROM OLD.existence_uniqueness_proof_id
+            OR NEW.requires_existence_proof IS DISTINCT FROM OLD.requires_existence_proof
+            OR NEW.requires_uniqueness_proof IS DISTINCT FROM OLD.requires_uniqueness_proof THEN
+            RAISE EXCEPTION 'definition semantics are immutable'
+                USING ERRCODE = '23514';
+        END IF;
+    ELSIF TG_NAME = 'definition_no_delete_referenced' THEN
+        IF EXISTS (SELECT 1 FROM axiom WHERE axiom.definition_id = OLD.id) THEN
+            RAISE EXCEPTION 'a definition with a defining axiom cannot be deleted'
+                USING ERRCODE = '23514';
         END IF;
     ELSIF TG_NAME = 'theorem_conclusion_immutable_update' THEN
         IF NEW.conclusion_formula_id IS DISTINCT FROM OLD.conclusion_formula_id THEN
@@ -673,6 +731,32 @@ def create_proven_requires_verified_triggers(connection: Connection) -> None:
             f"{offending[0]} is proven without a verified proof"
         )
     create_tier_a_triggers(connection, PROVEN_REQUIRES_VERIFIED_TRIGGER_SPECS)
+
+
+def create_definition_metadata_tier_a_triggers(connection: Connection) -> None:
+    """Install Tier A guards freezing axiom/definition classification metadata."""
+    create_tier_a_triggers(connection, DEFINITION_METADATA_TIER_A_TRIGGER_SPECS)
+
+
+def definition_axiom_orphans(connection: Connection) -> list[int]:
+    """List axioms with dangling definition links in stable diagnostic order."""
+    return list(connection.scalars(text(
+        "SELECT axiom.id FROM axiom "
+        "LEFT JOIN definition ON definition.id = axiom.definition_id "
+        "WHERE axiom.definition_id IS NOT NULL AND definition.id IS NULL "
+        "ORDER BY axiom.id"
+    )))
+
+
+def create_definition_delete_tier_a_triggers(connection: Connection) -> None:
+    """Install the definition delete guard after checking existing links."""
+    offending = definition_axiom_orphans(connection)
+    if offending:
+        raise RuntimeError(
+            "cannot install the definition delete guard: "
+            f"axiom {offending[0]} names a missing definition"
+        )
+    create_tier_a_triggers(connection, DEFINITION_DELETE_TIER_A_TRIGGER_SPECS)
 
 
 def drop_tier_a_triggers(connection: Connection) -> None:

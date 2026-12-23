@@ -3,7 +3,11 @@ from contextlib import contextmanager
 
 from alembic import op
 import sqlalchemy as sa
-from dem.db.triggers import create_tier_a_triggers, create_tier_b_immutability_triggers
+from dem.db.triggers import (
+    PRE_DEFINITION_METADATA_TIER_A_TRIGGER_SPECS,
+    create_tier_a_triggers,
+    create_tier_b_immutability_triggers,
+)
 
 revision = "20261019_0001"
 down_revision = "20261016_0002"
@@ -80,7 +84,7 @@ def upgrade():
             with op.batch_alter_table(table) as batch:
                 batch.add_column(sa.Column("release_id", sa.Integer(), nullable=True))
                 batch.create_foreign_key(f"fk_{table}_release_id_package_release", "package_release", ["release_id"], ["id"])
-    create_tier_a_triggers(op.get_bind())
+    create_tier_a_triggers(op.get_bind(), PRE_DEFINITION_METADATA_TIER_A_TRIGGER_SPECS)
     create_tier_b_immutability_triggers(op.get_bind())
 
 
@@ -92,5 +96,5 @@ def downgrade():
                 batch.drop_column("release_id")
     for table in ("installed_release", "release_lock_entry", "release_dependency", "package_release", "package"):
         op.drop_table(table)
-    create_tier_a_triggers(op.get_bind())
+    create_tier_a_triggers(op.get_bind(), PRE_DEFINITION_METADATA_TIER_A_TRIGGER_SPECS)
     create_tier_b_immutability_triggers(op.get_bind())

@@ -383,6 +383,15 @@ def test_shared_database_guards(engines, guard):
         symbol = ensure_shared_variable(session, VARIABLE, PROP, 0)
         other = add_symbol(session, name="sv-other", kind=TERM)
         statements = guard_statements(session, symbol, other, release)[guard.name]
+        if guard.name == "share_guard_definition_update":
+            # definition_semantics_immutable_update subsumes new_symbol_id updates
+            # and fires first alphabetically. Assert rejection with every guard
+            # active, then drop the Tier A guard inside this rolled-back
+            # transaction to isolate the shared-variable guard behind it.
+            for statement in statements:
+                with pytest.raises(IntegrityError), session.begin_nested():
+                    session.execute(statement)
+            session.execute(text("DROP TRIGGER definition_semantics_immutable_update ON definition"))
         for statement in statements:
             with pytest.raises(IntegrityError, match=guard.name), session.begin_nested():
                 session.execute(statement)

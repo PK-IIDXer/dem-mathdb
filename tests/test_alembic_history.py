@@ -189,10 +189,10 @@ def _render_database_url(database_url) -> str:
     return database_url.render_as_string(hide_password=False)
 
 
-def _migrate(database_url, revision: str) -> None:
+def _migrate(database_url, revision: str, *, downgrade: bool = False) -> None:
     rendered_url = _render_database_url(database_url)
     with patch.dict(os.environ, {_DATABASE_URL_ENV: rendered_url}):
-        if revision == "base":
+        if downgrade or revision == "base":
             command.downgrade(_alembic_config(database_url), revision)
         else:
             command.upgrade(_alembic_config(database_url), revision)
@@ -265,7 +265,7 @@ def test_empty_postgres_database_upgrades_to_head(seed_snapshot_factory) -> None
                 version = connection.scalar(
                     text("SELECT version_num FROM alembic_version")
                 )
-                assert version == "20261130_0001"
+                assert version == "20261222_0001"
                 tables = set(inspect(connection).get_table_names())
                 expected = {
                     "authoring_provenance",
@@ -287,7 +287,71 @@ def test_empty_postgres_database_upgrades_to_head(seed_snapshot_factory) -> None
             with engine.connect() as connection:
                 assert connection.scalar(
                     text("SELECT version_num FROM alembic_version")
-                ) == "20261130_0001"
+                ) == "20261222_0001"
+        finally:
+            engine.dispose()
+
+
+_METADATA_TRIGGERS = {
+    "axiom_definition_immutable_update",
+    "axiom_no_delete_referenced",
+    "definition_semantics_immutable_update",
+}
+_DEFINITION_TRIGGERS = _METADATA_TRIGGERS | {"definition_no_delete_referenced"}
+
+
+def _definition_triggers(engine: Engine) -> set[object]:
+    return {row[0] for row in _trigger_signature(engine)} & _DEFINITION_TRIGGERS
+
+
+def test_definition_triggers_appear_only_from_their_own_revisions(
+    seed_snapshot_factory,
+) -> None:
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = create_engine(url)
+        try:
+            _migrate(engine.url, "20261130_0001")
+            assert _definition_triggers(engine) == set()
+            _migrate(engine.url, "20261221_0001")
+            assert _definition_triggers(engine) == _METADATA_TRIGGERS
+            _migrate(engine.url, "head")
+            assert _definition_triggers(engine) == _DEFINITION_TRIGGERS
+            # Older downgrade steps reinstall Tier A guards; they must not
+            # bring back triggers that belong to later revisions.
+            for revision in ("20261016_0002", "20261013_0001", "20261008_0001"):
+                _migrate(engine.url, revision, downgrade=True)
+                assert _definition_triggers(engine) == set(), revision
+        finally:
+            engine.dispose()
+
+
+def test_upgrade_refuses_an_axiom_naming_a_missing_definition(
+    seed_snapshot_factory,
+) -> None:
+    with seed_snapshot_factory.empty_database_url() as url:
+        engine = create_engine(url)
+        try:
+            _migrate(engine.url, "20261221_0001")
+            with engine.begin() as connection:
+                names = list(connection.scalars(text(
+                    "SELECT conname FROM pg_constraint "
+                    "WHERE contype = 'f' AND conrelid = CAST('axiom' AS regclass)"
+                )))
+                assert names
+                for name in names:
+                    connection.exec_driver_sql(f'ALTER TABLE axiom DROP CONSTRAINT "{name}"')
+                connection.execute(text(
+                    "INSERT INTO axiom (id, public_id, namespace_id, name, formula_id, "
+                    "origin_kind, definition_id) VALUES "
+                    "(41, 'orphan', 1, 'orphan', 1, 'definition_derived', 99)"
+                ))
+            with pytest.raises(RuntimeError, match="axiom 41 names a missing definition"):
+                _migrate(engine.url, "head")
+            with engine.connect() as connection:
+                assert connection.scalar(
+                    text("SELECT version_num FROM alembic_version")
+                ) == "20261221_0001"
+            assert _definition_triggers(engine) == _METADATA_TRIGGERS
         finally:
             engine.dispose()
 

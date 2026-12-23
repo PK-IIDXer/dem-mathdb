@@ -1,0 +1,31 @@
+"""Require removal of defining axioms before deleting a definition.
+
+Revision ID: 20261222_0001
+Revises: 20261221_0001
+"""
+
+from __future__ import annotations
+
+from alembic import op
+
+from dem.db.triggers import (
+    DEFINITION_DELETE_TIER_A_TRIGGER_SPECS,
+    create_definition_delete_tier_a_triggers,
+    drop_tier_a_trigger_specs,
+)
+
+
+revision = "20261222_0001"
+down_revision = "20261221_0001"
+branch_labels = None
+depends_on = None
+
+
+def upgrade() -> None:
+    create_definition_delete_tier_a_triggers(op.get_bind())
+
+
+def downgrade() -> None:
+    drop_tier_a_trigger_specs(
+        op.get_bind(), DEFINITION_DELETE_TIER_A_TRIGGER_SPECS
+    )

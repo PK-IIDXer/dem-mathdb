@@ -136,6 +136,20 @@ def _publish(session):
 def _operation(session, guard):
     table = Base.metadata.tables[guard.table]
     query = select(table)
+    # Tier A delete guards run before the publication guards; probe rows that
+    # they allow to be deleted.
+    if guard.table == "definition" and guard.event == "DELETE":
+        axiom = Base.metadata.tables["axiom"]
+        query = query.where(~select(axiom.c.id).where(axiom.c.definition_id == table.c.id).exists())
+    if guard.table == "axiom" and guard.event == "DELETE":
+        step = Base.metadata.tables["proof_step"]
+        proof = Base.metadata.tables["proof"]
+        query = query.where(
+            ~select(step.c.proof_id)
+            .select_from(step.join(proof, proof.c.id == step.c.proof_id))
+            .where(step.c.axiom_id == table.c.id, proof.c.status == "verified")
+            .exists()
+        )
     release_id = session.bind.guard_release_id
     if guard.table in ENTITIES:
         query = query.where(table.c.release_id == release_id)
@@ -158,7 +172,7 @@ def _operation(session, guard):
         query = query.where(table.c.id == session.bind.guard_tag_id)
     elif guard.table == "formula":
         query = query.where(table.c.id == session.bind.guard_formula_id)
-    row = session.execute(query).mappings().first()
+    row = session.execute(query.order_by(*table.primary_key.columns)).mappings().first()
     assert row is not None, guard
     values = dict(row)
     predicate = [column == values[column.name] for column in table.primary_key.columns]
@@ -186,6 +200,18 @@ def _assert_guard(session, guard):
 def test_each_published_guard_rejects_and_its_removal_is_detected(content, guard):
     # The same SQL on an unpublished release retains every existing Tier A/B
     # and FK rejection, but must not be rejected by the publication guard.
+    bare_definition = guard.table == "definition" and guard.event == "DELETE"
+    if bare_definition:
+        # PostgreSQL runs definition_no_delete_referenced first. Isolate the
+        # publication guard with a row that has no defining axiom.
+        symbols = SymbolService(content)
+        kind = symbols.get_symbol_type_by_name(SymbolTypeName.PREDICATE.value)
+        unused = symbols.register("guard-unused", kind.id, 0)
+        unused.release_id = content.bind.guard_release_id
+        content.execute(Base.metadata.tables["definition"].insert().values(
+            namespace_id=unused.namespace_id, name=unused.name, new_symbol_id=unused.id,
+            kind="predicate", release_id=content.bind.guard_release_id,
+        ))
     before = content.begin_nested()
     try:
         content.execute(_operation(content, guard))
@@ -193,7 +219,14 @@ def test_each_published_guard_rejects_and_its_removal_is_detected(content, guard
         assert "published release is immutable" not in str(exc)
     finally:
         before.rollback()
-    _publish(content)
+    if bare_definition:
+        # The archive publisher correctly rejects an axiomless definition.
+        # Set the SQL publication state only for this transaction-local probe.
+        content.execute(update(PackageRelease).where(
+            PackageRelease.id == content.bind.guard_release_id
+        ).values(published_at=func.now()))
+    else:
+        _publish(content)
     _assert_guard(content, guard)
     connection = content.connection()
     suffix = "" if connection.dialect.name == "sqlite" else " ON " + guard.table
