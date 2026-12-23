@@ -26,6 +26,7 @@ HEAVY_TEST_WEIGHTS: tuple[tuple[str, int], ...] = (
     ("tests/test_beta_writes.py::test_published_write_matrix[", 160),
     ("tests/test_beta_writes.py::test_published_all_releases_reject_writes_and_compute[", 125),
     ("tests/test_public_ring_restrictions.py::test_definition_mutation", 125),
+    ("tests/test_backtest_corpus.py::", 115),
     ("tests/test_beta_mathematics.py::", 110),
     ("tests/test_beta_guard_matrix.py::", 95),
     ("tests/test_beta_base.py::", 85),
