@@ -1,4 +1,4 @@
-"""Definitions and statement signatures for the public reals package (M1-M4)."""
+"""Definitions and statement signatures for the public reals package (M1-M6)."""
 
 from dem.types import FunctionDefinitionInput, PredicateDefinitionInput
 
@@ -93,6 +93,13 @@ LEQ_BODY = (f"(∃ x. ∃ y. (x ∈ Car({QC}) ∧ (y ∈ Car({QC}) ∧ "
             f"({order_law('x', 'y')} ∧ q = ⟨,⟩({rcls('x')}, {rcls('y')})))))")
 REAL_BODY = f"ordRingStr(Car({QUOT}), AddOpr({QUOT}), Opr({QUOT}), LeqR)"
 
+def embedded(x):
+    """The class of the constant sequence with value x."""
+    return f"EqClass({QCOS}, {const(x)})"
+
+
+IOTA_R_BODY = f"({{|}} q. (∃ x. (x ∈ Car(ℚ) ∧ q = ⟨,⟩(x, {embedded('x')}))))"
+
 DEFINITIONS = (
     ("SeqRing", FunctionDefinitionInput, ("R",),
      f"ringStr({SEQ}, {ADD_GRAPH}, {MUL_GRAPH})", r"{#1}^{\omega}"),
@@ -106,6 +113,7 @@ DEFINITIONS = (
      "{|} u. IsSeqLimit(u, zero(R), R)", r"\operatorname{Null}\left(#1\right)"),
     ("LeqR", FunctionDefinitionInput, (), f"({{|}} q. {LEQ_BODY})", r"\mathrm{Leq}_{\mathbb{R}}"),
     ("ℝ", FunctionDefinitionInput, (), REAL_BODY, r"\mathbb{R}"),
+    ("ιℝ", FunctionDefinitionInput, (), IOTA_R_BODY, r"\iota_{\mathbb{R}}"),
 )
 
 RING, CRING = "IsRing(R)", "IsCommRing(R)"
@@ -616,6 +624,235 @@ M4 = {
     "RO2": ("実数:順序体である", (), "IsOrderedField(ℝ)"),
 }
 
-STATEMENTS = {**M1, **M2, **M3, **M4}
+# ----------------------------------------------------------------------
+# M5: the embedding of ℚ, the Archimedean property and density
+# ----------------------------------------------------------------------
+def iota(x):
+    return f"ev(ιℝ, {x})"
+
+
+def radd(x, y):
+    return f"add(ℝ, {x}, {y})"
+
+
+def rlt(x, y):
+    return f"lt(ℝ, {x}, {y})"
+
+
+# The graph of ιℝ in the shape produced by the map constructor.
+IOTA_R_GRAPH = ("({|} q. (∃ x. ∃ y. (x ∈ Car(ℚ) ∧ (y ∈ Car(ℝ) ∧ "
+                f"(y = {embedded('x')} ∧ q = ⟨,⟩(x, y))))))")
+FIELD_HOM = ("IsOrderedField(F)", "IsRingHom(j, ℚ, F)")
+# An Archimedean ordered field F with a ring homomorphism j : ℚ → F.
+ARCH = ("IsOrderedField(F)", "IsArchimedean(F)", "IsRingHom(j, ℚ, F)")
+RATIONAL_TAIL = over_q("(∀ n. ∀ m. (n ∈ ω → (m ∈ ω → (le(ordN, N, n) → (le(ordN, N, m) → "
+                       f"le(R, {distance('ev(x, n)', 'ev(x, m)')}, d))))))")
+NEAR_UPPER = rle(rcls("x"), radd(iota("ev(x, n)"), iota("d")))
+NEAR_LOWER = rle(iota("ev(x, n)"), radd(rcls("x"), iota("d")))
+STEP = iota("d")
+FOUR_STEPS = radd(radd(STEP, STEP), radd(STEP, STEP))
+SHIFTED = "add(ℚ, add(ℚ, p, d), d)"
+BETWEEN = f"∃ q. (q ∈ Car(ℚ) ∧ ({rlt('u', iota('q'))} ∧ {rlt(iota('q'), 'v')}))"
+
+M5 = {
+    "EM0": ("実数の埋め込み:写像構成の形のグラフとの一致", (), f"ιℝ = {IOTA_R_GRAPH}"),
+    "EM1": ("実数の埋め込み:写像である", (), "IsMap(ιℝ, Car(ℚ), Car(ℝ))"),
+    "EM2": ("実数の埋め込み:値は定数列の類", qs("x"), f"{iota('x')} = {embedded('x')}"),
+    "EC1": ("実数の埋め込み:定数列の和", qs("x", "y"),
+            f"add({QC}, {const('x')}, {const('y')}) = {const('add(ℚ, x, y)')}"),
+    "EC2": ("実数の埋め込み:定数列の積", qs("x", "y"),
+            f"op({QC}, {const('x')}, {const('y')}) = {const('op(ℚ, x, y)')}"),
+    "EM3": ("実数の埋め込み:環準同型である", (), "IsRingHom(ιℝ, ℚ, ℝ)"),
+    "EM4": ("実数の埋め込み:単射である", (), "IsInjection(ιℝ, Car(ℚ), Car(ℝ))"),
+    "EM5": ("実数の埋め込み:大小を保ち反映する", qs("x", "y"),
+            f"(le(ℚ, x, y) ↔ {rle(iota('x'), iota('y'))})"),
+    "OH1": ("有理数から順序体へ:環準同型は絶対値を保つ", (*FIELD_HOM, *qs("x")),
+            "abs(F, ev(j, x)) = ev(j, abs(ℚ, x))"),
+    "OH2": ("有理数から順序体へ:正の有理数の像は正", (*FIELD_HOM, *qs("x"), qpositive("x")),
+            "lt(F, zero(F), ev(j, x))"),
+    "OH3": ("有理数から順序体へ:環準同型は正の有理数の逆元を保つ", (*FIELD_HOM, *qs("x"), qpositive("x")),
+            "ev(j, inv(ℚ, x)) = inv(F, ev(j, x))"),
+    "EM6": ("実数の埋め込み:絶対値を保つ", qs("x"), f"abs(ℝ, {iota('x')}) = {iota('abs(ℚ, x)')}"),
+    "AF1": ("実数:アルキメデス的である", (), "IsArchimedean(ℝ)"),
+    "EM7": ("実数:稠密である", (), "IsDense(ℝ)"),
+    "AF2": ("有理数:どの元より大きい整数がある", qs("x"),
+            "∃ m. (m ∈ Car(ℤ) ∧ lt(ℚ, x, ev(ιℚ, m)))"),
+    "AF3": ("アルキメデス順序体:どの元より大きい整数の像がある", (*ARCH, "x ∈ Car(F)"),
+            "∃ m. (m ∈ Car(ℤ) ∧ lt(F, x, ev(j, ev(ιℚ, m))))"),
+    "AF4a": ("順序体:正の環内自然数は正の有理数の像", (*FIELD_HOM, "x ∈ NatIn(F)", "lt(F, zero(F), x)"),
+             "∃ r. (r ∈ Car(ℚ) ∧ (lt(ℚ, zero(ℚ), r) ∧ ev(j, r) = x))"),
+    "AF4": ("アルキメデス順序体:どの正の元以下にも正の有理数の像がある",
+            (*ARCH, "x ∈ Car(F)", "lt(F, zero(F), x)"),
+            "∃ r. (r ∈ Car(ℚ) ∧ (lt(ℚ, zero(ℚ), r) ∧ le(F, ev(j, r), x)))"),
+    "GC1": ("数列:有理数列と準同型の合成は数列", (*FIELD_HOM, "IsMap(f, ω, Car(ℚ))"),
+            "IsMap(j ∘ f, ω, Car(F))"),
+    "GC2": ("数列:有理数列と準同型の合成の値", (*FIELD_HOM, "IsMap(f, ω, Car(ℚ))", "n ∈ ω"),
+            "ev(j ∘ f, n) = ev(j, ev(f, n))"),
+    "EM8a": ("実数の埋め込み:コーシー列の項と類の近さ",
+             (*qcs("x"), *qs("d"), "N ∈ ω", RATIONAL_TAIL, "n ∈ ω", "le(ordN, N, n)"),
+             f"{NEAR_UPPER} ∧ {NEAR_LOWER}"),
+    "EM8": ("実数の埋め込み:コーシー列の像はその類に収束する", qcs("x"),
+            f"IsSeqLimit(ιℝ ∘ x, {rcls('x')}, ℝ)"),
+    "EM9a": ("実数:近似値から間の有理数を作る",
+             (*reals("u", "v"), *qs("p", "d"), qpositive("d"),
+              rle(FOUR_STEPS, "add(ℝ, v, neg(ℝ, u))"),
+              rle("u", radd(iota("p"), STEP)), rle(iota("p"), radd("u", STEP))),
+             f"{rlt('u', iota(SHIFTED))} ∧ {rlt(iota(SHIFTED), 'v')}"),
+    "EM9": ("実数:有理数は稠密に埋め込まれる", (*reals("u", "v"), rlt("u", "v")), BETWEEN),
+}
+
+
+# ----------------------------------------------------------------------
+# M6: the rational grid and completeness
+# ----------------------------------------------------------------------
+def fraction(k, b):
+    return f"op(ℚ, ev(ιℚ, {k}), inv(ℚ, ev(ιℚ, {b})))"
+
+
+def reciprocal_of(b):
+    return f"inv(ℚ, ev(ιℚ, {b}))"
+
+
+def zpositive(x):
+    return f"lt(ℤ, zero(ℤ), {x})"
+
+
+def cuts(b, F="F", j="j"):
+    """The numerators k for which k / b maps to an upper bound of A."""
+    return (f"({{|}} m. (m ∈ Car(ℤ) ∧ IsUpperBound(ev({j}, {fraction('m', b)}), A, {F})))")
+
+
+def grid_condition(x, y, d, F="F", j="j"):
+    return (f"(∃ k. (IsLeast(k, {cuts(f'ev({d}, {x})', F, j)}, ℤ) ∧ "
+            f"{y} = {fraction('k', f'ev({d}, {x})')}))")
+
+
+def grid(d, F="F", j="j"):
+    """n ↦ (the least k with j(k / d n) above A) / d n, as a sequence of rationals."""
+    return ("({|} q. (∃ x. ∃ y. (x ∈ ω ∧ (y ∈ Car(ℚ) ∧ "
+            f"({grid_condition('x', 'y', d, F, j)} ∧ q = ⟨,⟩(x, y))))))")
+
+
+def positive_terms(d):
+    return f"(∀ n. (n ∈ ω → {zpositive(f'ev({d}, n)')}))"
+
+
+def unbounded(d):
+    return ("(∀ M. (M ∈ Car(ℤ) → (∃ N. (N ∈ ω ∧ (∀ n. (n ∈ ω → (le(ordN, N, n) → "
+            f"lt(ℤ, M, ev({d}, n)))))))))")
+
+
+DENOMINATOR = ("b ∈ Car(ℤ)", zpositive("b"))
+BOUNDED_SET = "IsBoundedAbove(A, F)"
+NONEMPTY_SET = "(∃ a. a ∈ A)"
+GRID = grid("d")
+GRID_DATA = (*ARCH, BOUNDED_SET, NONEMPTY_SET, "IsMap(d, ω, Car(ℤ))", positive_terms("d"))
+GRID_LIMIT_DATA = (*GRID_DATA, unbounded("d"))
+TERM = f"ev({GRID}, n)"
+STEP_N = reciprocal_of("ev(d, n)")
+BELOW = f"add(ℚ, {TERM}, neg(ℚ, {STEP_N}))"
+GRID_LIMIT = f"IsSeqLimit(j ∘ {GRID}, s, F)"
+SUPREMUM = "IsSupremum(s, A, F)"
+
+# The concrete denominators n + 1.
+SUCCESSORS = ("({|} q. (∃ x. ∃ y. (x ∈ ω ∧ (y ∈ Car(ℤ) ∧ "
+              "(y = ev(ιℤ, succ(x)) ∧ q = ⟨,⟩(x, y))))))")
+REAL_GRID = grid(SUCCESSORS, "ℝ", "ιℝ")
+REAL_BOUNDED = ("IsBoundedAbove(A, ℝ)", NONEMPTY_SET)
+SQRT_TWO = ("∃ s. (s ∈ Car(ℝ) ∧ (lt(ℝ, zero(ℝ), s) ∧ "
+            "op(ℝ, s, s) = add(ℝ, unit(ℝ), unit(ℝ))))")
+
+M6 = {
+    "OA33": ("順序体:逆元より大きい元の逆元は小さい",
+             (OFIELD, *car("a", "b"), positive("a"), "lt(R, inv(R, a), b)"), le("inv(R, b)", "a")),
+
+    # Fractions with a positive denominator.
+    "GP1": ("有理格子:正の分母の性質", DENOMINATOR,
+            f"ev(ιℚ, b) ∈ Car(ℚ) ∧ ({qpositive('ev(ιℚ, b)')} ∧ (¬(ev(ιℚ, b) = zero(ℚ)) ∧ "
+            f"({qpositive(reciprocal_of('b'))} ∧ {reciprocal_of('b')} ∈ Car(ℚ))))"),
+    "GP2": ("有理格子:格子点は有理数", ("k ∈ Car(ℤ)", *DENOMINATOR), f"{fraction('k', 'b')} ∈ Car(ℚ)"),
+    "GP3": ("有理格子:分子の大小と格子点の大小",
+            ("m ∈ Car(ℤ)", "k ∈ Car(ℤ)", *DENOMINATOR, "le(ℤ, m, k)"),
+            f"le(ℚ, {fraction('m', 'b')}, {fraction('k', 'b')})"),
+    "GP4": ("有理格子:分母の倍数の分子", ("m ∈ Car(ℤ)", *DENOMINATOR),
+            f"{fraction('op(ℤ, m, b)', 'b')} = ev(ιℚ, m)"),
+    "GP5": ("有理格子:一つ前の格子点", ("k ∈ Car(ℤ)", *DENOMINATOR),
+            f"{fraction('add(ℤ, k, neg(ℤ, unit(ℤ)))', 'b')} = "
+            f"add(ℚ, {fraction('k', 'b')}, neg(ℚ, {reciprocal_of('b')}))"),
+
+    # The least numerator for one denominator.
+    "GL1": ("有理格子:上界となる分子全体の集合性", (), f"IsSet({cuts('b')})"),
+    "GL2": ("有理格子:上界となる分子全体の所属", (),
+            f"(k ∈ {cuts('b')} ↔ (k ∈ Car(ℤ) ∧ IsUpperBound(ev(j, {fraction('k', 'b')}), A, F)))"),
+    "GL3": ("有理格子:分子全体は整数の部分集合", (), f"{cuts('b')} ⊂ Car(ℤ)"),
+    "GL4": ("有理格子:上界となる分子が存在する", (*ARCH, BOUNDED_SET, *DENOMINATOR),
+            f"∃ k. k ∈ {cuts('b')}"),
+    "GL5a": ("有理格子:分子の下界の構成",
+             (*ARCH, BOUNDED_SET, *DENOMINATOR, "a ∈ A", "m ∈ Car(ℤ)",
+              "lt(F, neg(F, a), ev(j, ev(ιℚ, m)))"),
+             f"IsLowerBound(op(ℤ, neg(ℤ, m), b), {cuts('b')}, ℤ)"),
+    "GL5": ("有理格子:分子全体は下に有界", (*ARCH, BOUNDED_SET, NONEMPTY_SET, *DENOMINATOR),
+            f"IsBoundedBelow({cuts('b')}, ℤ)"),
+    "GL6": ("有理格子:最小の分子の一意存在", (*ARCH, BOUNDED_SET, NONEMPTY_SET, *DENOMINATOR),
+            f"∃! k. IsLeast(k, {cuts('b')}, ℤ)"),
+
+    # The grid sequence.
+    "GL7": ("有理格子:各項の一意存在", GRID_DATA,
+            "(∀ x. (x ∈ ω → (∃! y. (y ∈ Car(ℚ) ∧ "
+            f"{grid_condition('x', 'y', 'd')}))))"),
+    "GL8": ("有理格子:格子列は写像", GRID_DATA, f"IsMap({GRID}, ω, Car(ℚ))"),
+    "GL9": ("有理格子:格子列の項は最小の分子をもつ", (*GRID_DATA, "n ∈ ω"),
+            grid_condition("n", TERM, "d")),
+    "GL10": ("有理格子:格子列の項は上界", (*GRID_DATA, "n ∈ ω"), f"IsUpperBound(ev(j, {TERM}), A, F)"),
+    "GL11": ("有理格子:一つ前の格子点は上界でない", (*GRID_DATA, "n ∈ ω"),
+             f"¬(IsUpperBound(ev(j, {BELOW}), A, F))"),
+    "GL12": ("有理格子:二つの項の大小", (*GRID_DATA, "n ∈ ω", "m ∈ ω"),
+             f"le(ℚ, ev({GRID}, m), add(ℚ, {TERM}, {reciprocal_of('ev(d, m)')}))"),
+    "DS1": ("有理格子:分母が非有界なら逆数はいくらでも小さい",
+            ("IsMap(d, ω, Car(ℤ))", unbounded("d"), *qs("x"), qpositive("x")),
+            "∃ N. (N ∈ ω ∧ (∀ n. (n ∈ ω → (le(ordN, N, n) → "
+            f"le(ℚ, {STEP_N}, x)))))"),
+    "GL13a": ("有理格子:細かい二項の差",
+              (*GRID_DATA, "n ∈ ω", "m ∈ ω", *qs("e"), f"le(ℚ, {STEP_N}, e)",
+               f"le(ℚ, {reciprocal_of('ev(d, m)')}, e)"),
+              f"le(ℚ, abs(ℚ, add(ℚ, {TERM}, neg(ℚ, ev({GRID}, m)))), e)"),
+    "GL13": ("有理格子:格子列はコーシー列", GRID_LIMIT_DATA, f"IsCauchySeq({GRID}, ℚ)"),
+
+    # The limit of the grid sequence is the supremum.
+    "GL14a": ("有理格子:項は上界より刻み幅以上は超えない",
+              (*GRID_DATA, "IsUpperBound(u, A, F)", "n ∈ ω"),
+              f"le(F, ev(j, {TERM}), add(F, u, ev(j, {STEP_N})))"),
+    "GL14b": ("有理格子:上限の近くの項",
+              (*GRID_DATA, SUPREMUM, "n ∈ ω", "e ∈ Car(F)", "lt(F, zero(F), e)",
+               f"le(F, ev(j, {STEP_N}), e)"),
+              f"le(F, abs(F, add(F, ev(j, {TERM}), neg(F, s))), e)"),
+    "GL14": ("有理格子:上限は格子列の像の極限", (*GRID_LIMIT_DATA, SUPREMUM), GRID_LIMIT),
+    "GL15a": ("有理格子:極限は上界", (*GRID_DATA, GRID_LIMIT), "IsUpperBound(s, A, F)"),
+    "GL15b": ("有理格子:極限と上界の差の評価",
+              (*GRID_DATA, "s ∈ Car(F)", "IsUpperBound(u, A, F)", "n ∈ ω", "h ∈ Car(F)",
+               f"le(F, abs(F, add(F, ev(j, {TERM}), neg(F, s))), h)", f"le(F, ev(j, {STEP_N}), h)"),
+              "le(F, add(F, s, neg(F, u)), add(F, h, h))"),
+    "GL15c": ("有理格子:極限はどの上界以下", (*GRID_LIMIT_DATA, GRID_LIMIT, "IsUpperBound(u, A, F)"),
+              "le(F, s, u)"),
+    "GL15": ("有理格子:格子列の像の極限は上限", (*GRID_LIMIT_DATA, GRID_LIMIT), SUPREMUM),
+    "GL16": ("有理格子:格子列の像の極限と上限の一致", GRID_LIMIT_DATA, f"({GRID_LIMIT} ↔ {SUPREMUM})"),
+
+    # The denominators n + 1.
+    "DS2": ("有理格子:後続の分母は写像", (), f"IsMap({SUCCESSORS}, ω, Car(ℤ))"),
+    "DS3": ("有理格子:後続の分母の値", ("n ∈ ω",), f"ev({SUCCESSORS}, n) = ev(ιℤ, succ(n))"),
+    "DS4a": ("有理格子:後続の分母は番号より大きい", ("n ∈ ω",),
+             f"le(ℤ, zero(ℤ), ev(ιℤ, n)) ∧ lt(ℤ, ev(ιℤ, n), ev({SUCCESSORS}, n))"),
+    "DS4": ("有理格子:後続の分母は正", (), positive_terms(SUCCESSORS)),
+    "DS5": ("有理格子:後続の分母は非有界", (), unbounded(SUCCESSORS)),
+
+    # Completeness of the reals.
+    "CO1": ("実数の完備性:格子列はコーシー列", REAL_BOUNDED, f"IsCauchySeq({REAL_GRID}, ℚ)"),
+    "CO2": ("実数の完備性:格子列の類は上限", REAL_BOUNDED, f"IsSupremum({rcls(REAL_GRID)}, A, ℝ)"),
+    "CO3": ("実数:上限性質をもつ", (), "HasLubProperty(ℝ)"),
+    "CO4": ("実数:完備順序体である", (), "IsCompleteOrderedField(ℝ)"),
+    "CO5": ("実数:二の正の平方根がある", (), SQRT_TWO),
+}
+
+STATEMENTS = {**M1, **M2, **M3, **M4, **M5, **M6}
 
 THEOREM_NAMES = tuple(name for name, _, _ in STATEMENTS.values())
