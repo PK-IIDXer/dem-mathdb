@@ -31,6 +31,7 @@ import { BetaBanner } from './components/BetaBanner'
 import { BetaWriteErrorNotice } from './components/BetaWriteErrorNotice'
 import { useBeta } from './components/BetaContext'
 import { ContactPage } from './pages/ContactPage'
+import { WhatIfAxiomsPage } from './pages/WhatIfAxiomsPage'
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded px-3 py-1.5 text-sm font-medium ${
@@ -120,6 +121,7 @@ function AppShell() {
           <Route path="/formulas" element={<FormulasPage />} />
           <Route path="/axioms" element={<AxiomsPage />} />
           <Route path="/axioms/:id" element={<AxiomDetailPage />} />
+          <Route path="/what-if/axioms" element={<WhatIfAxiomsPage />} />
           <Route path="/axiom-systems/:id" element={<AxiomSystemDetailPage />} />
           <Route path="/theorems" element={<TheoremsPage />} />
           <Route path="/theorems/:id" element={<TheoremDetailPage />} />

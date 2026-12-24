@@ -370,6 +370,39 @@ class TheoremPremiseOut(BaseModel):
     formula: FormulaOut
 
 
+class WhatIfAxiomOut(BaseModel):
+    public_id: str
+    name: str
+    namespace_name: str
+
+
+class WhatIfTheoremCountsOut(BaseModel):
+    all_proofs: int
+    some_proofs: int
+    none: int
+
+
+class WhatIfTheoremOut(BaseModel):
+    theorem: TheoremOut
+    impact: Literal["some_proofs", "all_proofs"]
+    citation: Literal["direct", "indirect"]
+    direct_axiom_public_ids: list[str]
+    indirect_axiom_public_ids: list[str]
+    verified_proof_count: int
+    affected_proof_count: int
+
+
+class WhatIfAxiomsOut(BaseModel):
+    without: list[WhatIfAxiomOut]
+    direct_only: bool
+    verified_proof_count: int
+    affected_proof_count: int
+    theorem_counts: WhatIfTheoremCountsOut
+    direct_theorem_count: int
+    items: list[WhatIfTheoremOut]
+    next_cursor: str | None
+
+
 class TermSubstIn(BaseModel):
     source_symbol_id: int
     target_formula_id: int

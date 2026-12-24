@@ -26,6 +26,7 @@ from webapi.routers import (
     symbols,
     tags,
     theorems,
+    what_if,
     workspace,
 )
 
@@ -78,6 +79,7 @@ app.include_router(stats.router)
 app.include_router(symbols.router)
 app.include_router(formulas.router)
 app.include_router(axioms.router)
+app.include_router(what_if.router)
 app.include_router(theorems.router)
 app.include_router(proofs.router)
 app.include_router(definitions.router)

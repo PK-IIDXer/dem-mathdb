@@ -10,7 +10,8 @@
 
 ## サービス一覧
 
-`DemServices` (`dem/api/context.py`) が 1 つの SQLAlchemy セッションに束ねる 7 つ。
+`DemServices` (`dem/api/context.py`) が 1 つの SQLAlchemy セッションに束ねるサービスのうち、
+主なもの。
 
 | 属性 | クラス | 設計書 | 主な責務 |
 | --- | --- | --- | --- |
@@ -21,6 +22,7 @@
 | `proofs` | `ProofService` | [proof-service.md](./proof-service.md) | **カーネル本体**。ステップ追加、`validate()`、`list_used_axioms()`、`is_valid_in_system()` |
 | `definitions` | `DefinitionService` | — | 5 種の定義登録 (新 Symbol + 定義由来 axiom のアトミック二段組み) |
 | `tags` | `TagService` | — | axiom / theorem / definition へのタグ付け。source provenance に使う |
+| `what_if` | `WhatIfService` | — | 指定した公理を使わないと仮定した場合に、検証済みの証明を失う定理の集計。読み取り専用で、判定は `dem/services/axiom_impact.py` |
 
 `DemApi` は `from_url()` / `create_schema()` / `seed_core()` / `initialize_database()` と、
 `session()` / `transaction()` のコンテキストマネージャを持つ。`seed_core()` が入れるのは
@@ -51,8 +53,8 @@
 
 ## REST API
 
-`webapi/` は上記サービスをほぼそのまま HTTP へ出す。ルータは
-`symbols` / `formulas` / `axioms` / `theorems` / `proofs` / `definitions` / `tags` の 7 本。
+`webapi/` は上記サービスをほぼそのまま HTTP へ出す。主なルータは
+`symbols` / `formulas` / `axioms` / `theorems` / `proofs` / `definitions` / `tags` / `what_if`。
 
 **REST 層に固有のロジックは無い。** 検証も公理依存の計算もすべてサービス側で行う。
 Swagger UI (`/docs`) が事実上のエンドポイント一覧なので、本フォルダにルータごとの
@@ -89,6 +91,8 @@ ISO 8601 の末尾 `Z` (`2026-09-14T12:24:15.285357Z`) で返す。SQLite のタ
 
 ## 履歴
 
+- 2026-12-24: `GET /what-if/axioms` と `WhatIfService` を追加した。結果は表示専用で、証明の
+  状態や公理系の判定には使わない。
 - 2026-09-16: REST API の日時を DB 方言にかかわらず UTC の `…Z` 形式で返す規約を追加した。
 - 2026-08-23: 初版。`cross-cutting.md` にあった索引的な記述をここへ分け、
   実装との既知の差分と REST 層の位置づけを追加した。

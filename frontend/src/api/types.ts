@@ -437,3 +437,36 @@ export interface ExternalSource {
   imported_statements: number
   notice_status: 'absent' | 'present' | 'not_checked'
 }
+
+export interface WhatIfAxiom {
+  public_id: string
+  name: string
+  namespace_name: string
+}
+
+export interface WhatIfTheoremCounts {
+  all_proofs: number
+  some_proofs: number
+  none: number
+}
+
+export interface WhatIfTheorem {
+  theorem: Theorem
+  impact: 'some_proofs' | 'all_proofs'
+  citation: 'direct' | 'indirect'
+  direct_axiom_public_ids: string[]
+  indirect_axiom_public_ids: string[]
+  verified_proof_count: number
+  affected_proof_count: number
+}
+
+export interface WhatIfAxiomsResult {
+  without: WhatIfAxiom[]
+  direct_only: boolean
+  verified_proof_count: number
+  affected_proof_count: number
+  theorem_counts: WhatIfTheoremCounts
+  direct_theorem_count: number
+  items: WhatIfTheorem[]
+  next_cursor: string | null
+}

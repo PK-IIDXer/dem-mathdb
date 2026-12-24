@@ -78,6 +78,14 @@ function AxiomDetailPageContent() {
           queryKey={['axioms', axiomId, 'used-in-theorems']}
           queryFn={() => axiomsApi.listUsedInTheorems(axiomId)}
         />
+        {axiom.definition_id == null && (
+          <Link
+            to={`/what-if/axioms?without=${axiom.public_id}`}
+            className="inline-block rounded border border-amber-300 bg-amber-50 px-3 py-1.5 text-sm text-amber-900 hover:bg-amber-100"
+          >
+            {t('whatIfEntry')}
+          </Link>
+        )}
       </section>
     </div>
   )

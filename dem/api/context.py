@@ -17,6 +17,7 @@ from dem.services.proof import ProofService
 from dem.services.symbol import SymbolService
 from dem.services.tag import TagService
 from dem.services.theorem import TheoremService
+from dem.services.what_if import WhatIfService
 
 
 class DemServices:
@@ -32,6 +33,7 @@ class DemServices:
         self.definitions = DefinitionService(session, authoring_via="manual")
         self.explorations = ExplorationService(session, authoring_via="manual")
         self.tags = TagService(session)
+        self.what_if = WhatIfService(session)
 
 
 class DemApi:
