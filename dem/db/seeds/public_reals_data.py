@@ -1,4 +1,4 @@
-"""Definitions and statement signatures for the public reals package (M1-M6)."""
+"""Definitions and statement signatures for the public reals package (M1-M7)."""
 
 from dem.types import FunctionDefinitionInput, PredicateDefinitionInput
 
@@ -853,6 +853,142 @@ M6 = {
     "CO5": ("実数:二の正の平方根がある", (), SQRT_TWO),
 }
 
-STATEMENTS = {**M1, **M2, **M3, **M4, **M5, **M6}
+
+# ----------------------------------------------------------------------
+# M7: categoricity of complete ordered fields
+# ----------------------------------------------------------------------
+CFIELD = "IsCompleteOrderedField(F)"
+CFIELD_K = "IsCompleteOrderedField(K)"
+# The eventual lower bounds of a sequence x in F; their supremum is the limit of x.
+EVENTUAL_LOWER = ("({|} u. (u ∈ Car(F) ∧ (∃ M. (M ∈ ω ∧ (∀ m. (m ∈ ω → (le(ordN, M, m) → "
+                  "le(F, u, ev(x, m)))))))))")
+CAUCHY_X = (CFIELD, "IsCauchySeq(x, F)")
+LOWER_SUP = f"IsSupremum(s, {EVENTUAL_LOWER}, F)"
+TAIL_F = ("(∀ n. ∀ m. (n ∈ ω → (m ∈ ω → (le(ordN, N, n) → (le(ordN, N, m) → "
+          "le(F, abs(F, add(F, ev(x, n), neg(F, ev(x, m)))), h))))))")
+TAIL_DATA = (*CAUCHY_X, "h ∈ Car(F)", "N ∈ ω", TAIL_F)
+
+# A complete ordered field with a ring homomorphism from the rationals.
+COMPLETE_HOM = (CFIELD, "IsRingHom(j, ℚ, F)")
+
+
+def lim_j(x, a):
+    return f"IsSeqLimit(j ∘ {x}, {a}, F)"
+
+
+# The limit map CauchyRing(ℚ) → F.
+LIMIT_MAP = (f"({{|}} q. (∃ x. ∃ y. (x ∈ Car({QC}) ∧ (y ∈ Car(F) ∧ "
+             f"({lim_j('x', 'y')} ∧ q = ⟨,⟩(x, y))))))")
+LIMIT_TOTAL = f"(∀ x. (x ∈ Car({QC}) → (∃! y. (y ∈ Car(F) ∧ {lim_j('x', 'y')}))))"
+LIMIT_KERNEL = f"Ker({LIMIT_MAP}, mag(Car({QC}), AddOpr({QC})), mag(Car(F), AddOpr(F)))"
+
+
+def limit_value(x):
+    return f"ev({LIMIT_MAP}, {x})"
+
+
+# g sends the class of a rational Cauchy sequence to the limit of its image in F.
+G_OF_CLASS = f"ev(g, {rcls('x')})"
+LIMIT_LAW = f"(∀ x. (x ∈ Car({QC}) → {lim_j('x', G_OF_CLASS)}))"
+CLASSIFYING = (*COMPLETE_HOM, "IsRingIso(g, ℝ, F)", LIMIT_LAW)
+MONOTONE = ("(∀ x. ∀ y. (x ∈ Car(R) → (y ∈ Car(R) → "
+            "(le(R, x, y) → le(S, ev(f, x), ev(f, y))))))")
+SLACK = ("(∀ n. (n ∈ ω → (le(ordN, N, n) → le(R, ev(x, n), add(R, ev(y, n), c)))))")
+SLACK_DATA = (*LIM_XY, *car("c"), "N ∈ ω", SLACK)
+
+
+def ordered_iso(f, source="ℝ", target="F"):
+    return f"IsOrderedRingIso({f}, {source}, {target})"
+
+
+TWO_ISOS = (CFIELD, ordered_iso("g"), ordered_iso("h"))
+
+M7 = {
+    # Every Cauchy sequence of a complete ordered field converges.
+    "CC1": ("完備順序体の収束:最終的な下界の集合性", (CFIELD,), f"IsSet({EVENTUAL_LOWER})"),
+    "CC2": ("完備順序体の収束:最終的な下界の所属", (CFIELD,),
+            f"(u ∈ {EVENTUAL_LOWER} ↔ (u ∈ Car(F) ∧ (∃ M. (M ∈ ω ∧ (∀ m. (m ∈ ω → "
+            "(le(ordN, M, m) → le(F, u, ev(x, m)))))))))"),
+    "CC3": ("完備順序体の収束:最終的な下界は有界で空でない", CAUCHY_X,
+            f"IsBoundedAbove({EVENTUAL_LOWER}, F) ∧ (∃ a. a ∈ {EVENTUAL_LOWER})"),
+    "CC4a": ("完備順序体の収束:末尾の下側の元は最終的な下界", TAIL_DATA,
+             f"add(F, ev(x, N), neg(F, h)) ∈ {EVENTUAL_LOWER}"),
+    "CC4b": ("完備順序体の収束:末尾の項と上限の相互の評価", (*TAIL_DATA, LOWER_SUP),
+             "le(F, ev(x, N), add(F, s, h)) ∧ le(F, s, add(F, ev(x, N), h))"),
+    "CC4": ("完備順序体の収束:末尾の項は上限に近い",
+            (*TAIL_DATA, LOWER_SUP, "n ∈ ω", "le(ordN, N, n)"),
+            "le(F, abs(F, add(F, ev(x, n), neg(F, s))), add(F, h, h))"),
+    "CC5": ("完備順序体の収束:コーシー列は最終的な下界の上限に収束する", CAUCHY_X,
+            f"IsSeqLimit(x, sup(F, {EVENTUAL_LOWER}), F)"),
+    "CC6": ("完備順序体の収束:コーシー列は収束する", CAUCHY_X, "∃ a. IsSeqLimit(x, a, F)"),
+
+    # The limit map from the Cauchy ring of ℚ.
+    "LH1": ("極限写像:有理コーシー列の像はコーシー列", (*COMPLETE_HOM, f"x ∈ Car({QC})"),
+            "IsCauchySeq(j ∘ x, F)"),
+    "LH2": ("極限写像:値の一意存在", COMPLETE_HOM, LIMIT_TOTAL),
+    "LH3": ("極限写像:写像である", COMPLETE_HOM, f"IsMap({LIMIT_MAP}, Car({QC}), Car(F))"),
+    "LH4": ("極限写像:極限値が写像の値", (*COMPLETE_HOM, f"x ∈ Car({QC})", "y ∈ Car(F)", lim_j("x", "y")),
+            f"{limit_value('x')} = y"),
+    "LH5": ("極限写像:値は像の極限", (*COMPLETE_HOM, f"x ∈ Car({QC})"), lim_j("x", limit_value("x"))),
+    "LH6a": ("極限写像:単位元を保つ", COMPLETE_HOM, f"{limit_value(f'unit({QC})')} = unit(F)"),
+    "LH6b": ("極限写像:和を保つ", (*COMPLETE_HOM, *qcs("x", "y")),
+             f"{limit_value(f'add({QC}, x, y)')} = add(F, {limit_value('x')}, {limit_value('y')})"),
+    "LH6c": ("極限写像:積を保つ", (*COMPLETE_HOM, *qcs("x", "y")),
+             f"{limit_value(f'op({QC}, x, y)')} = op(F, {limit_value('x')}, {limit_value('y')})"),
+    "LH6": ("極限写像:環準同型である", COMPLETE_HOM, f"IsRingHom({LIMIT_MAP}, {QC}, F)"),
+    "LH7a": ("極限写像:核の列は零列", (*COMPLETE_HOM, f"x ∈ Car({QC})", f"{limit_value('x')} = zero(F)"),
+             null_limit("x")),
+    "LH7b": ("極限写像:零列は核の元", (*COMPLETE_HOM, f"x ∈ Car({QC})", null_limit("x")),
+             f"{limit_value('x')} = zero(F)"),
+    "LH7": ("極限写像:核は零列全体", COMPLETE_HOM, f"{LIMIT_KERNEL} = {QN}"),
+    "LH8a": ("完備順序体:一点集合の上限", (CFIELD, "s ∈ Car(F)"),
+             "IsSupremum(s, {}(s), F) ∧ (IsBoundedAbove({}(s), F) ∧ (∃ a. a ∈ {}(s)))"),
+    "LH8": ("極限写像:どの元も値になる", (*COMPLETE_HOM, "s ∈ Car(F)"),
+            f"∃ x. (x ∈ Car({QC}) ∧ {limit_value('x')} = s)"),
+    "LH9": ("極限写像:全射である", COMPLETE_HOM, f"IsSurjection({LIMIT_MAP}, Car({QC}), Car(F))"),
+
+    # The isomorphism ℝ → F and its compatibility with the order.
+    "CL1": ("実数の圏性:極限を与える環同型の存在", COMPLETE_HOM,
+            f"∃ g. (IsRingIso(g, ℝ, F) ∧ {LIMIT_LAW})"),
+    "CL2a": ("順序体の極限:大小の余裕を持つ末尾の比較", (*SLACK_DATA, *car("e"), positive("e")),
+             le(sub("a", add("b", "c")), "e")),
+    "CL2": ("順序体の極限:末尾の大小は余裕を込めて保たれる", SLACK_DATA, le("a", add("b", "c"))),
+    "CL3a": ("実数の圏性:類の大小と極限の差の評価",
+             (*COMPLETE_HOM, *qcs("x", "y"), order_law("x", "y"), lim_j("x", "a"), lim_j("y", "b"),
+              "e ∈ Car(F)", "lt(F, zero(F), e)"),
+             "le(F, add(F, a, neg(F, b)), e)"),
+    "CL3": ("実数の圏性:類の大小は極限の大小",
+            (*COMPLETE_HOM, *qcs("x", "y"), order_law("x", "y"), lim_j("x", "a"), lim_j("y", "b")),
+            "le(F, a, b)"),
+    "CL4": ("実数の圏性:極限を与える環同型は順序を保つ",
+            (*CLASSIFYING, *reals("c", "d"), rle("c", "d")), "le(F, ev(g, c), ev(g, d))"),
+    "CL5": ("順序環:順序を保つ環同型は順序環同型",
+            ("IsOrderedRing(R)", "IsOrderedRing(S)", "IsRingIso(f, R, S)", MONOTONE),
+            "IsOrderedRingIso(f, R, S)"),
+    "CL6": ("実数の圏性:極限を与える環同型は順序環同型", CLASSIFYING, ordered_iso("g")),
+    "CL7": ("実数の圏性:順序環同型の存在", (CFIELD,), f"∃ g. {ordered_iso('g')}"),
+
+    # Uniqueness, through the density of ℚ in ℝ.
+    "CU1": ("実数の圏性:同型は有理数の上で一致する", TWO_ISOS,
+            f"(∀ q. (q ∈ Car(ℚ) → ev(g, {iota('q')}) = ev(h, {iota('q')})))"),
+    "CU2a": ("実数の圏性:間にある有理数は値の食い違いと両立しない",
+             (*TWO_ISOS, *reals("u", "c"), *qs("q"), rle("u", iota("q")), rlt(iota("q"), "c"),
+              "ev(g, c) = ev(h, u)"),
+             "⊥"),
+    "CU2": ("実数の圏性:二つの同型の値は狭義の大小にならない", (*TWO_ISOS, *reals("u")),
+            "¬(lt(F, ev(g, u), ev(h, u)))"),
+    "CU3": ("実数の圏性:順序環同型の一意性", TWO_ISOS, "g = h"),
+
+    # Categoricity.
+    "CAT1": ("実数の圏性:完備順序体への順序環同型の一意存在", (CFIELD,), f"∃! g. {ordered_iso('g')}"),
+    "CAT2a": ("完備順序体の圏性:順序環同型の存在", (CFIELD, CFIELD_K),
+              f"∃ g. {ordered_iso('g', 'F', 'K')}"),
+    "CAT2b": ("完備順序体の圏性:順序環同型の一致",
+              (CFIELD, CFIELD_K, ordered_iso("g", "F", "K"), ordered_iso("h", "F", "K")), "g = h"),
+    "CAT2": ("完備順序体の圏性:順序環同型の一意存在", (CFIELD, CFIELD_K),
+             f"∃! g. {ordered_iso('g', 'F', 'K')}"),
+}
+
+STATEMENTS = {**M1, **M2, **M3, **M4, **M5, **M6, **M7}
 
 THEOREM_NAMES = tuple(name for name, _, _ in STATEMENTS.values())

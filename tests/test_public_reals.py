@@ -1,4 +1,4 @@
-"""Standalone verification harness for public reals (M1-M2 onward)."""
+"""Standalone verification harness for public reals (M1-M7)."""
 
 from sqlalchemy import select
 
@@ -13,7 +13,7 @@ from dem.services.theorem import TheoremService
 SEED_PHASE = "public_rationals"
 
 
-def test_public_reals_m12_verified(fresh_seeded_session):
+def test_public_reals_verified(fresh_seeded_session):
     session = fresh_seeded_session
     seed_public_reals(session)
     # Idempotency check
