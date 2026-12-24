@@ -1,21 +1,24 @@
-"""Validated proofs for sequence rings, limits, Cauchy sequences and null sequences.
+"""Validated proofs for the reals as Cauchy sequences modulo null sequences.
 
-Everything here is stated for an arbitrary ring, commutative ring, ordered ring or
-ordered field R, so no particular coefficient structure is built into the package.
+Sequences, limits and the Cauchy ring are stated for an arbitrary ring, commutative
+ring, ordered ring or ordered field R, so no particular coefficient structure is built
+into them.  The reals themselves instantiate R at the rationals.
 """
 
 from contextlib import contextmanager
 
 from dem.db.seeds import (
-    public_groups_data, public_natural_numbers, public_quotients_data,
+    public_fields_data, public_groups_data, public_natural_numbers, public_ordered_rings_data,
+    public_orders_data, public_quotient_rings_data, public_quotients_data, public_rationals_data,
     public_ring_ideals_data, public_ring_restrictions_data,
 )
 from dem.db.seeds._variable_pool import get_variable
 from dem.db.seeds.public_integers_data import STATEMENTS as INTEGER_STATEMENTS
 from dem.db.seeds.public_ordered_rings import OrderedRingProofs
 from dem.db.seeds.public_reals_data import (
-    ADD_GRAPH, ADDITIVE_CR, ADDITIVE_SR, CAU, DEFINITIONS, MUL_GRAPH, SEQ, STATEMENTS,
-    THEOREM_NAMES, cauchy_tail, limit_tail, pointwise, pointwise_neg,
+    ADD_GRAPH, ADDITIVE_CR, ADDITIVE_SR, CAU, DEFINITIONS, INV_SEQ, MUL_GRAPH, POSITIVE, QC,
+    QCOS, QN, QUOT, RECIPROCAL, SEPARATED, SEQ, STATEMENTS, THEOREM_NAMES, cauchy_tail,
+    limit_tail, order_tail, pointwise, pointwise_neg, right_inverse,
 )
 from dem.db.seeds.public_set_tools import completed
 from dem.db.seeds.public_zfc import THEOREM_NAMES as ZF
@@ -29,6 +32,11 @@ NATURALS = public_natural_numbers.STATEMENTS
 QUOTIENTS = public_quotients_data.QUOTIENT_STATEMENTS
 IDEALS = public_ring_ideals_data.STATEMENTS
 RESTRICTIONS = public_ring_restrictions_data.STATEMENTS
+FIELDS = public_fields_data.STATEMENTS
+ORDERS = public_orders_data.STATEMENTS
+ORDERED = public_ordered_rings_data.STATEMENTS
+QUOTIENT_RINGS = public_quotient_rings_data.STATEMENTS
+RATIONALS = public_rationals_data.STATEMENTS
 
 
 def register_definitions(session):
@@ -187,6 +195,18 @@ class RealsProofs(OrderedRingProofs):
         self.cauchy_closure()
         self.cauchy_ring()
         self.null_sequences()
+        self.field_arithmetic()
+        self.real_construction()
+        self.real_classes()
+        self.separation_from_zero()
+        self.reciprocals()
+        self.real_field()
+        self.order_arithmetic()
+        self.representative_order()
+        self.real_order()
+        self.real_positivity()
+        self.real_linearity()
+        self.ordered_reals()
 
     # ------------------------------------------------------------------
     # M1: sequences
@@ -1090,10 +1110,10 @@ class RealsProofs(OrderedRingProofs):
     # M2: limits
     # ------------------------------------------------------------------
     def limit_formula(self, x, a, e):
-        return self.tmpl(limit_tail("x", "a", "e"), x=x, a=a, e=e)
+        return self.tmpl(limit_tail("x", "a", "e"), x=x, a=a, e=e, R=self.base)
 
     def cauchy_formula(self, x, e):
-        return self.tmpl(cauchy_tail("x", "e"), x=x, e=e)
+        return self.tmpl(cauchy_tail("x", "e"), x=x, e=e, R=self.base)
 
     def limit_basics(self):
         R, a, e, x = map(self.atom, ("R", "a", "e", "x"))
@@ -2122,3 +2142,1565 @@ class RealsProofs(OrderedRingProofs):
             rule = claim("NL1", x=difference)
             self.replace_equal(self.sym(line), rule, lambda t: self.iff(
                 self.member(t, null), vanishing(difference)))
+
+    # ------------------------------------------------------------------
+    # M3 and M4: helpers over ℚ and ℝ
+    # ------------------------------------------------------------------
+    def rationals(self):
+        """Record in the open proof that ℚ, the current base, is an ordered field."""
+        self.lift(RATIONALS, "QO5")
+        self.use("OF1")
+        self.use("OF2")
+        self.use("CR1")
+
+    def q_claim(self, key, **terms):
+        """Instantiate a theorem about an arbitrary coefficient ring at ℚ."""
+        return self.claim(key, R=self.atom("ℚ"), **terms)
+
+    def rclass(self, x):
+        return self.op("EqClass", self.parse(QCOS), x)
+
+    def cauchy_carrier(self):
+        return self.op("Car", self.parse(QC))
+
+    def quotient_facts(self):
+        """The Cauchy ring of ℚ is a commutative ring and the null sequences an ideal."""
+        self.rationals()
+        self.q_claim("CR2")
+        self.q_claim("NL5")
+        C, I = self.parse(QC), self.parse(QN)
+        self.use("CR1", base=C)
+        return C, I
+
+    def real_facts(self):
+        """The quotient facts and the component equalities from the quotient ring to ℝ."""
+        C, I = self.quotient_facts()
+        for key in ("RE4", "RE5", "RE6"):
+            self.sym(self.claim(key))
+        return C, I, self.parse(QUOT), self.atom("ℝ")
+
+    def cauchy_map(self, x):
+        """A member of the Cauchy ring of ℚ is a Cauchy sequence and a map."""
+        member = self.need(self.member(x, self.cauchy_carrier()))
+        cauchy = self.iff_out(self.q_claim("CR3", x=x), member)
+        return cauchy, self.q_claim("CS1", x=x)
+
+    def halve_q(self, e, derive, name="d"):
+        return self.choose(self.q_claim("OA14", e=e), name,
+                           lambda d, line: derive(d, *self.unpack(line, 3)))
+
+    def reflexive_index(self, k, mk):
+        car_eq = self.natural_order()
+        self.in_order(mk, car_eq)
+        return self.use("PS1", k, base=self.atom("ordN"))
+
+    def order_formula(self, x, y, e):
+        return self.tmpl(order_tail("x", "y", "e"), x=x, y=y, e=e)
+
+    def eventually_below(self, x, y, e, bound, natural, derive):
+        """∃ N. (...) saying that x stays below y + e, witnessed by the given index."""
+        n, omega, ordn = self.atom("n"), self.atom("ω"), self.atom("ordN")
+        law = self.under(("n",), (self.member(n, omega), self.leq(bound, n, ordn)),
+                         lambda mn, after: derive(n, mn, after))
+        return self.witness(self.order_formula(x, y, e), bound, self.pair(natural, law))
+
+    def representative(self, membership, name, derive):
+        """Open z ∈ Car(ℝ) as z = [name]; derive(name, name ∈ Car(C), z = [name])."""
+        z = self.parts(self.tokens(membership))[0]
+        exists = self.iff_out(self.claim("RK2", z=z), membership)
+        return self.choose(exists, name,
+                           lambda a, line: derive(a, self.left(line), self.right(line)))
+
+    def related(self, u, v):
+        """le(ℝ, u, v) ↔ ⟨u, v⟩ ∈ LeqR."""
+        real = self.atom("ℝ")
+        rule = self.definition("le", real, u, v)
+        return self.replace_equal(self.claim("RE7"), rule, lambda t: self.iff(
+            self.leq(u, v, real), self.member(self.ordered(u, v), t)))
+
+    # ------------------------------------------------------------------
+    # M3: further arithmetic of the coefficient ring
+    # ------------------------------------------------------------------
+    def field_arithmetic(self):
+        R, a, b, c, d = map(self.atom, ("R", "a", "b", "c", "d"))
+        self.base = R
+        use, rw, claim = self.use, self.rw, self.claim
+        add, neg, mul, sub, norm, le = self.plus, self.opp, self.times, self.minus, self.norm, self.leq
+        zero, one = self.nil(), self.one()
+
+        def inv(t):
+            return self.op("inv", R, t)
+
+        with self.proving("OA17"):
+            use("R10", zero)
+            vanishes = use("R16", zero, zero)
+            line = self.cong(vanishes, lambda t: add(a, t))
+            self.trans(line, use("R10", a))
+
+        with self.proving("OA18") as (_, ma, mc, positive, bound):
+            use("OF2")
+
+            def vanishing(h):
+                size = self.iff_out(use("AB5", a), h, True)
+                low = rw(bound, size)
+                return self.not_out(use("LT3", zero, c), low)
+
+            nonzero = self.deny(self.eq(a, zero), vanishing)
+            inverse, k = inv(a), inv(c)
+            use("FD7", a)
+            self.opposite(self.unequal(positive))
+            use("FD7", c)
+            positive_k = use("OF4", c)
+            size = norm(inverse)
+            product = use("AB8", a, inverse)
+            right_inverse = self.left(use("FD8", a))
+            self.weaken(use("ORG13"))
+            unity = self.chain(self.sym(product), self.cong(right_inverse, norm), use("AB1", one))
+            use("AB4", inverse)
+            line = self.right(claim("OA11", a=c, b=norm(a), c=size))
+            line = rw(line, unity)
+            self.weaken(positive_k)
+            line = self.left(claim("OA11", a=mul(c, size), b=one, c=k))
+            line = rw(line, self.sym(use("A8", k, c, size)))
+            line = rw(line, self.right(use("FD8", c)))
+            line = rw(line, use("A14", size), use("A15", k))
+            self.pair(nonzero, line)
+
+        with self.proving("OA19") as (_, ma, mb, na, nb):
+            use("OF2")
+            u, v = inv(a), inv(b)
+            use("FD7", a)
+            use("FD7", b)
+            au = self.left(use("FD8", a))
+            bv = self.left(use("FD8", b))
+            uv = mul(u, v)
+            split = use("R3", uv, b, neg(a))
+            split = self.trans(split, self.cong(use("R21", uv, a), lambda t: add(mul(uv, b), t)))
+            first = self.chain(
+                use("A8", u, v, b),
+                self.cong(use("CR2", v, b), lambda t: mul(u, t)),
+                self.cong(bv, lambda t: mul(u, t)),
+                use("A15", u))
+            second = self.chain(
+                self.cong(use("CR2", u, v), lambda t: mul(t, a)),
+                use("A8", v, u, a),
+                self.cong(use("CR2", u, a), lambda t: mul(v, t)),
+                self.cong(au, lambda t: mul(v, t)),
+                use("A15", v))
+            split = self.trans(split, self.cong(first, lambda t: add(t, neg(mul(uv, a)))))
+            split = self.trans(split, self.cong(second, lambda t: add(u, neg(t))))
+            self.sym(split)
+
+        with self.proving("OA20") as (_, ma, mb, mc, md, positive, low_a, low_b, near):
+            use("OF2")
+            u, v, k = inv(a), inv(b), inv(c)
+            facts_a = claim("OA18")
+            facts_b = claim("OA18", a=b)
+            self.left(facts_a)
+            self.right(facts_a)
+            self.left(facts_b)
+            self.right(facts_b)
+            use("FD7", a)
+            use("FD7", b)
+            self.opposite(self.unequal(positive))
+            use("FD7", c)
+            claim("OA12", x=u, y=v, p=k, q=k)
+            rw(near, claim("OA9", a=a, b=b))
+            line = claim("OA12", x=mul(u, v), y=sub(b, a), p=mul(k, k), q=d)
+            rw(line, self.sym(claim("OA19")))
+
+        with self.proving("OA21") as (_, ma, positive):
+            line = use("ORG4", zero, a, a)
+            rw(line, use("R11", a))
+
+    # ------------------------------------------------------------------
+    # M3: the record of the reals
+    # ------------------------------------------------------------------
+    def record_parts(self):
+        quot = self.parse(QUOT)
+        sets = [self.carrier_is_set(quot)]
+        for symbol, label in (("AddOpr", "ℓadd"), ("Opr", "ℓop")):
+            value = self.named(33, f=quot, x=self.atom(label))
+            sets.append(self.replace_equal(
+                self.sym(self.definition(symbol, quot)), value, self.isset))
+        sets.append(self.claim("RE3"))
+        return tuple(sets), (self.car(quot), self.op("AddOpr", quot), self.op("Opr", quot),
+                             self.atom("LeqR"))
+
+    def real_construction(self):
+        x, q = map(self.atom, ("x", "q"))
+
+        with self.proving("RE1", "ℚ") as (mx,):
+            C, I = self.quotient_facts()
+            term = self.rclass(x)
+            rule = self.lift(QUOTIENT_RINGS, "QR5", R=C, I=I, c=term)
+            exists = self.parts(self.tokens(rule))[1]
+            self.iff_out(rule, self.witness(exists, x, self.pair(mx, self.refl(term))), True)
+
+        with self.proving("RE2", "ℚ") as (given,):
+            quot = self.parse(QUOT)
+            carrier = self.car(quot)
+            sethood = self.carrier_is_set(quot)
+
+            def with_x(a, line):
+                def with_y(b, inner):
+                    ma, mb, _, equal = self.unpack(inner, 4)
+                    first = self.claim("RE1", x=a)
+                    second = self.claim("RE1", x=b)
+                    inside = self.pair_in_square(sethood, carrier, first, second,
+                                                 self.rclass(a), self.rclass(b))
+                    return self.replace_equal(self.sym(equal), inside,
+                                              lambda t: self.member(t, self.square(carrier)))
+
+                return self.choose(line, "y", with_y)
+
+            self.choose(given, "x", with_x)
+
+        with self.proving("RE3", "ℚ"):
+            quot = self.parse(QUOT)
+            carrier = self.car(quot)
+            sethood = self.carrier_is_set(quot)
+            square = self.square(carrier)
+            self.named(9, sethood, sethood, X=carrier, Y=carrier)
+            definition = self.definition("LeqR")
+            comprehension = self.parts(self.tokens(definition))[1]
+            body = self.opened(comprehension, "q")
+            section = self.separation(square, "q", body)
+            first, = self.parts(self.tokens(section))
+            bounded = self.opened(first, "q")
+
+            def backward(h):
+                return self.pair(self.claim("RE2"), h)
+
+            equality = self.same_comprehension("q", bounded, body, self.right, backward)
+            described = self.replace_equal(equality, section, self.isset)
+            self.replace_equal(self.sym(definition), described, self.isset)
+
+        for key, rule, projection, index in (
+                ("RE4", "ORS1", "Car", 0), ("RE5", "ORS3", "AddOpr", 1),
+                ("RE6", "ORS2", "Opr", 2), ("RE7", "ORS4", "OrdRel", 3)):
+            with self.proving(key, "ℚ"):
+                _, terms = self.record_parts()
+                record = self.lift(ORDERED, rule, X=terms[0], a=terms[1], m=terms[2], O=terms[3])
+                self.replace_equal(self.sym(self.definition("ℝ")), record,
+                                   lambda t: self.eq(self.op(projection, t), terms[index]))
+
+        with self.proving("RE8", "ℚ"):
+            C, I = self.quotient_facts()
+            self.lift(QUOTIENT_RINGS, "QR14", R=C, I=I)
+            for key in ("RE4", "RE5", "RE6"):
+                self.sym(self.claim(key))
+            self.lift(ORDERED, "CT7", R=self.parse(QUOT), T=self.atom("ℝ"))
+
+    # ------------------------------------------------------------------
+    # M3: evaluation rules on classes
+    # ------------------------------------------------------------------
+    def real_classes(self):
+        x, y, z = map(self.atom, ("x", "y", "z"))
+
+        with self.proving("RK1", "ℚ"):
+            inside = self.claim("RE1")
+            self.replace_equal(self.sym(self.claim("RE4")), inside,
+                               lambda t: self.member(self.rclass(x), t))
+
+        with self.proving("RK2", "ℚ"):
+            C, I = self.quotient_facts()
+            rule = self.lift(QUOTIENT_RINGS, "QR5", R=C, I=I, c=z)
+            exists = self.parts(self.tokens(rule))[1]
+            self.replace_equal(self.sym(self.claim("RE4")), rule,
+                               lambda t: self.iff(self.member(z, t), exists))
+
+        with self.proving("RK3", "ℚ"):
+            C, I = self.quotient_facts()
+            coset, carrier = self.parse(QCOS), self.car(C)
+            self.lift(QUOTIENT_RINGS, "QR2", R=C, I=I)
+            self.lift(QUOTIENTS, "CG1", R=coset, f=self.op("AddOpr", C), X=carrier)
+            equal = self.lift(QUOTIENTS, "EC5", R=coset, X=carrier)
+            self.carrier_is_set(C)
+            member = self.lift(QUOTIENT_RINGS, "QR1", R=C, I=I)
+            rule = self.q_claim("NL6")
+            self.iff_trans(self.iff_trans(equal, member), rule)
+
+        for key, rule, component, symbol in (("RK4", "QR7", "CT2", "add"), ("RK5", "QR8", "CT1", "op")):
+            with self.proving(key, "ℚ"):
+                C, I, quot, real = self.real_facts()
+                line = self.lift(QUOTIENT_RINGS, rule, R=C, I=I)
+                value = self.lift(ORDERED, component, R=quot, T=real,
+                                  x=self.rclass(x), y=self.rclass(y))
+                self.trans(self.sym(value), line)
+
+        with self.proving("RK6", "ℚ"):
+            C, I, quot, real = self.real_facts()
+            line = self.lift(QUOTIENT_RINGS, "QR10", R=C, I=I)
+            line = self.trans(line, self.cong(self.q_claim("CR7"), self.rclass))
+            value = self.lift(ORDERED, "CT3", R=quot, T=real)
+            self.trans(self.sym(value), line)
+
+        with self.proving("RK7", "ℚ"):
+            C, I, quot, real = self.real_facts()
+            line = self.lift(QUOTIENT_RINGS, "QR11", R=C, I=I)
+            line = self.trans(line, self.cong(self.q_claim("CR8"), self.rclass))
+            self.lift(QUOTIENT_RINGS, "QR9", R=C, I=I)
+            self.use("R2", base=quot)
+            value = self.right(self.lift(ORDERED, "CT5", R=quot, T=real))
+            self.trans(self.sym(value), line)
+
+        with self.proving("RK8", "ℚ"):
+            C, I, quot, real = self.real_facts()
+            line = self.lift(QUOTIENT_RINGS, "QR12", R=C, I=I)
+            value = self.lift(ORDERED, "CT4", R=quot, T=real, x=self.rclass(x))
+            self.trans(self.sym(value), line)
+
+        with self.proving("RK9", "ℚ"):
+            C, I, quot, real = self.real_facts()
+            rule = self.lift(QUOTIENT_RINGS, "QR13", R=C, I=I)
+            value = self.lift(ORDERED, "CT3", R=quot, T=real)
+            self.replace_equal(value, rule, lambda t: self.iff(
+                self.eq(self.rclass(x), t), self.member(x, I)))
+
+        with self.proving("RK10", "ℚ"):
+            self.rationals()
+            real = self.atom("ℝ")
+            zero, one = self.nil(), self.one()
+            constant = self.constant(one)
+
+            def clash(equal):
+                self.q_claim("CR13", c=one)
+                unit = self.claim("RK7")
+                same = self.trans(self.sym(unit), self.sym(equal))
+                null = self.iff_out(self.claim("RK9", x=constant), same)
+                self.iff_out(self.q_claim("NL1", x=constant), null)
+                self.q_claim("LM5", c=one)
+                collapse = self.q_claim("LM4", x=constant, a=zero, b=one)
+                return self.not_out(self.use("ORG2"), collapse)
+
+            self.deny(self.eq(self.nil(real), self.one(real)), clash)
+
+    # ------------------------------------------------------------------
+    # M3: non-null Cauchy sequences stay away from zero
+    # ------------------------------------------------------------------
+    def separation_from_zero(self):
+        x, e, c, N, n, m = map(self.atom, ("x", "e", "c", "N", "n", "m"))
+        omega, ordn = self.atom("ω"), self.atom("ordN")
+
+        with self.proving("SZ1", "ℚ") as (mx, me, positive, unseparated):
+            self.rationals()
+            self.cauchy_map(x)
+            zero, norm, minus, le = self.nil(), self.norm, self.minus, self.leq
+            separated = self.parse(SEPARATED)
+
+            def with_half(d, md, pd, total):
+                def with_threshold(M_, mM, close_law):
+                    def at(n_, mn, after):
+                        self.q_claim("SE3", n=n_)
+                        xn = self.ev(x, n_)
+                        gap = norm(minus(xn, zero))
+
+                        def refute(too_big):
+                            def far(mm, after_m):
+                                self.q_claim("SE3", n=m)
+                                xm = self.ev(x, m)
+
+                                def close(not_far):
+                                    near = self.pair_beyond(close_law, n_, m, mn, mm, after, after_m)
+                                    small = self.weaken(
+                                        self.iff_out(self.use("LO4", d, norm(xm)), not_far))
+                                    step = minus(xn, xm)
+                                    triangle = self.use("AB9", step, xm)
+                                    triangle = self.rw(triangle, self.q_claim("OA6", a=xn, b=xm))
+                                    self.q_claim("OA1", x=norm(step), y=norm(xm), p=d, q=d)
+                                    line = self.use("PS2", norm(xn), self.plus(norm(step), norm(xm)),
+                                                    self.plus(d, d))
+                                    line = self.rw(line, total, self.sym(self.q_claim("OA17", a=xn)))
+                                    return self.not_out(too_big, line)
+
+                                return self.by_contradiction(le(d, norm(xm)), close)
+
+                            law = self.under(("m",), (self.member(m, omega), le(M_, m, ordn)), far)
+                            found = self.introduce(separated, (d, M_), self.join(md, pd, mM, law))
+                            return self.not_out(unseparated, found)
+
+                        return self.by_contradiction(le(gap, e), refute)
+
+                    return self.eventually(x, zero, e, M_, mM, at)
+
+                return self.threshold(self.q_claim("CS2", e=d), "M", with_threshold)
+
+            self.halve_q(e, with_half)
+
+        with self.proving("SZ2", "ℚ") as (mx, outside):
+            self.rationals()
+            self.cauchy_map(x)
+            zero = self.nil()
+
+            def refute(unseparated):
+                self.every_positive(lambda e_: self.claim("SZ1", e=e_))
+                limit = self.q_claim("LM3", a=zero)
+                null = self.iff_out(self.q_claim("NL1"), limit, True)
+                return self.not_out(outside, null)
+
+            self.by_contradiction(self.parse(SEPARATED), refute)
+
+        with self.proving("SZ3", "ℚ") as (mx, mc, positive, mN, law):
+            self.rationals()
+            self.cauchy_map(x)
+
+            def at(mn, after):
+                self.q_claim("SE3")
+                self.beyond(law, mn, after)
+                return self.left(self.q_claim("OA18", a=self.ev(x, n), c=c))
+
+            self.under(("n",), (self.member(n, omega), self.leq(N, n, ordn)), at)
+
+    # ------------------------------------------------------------------
+    # M3: the termwise reciprocal
+    # ------------------------------------------------------------------
+    def reciprocal_total(self):
+        """∀ k. (k ∈ ω → ∃! z. (z ∈ Car(ℚ) ∧ z is the reciprocal term at k))."""
+        x, k, z = map(self.atom, ("x", "k", "z"))
+        omega, carrier, zero = self.atom("ω"), self.car(), self.nil()
+
+        def at(_):
+            self.q_claim("SE3", n=k)
+            term = self.ev(x, k)
+            vanishes = self.eq(term, zero)
+            condition = self.tmpl(RECIPROCAL, n=k, z=z)
+            predicate = self.conj(self.member(z, carrier), condition)
+
+            def unique_at(value, member, holds, only):
+                candidate = self.assume(predicate)
+                result = only(self.right(candidate))
+                unique = self.gen(self.close(candidate, result), "z")
+                return self.cite("一意存在:導入", {"φ¹": (predicate, ("z",))}, {"t": value},
+                                 args=(self.pair(member, holds), unique))
+
+            def null(h):
+                member = self.need(self.member(zero, carrier))
+                other = self.conj(self.neg(vanishes),
+                                  self.eq(zero, self.op("inv", self.base, term)))
+                holds = self.or_in(self.pair(h, self.refl(zero)), other)
+
+                def only(options):
+                    return self.split(
+                        options, lambda first: self.right(first),
+                        lambda second: self.absurd(self.not_out(self.left(second), h),
+                                                   self.eq(z, zero)))
+
+                return unique_at(zero, member, holds, only)
+
+            def proper(h):
+                inverse = self.op("inv", self.base, term)
+                member = self.use("FD7", term)
+                other = self.conj(vanishes, self.eq(inverse, zero))
+                holds = self.or_in(self.pair(h, self.refl(inverse)), other, True)
+
+                def only(options):
+                    return self.split(
+                        options,
+                        lambda first: self.absurd(self.not_out(h, self.left(first)),
+                                                  self.eq(z, inverse)),
+                        lambda second: self.right(second))
+
+                return unique_at(inverse, member, holds, only)
+
+            return self.split(self.em(vanishes), null, proper)
+
+        return self.under(("k",), (self.member(k, omega),), at)
+
+    def reciprocal(self, argument=None):
+        """The reciprocal sequence is a map; with an argument, evaluate a nonzero term."""
+        x = self.atom("x")
+        omega, carrier, zero = self.atom("ω"), self.car(), self.nil()
+        somega, scar = self.omega_set(), self.carrier_is_set(self.base)
+        total = self.reciprocal_total()
+        condition = {"φ²": (self.parse(RECIPROCAL), ("n", "z"))}
+        if argument is None:
+            return self.cite(QUOTIENTS["MP1"][0], condition, {"X": omega, "Y": carrier},
+                             args=(somega, scar, total))
+        natural = self.need(self.member(argument, omega))
+        self.q_claim("SE3", n=argument)
+        term = self.ev(x, argument)
+        vanishes = self.eq(term, zero)
+        nonzero = self.need(self.neg(vanishes))
+        inverse = self.op("inv", self.base, term)
+        member = self.use("FD7", term)
+        holds = self.or_in(self.pair(nonzero, self.refl(inverse)),
+                           self.conj(vanishes, self.eq(inverse, zero)), True)
+        return self.cite(QUOTIENTS["MP2"][0], condition,
+                         {"X": omega, "Y": carrier, "x": argument, "y": inverse},
+                         args=(somega, scar, total, natural, member, holds))
+
+    def reciprocals(self):
+        x, e, c, d, N, n, m = map(self.atom, ("x", "e", "c", "d", "N", "n", "m"))
+        M = self.atom("M")
+        omega, ordn = self.atom("ω"), self.atom("ordN")
+
+        with self.proving("IV1", "ℚ"):
+            self.rationals()
+            self.reciprocal()
+
+        with self.proving("IV2", "ℚ"):
+            self.rationals()
+            self.reciprocal(n)
+
+        with self.proving("IV3", "ℚ") as (mx, mc, positive, mN, law):
+            self.rationals()
+            self.cauchy_map(x)
+            use, rw, mul, norm, minus = self.use, self.rw, self.times, self.norm, self.minus
+            inverse_seq = self.parse(INV_SEQ)
+            self.claim("IV1")
+            k = self.op("inv", self.base, c)
+            self.opposite(self.unequal(positive))
+            use("FD7", c)
+            use("OF4", c)
+            scale = mul(k, k)
+            use("ORG5", k, k)
+
+            def inv(t):
+                return self.op("inv", self.base, t)
+
+            def close_enough(e_):
+                def with_small(d_, line):
+                    _, pd, total = self.unpack(line, 3)
+
+                    def with_threshold(M_, mM, cauchy_law):
+                        def at_k(k_, mk, both):
+                            def at(n_, m_, mn, mm, after_n, after_m):
+                                bn = self.beyond(both, mn, after_n)
+                                bm = self.beyond(both, mm, after_m)
+                                near = self.pair_beyond(cauchy_law, n_, m_, mn, mm,
+                                                        self.right(bn), self.right(bm))
+                                terms = []
+                                for index, member, bounds in ((n_, mn, bn), (m_, mm, bm)):
+                                    self.q_claim("SE3", n=index)
+                                    self.beyond(law, member, self.left(bounds))
+                                    term = self.ev(x, index)
+                                    self.left(self.q_claim("OA18", a=term, c=c))
+                                    terms.append(term)
+                                xn, xm = terms
+                                self.q_claim("OA20", a=xn, b=xm, c=c, d=d_)
+                                product = mul(scale, d_)
+                                self.weaken(use("ORG5", scale, d_))
+                                twice = rw(self.q_claim("OA21", a=product), total)
+                                bound = use("PS2", norm(minus(inv(xn), inv(xm))), product, e_)
+                                first = self.claim("IV2", n=n_)
+                                second = self.claim("IV2", n=m_)
+                                return rw(bound, self.sym(first), self.sym(second))
+
+                            return self.eventually_cauchy(inverse_seq, e_, k_, mk, at)
+
+                        return self.later(N, M_, at_k)
+
+                    return self.threshold(self.q_claim("CS2", e=d_), "M", with_threshold)
+
+                return self.choose(self.q_claim("OA15", M=scale, e=e_), "d", with_small)
+
+            self.every_positive(close_enough)
+            self.q_claim("CS3", x=inverse_seq)
+
+        with self.proving("IV4", "ℚ") as (mx, mc, positive, mN, law):
+            self.rationals()
+            self.cauchy_map(x)
+            use, rw, cong = self.use, self.rw, self.cong
+            add, neg, mul, norm, ev = self.plus, self.opp, self.times, self.norm, self.ev
+            zero, one = self.nil(), self.one()
+            SR = self.op("SeqRing", self.base)
+            inverse_seq = self.parse(INV_SEQ)
+            self.claim("IV1")
+            self.q_claim("SR9")
+            self.q_claim("SR9", x=inverse_seq)
+            one_seq = self.constant(one)
+            self.q_claim("SR17", c=one)
+            product = mul(x, inverse_seq, SR)
+            self.q_claim("SR15", y=inverse_seq)
+            negated = neg(product, SR)
+            self.q_claim("SR37", x=product)
+            difference = add(one_seq, negated, SR)
+            self.q_claim("SR14", x=one_seq, y=negated)
+            self.q_claim("SR8", x=difference)
+
+            def close_enough(e_):
+                weak = self.weaken(self.need(self.gt0(e_)))
+
+                def at(n_, mn, after):
+                    self.beyond(law, mn, after)
+                    self.q_claim("SE3", n=n_)
+                    xn = ev(x, n_)
+                    self.left(self.q_claim("OA18", a=xn, c=c))
+                    reciprocal = self.claim("IV2", n=n_)
+                    value = self.q_claim("SR12", x=one_seq, y=negated, n=n_)
+                    value = self.trans(value, cong(self.q_claim("SE5", c=one, n=n_),
+                                                   lambda t: add(t, ev(negated, n_))))
+                    value = self.trans(value, cong(self.q_claim("SR38", x=product, n=n_),
+                                                   lambda t: add(one, t)))
+                    value = self.trans(value, cong(self.q_claim("SR13", y=inverse_seq, n=n_),
+                                                   lambda t: add(one, neg(t))))
+                    value = self.trans(value, cong(reciprocal, lambda t: add(one, neg(mul(xn, t)))))
+                    value = self.trans(value, cong(self.left(use("FD8", xn)),
+                                                   lambda t: add(one, neg(t))))
+                    value = self.trans(value, use("R13", one))
+                    vanishes = self.q_claim("OA17", a=zero)
+                    size = cong(value, lambda t: norm(add(t, neg(zero))))
+                    size = self.trans(size, cong(vanishes, norm))
+                    size = self.trans(size, self.iff_out(use("AB5", zero), self.refl(zero), True))
+                    return rw(weak, self.sym(size))
+
+                return self.eventually(difference, zero, e_, N, mN, at)
+
+            self.every_positive(close_enough)
+            self.q_claim("LM3", x=difference, a=zero)
+
+        with self.proving("IV5", "ℚ") as (mx, mc, positive, mN, law):
+            C, I = self.quotient_facts()
+            one = self.one()
+            SR = self.op("SeqRing", self.base)
+            inverse_seq = self.parse(INV_SEQ)
+            cauchy = self.claim("IV3")
+            self.iff_out(self.q_claim("CR3", x=inverse_seq), cauchy, True)
+            value = self.rclass(inverse_seq)
+            inside = self.claim("RK1", x=inverse_seq)
+            product = self.claim("RK5", y=inverse_seq)
+            step = self.q_claim("CR6", y=inverse_seq)
+            product = self.trans(product, self.cong(step, self.rclass))
+            one_seq = self.constant(one)
+            self.q_claim("CR13", c=one)
+            closed = self.use("A7", x, inverse_seq, base=C)
+            self.rw(closed, step)
+            product_seq = self.times(x, inverse_seq, SR)
+            limit = self.claim("IV4")
+            equal = self.iff_out(self.claim("RK3", x=product_seq, y=one_seq), limit, True)
+            product = self.trans(product, equal)
+            product = self.trans(product, self.sym(self.claim("RK7")))
+            self.witness(self.goal, value, self.pair(inside, product))
+
+    # ------------------------------------------------------------------
+    # M3: ℝ is a field
+    # ------------------------------------------------------------------
+    def real_field(self):
+        x, z = map(self.atom, ("x", "z"))
+
+        with self.proving("RF1", "ℚ") as (mz, nonzero):
+            self.rationals()
+            real, I = self.atom("ℝ"), self.parse(QN)
+
+            def with_representative(a, ma, equal):
+                not_zero = self.replace_equal(
+                    equal, nonzero, lambda t: self.neg(self.eq(t, self.nil(real))))
+
+                def null(h):
+                    return self.not_out(not_zero, self.iff_out(self.claim("RK9", x=a), h, True))
+
+                self.deny(self.member(a, I), null)
+
+                def with_bound(line):
+                    self.unpack(line, 4)
+                    inverse = self.claim("IV5", x=a)
+                    return self.replace_equal(self.sym(equal), inverse, lambda t: self.tmpl(
+                        right_inverse("z"), z=t))
+
+                return self.witnesses(self.claim("SZ2", x=a), ("c", "N"), with_bound)
+
+            self.representative(mz, "a", with_representative)
+
+        with self.proving("RF2", "ℚ"):
+            self.rationals()
+            real = self.atom("ℝ")
+            self.claim("RE8")
+            self.claim("RK10")
+            self.under(("z",), (self.member(z, self.car(real)),
+                                self.neg(self.eq(z, self.nil(real)))),
+                       lambda *_: self.claim("RF1"))
+            self.lift(FIELDS, "FD5", F=real)
+
+        with self.proving("RF3", "ℚ"):
+            real = self.atom("ℝ")
+            self.claim("RF2")
+            self.claim("RK1")
+            self.lift(FIELDS, "FD3", F=real, x=self.rclass(x))
+
+    # ------------------------------------------------------------------
+    # M4: order arithmetic of the coefficient ring
+    # ------------------------------------------------------------------
+    def order_arithmetic(self):
+        R, a, b, c, d, e, f, p, q = map(self.atom, ("R", "a", "b", "c", "d", "e", "f", "p", "q"))
+        self.base = R
+        use, rw, claim = self.use, self.rw, self.claim
+        add, neg, mul, sub, norm, le = self.plus, self.opp, self.times, self.minus, self.norm, self.leq
+        zero = self.nil()
+
+        with self.proving("OA22") as (*_, below):
+            line = use("ORG4", sub(a, b), e, b)
+            line = rw(line, claim("OA6"))
+            rw(line, use("R8", e, b))
+
+        with self.proving("OA23") as (*_, below):
+            line = use("ORG4", a, add(b, e), neg(b))
+            line = rw(line, use("R8", b, e))
+            line = rw(line, use("R7", e, b, neg(b)))
+            line = rw(line, use("R13", b))
+            rw(line, use("R10", e))
+
+        with self.proving("OA24") as (*_, near):
+            difference = sub(a, b)
+            rw(near, claim("OA17", a=difference))
+            self.right(use("AB7", difference))
+            use("PS2", difference, norm(difference), e)
+            claim("OA22")
+
+        with self.proving("OA25") as (*_, first, second):
+            difference = sub(b, a)
+            upper = claim("OA23", a=b, b=a)
+            lower = claim("OA23")
+            opposite = self.chain(
+                claim("OA3", a=b, b=neg(a)),
+                self.cong(use("R17", a), lambda t: add(neg(b), t)),
+                use("R8", neg(b), a))
+            flipped = rw(lower, self.sym(opposite))
+            flipped = self.iff_out(use("ORGna", neg(difference), e), flipped)
+            flipped = rw(flipped, use("R17", difference))
+            line = self.iff_out(use("AB10", difference, e), self.pair(flipped, upper), True)
+            rw(line, self.sym(claim("OA17", a=difference)))
+
+        with self.proving("OA26") as (*_, ordered, positive):
+            line = use("ORG4", zero, e, b)
+            line = rw(line, use("R11", b), use("R8", e, b))
+            use("PS2", a, b, add(b, e))
+
+        with self.proving("OA27") as (*_, first, second):
+            use("ORG4", b, add(c, q), p)
+            line = use("PS2", a, add(b, p), add(add(c, q), p))
+            rw(line, use("R7", c, q, p))
+
+        with self.proving("OA28") as (*_, below):
+            line = use("ORG4", a, add(b, e), f)
+            moved = self.chain(
+                use("R7", b, e, f),
+                self.cong(use("R8", e, f), lambda t: add(b, t)),
+                self.sym(use("R7", b, f, e)))
+            rw(line, moved)
+
+        with self.proving("OA29") as (_, ma, md, positive, large, above):
+            twice = add(d, d)
+
+            def nonnegative(h):
+                return rw(large, use("AB1", a))
+
+            def nonpositive(h):
+                bound = rw(large, use("AB2", a))
+                flipped = self.iff_out(use("ORGna", twice, neg(a)), bound)
+                flipped = rw(flipped, use("R17", a))
+                shifted = use("ORG4", a, neg(twice), d)
+                opposite = self.chain(
+                    self.cong(claim("OA3", a=d, b=d), lambda t: add(t, d)),
+                    use("R7", neg(d), neg(d), d),
+                    self.cong(use("R14", d), lambda t: add(neg(d), t)),
+                    use("R10", neg(d)))
+                shifted = rw(shifted, opposite)
+                line = use("PS2", zero, add(a, d), neg(d))
+                line = self.iff_out(use("ORGnb", d), line, True)
+                return self.absurd(self.not_out(use("LT3", zero, d), line), self.goal)
+
+            self.split(use("LO2", zero, a), nonnegative, nonpositive)
+
+        with self.proving("OA30") as (_, ma, mb, md, large, near, positive):
+            difference = sub(a, b)
+
+            def cancel(z):
+                return self.chain(use("R7", z, d, neg(d)),
+                                  self.cong(use("R13", d), lambda t: add(z, t)), use("R10", z))
+
+            rw(large, use("AB1", a))
+            swapped = rw(near, claim("OA9", a=b, b=a))
+            self.right(use("AB7", difference))
+            use("PS2", difference, norm(difference), d)
+            claim("OA22", e=d)
+            use("PS2", add(d, d), a, add(b, d))
+            line = use("ORG4", add(d, d), add(b, d), neg(d))
+            rw(line, cancel(d), cancel(b))
+
+        with self.proving("OA31") as (_, ma, mb, md, large, near, below):
+            na, nb = neg(a), neg(b)
+            rw(large, self.sym(use("AB6", a)))
+            rw(near, self.sym(self.negated_distance(b, a)))
+            self.iff_out(use("ORGnb", a), below)
+            line = claim("OA30", a=na, b=nb)
+            flipped = self.iff_out(use("ORGna", d, nb), line)
+            rw(flipped, use("R17", b))
+
+        with self.proving("OA32") as (*_, lc, ld, ca, db):
+            self.right(claim("OA11", a=c, b=a, c=d))
+            use("PS2", zero, c, a)
+            self.left(claim("OA11", a=d, b=b, c=a))
+            use("PS2", mul(c, d), mul(a, d), mul(a, b))
+
+    # ------------------------------------------------------------------
+    # M4: the order does not depend on representatives
+    # ------------------------------------------------------------------
+    def representative_order(self):
+        x, y, a, b, d, n = map(self.atom, ("x", "y", "a", "b", "d", "n"))
+        omega, ordn = self.atom("ω"), self.atom("ordN")
+
+        with self.proving("DF1", "ℚ") as (mx, my):
+            C, I = self.quotient_facts()
+            SR = self.op("SeqRing", self.base)
+            opposite = self.opp(x, C)
+            self.use("R12", x, base=C)
+            total = self.use("R6", y, opposite, base=C)
+            line = self.q_claim("CR5", x=y, y=opposite)
+            line = self.trans(line, self.cong(self.q_claim("CR9"), lambda t: self.plus(y, t, SR)))
+            self.rw(total, line)
+
+        with self.proving("DF2", "ℚ"):
+            self.rationals()
+            SR = self.op("SeqRing", self.base)
+            self.q_claim("CR4")
+            self.q_claim("CR4", x=y)
+            self.q_claim("SR37")
+            line = self.q_claim("SR12", x=y, y=self.opp(x, SR))
+            self.trans(line, self.cong(self.q_claim("SR38"),
+                                       lambda t: self.plus(self.ev(y, n), t)))
+
+        def shift(key, left, right):
+            """Replace one side of the eventual inequality by an equivalent sequence."""
+            moved = a if left else b
+            with self.proving(key, "ℚ") as (mx, my, mm, same, law):
+                self.rationals()
+                SR = self.op("SeqRing", self.base)
+                zero = self.nil()
+                old, new = (x, moved) if left else (moved, y)
+                difference = self.plus(new, self.opp(old, SR), SR)
+                if left:
+                    limit = self.iff_out(self.claim("RK3", y=a), same)
+                else:
+                    limit = self.iff_out(self.claim("RK3", x=b), self.sym(same))
+                for sequence in (x, y, moved):
+                    self.cauchy_map(sequence)
+                target = (a, y) if left else (x, b)
+
+                def close_enough(e_):
+                    def with_half(d_, md, pd, total):
+                        def with_first(N_, mN, near):
+                            def with_second(M_, mM, below):
+                                def at_k(k_, mk, both):
+                                    def at(n_, mn, after):
+                                        pair = self.beyond(both, mn, after)
+                                        close = self.beyond(near, mn, self.left(pair))
+                                        low = self.beyond(below, mn, self.right(pair))
+                                        for sequence in (x, y, moved):
+                                            self.q_claim("SE3", x=sequence, n=n_)
+                                        mv, xn, yn = (self.ev(s, n_) for s in (moved, x, y))
+                                        value = self.claim("DF2", x=old, y=new, n=n_)
+                                        self.rw(close, value)
+                                        if left:
+                                            self.q_claim("OA24", a=mv, b=xn, e=d_)
+                                            line = self.q_claim(
+                                                "OA27", a=mv, b=xn, c=yn, p=d_, q=d_)
+                                        else:
+                                            self.q_claim("OA24", a=yn, b=mv, e=d_)
+                                            line = self.q_claim(
+                                                "OA27", a=xn, b=yn, c=mv, p=d_, q=d_)
+                                        return self.rw(line, total)
+
+                                    return self.eventually_below(*target, e_, k_, mk, at)
+
+                                return self.later(N_, M_, at_k)
+
+                            tail = self.mp(self.mp(self.ui(law, d_), md), pd)
+                            return self.threshold(tail, "M", with_second)
+
+                        return self.threshold(self.q_claim("LM2", x=difference, a=zero, e=d_),
+                                              "N", with_first)
+
+                    return self.halve_q(e_, with_half)
+
+                self.every_positive(close_enough)
+
+        shift("LQa", True, False)
+        shift("LQb", False, True)
+
+        with self.proving("LQ1", "ℚ"):
+            self.claim("LQa")
+            self.claim("LQb", x=a)
+
+    # ------------------------------------------------------------------
+    # M4: the partial order on the reals
+    # ------------------------------------------------------------------
+    def real_order(self):
+        x, y, z, a, b, d, e, n, N = map(self.atom, ("x", "y", "z", "a", "b", "d", "e", "n", "N"))
+        omega, ordn = self.atom("ω"), self.atom("ordN")
+
+        with self.proving("LQ2", "ℚ") as (mx, my):
+            definition = self.definition("LeqR")
+            comprehension = self.parts(self.tokens(definition))[1]
+            sethood = self.replace_equal(definition, self.claim("RE3"), self.isset)
+            first_class, second_class = self.rclass(x), self.rclass(y)
+            pair = self.ordered(first_class, second_class)
+            rule = self.criterion(sethood, pair)
+            rhs = self.parts(self.tokens(rule))[1]
+            rule = self.replace_equal(self.sym(definition), rule,
+                                      lambda t: self.iff(self.member(pair, t), rhs))
+            body = self.parts(rhs)[1]
+
+            def forward(h):
+                described = self.right(self.iff_out(rule, h))
+
+                def with_first(a_, line):
+                    def with_second(b_, inner):
+                        _, _, law, equal = self.unpack(inner, 4)
+                        sets = [self.set_member(self.claim("RK1", x=term))
+                                for term in (x, y, a_, b_)]
+                        match = self.cite(ZF[10], terms={
+                            "a": first_class, "b": second_class,
+                            "c": self.rclass(a_), "d": self.rclass(b_)}, args=(*sets, equal))
+                        self.sym(self.left(match))
+                        self.sym(self.right(match))
+                        return self.claim("LQ1", x=a_, y=b_, a=x, b=y)
+
+                    return self.choose(line, "b", with_second)
+
+                return self.choose(described, "a", with_first)
+
+            def backward(h):
+                fact = self.join(mx, my, h, self.refl(pair))
+                exists = self.introduce(body, (x, y), fact)
+                element = self.element(self.set_ordered(first_class, second_class))
+                return self.iff_out(rule, self.pair(element, exists), True)
+
+            self.both(forward, backward)
+
+        with self.proving("LQ3", "ℚ"):
+            rule = self.claim("LQ2")
+            link = self.related(self.rclass(x), self.rclass(y))
+            self.iff_trans(link, rule)
+
+        with self.proving("LQ4", "ℚ") as (mx, my, mN, law):
+            self.rationals()
+            self.cauchy_map(x)
+            self.cauchy_map(y)
+
+            def close_enough(e_):
+                self.weaken(self.need(self.gt0(e_)))
+
+                def at(n_, mn, after):
+                    self.beyond(law, mn, after)
+                    self.q_claim("SE3", n=n_)
+                    self.q_claim("SE3", x=y, n=n_)
+                    return self.q_claim("OA26", a=self.ev(x, n_), b=self.ev(y, n_), e=e_)
+
+                return self.eventually_below(x, y, e_, N, mN, at)
+
+            ordered = self.every_positive(close_enough)
+            self.iff_out(self.claim("LQ3"), ordered, True)
+
+        with self.proving("LQ5", "ℚ") as (mx,):
+            self.rationals()
+            self.cauchy_map(x)
+            self.lift(NATURALS, 7)
+            start = self.atom("0")
+
+            def at(mn, after):
+                self.q_claim("SE3")
+                return self.use("PS1", self.ev(x, n))
+
+            self.under(("n",), (self.member(n, omega), self.leq(start, n, ordn)), at)
+            self.claim("LQ4", y=x, N=start)
+
+        with self.proving("LQ6", "ℚ") as (mx, my, ma, lower, upper):
+            self.rationals()
+            first = self.iff_out(self.claim("LQ3"), lower)
+            second = self.iff_out(self.claim("LQ3", x=y, y=a), upper)
+            for sequence in (x, y, a):
+                self.cauchy_map(sequence)
+
+            def close_enough(e_):
+                def with_half(d_, md, pd, total):
+                    def with_first(N_, mN, near):
+                        def with_second(M_, mM, far):
+                            def at_k(k_, mk, both):
+                                def at(n_, mn, after):
+                                    pair = self.beyond(both, mn, after)
+                                    self.beyond(near, mn, self.left(pair))
+                                    self.beyond(far, mn, self.right(pair))
+                                    for sequence in (x, y, a):
+                                        self.q_claim("SE3", x=sequence, n=n_)
+                                    xn, yn, an = (self.ev(s, n_) for s in (x, y, a))
+                                    line = self.q_claim("OA27", a=xn, b=yn, c=an, p=d_, q=d_)
+                                    return self.rw(line, total)
+
+                                return self.eventually_below(x, a, e_, k_, mk, at)
+
+                            return self.later(N_, M_, at_k)
+
+                        tail = self.mp(self.mp(self.ui(second, d_), md), pd)
+                        return self.threshold(tail, "M", with_second)
+
+                    tail = self.mp(self.mp(self.ui(first, d_), md), pd)
+                    return self.threshold(tail, "N", with_first)
+
+                return self.halve_q(e_, with_half)
+
+            ordered = self.every_positive(close_enough)
+            self.iff_out(self.claim("LQ3", y=a), ordered, True)
+
+        with self.proving("LQ7", "ℚ") as (mx, my, lower, upper):
+            self.rationals()
+            first = self.iff_out(self.claim("LQ3"), lower)
+            second = self.iff_out(self.claim("LQ3", x=y, y=x), upper)
+            self.cauchy_map(x)
+            self.cauchy_map(y)
+            zero = self.nil()
+            SR = self.op("SeqRing", self.base)
+            difference = self.plus(y, self.opp(x, SR), SR)
+            self.claim("DF1")
+            self.cauchy_map(difference)
+
+            def close_enough(e_):
+                me = self.need(self.member(e_, self.car()))
+                pe = self.need(self.gt0(e_))
+
+                def with_first(N_, mN, near):
+                    def with_second(M_, mM, far):
+                        def at_k(k_, mk, both):
+                            def at(n_, mn, after):
+                                pair = self.beyond(both, mn, after)
+                                self.beyond(near, mn, self.left(pair))
+                                self.beyond(far, mn, self.right(pair))
+                                self.q_claim("SE3", n=n_)
+                                self.q_claim("SE3", x=y, n=n_)
+                                line = self.q_claim(
+                                    "OA25", a=self.ev(x, n_), b=self.ev(y, n_), e=e_)
+                                return self.rw(line, self.sym(self.claim("DF2", n=n_)))
+
+                            return self.eventually(difference, zero, e_, k_, mk, at)
+
+                        return self.later(N_, M_, at_k)
+
+                    tail = self.mp(self.mp(self.ui(second, e_), me), pe)
+                    return self.threshold(tail, "M", with_second)
+
+                tail = self.mp(self.mp(self.ui(first, e_), me), pe)
+                return self.threshold(tail, "N", with_first)
+
+            self.every_positive(close_enough)
+            limit = self.q_claim("LM3", x=difference, a=zero)
+            self.iff_out(self.claim("RK3"), limit, True)
+
+        with self.proving("LQ8", "ℚ") as (mz,):
+            real = self.atom("ℝ")
+
+            def at(a_, ma, equal):
+                line = self.claim("LQ5", x=a_)
+                return self.replace_equal(self.sym(equal), line, lambda t: self.leq(t, t, real))
+
+            self.representative(mz, "a", at)
+
+        with self.proving("LQ9", "ℚ") as (mx, my, mz, lower, upper):
+            def at_x(a_, ma, ea):
+                def at_y(b_, mb, eb):
+                    def at_z(d_, md, ed):
+                        self.rw(lower, ea, eb)
+                        self.rw(upper, eb, ed)
+                        line = self.claim("LQ6", x=a_, y=b_, a=d_)
+                        return self.rw(line, self.sym(ea), self.sym(ed))
+
+                    return self.representative(mz, "d", at_z)
+
+                return self.representative(my, "b", at_y)
+
+            self.representative(mx, "a", at_x)
+
+        with self.proving("LQ10", "ℚ") as (mx, my, lower, upper):
+            def at_x(a_, ma, ea):
+                def at_y(b_, mb, eb):
+                    self.rw(lower, ea, eb)
+                    self.rw(upper, eb, ea)
+                    line = self.claim("LQ7", x=a_, y=b_)
+                    return self.chain(ea, line, self.sym(eb))
+
+                return self.representative(my, "b", at_y)
+
+            self.representative(mx, "a", at_x)
+
+        with self.proving("LQ11", "ℚ"):
+            relation, real = self.atom("LeqR"), self.atom("ℝ")
+            quot = self.parse(QUOT)
+            carrier = self.car(real)
+            square = self.op("×", carrier, carrier)
+            definition = self.definition("LeqR")
+            comprehension = self.parts(self.tokens(definition))[1]
+            relation_set = self.claim("RE3")
+            sethood = self.replace_equal(definition, relation_set, self.isset)
+            to_real = self.sym(self.claim("RE4"))
+
+            def inside(h):
+                described = self.replace_equal(definition, h, lambda t: self.member(z, t))
+                self.right(self.iff_out(self.criterion(sethood, z), described))
+                return self.rw(self.claim("RE2", q=z), to_real)
+
+            included = self.subset_in(relation, square, self.gen(
+                self.by_assumption(self.member(z, relation), inside), "z"))
+            self.iff_out(self.definition("IsRelation", relation, carrier, carrier),
+                         self.pair(relation_set, included), True)
+
+        with self.proving("LQ12", "ℚ"):
+            relation, real = self.atom("LeqR"), self.atom("ℝ")
+            X = self.car(real)
+            self.carrier_is_set(real)
+            self.claim("LQ11")
+
+            def held(u, v):
+                return self.member(self.ordered(u, v), relation)
+
+            def reflex(mx):
+                line = self.claim("LQ8", z=x)
+                return self.iff_out(self.related(x, x), line)
+
+            self.under(("x",), (self.member(x, X),), reflex)
+
+            def transit(mx, my, mz, lower, upper):
+                self.iff_out(self.related(x, y), lower, True)
+                self.iff_out(self.related(y, z), upper, True)
+                line = self.claim("LQ9")
+                return self.iff_out(self.related(x, z), line)
+
+            self.under(("x", "y", "z"), (self.member(x, X), self.member(y, X), self.member(z, X),
+                                         held(x, y), held(y, z)), transit)
+            self.lift(ORDERS, "OR5", R=relation, X=X)
+
+            def antisymmetric(mx, my, lower, upper):
+                self.iff_out(self.related(x, y), lower, True)
+                self.iff_out(self.related(y, x), upper, True)
+                return self.claim("LQ10")
+
+            self.under(("x", "y"), (self.member(x, X), self.member(y, X), held(x, y), held(y, x)),
+                       antisymmetric)
+            self.lift(ORDERS, "OR8", R=relation, X=X)
+
+    # ------------------------------------------------------------------
+    # M4: strict positivity
+    # ------------------------------------------------------------------
+    def real_positivity(self):
+        x, c, N, n, k = map(self.atom, ("x", "c", "N", "n", "k"))
+        omega, ordn = self.atom("ω"), self.atom("ordN")
+
+        with self.proving("PT0", "ℚ") as (mx, mc, positive, mN, law):
+            self.rationals()
+            self.cauchy_map(x)
+            zero, norm, use = self.nil(), self.norm, self.use
+
+            def null(h):
+                self.iff_out(self.q_claim("NL1"), h)
+
+                def with_half(d, md, pd, total):
+                    def with_threshold(M_, mM, near_law):
+                        def at_k(k_, mk, both):
+                            reflexive = self.reflexive_index(k_, mk)
+                            pair = self.beyond(both, mk, reflexive)
+                            self.beyond(law, mk, self.left(pair))
+                            near = self.beyond(near_law, mk, self.right(pair))
+                            self.q_claim("SE3", n=k_)
+                            xk = self.ev(x, k_)
+                            self.rw(near, self.q_claim("OA17", a=xk))
+                            self.right(use("AB7", xk))
+                            use("PS2", xk, norm(xk), d)
+                            low = use("PS2", c, xk, d)
+                            strict = use("ORG8", zero, d, d)
+                            strict = self.rw(strict, use("R11", d), total)
+                            return self.not_out(use("LT3", d, c), low)
+
+                        return self.later(N, M_, at_k)
+
+                    return self.threshold(self.q_claim("LM2", a=zero, e=d), "M", with_threshold)
+
+                return self.halve_q(c, with_half)
+
+            self.deny(self.member(x, self.parse(QN)), null)
+
+        with self.proving("PT1", "ℚ") as (mx, positive):
+            self.rationals()
+            self.cauchy_map(x)
+            zero, real = self.nil(), self.atom("ℝ")
+            zero_seq = self.constant(zero)
+            below, distinct = self.unpack(self.unfold(positive), 2)
+            below = self.rw(below, self.claim("RK6"))
+            self.q_claim("CR13", c=zero)
+            ordered = self.iff_out(self.claim("LQ3", x=zero_seq, y=x), below)
+
+            def vanishes(h):
+                equal = self.iff_out(self.claim("RK9"), h, True)
+                return self.not_out(distinct, self.sym(equal))
+
+            self.deny(self.member(x, self.parse(QN)), vanishes)
+            separated = self.claim("SZ2")
+
+            def with_bound(line):
+                mc, pc, mN, far = self.unpack(line, 4)
+
+                def with_half(d, md, pd, total):
+                    def with_threshold(M_, mM, low_law):
+                        def at_k(k_, mk, both):
+                            def at(n_, mn, after):
+                                pair = self.beyond(both, mn, after)
+                                large = self.beyond(far, mn, self.left(pair))
+                                low = self.beyond(low_law, mn, self.right(pair))
+                                self.rw(low, self.q_claim("SE5", c=zero, n=n_))
+                                self.q_claim("SE3", n=n_)
+                                self.rw(large, self.sym(total))
+                                bounded = self.q_claim("OA29", a=self.ev(x, n_), d=d)
+                                return self.rw(bounded, total)
+
+                            law = self.under(
+                                ("n",), (self.member(n, omega), self.leq(k_, n, ordn)),
+                                lambda mn, after: at(n, mn, after))
+                            return self.introduce(self.parse(POSITIVE), (c, k_),
+                                                  self.join(mc, pc, mk, law))
+
+                        return self.later(N, M_, at_k)
+
+                    tail = self.mp(self.mp(self.ui(ordered, d), md), pd)
+                    return self.threshold(tail, "M", with_threshold)
+
+                return self.halve_q(c, with_half)
+
+            self.witnesses(separated, ("c", "N"), with_bound)
+
+        with self.proving("PT2", "ℚ") as (mx, mc, positive, mN, law):
+            self.rationals()
+            self.cauchy_map(x)
+            zero, real = self.nil(), self.atom("ℝ")
+            zero_seq = self.constant(zero)
+            self.q_claim("CR13", c=zero)
+            self.weaken(positive)
+
+            def close_enough(e_):
+                self.weaken(self.need(self.gt0(e_)))
+
+                def at(n_, mn, after):
+                    self.beyond(law, mn, after)
+                    self.q_claim("SE3", n=n_)
+                    xn = self.ev(x, n_)
+                    self.use("PS2", zero, c, xn)
+                    line = self.q_claim("OA26", a=zero, b=xn, e=e_)
+                    return self.rw(line, self.sym(self.q_claim("SE5", c=zero, n=n_)))
+
+                return self.eventually_below(zero_seq, x, e_, N, mN, at)
+
+            ordered = self.every_positive(close_enough)
+            below = self.iff_out(self.claim("LQ3", x=zero_seq, y=x), ordered, True)
+            below = self.rw(below, self.sym(self.claim("RK6")))
+            outside = self.claim("PT0")
+
+            def equal(h):
+                return self.not_out(outside, self.iff_out(self.claim("RK9"), self.sym(h)))
+
+            distinct = self.deny(self.eq(self.nil(real), self.rclass(x)), equal)
+            self.strict(below, distinct)
+
+        with self.proving("PT3", "ℚ") as (mx,):
+            def forward(h):
+                return self.claim("PT1")
+
+            def backward(h):
+                def with_bound(line):
+                    self.unpack(line, 4)
+                    return self.claim("PT2")
+
+                return self.witnesses(h, ("c", "N"), with_bound)
+
+            self.both(forward, backward)
+
+    # ------------------------------------------------------------------
+    # M4: the order is linear
+    # ------------------------------------------------------------------
+    def real_linearity(self):
+        x, y, z, a, b, c, d, n, N = map(self.atom, ("x", "y", "z", "a", "b", "c", "d", "n", "N"))
+        omega, ordn = self.atom("ω"), self.atom("ordN")
+
+        with self.proving("TL0a", "ℚ") as (mapped, md, positive, mN, large, close):
+            self.rationals()
+            zero, use = self.nil(), self.use
+            pivot = self.ev(x, N)
+            self.q_claim("SE3", n=N)
+            upward, downward = self.parts(self.goal)
+
+            def signed(derive):
+                return self.under(
+                    ("n",), (self.member(n, omega), self.leq(N, n, ordn)),
+                    lambda mn, after: derive(mn, after))
+
+            def nonnegative(h):
+                def at(mn, after):
+                    self.beyond(close, mn, after)
+                    self.q_claim("SE3")
+                    xn = self.ev(x, n)
+                    self.q_claim("OA30", a=pivot, b=xn, d=d)
+                    self.weaken(positive)
+                    return use("PS2", zero, d, xn)
+
+                return self.or_in(signed(at), downward)
+
+            def nonpositive(h):
+                def at(mn, after):
+                    self.beyond(close, mn, after)
+                    self.q_claim("SE3")
+                    xn = self.ev(x, n)
+                    self.q_claim("OA31", a=pivot, b=xn, d=d)
+                    self.iff_out(use("ORG10", d), self.weaken(positive))
+                    return use("PS2", xn, self.opp(d), zero)
+
+                return self.or_in(signed(at), upward, True)
+
+            self.split(use("LO2", zero, pivot), nonnegative, nonpositive)
+
+        with self.proving("TL0", "ℚ") as (mx, outside):
+            self.rationals()
+            self.cauchy_map(x)
+            separated = self.claim("SZ2")
+
+            def with_bound(line):
+                mc, pc, mN, far = self.unpack(line, 4)
+
+                def with_half(d_, md, pd, total):
+                    def with_threshold(M_, mM, close_law):
+                        def at_k(k_, mk, both):
+                            reflexive = self.reflexive_index(k_, mk)
+                            pivot = self.beyond(both, mk, reflexive)
+                            large = self.beyond(far, mk, self.left(pivot))
+                            self.rw(large, self.sym(total))
+
+                            def at(mn, after):
+                                pair = self.beyond(both, mn, after)
+                                return self.pair_beyond(close_law, n, k_, mn, mk,
+                                                        self.right(pair), self.right(pivot))
+
+                            self.under(("n",), (self.member(n, omega), self.leq(k_, n, ordn)), at)
+                            signs = self.claim("TL0a", N=k_, d=d_)
+                            return self.witness(self.goal, k_, self.pair(mk, signs))
+
+                        return self.later(N, M_, at_k)
+
+                    return self.threshold(self.q_claim("CS2", e=d_), "M", with_threshold)
+
+                return self.halve_q(c, with_half)
+
+            self.witnesses(separated, ("c", "N"), with_bound)
+
+        with self.proving("TL1", "ℚ") as (mx, my, outside):
+            self.rationals()
+            zero, use = self.nil(), self.use
+            SR = self.op("SeqRing", self.base)
+            difference = self.plus(y, self.opp(x, SR), SR)
+            self.claim("DF1")
+            signs = self.claim("TL0", x=difference)
+            self.cauchy_map(x)
+            self.cauchy_map(y)
+            forward, backward = self.parts(self.goal)
+
+            def with_threshold(N_, mN, choice):
+                def eventually_from(derive):
+                    return self.under(
+                        ("n",), (self.member(n, omega), self.leq(N_, n, ordn)), derive)
+
+                def upward(h):
+                    def at(mn, after):
+                        sign = self.beyond(h, mn, after)
+                        self.q_claim("SE3")
+                        self.q_claim("SE3", x=y)
+                        sign = self.rw(sign, self.claim("DF2"))
+                        return self.iff_out(use("ORG9", self.ev(x, n), self.ev(y, n)), sign, True)
+
+                    eventually_from(at)
+                    return self.or_in(self.claim("LQ4", N=N_), backward)
+
+                def downward(h):
+                    def at(mn, after):
+                        sign = self.beyond(h, mn, after)
+                        self.q_claim("SE3")
+                        self.q_claim("SE3", x=y)
+                        self.rw(sign, self.claim("DF2"))
+                        xn, yn = self.ev(x, n), self.ev(y, n)
+                        bounded = self.q_claim("OA22", a=yn, b=xn, e=zero)
+                        return self.rw(bounded, use("R10", xn))
+
+                    eventually_from(at)
+                    return self.or_in(self.claim("LQ4", x=y, y=x, N=N_), forward, True)
+
+                return self.split(choice, upward, downward)
+
+            self.threshold(signs, "N", with_threshold)
+
+        with self.proving("TL2", "ℚ") as (mx, my):
+            self.rationals()
+            SR = self.op("SeqRing", self.base)
+            difference = self.plus(y, self.opp(x, SR), SR)
+            real = self.atom("ℝ")
+            forward, backward = self.parts(self.goal)
+            null_set = self.member(difference, self.parse(QN))
+
+            def null(h):
+                limit = self.iff_out(self.q_claim("NL1", x=difference), h)
+                equal = self.iff_out(self.claim("RK3"), limit, True)
+                line = self.claim("LQ5")
+                line = self.replace_equal(
+                    equal, line, lambda t: self.leq(self.rclass(x), t, real))
+                return self.or_in(line, backward)
+
+            def proper(h):
+                return self.claim("TL1")
+
+            self.split(self.em(null_set), null, proper)
+
+        with self.proving("TL3", "ℚ") as (mx, my):
+            def at_x(a_, ma, ea):
+                def at_y(b_, mb, eb):
+                    line = self.claim("TL2", x=a_, y=b_)
+                    return self.rw(line, self.sym(ea), self.sym(eb))
+
+                return self.representative(my, "b", at_y)
+
+            self.representative(mx, "a", at_x)
+
+        with self.proving("TL4", "ℚ"):
+            relation, real = self.atom("LeqR"), self.atom("ℝ")
+            X = self.car(real)
+            self.claim("LQ12")
+            first, second = (self.member(self.ordered(u, v), relation)
+                             for u, v in ((x, y), (y, x)))
+
+            def compare(mx, my):
+                line = self.claim("TL3")
+                return self.split(
+                    line,
+                    lambda h: self.or_in(self.iff_out(self.related(x, y), h), second),
+                    lambda h: self.or_in(self.iff_out(self.related(y, x), h), first, True))
+
+            self.under(("x", "y"), (self.member(x, X), self.member(y, X)), compare)
+            total = self.lift(ORDERS, "OR11", R=relation, X=X)
+            total = self.rw(total, self.sym(self.claim("RE7")))
+            self.iff_out(self.definition("IsLinearOrder", real), total, True)
+
+    # ------------------------------------------------------------------
+    # M4: compatibility with the operations, and the ordered field
+    # ------------------------------------------------------------------
+    def ordered_reals(self):
+        x, y, z, a, c, d, n = map(self.atom, ("x", "y", "z", "a", "c", "d", "n"))
+        omega, ordn = self.atom("ω"), self.atom("ordN")
+
+        with self.proving("AC1", "ℚ") as (mx, my, ma, given):
+            ordered = self.iff_out(self.claim("LQ3"), given)
+            C, I = self.quotient_facts()
+            for sequence in (x, y, a):
+                self.cauchy_map(sequence)
+            first, second = self.plus(x, a, C), self.plus(y, a, C)
+            self.use("R6", x, a, base=C)
+            self.use("R6", y, a, base=C)
+
+            def close_enough(e_):
+                me = self.need(self.member(e_, self.car()))
+                pe = self.need(self.gt0(e_))
+                bound = self.mp(self.mp(self.ui(ordered, e_), me), pe)
+
+                def with_threshold(N_, mN, below):
+                    def at(n_, mn, after):
+                        self.beyond(below, mn, after)
+                        for sequence in (x, y, a):
+                            self.q_claim("SE3", x=sequence, n=n_)
+                        xn, yn, an = (self.ev(s, n_) for s in (x, y, a))
+                        line = self.q_claim("OA28", a=xn, b=yn, f=an, e=e_)
+                        line = self.rw(line, self.sym(self.q_claim("CR10", y=a, n=n_)))
+                        return self.rw(line, self.sym(self.q_claim("CR10", x=y, y=a, n=n_)))
+
+                    return self.eventually_below(first, second, e_, N_, mN, at)
+
+                return self.threshold(bound, "N", with_threshold)
+
+            shifted = self.every_positive(close_enough)
+            line = self.iff_out(self.claim("LQ3", x=first, y=second), shifted, True)
+            self.rw(line, self.sym(self.claim("RK4", y=a)),
+                    self.sym(self.claim("RK4", x=y, y=a)))
+
+        with self.proving("AC2", "ℚ") as (mx, my, mz, given):
+            def at_x(a_, ma, ea):
+                def at_y(b_, mb, eb):
+                    def at_z(d_, md, ed):
+                        self.rw(given, ea, eb)
+                        line = self.claim("AC1", x=a_, y=b_, a=d_)
+                        return self.rw(line, self.sym(ea), self.sym(eb), self.sym(ed))
+
+                    return self.representative(mz, "d", at_z)
+
+                return self.representative(my, "b", at_y)
+
+            self.representative(mx, "a", at_x)
+
+        with self.proving("PM1", "ℚ") as (mx, my, first, second):
+            one = self.claim("PT1")
+            two = self.claim("PT1", x=y)
+            C, I = self.quotient_facts()
+            self.cauchy_map(x)
+            self.cauchy_map(y)
+            product = self.times(x, y, C)
+            self.use("A7", x, y, base=C)
+
+            def with_first(line):
+                mc, pc, mN, far = self.unpack(line, 4)
+
+                def with_second(other):
+                    md, pd, mM, far_second = self.unpack(other, 4)
+
+                    def at_k(k_, mk, both):
+                        amount = self.times(c, d)
+                        self.use("ORG5", c, d)
+                        self.weaken(pc)
+                        self.weaken(pd)
+
+                        def at(mn, after):
+                            pair = self.beyond(both, mn, after)
+                            self.beyond(far, mn, self.left(pair))
+                            self.beyond(far_second, mn, self.right(pair))
+                            self.q_claim("SE3")
+                            self.q_claim("SE3", x=y)
+                            bounded = self.q_claim(
+                                "OA32", a=self.ev(x, n), b=self.ev(y, n), c=c, d=d)
+                            return self.rw(bounded, self.sym(self.q_claim("CR11")))
+
+                        self.under(("n",), (self.member(n, omega), self.leq(k_, n, ordn)), at)
+                        return self.claim("PT2", x=product, c=amount, N=k_)
+
+                    return self.later(self.atom("N"), self.atom("M"), at_k)
+
+                return self.witnesses(two, ("d", "M"), with_second)
+
+            line = self.witnesses(one, ("c", "N"), with_first)
+            self.rw(line, self.sym(self.claim("RK5")))
+
+        with self.proving("PM2", "ℚ") as (mx, my, first, second):
+            def at_x(a_, ma, ea):
+                def at_y(b_, mb, eb):
+                    self.rw(first, ea)
+                    self.rw(second, eb)
+                    line = self.claim("PM1", x=a_, y=b_)
+                    return self.rw(line, self.sym(ea), self.sym(eb))
+
+                return self.representative(my, "b", at_y)
+
+            self.representative(mx, "a", at_x)
+
+        with self.proving("RO1", "ℚ"):
+            real = self.atom("ℝ")
+            X, zero = self.car(real), self.nil(real)
+            self.claim("RE8")
+            self.claim("RK10")
+            self.claim("TL4")
+            self.under(("x", "y", "z"), (self.member(x, X), self.member(y, X), self.member(z, X),
+                                         self.leq(x, y, real)),
+                       lambda *_: self.claim("AC2"))
+            self.under(("x", "y"), (self.member(x, X), self.member(y, X),
+                                    self.op("lt", real, zero, x), self.op("lt", real, zero, y)),
+                       lambda *_: self.claim("PM2"))
+            self.lift(ORDERED, "ORG6", R=real)
+
+        with self.proving("RO2", "ℚ"):
+            self.claim("RO1")
+            self.claim("RF2")
+            self.lift(ORDERED, "OF3", F=self.atom("ℝ"))

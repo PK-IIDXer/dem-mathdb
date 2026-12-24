@@ -1,4 +1,4 @@
-"""Definitions and statement signatures for the public reals package (M1-M2)."""
+"""Definitions and statement signatures for the public reals package (M1-M4)."""
 
 from dem.types import FunctionDefinitionInput, PredicateDefinitionInput
 
@@ -70,6 +70,29 @@ def is_seq(x):
     return f"IsMap({x}, ω, Car(R))"
 
 
+# The reals are the Cauchy sequences of rationals modulo the null sequences.
+QC, QN, QSR = "CauchyRing(ℚ)", "NullIdeal(ℚ)", "SeqRing(ℚ)"
+QCOS = f"Cos({QN}, mag(Car({QC}), AddOpr({QC})))"
+QUOT = f"QuotRing({QC}, {QN})"
+
+
+def rcls(x):
+    return f"EqClass({QCOS}, {x})"
+
+
+def order_tail(x, y, e):
+    return (f"(∃ N. (N ∈ ω ∧ (∀ n. (n ∈ ω → (le(ordN, N, n) → "
+            f"le(ℚ, ev({x}, n), add(ℚ, ev({y}, n), {e})))))))")
+
+
+def order_law(x, y):
+    return f"(∀ e. (e ∈ Car(ℚ) → (lt(ℚ, zero(ℚ), e) → {order_tail(x, y, 'e')})))"
+
+
+LEQ_BODY = (f"(∃ x. ∃ y. (x ∈ Car({QC}) ∧ (y ∈ Car({QC}) ∧ "
+            f"({order_law('x', 'y')} ∧ q = ⟨,⟩({rcls('x')}, {rcls('y')})))))")
+REAL_BODY = f"ordRingStr(Car({QUOT}), AddOpr({QUOT}), Opr({QUOT}), LeqR)"
+
 DEFINITIONS = (
     ("SeqRing", FunctionDefinitionInput, ("R",),
      f"ringStr({SEQ}, {ADD_GRAPH}, {MUL_GRAPH})", r"{#1}^{\omega}"),
@@ -81,6 +104,8 @@ DEFINITIONS = (
      f"RingRes(SeqRing(R), {CAU})", r"\operatorname{Cau}\left(#1\right)"),
     ("NullIdeal", FunctionDefinitionInput, ("R",),
      "{|} u. IsSeqLimit(u, zero(R), R)", r"\operatorname{Null}\left(#1\right)"),
+    ("LeqR", FunctionDefinitionInput, (), f"({{|}} q. {LEQ_BODY})", r"\mathrm{Leq}_{\mathbb{R}}"),
+    ("ℝ", FunctionDefinitionInput, (), REAL_BODY, r"\mathbb{R}"),
 )
 
 RING, CRING = "IsRing(R)", "IsCommRing(R)"
@@ -340,6 +365,257 @@ M2 = {
             f"{limit(f'add({SR}, y, neg({SR}, x))', 'zero(R)')})"),
 }
 
-STATEMENTS = {**M1, **M2}
+def qcs(*names):
+    return inside(f"Car({QC})", *names)
+
+
+def qs(*names):
+    return inside("Car(ℚ)", *names)
+
+
+def reals(*names):
+    return inside("Car(ℝ)", *names)
+
+
+def qpositive(x):
+    return f"lt(ℚ, zero(ℚ), {x})"
+
+
+def null_limit(term):
+    return f"IsSeqLimit({term}, zero(ℚ), ℚ)"
+
+
+def qdiff(x, y):
+    """The sequence y - x."""
+    return f"add({QSR}, {y}, neg({QSR}, {x}))"
+
+
+def over_q(text):
+    """Instantiate a coefficient-ring text at ℚ."""
+    return text.replace("(R,", "(ℚ,").replace("(R)", "(ℚ)")
+
+
+def same_class(x, y):
+    return f"{rcls(x)} = {rcls(y)}"
+
+
+def rle(x, y):
+    return f"le(ℝ, {x}, {y})"
+
+
+def rpositive(x):
+    return f"lt(ℝ, zero(ℝ), {x})"
+
+
+def cle(x, y):
+    return rle(rcls(x), rcls(y))
+
+
+def eventual_from(N, body):
+    return f"(∀ n. (n ∈ ω → (le(ordN, {N}, n) → {body})))"
+
+
+def bounded_from_below(term):
+    return (f"(∃ c. ∃ N. (c ∈ Car(ℚ) ∧ ({qpositive('c')} ∧ (N ∈ ω ∧ "
+            f"{eventual_from('N', f'le(ℚ, c, {term})')}))))")
+
+
+SEPARATED = bounded_from_below("abs(ℚ, ev(x, n))")
+POSITIVE = bounded_from_below("ev(x, n)")
+
+
+def separation_data(term):
+    return (*qcs("x"), *qs("c"), qpositive("c"), "N ∈ ω", eventual_from("N", f"le(ℚ, c, {term})"))
+
+
+SEPARATION = separation_data("abs(ℚ, ev(x, n))")
+RECIPROCAL = ("((ev(x, n) = zero(ℚ) ∧ z = zero(ℚ)) ∨ "
+              "(¬(ev(x, n) = zero(ℚ)) ∧ z = inv(ℚ, ev(x, n))))")
+INV_SEQ = (f"({{|}} p. (∃ n. ∃ z. (n ∈ ω ∧ (z ∈ Car(ℚ) ∧ "
+           f"({RECIPROCAL} ∧ p = ⟨,⟩(n, z))))))")
+UNIT_Q, ZERO_Q = const("unit(ℚ)"), const("zero(ℚ)")
+
+
+def right_inverse(x):
+    return f"(∃ y. (y ∈ Car(ℝ) ∧ op(ℝ, {x}, y) = unit(ℝ)))"
+
+
+def one_sided(N, first, second):
+    return eventual_from(N, f"le(ℚ, {first}, {second})")
+
+
+def either_sign(N):
+    return f"({one_sided(N, 'zero(ℚ)', 'ev(x, n)')} ∨ {one_sided(N, 'ev(x, n)', 'zero(ℚ)')})"
+
+
+EVENTUAL_SIGN = f"(∃ N. (N ∈ ω ∧ {either_sign('N')}))"
+NEAR_PIVOT = eventual_from("N", "le(ℚ, abs(ℚ, add(ℚ, ev(x, n), neg(ℚ, ev(x, N)))), d)")
+INVERSE_DIFF = sub("inv(R, a)", "inv(R, b)")
+
+M3 = {
+    # Further arithmetic in the coefficient ring.
+    "OA17": ("環:零を引いても元は変わらない", (RING, *car("a")), "add(R, a, neg(R, zero(R))) = a"),
+    "OA18": ("順序体:絶対値が正の下界を持つ元の逆元の評価",
+             (OFIELD, *car("a", "c"), positive("c"), le("c", size("a"))),
+             f"¬(a = zero(R)) ∧ {le(size('inv(R, a)'), 'inv(R, c)')}"),
+    "OA19": ("順序体:逆元の差の分解",
+             (OFIELD, *car("a", "b"), "¬(a = zero(R))", "¬(b = zero(R))"),
+             f"{INVERSE_DIFF} = {mul(mul('inv(R, a)', 'inv(R, b)'), sub('b', 'a'))}"),
+    "OA20": ("順序体:逆元の差の評価",
+             (OFIELD, *car("a", "b", "c", "d"), positive("c"), le("c", size("a")), le("c", size("b")),
+              le(distance("a", "b"), "d")),
+             le(distance("inv(R, a)", "inv(R, b)"), mul(mul("inv(R, c)", "inv(R, c)"), "d"))),
+    "OA21": ("順序環:非負の元はその二倍以下", (ORING, *car("a"), le("zero(R)", "a")),
+             le("a", add("a", "a"))),
+
+    # The record of the reals.
+    "RE1": ("実数の構成:コーシー列の類は商環の元", qcs("x"), f"{rcls('x')} ∈ Car({QUOT})"),
+    "RE2": ("実数の構成:順序の元は商環の台の直積の元", (LEQ_BODY,), f"q ∈ Car({QUOT}) × Car({QUOT})"),
+    "RE3": ("実数の構成:順序の集合性", (), "IsSet(LeqR)"),
+    "RE4": ("実数:台は商環の台", (), f"Car(ℝ) = Car({QUOT})"),
+    "RE5": ("実数:加法は商環の加法", (), f"AddOpr(ℝ) = AddOpr({QUOT})"),
+    "RE6": ("実数:乗法は商環の乗法", (), f"Opr(ℝ) = Opr({QUOT})"),
+    "RE7": ("実数:順序の成分", (), "OrdRel(ℝ) = LeqR"),
+    "RE8": ("実数:可換環である", (), "IsCommRing(ℝ)"),
+
+    # Evaluation rules on classes, which hide the quotient construction.
+    "RK1": ("実数:コーシー列の類は実数", qcs("x"), f"{rcls('x')} ∈ Car(ℝ)"),
+    "RK2": ("実数:元はコーシー列の類で表される", (),
+            f"(z ∈ Car(ℝ) ↔ (∃ x. (x ∈ Car({QC}) ∧ z = {rcls('x')})))"),
+    "RK3": ("実数:類が等しいのは差が零列のとき", qcs("x", "y"),
+            f"({same_class('x', 'y')} ↔ {null_limit(qdiff('x', 'y'))})"),
+    "RK4": ("実数:類の和", qcs("x", "y"),
+            f"add(ℝ, {rcls('x')}, {rcls('y')}) = {rcls(f'add({QC}, x, y)')}"),
+    "RK5": ("実数:類の積", qcs("x", "y"),
+            f"op(ℝ, {rcls('x')}, {rcls('y')}) = {rcls(f'op({QC}, x, y)')}"),
+    "RK6": ("実数:零元は零の定数列の類", (), f"zero(ℝ) = {rcls(ZERO_Q)}"),
+    "RK7": ("実数:単位元は一の定数列の類", (), f"unit(ℝ) = {rcls(UNIT_Q)}"),
+    "RK8": ("実数:類の加法の逆元", qcs("x"), f"neg(ℝ, {rcls('x')}) = {rcls(f'neg({QC}, x)')}"),
+    "RK9": ("実数:類が零元となる条件", qcs("x"), f"({rcls('x')} = zero(ℝ) ↔ x ∈ {QN})"),
+    "RK10": ("実数:零元と単位元は異なる", (), "¬(zero(ℝ) = unit(ℝ))"),
+
+    # A Cauchy sequence that is not null stays away from zero.
+    "SZ1": ("実数:零から分離しない列の末尾は零に近い",
+            (*qcs("x"), *qs("e"), qpositive("e"), f"¬({SEPARATED})"),
+            over_q(limit_tail("x", "zero(R)", "e"))),
+    "SZ2": ("実数:零列でないコーシー列は零から分離する", (*qcs("x"), f"¬(x ∈ {QN})"), SEPARATED),
+    "SZ3": ("実数:零から分離した末尾の項は零でない", SEPARATION,
+            eventual_from("N", "¬(ev(x, n) = zero(ℚ))")),
+
+    # The termwise reciprocal.
+    "IV1": ("逆数列:写像である", ("IsMap(x, ω, Car(ℚ))",), f"IsMap({INV_SEQ}, ω, Car(ℚ))"),
+    "IV2": ("逆数列:零でない項の値", ("IsMap(x, ω, Car(ℚ))", "n ∈ ω", "¬(ev(x, n) = zero(ℚ))"),
+            f"ev({INV_SEQ}, n) = inv(ℚ, ev(x, n))"),
+    "IV3": ("逆数列:コーシー列である", SEPARATION, f"IsCauchySeq({INV_SEQ}, ℚ)"),
+    "IV4": ("逆数列:元との積と一との差は零列", SEPARATION,
+            null_limit(f"add({QSR}, {UNIT_Q}, neg({QSR}, op({QSR}, x, {INV_SEQ})))")),
+    "IV5": ("逆数列:分離した類は右逆元を持つ", SEPARATION, right_inverse(rcls("x"))),
+    "RF1": ("実数:零でない元は右逆元を持つ", (*reals("z"), "¬(z = zero(ℝ))"), right_inverse("z")),
+    "RF2": ("実数:体である", (), "IsField(ℝ)"),
+    "RF3": ("実数:零でない類は可逆", (*qcs("x"), f"¬({rcls('x')} = zero(ℝ))"),
+            f"IsInvertible(ℝ, {rcls('x')})"),
+}
+
+LE_XY = (*qcs("x", "y"), cle("x", "y"))
+TOTAL_XY = f"{cle('x', 'y')} ∨ {cle('y', 'x')}"
+
+M4 = {
+    # Order arithmetic in the coefficient ring.
+    "OA22": ("順序環:差の上界から元の上界", (ORING, *car("a", "b", "e"), le(sub("a", "b"), "e")),
+             le("a", add("b", "e"))),
+    "OA23": ("順序環:元の上界から差の上界", (ORING, *car("a", "b", "e"), le("a", add("b", "e"))),
+             le(sub("a", "b"), "e")),
+    "OA24": ("順序環:差が零に近ければ上から抑えられる",
+             (ORING, *car("a", "b", "e"), le(distance(sub("a", "b"), "zero(R)"), "e")),
+             le("a", add("b", "e"))),
+    "OA25": ("順序環:互いに上から抑えられる二元の差は零に近い",
+             (ORING, *car("a", "b", "e"), le("a", add("b", "e")), le("b", add("a", "e"))),
+             le(distance(sub("b", "a"), "zero(R)"), "e")),
+    "OA26": ("順序環:非負の元を足した側も上界", (ORING, *car("a", "b", "e"), le("a", "b"), le("zero(R)", "e")),
+             le("a", add("b", "e"))),
+    "OA27": ("順序環:加える元を持つ上からの評価の連結",
+             (ORING, *car("a", "b", "c", "p", "q"), le("a", add("b", "p")), le("b", add("c", "q"))),
+             le("a", add("c", add("q", "p")))),
+    "OA28": ("順序環:加える元を持つ上からの評価は和で保たれる",
+             (ORING, *car("a", "b", "f", "e"), le("a", add("b", "e"))),
+             le(add("a", "f"), add(add("b", "f"), "e"))),
+    "OA29": ("順序環:絶対値が大きく下に寄りすぎない元は正の側",
+             (ORING, *car("a", "d"), positive("d"), le(add("d", "d"), size("a")),
+              le("zero(R)", add("a", "d"))),
+             le(add("d", "d"), "a")),
+    "OA30": ("順序環:大きい非負の元に近い元の下界",
+             (ORING, *car("a", "b", "d"), le(add("d", "d"), size("a")), le(distance("b", "a"), "d"),
+              le("zero(R)", "a")),
+             le("d", "b")),
+    "OA31": ("順序環:大きい非正の元に近い元の上界",
+             (ORING, *car("a", "b", "d"), le(add("d", "d"), size("a")), le(distance("b", "a"), "d"),
+              le("a", "zero(R)")),
+             le("b", "neg(R, d)")),
+    "OA32": ("順序環:非負の下界どうしの積は積の下界",
+             (ORING, *car("a", "b", "c", "d"), le("zero(R)", "c"), le("zero(R)", "d"), le("c", "a"),
+              le("d", "b")),
+             le(mul("c", "d"), mul("a", "b"))),
+
+    # Differences of representatives.
+    "DF1": ("代表列の差:コーシー列環の元", qcs("x", "y"), f"{qdiff('x', 'y')} ∈ Car({QC})"),
+    "DF2": ("代表列の差:値", (*qcs("x", "y"), "n ∈ ω"),
+            f"ev({qdiff('x', 'y')}, n) = add(ℚ, ev(y, n), neg(ℚ, ev(x, n)))"),
+
+    # The order on classes.
+    "LQa": ("実数の順序:左の代表元の取り替え",
+            (*qcs("x", "y", "a"), same_class("x", "a"), order_law("x", "y")), order_law("a", "y")),
+    "LQb": ("実数の順序:右の代表元の取り替え",
+            (*qcs("x", "y", "b"), same_class("y", "b"), order_law("x", "y")), order_law("x", "b")),
+    "LQ1": ("実数の順序:代表元の取り替え",
+            (*qcs("x", "y", "a", "b"), same_class("x", "a"), same_class("y", "b"), order_law("x", "y")),
+            order_law("a", "b")),
+    "LQ2": ("実数の順序:類の対の所属", qcs("x", "y"),
+            f"(⟨,⟩({rcls('x')}, {rcls('y')}) ∈ LeqR ↔ {order_law('x', 'y')})"),
+    "LQ3": ("実数の順序:類の大小", qcs("x", "y"), f"({cle('x', 'y')} ↔ {order_law('x', 'y')})"),
+    "LQ4": ("実数の順序:末尾の項ごとの大小",
+            (*qcs("x", "y"), "N ∈ ω", one_sided("N", "ev(x, n)", "ev(y, n)")), cle("x", "y")),
+    "LQ5": ("実数の順序:類の反射律", qcs("x"), cle("x", "x")),
+    "LQ6": ("実数の順序:類の推移律", (*qcs("x", "y", "a"), cle("x", "y"), cle("y", "a")), cle("x", "a")),
+    "LQ7": ("実数の順序:類の反対称律", (*qcs("x", "y"), cle("x", "y"), cle("y", "x")), same_class("x", "y")),
+    "LQ8": ("実数の順序:反射律", reals("z"), rle("z", "z")),
+    "LQ9": ("実数の順序:推移律", (*reals("x", "y", "z"), rle("x", "y"), rle("y", "z")), rle("x", "z")),
+    "LQ10": ("実数の順序:反対称律", (*reals("x", "y"), rle("x", "y"), rle("y", "x")), "x = y"),
+    "LQ11": ("実数の順序:台の上の関係", (), "IsRelation(LeqR, Car(ℝ), Car(ℝ))"),
+    "LQ12": ("実数の順序:半順序である", (), "IsPartialOrder(LeqR, Car(ℝ))"),
+
+    # Strict positivity is a uniform positive lower bound on a tail.
+    "PT0": ("実数の正値性:正の下界を持つ列は零列でない", separation_data("ev(x, n)"), f"¬(x ∈ {QN})"),
+    "PT1": ("実数の正値性:正の類は正の下界を持つ", (*qcs("x"), rpositive(rcls("x"))), POSITIVE),
+    "PT2": ("実数の正値性:正の下界を持つ類は正", separation_data("ev(x, n)"), rpositive(rcls("x"))),
+    "PT3": ("実数の正値性:言い換え", qcs("x"), f"({rpositive(rcls('x'))} ↔ {POSITIVE})"),
+
+    # Linearity.
+    "TL0a": ("実数の全順序性:分離した値に近い末尾は符号が定まる",
+             ("IsMap(x, ω, Car(ℚ))", *qs("d"), qpositive("d"), "N ∈ ω",
+              "le(ℚ, add(ℚ, d, d), abs(ℚ, ev(x, N)))", NEAR_PIVOT),
+             either_sign("N")),
+    "TL0": ("実数の全順序性:零列でないコーシー列は末尾の符号が定まる",
+            (*qcs("x"), f"¬(x ∈ {QN})"), EVENTUAL_SIGN),
+    "TL1": ("実数の全順序性:差が零列でない類の比較",
+            (*qcs("x", "y"), f"¬({qdiff('x', 'y')} ∈ {QN})"), TOTAL_XY),
+    "TL2": ("実数の全順序性:類の比較可能性", qcs("x", "y"), TOTAL_XY),
+    "TL3": ("実数の全順序性:比較可能性", reals("x", "y"), f"{rle('x', 'y')} ∨ {rle('y', 'x')}"),
+    "TL4": ("実数の全順序性:全順序構造である", (), "IsLinearOrder(ℝ)"),
+
+    # Compatibility with the operations.
+    "AC1": ("実数の順序:類の加法との両立", (*qcs("x", "y", "a"), cle("x", "y")),
+            rle(f"add(ℝ, {rcls('x')}, {rcls('a')})", f"add(ℝ, {rcls('y')}, {rcls('a')})")),
+    "AC2": ("実数の順序:加法との両立", (*reals("x", "y", "z"), rle("x", "y")),
+            rle("add(ℝ, x, z)", "add(ℝ, y, z)")),
+    "PM1": ("実数の順序:正の類の積は正",
+            (*qcs("x", "y"), rpositive(rcls("x")), rpositive(rcls("y"))),
+            rpositive(f"op(ℝ, {rcls('x')}, {rcls('y')})")),
+    "PM2": ("実数の順序:正の元の積は正", (*reals("x", "y"), rpositive("x"), rpositive("y")),
+            rpositive("op(ℝ, x, y)")),
+    "RO1": ("実数:順序環である", (), "IsOrderedRing(ℝ)"),
+    "RO2": ("実数:順序体である", (), "IsOrderedField(ℝ)"),
+}
+
+STATEMENTS = {**M1, **M2, **M3, **M4}
 
 THEOREM_NAMES = tuple(name for name, _, _ in STATEMENTS.values())
