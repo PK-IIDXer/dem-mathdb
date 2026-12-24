@@ -219,8 +219,20 @@ def test_migration_matches_create_all_and_restores_triggers(seed_snapshot_factor
                 after = dict(conn.execute(trigger_sql).all())
                 from dem.db.package_triggers import PUBLISHED_GUARDS
                 from dem.db.shared_variable_triggers import SHARED_VARIABLE_GUARDS
+                from dem.db.triggers import (
+                    DEFINITION_DELETE_TIER_A_TRIGGER_SPECS,
+                    DEFINITION_METADATA_TIER_A_TRIGGER_SPECS,
+                )
                 assert {name: after[name] for name in before} == before
-                assert set(after) - set(before) == {guard.name for guard in (*PUBLISHED_GUARDS, *SHARED_VARIABLE_GUARDS)}
+                assert set(after) - set(before) == {
+                    guard.name
+                    for guard in (
+                        *PUBLISHED_GUARDS,
+                        *SHARED_VARIABLE_GUARDS,
+                        *DEFINITION_METADATA_TIER_A_TRIGGER_SPECS,
+                        *DEFINITION_DELETE_TIER_A_TRIGGER_SPECS,
+                    )
+                }
                 assert compare_metadata(MigrationContext.configure(conn), Base.metadata) == []
             command.downgrade(config, "20261016_0002")
             command.upgrade(config, "head")
