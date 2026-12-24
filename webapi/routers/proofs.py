@@ -59,7 +59,8 @@ from webapi.schemas import (
     TheoremOut,
     ValidateResultOut,
 )
-from webapi.theorem_output import theorem_output
+from webapi.proof_output import proof_output, proof_outputs
+from webapi.theorem_output import theorem_outputs
 from webapi.presentation import visible_ids
 
 router = APIRouter(tags=["proofs"])
@@ -342,19 +343,21 @@ def list_inference_rules(dem: DemServices = Depends(dem_services, scope="functio
 
 @router.post("/proofs", response_model=ProofOut, status_code=status.HTTP_201_CREATED)
 def create_proof(body: ProofCreate, dem: DemServices = Depends(dem_services, scope="function")) -> ProofOut:
-    return dem.proofs.create_proof(theorem_id=body.theorem_id, name=body.name, remarks=body.remarks)
+    proof = dem.proofs.create_proof(theorem_id=body.theorem_id, name=body.name, remarks=body.remarks)
+    return proof_output(dem.session, proof)
 
 
 @router.get("/proofs/{ref}", response_model=ProofOut)
 def get_proof(ref: str, dem: DemServices = Depends(dem_services, scope="function")) -> ProofOut:
-    return dem.proofs.get(int(ref)) if ref.isdigit() else dem.proofs.get_by_public_id(ref)
+    proof = dem.proofs.get(int(ref)) if ref.isdigit() else dem.proofs.get_by_public_id(ref)
+    return proof_output(dem.session, proof)
 
 
 @router.get("/proofs/public/{public_id}", response_model=ProofOut)
 def get_proof_by_public_id(
     public_id: str, dem: DemServices = Depends(dem_services, scope="function")
 ) -> ProofOut:
-    return dem.proofs.get_by_public_id(public_id)
+    return proof_output(dem.session, dem.proofs.get_by_public_id(public_id))
 
 
 @router.get("/proofs/{id}/state", response_model=ProofStateOut)
@@ -368,7 +371,7 @@ def get_proof_state(
 
 @router.get("/theorems/{id}/proofs", response_model=list[ProofOut])
 def list_proofs_for_theorem(id: int, dem: DemServices = Depends(dem_services, scope="function")) -> list[ProofOut]:
-    return dem.proofs.list_for_theorem(id)
+    return proof_outputs(dem.session, dem.proofs.list_for_theorem(id))
 
 
 @router.post(
@@ -520,19 +523,14 @@ def list_direct_dependencies(
     shown = visible_ids(dem.session, [proof.theorem_id for proof in proofs.values()])
     proofs = {key: proof for key, proof in proofs.items() if proof.theorem_id in shown}
     applied_proof_ids = {key: None for key in applied_proof_ids if key in proofs}
-    lemmas: list[LemmaDependencyOut] = []
-    seen_theorem_ids: set[int] = set()
+    cited: dict[int, Proof] = {}  # theorem id -> the first cited proof of it
     for proof_id in applied_proof_ids:
-        proof = proofs[proof_id]
-        if proof.theorem_id in seen_theorem_ids:
-            continue
-        seen_theorem_ids.add(proof.theorem_id)
-        lemmas.append(
-            LemmaDependencyOut(
-                proof_id=proof.id,
-                theorem=theorem_output(dem.session, proof.theorem),
-            )
-        )
+        cited.setdefault(proofs[proof_id].theorem_id, proofs[proof_id])
+    theorems = theorem_outputs(dem.session, [proof.theorem for proof in cited.values()])
+    lemmas = [
+        LemmaDependencyOut(proof_id=proof.id, theorem=theorem)
+        for proof, theorem in zip(cited.values(), theorems, strict=True)
+    ]
     return DirectDependenciesOut(
         axioms=[
             AxiomOut.model_validate(axioms[axiom_id], from_attributes=True)

@@ -5,6 +5,7 @@ import { theoremsApi } from '../api/theorems'
 import { TheoremStatementPreview, theoremFormulaIds } from './TheoremStatementPreview'
 import { usePrimeFormulas } from '../hooks/useFormulaLatex'
 import type { Theorem } from '../api/types'
+import { ConcernPickerMark } from './AxiomConcern'
 
 export function InferenceRulePicker({ onChoose, selectedId, testId }: {
   onChoose: (theorem: Theorem) => void
@@ -31,6 +32,7 @@ export function InferenceRulePicker({ onChoose, selectedId, testId }: {
           className={`block w-full rounded px-2 py-1 text-left text-xs hover:bg-indigo-100 ${selectedId === theorem.id ? 'bg-indigo-200' : 'bg-white'}`}
         >
           <span className="font-semibold">{theorem.name}</span>
+          <ConcernPickerMark theorem={theorem} />
           <span className="ml-2 text-slate-500">{t("InferenceRulePicker_229")}{theorem.premise_formula_ids.length} {t("InferenceRulePicker_230")}</span>
           <TheoremStatementPreview theorem={theorem} formulasWaiting={formulasWaiting} />
         </button>

@@ -23,10 +23,13 @@ from dem.db.engine import make_engine
 from dem.db.models import Base, Package, PackageRelease, SharedVariable, Symbol
 from dem.db import triggers
 from dem.db.package_triggers import create_published_triggers
+from dem.services.axiom_concern_sync import ConcernFileError, parse_registry, sync_registry
 from dem.services.package import ENTITY_TABLES, dependency_closure, publish_release
 from dem.services.shared_variable import is_shared_variable
 from webapi.schema_revision import content_schema_head, upgrade_content_schema
 from webapi.package_export import write_package_export
+
+CONCERNS_FILE = Path(__file__).resolve().parents[1] / "data" / "axiom-concerns.json"
 
 
 class BaseCheckError(ValueError):
@@ -231,6 +234,24 @@ def publish_all(engine):
         return {"ok": True, "published_or_checked": sorted(completed)}
 
 
+def apply_concerns(engine, path=CONCERNS_FILE):
+    """Load the reviewed concerns in one transaction; a missing file is an error."""
+    try:
+        data = Path(path).read_bytes()
+    except OSError as exc:
+        raise BaseCheckError("cannot read the axiom concern registry") from exc
+    try:
+        entries = parse_registry(data)
+        with Session(engine) as session, session.begin():
+            result = sync_registry(session, entries)
+    except ConcernFileError as exc:
+        ids = f" ({', '.join(exc.public_ids)})" if exc.public_ids else ""
+        raise BaseCheckError(f"axiom concern registry rejected ({exc.code}): {exc}{ids}") from exc
+    return {"created": len(result.created), "updated": len(result.updated),
+            "resolved": len(result.resolved), "unchanged": result.unchanged,
+            "active": result.active}
+
+
 def build(database_url):
     engine = existing_engine(database_url)
     try:
@@ -246,7 +267,8 @@ def build(database_url):
         with Session(engine) as session, session.begin():
             seed_all(session)
         publish_all(engine)
-        return verify(engine)
+        concerns = apply_concerns(engine)
+        return {**verify(engine), "axiom_concerns": concerns}
     finally:
         engine.dispose()
 

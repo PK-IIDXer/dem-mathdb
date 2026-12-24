@@ -248,6 +248,45 @@ cd /opt/dem-beta
 sudo docker compose --env-file deploy/beta/.env -f deploy/beta/compose.yml run --rm -T tools reset finish
 ```
 
+## 公理の疑義の登録と解決（この機械では未実行）
+
+疑義の正本は `data/axiom-concerns.json`。疑義テーブルに書くのは `axiom_concern_sync` のみで、行は正本から作る。
+入口は管理用 CLI（`scripts/axiom_concerns.py`）と β の base build（`scripts/beta_base.py`）。
+Web API には書き込み口が無い。
+
+1. 疑義を調べる。`⊥` を結論に持つ検証済みの証明があるなら、雛形を作れる。
+   出力は「その証明が使った非定義公理すべて」で、矛盾する最小の組とは限らない。原因の公理は人が絞り、
+   `title` を埋める（空のままだと取り込みは拒否される）。公理を 1 つも使わない `⊥` の証明では雛形は出ない。
+   その場合は登録せず、検証系の不具合として調査する。
+
+   ```bash
+   python -m scripts.axiom_concerns draft --from-proof <proof-public-id> --database-url <database-url>
+   ```
+
+2. 正本を編集して検査を通し、Git のレビューを受ける。これが承認の記録になる。
+
+   ```bash
+   python -m scripts.axiom_concerns check
+   ```
+
+   - 項目は正本から消さない。消すと取り込みは拒否される。疑義を終わらせる唯一の方法は `resolved_at` を書くこと。
+   - 登録済みの疑義の公理の組、`raised_at`、`resolved_at` は書き換えられない。公理の組を直すときや再発は、
+     古い疑義を解決して新しい項目を追加する。
+3. β：正本は image に入っている。新しい tag を上の「新しい公開 commit の配備」の手順で配備する
+   （`dem-beta build-base` → `dem-beta reset` → `dem-beta up`）。稼働 DB は base を雛形に作り直されるので、
+   稼働 DB だけへ直接流しても次の reset で消える。β では直接流さない。
+4. β 以外の常設 DB：backup を取ってから、dry run で差分を確認して適用する。
+
+   ```bash
+   python -m scripts.axiom_concerns apply --database-url <database-url> --dry-run
+   python -m scripts.axiom_concerns apply --database-url <database-url>
+   ```
+
+5. 静的公開サイトは、登録・解決のたびに再ビルドする。
+6. β の利用者が作った公理は対象外。base に存在せず週次の reset で消えるため、正本に書くと base の build が失敗する。
+
+`<database-url>` の実値は本書にも shell の共有履歴にも残さない。
+
 ## 撤収と課金停止（この機械では未実行）
 
 1. 終了告知。任意で最後の backup を安全な手元へ移す。timer と web を停止し、DNS A を削除する。

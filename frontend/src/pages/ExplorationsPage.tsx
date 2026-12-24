@@ -4,6 +4,7 @@ import { useLanguage } from "../i18n/useLanguage"
 import { t } from "../i18n/translate"
 import { usePageTitle } from '../hooks/usePageTitle'
 import { PublicIdRoute } from '../components/PublicIdRoute'
+import { ProofConcernNotice } from '../components/AxiomConcern'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -238,6 +239,8 @@ function ExplorationDetail({ refId }: { refId: string }) {
         <h2 className="mt-2 text-xl font-semibold text-slate-900">{note.theorem.name}</h2>
         <p className="mt-1 text-sm text-slate-600">{t("ExplorationsPage_634")}</p>
       </header>
+
+      <ProofConcernNotice proof={note.proof} />
 
       <section className="rounded-lg border border-slate-200 p-4">
         <h3 className="mb-2 text-sm font-semibold text-slate-700">{t("ExplorationsPage_635")}</h3>

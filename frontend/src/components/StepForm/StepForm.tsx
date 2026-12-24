@@ -21,6 +21,8 @@ import { renderLatex, renderPreview, tokensToTree } from '../FormulaEditor/model
 import { useCommand } from '../../commands/CommandProvider'
 import { InferenceRulePicker } from '../InferenceRulePicker'
 import { FormulaPreview } from '../FormulaPreview'
+import { ConcernPickerMark } from '../AxiomConcern'
+import { concernPickerSuffix } from '../../axiomConcernModel'
 
 interface StepFormProps {
   proofId: number
@@ -449,6 +451,7 @@ export function StepForm({ proofId, theoremId, priorSteps, onAdded, context = {}
                     className="block w-full rounded px-2 py-1 text-left text-sm text-slate-700 hover:bg-indigo-50 disabled:opacity-40"
                   >
                     {item.theorem.name}
+                    <ConcernPickerMark theorem={item.theorem} />
                   </button>
                 ))}
               </div>
@@ -465,6 +468,7 @@ export function StepForm({ proofId, theoremId, priorSteps, onAdded, context = {}
                         className="block w-full rounded px-2 py-1 text-left hover:bg-indigo-50 disabled:opacity-40"
                       >
                         {item.theorem.name}
+                        <ConcernPickerMark theorem={item.theorem} />
                       </button>
                     ))}
                   </div>
@@ -497,7 +501,7 @@ export function StepForm({ proofId, theoremId, priorSteps, onAdded, context = {}
               <option value="" disabled>{t("StepForm_381")}</option>
               {lemmaOptions.map((item) => (
                 <option key={item.id} value={item.id} disabled={tooFewPremises(item)}>
-                  {item.name}{tooFewPremises(item) && ` — ${t('stepTooFewPremises')}`}
+                  {item.name}{tooFewPremises(item) && ` — ${t('stepTooFewPremises')}`}{concernPickerSuffix(item)}
                 </option>
               ))}
             </select>

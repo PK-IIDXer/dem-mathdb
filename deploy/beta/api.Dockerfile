@@ -16,6 +16,8 @@ COPY demlang ./demlang
 COPY webapi ./webapi
 COPY alembic ./alembic
 COPY scripts/beta_admin.py scripts/beta_base.py ./scripts/
+COPY scripts/axiom_concerns.py ./scripts/
+COPY data/axiom-concerns.json ./data/
 COPY deploy/beta/requirements.lock ./requirements.lock
 RUN python -m pip install --no-cache-dir --no-deps pip==26.2.2 \
     && pip install --no-cache-dir --no-deps -r requirements.lock \

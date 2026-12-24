@@ -128,7 +128,7 @@ def test_all_service_dependencies_finish_in_function_scope():
             counts[argument.id] += 1
             scopes = [keyword.value for keyword in node.keywords if keyword.arg == "scope"]
             assert len(scopes) == 1 and ast.literal_eval(scopes[0]) == "function", (path.name, node.lineno)
-    assert counts == {"dem_services": 93, "get_local_namespace_name": 7}
+    assert counts == {"dem_services": 94, "get_local_namespace_name": 7}
 
 
 def test_namespace_and_service_dependencies_share_one_transaction(live_api):

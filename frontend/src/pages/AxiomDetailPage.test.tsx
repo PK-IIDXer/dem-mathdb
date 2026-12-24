@@ -24,9 +24,11 @@ async function open(definitionId: number | null) {
     origin_kind: definitionId == null ? 'primitive' : 'definition_derived',
     definition_id: definitionId, description: null, tags: [], remarks: null,
   }
-  vi.stubGlobal('fetch', vi.fn((input: unknown) => Promise.resolve(
-    new Response(JSON.stringify(String(input).endsWith('/used-in-theorems') ? [] : axiom)),
-  )))
+  vi.stubGlobal('fetch', vi.fn((input: unknown) => {
+    const url = String(input)
+    const list = url.endsWith('/used-in-theorems') || url.endsWith('/axiom-concerns')
+    return Promise.resolve(new Response(JSON.stringify(list ? [] : axiom)))
+  }))
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter initialEntries={[`/axioms/${publicId}`]}>

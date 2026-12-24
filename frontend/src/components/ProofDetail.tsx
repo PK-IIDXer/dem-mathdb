@@ -26,6 +26,9 @@ import type { ProofStepFollowup, Symbol, Token } from '../api/types'
 import { OnboardingCoach } from './OnboardingCoach'
 import { TopDownProofEditor } from './TopDownProofEditor'
 import { useCommand } from '../commands/CommandProvider'
+import { ConcernIcon, ProofConcernNotice } from './AxiomConcern'
+import { concernAxiomMarks, concernIdsOf } from '../axiomConcernModel'
+import { useAxiomConcerns } from '../hooks/useAxiomConcerns'
 
 const STATUS_COLOR: Record<string, string> = {
   draft: 'bg-slate-200 text-slate-700',
@@ -194,6 +197,10 @@ export function ProofDetail({ proofId, theoremId, theoremName = t("ProofDetail_2
     enabled: proof?.status === 'verified',
   })
 
+  const concernIds = proof ? concernIdsOf(proof) : []
+  const { data: concerns = [] } = useAxiomConcerns(concernIds.length > 0)
+  const axiomMarks = concernAxiomMarks(concernIds, concerns)
+
   const [systemId, setSystemId] = useState<number | ''>('')
   const [validInSystem, setValidInSystem] = useState<boolean | null>(null)
   const checkSystemMutation = useMutation({
@@ -202,6 +209,9 @@ export function ProofDetail({ proofId, theoremId, theoremName = t("ProofDetail_2
   })
 
   function refetchSteps() {
+    // a new step can bring an axiom under concern into the proof
+    queryClient.invalidateQueries({ queryKey: ['proofs', proofId], exact: true })
+    queryClient.invalidateQueries({ queryKey: ['theorems', theoremId, 'proofs'] })
     queryClient.invalidateQueries({ queryKey: ['proofs', proofId, 'steps'] })
     // a new step brings a new conclusion formula into the proof
     queryClient.invalidateQueries({ queryKey: ['proofs', proofId, 'formulas'] })
@@ -270,6 +280,8 @@ export function ProofDetail({ proofId, theoremId, theoremName = t("ProofDetail_2
           {proof.status}
         </span>
       </div>
+
+      <ProofConcernNotice proof={proof} />
 
       {proofState && (
         <div
@@ -471,13 +483,22 @@ export function ProofDetail({ proofId, theoremId, theoremName = t("ProofDetail_2
             {t("ProofDetail_269")}{usedAxioms.length})
           </h3>
           <ul className="mb-3 space-y-1 text-sm">
-            {usedAxioms.map((axiom) => (
-              <li key={axiom.id}>
-                <Link to={`/axioms/${axiom.public_id}`} className="text-indigo-600 hover:underline">
-                  {axiom.name}
-                </Link>
-              </li>
-            ))}
+            {usedAxioms.map((axiom) => {
+              const mark = axiomMarks.get(axiom.public_id)
+              return (
+                <li key={axiom.id}>
+                  <Link to={`/axioms/${axiom.public_id}`} className="text-indigo-600 hover:underline">
+                    {axiom.name}
+                  </Link>
+                  {mark && (
+                    <span className="ml-2 inline-flex items-center gap-1 text-xs text-red-800">
+                      <ConcernIcon />
+                      {mark === 'single' ? t('concernMarkAxiom') : t('concernMarkSetMember')}
+                    </span>
+                  )}
+                </li>
+              )
+            })}
           </ul>
           <h3 className="mb-2 text-sm font-semibold text-slate-700">{t("ProofDetail_270")}</h3>
           <div className="flex items-center gap-2">

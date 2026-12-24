@@ -13,8 +13,8 @@ from webapi.schemas import (
     ExplorationPromotionCreate,
     ExplorationPromotionOut,
     FormulaOut,
-    ProofOut,
 )
+from webapi.proof_output import proof_output, proof_outputs
 from webapi.theorem_output import theorem_output, theorem_outputs
 from webapi.presentation import displayed
 
@@ -22,17 +22,26 @@ from webapi.presentation import displayed
 router = APIRouter(tags=["explorations"])
 
 
-def _note_out(dem: DemServices, note: ExplorationNote) -> ExplorationOut:
-    return ExplorationOut(
-        theorem=theorem_output(dem.session, note.theorem),
-        proof=ProofOut.model_validate(note.proof, from_attributes=True),
-        premises=[
-            FormulaOut.model_validate(formula, from_attributes=True)
-            for formula in note.premises
-        ],
-        step_count=note.step_count,
-        updated_at=note.updated_at,
-    )
+def _notes_out(dem: DemServices, notes: list[ExplorationNote]) -> list[ExplorationOut]:
+    """One concern report for all the notes, taken after they were loaded."""
+    if not notes:
+        return []
+    report = dem.axiom_concerns.report()
+    theorems = theorem_outputs(dem.session, [note.theorem for note in notes], report=report)
+    proofs = proof_outputs(dem.session, [note.proof for note in notes], report=report)
+    return [
+        ExplorationOut(
+            theorem=theorem,
+            proof=proof,
+            premises=[
+                FormulaOut.model_validate(formula, from_attributes=True)
+                for formula in note.premises
+            ],
+            step_count=note.step_count,
+            updated_at=note.updated_at,
+        )
+        for note, theorem, proof in zip(notes, theorems, proofs, strict=True)
+    ]
 
 
 def _dependencies_out(
@@ -57,26 +66,24 @@ def create_exploration(
     dem: DemServices = Depends(dem_services, scope="function"),
     namespace: str = Depends(get_local_namespace_name, scope="function"),
 ) -> ExplorationOut:
-    return _note_out(
-        dem,
-        dem.explorations.create(
-            body.name, body.premise_formula_ids, namespace=namespace
-        ),
+    note = dem.explorations.create(
+        body.name, body.premise_formula_ids, namespace=namespace
     )
+    return _notes_out(dem, [note])[0]
 
 
 @router.get("/explorations", response_model=list[ExplorationOut])
 def list_explorations(
     dem: DemServices = Depends(dem_services, scope="function"),
 ) -> list[ExplorationOut]:
-    return [_note_out(dem, note) for note in dem.explorations.list_all()]
+    return _notes_out(dem, dem.explorations.list_all())
 
 
 @router.get("/explorations/{ref}", response_model=ExplorationOut)
 def get_exploration(
     ref: str, dem: DemServices = Depends(dem_services, scope="function")
 ) -> ExplorationOut:
-    return _note_out(dem, dem.explorations.get(ref))
+    return _notes_out(dem, [dem.explorations.get(ref)])[0]
 
 
 @router.get(
@@ -106,7 +113,8 @@ def promote_exploration_line(
     promoted = dem.explorations.promote(
         ref, step_ord, body.name, namespace=namespace
     )
+    report = dem.axiom_concerns.report()
     return ExplorationPromotionOut(
-        theorem=theorem_output(dem.session, promoted.theorem),
-        proof=ProofOut.model_validate(promoted.proof, from_attributes=True),
+        theorem=theorem_output(dem.session, promoted.theorem, report=report),
+        proof=proof_output(dem.session, promoted.proof, report=report),
     )

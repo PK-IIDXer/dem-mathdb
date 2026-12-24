@@ -7,6 +7,8 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { theoremsApi } from '../api/theorems'
 import { proofsApi } from '../api/proofs'
 import { useReadOnly } from '../ReadOnlyContext'
+import { ConcernIcon } from '../components/AxiomConcern'
+import { concernIdsOf, concernPickerSuffix } from '../axiomConcernModel'
 
 export function ProofsPage() {
   useLanguage()
@@ -43,7 +45,7 @@ export function ProofsPage() {
               {t("StepForm_381")}</option>
             {theorems.map((theorem) => (
               <option key={theorem.id} value={theorem.id}>
-                {theorem.name} ({theorem.status})
+                {theorem.name} ({theorem.status}){concernPickerSuffix(theorem)}
               </option>
             ))}
           </select>
@@ -62,15 +64,22 @@ export function ProofsPage() {
           <div className="mt-3">
             <div className="mb-1 text-xs text-slate-500">{t("ProofsPage_701")}{proofs.length})</div>
             <div className="flex flex-wrap gap-2">
-              {proofs.map((proof, index) => (
-                <Link
-                  key={proof.id}
-                  to={`/theorems/${selectedTheorem?.public_id}/proofs/${proof.public_id}`}
-                  className="rounded bg-slate-100 px-2 py-1 text-xs hover:bg-slate-200"
-                >
-                  {t("ProofsPage_702")}{index + 1} {proof.name ?? '(no name)'} — {proof.status}
-                </Link>
-              ))}
+              {proofs.map((proof, index) => {
+                const concerned = concernIdsOf(proof).length > 0
+                return (
+                  <Link
+                    key={proof.id}
+                    to={`/theorems/${selectedTheorem?.public_id}/proofs/${proof.public_id}`}
+                    className={`rounded px-2 py-1 text-xs ${
+                      concerned ? 'border border-red-200 bg-red-50 text-red-900 hover:bg-red-100' : 'bg-slate-100 hover:bg-slate-200'
+                    }`}
+                  >
+                    {concerned && <ConcernIcon />}
+                    {t("ProofsPage_702")}{index + 1} {proof.name ?? '(no name)'} — {proof.status}
+                    {concerned && ` · ${t('concernProofMark')}`}
+                  </Link>
+                )
+              })}
               {proofs.length === 0 && <span className="text-xs text-slate-400">{t("AxiomSystemDetailPage_505")}</span>}
             </div>
           </div>

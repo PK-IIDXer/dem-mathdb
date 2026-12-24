@@ -13,6 +13,9 @@
 !scripts/
 !scripts/beta_admin.py
 !scripts/beta_base.py
+!scripts/axiom_concerns.py
+!data/
+!data/axiom-concerns.json
 !deploy/
 !deploy/beta/
 !deploy/beta/requirements.lock

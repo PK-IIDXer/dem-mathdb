@@ -24,6 +24,7 @@ import { argumentMismatch, type ArgumentMismatch } from './StepForm/argumentMism
 import { renderLatex, tokensToTree } from './FormulaEditor/model'
 import { useCommand } from '../commands/CommandProvider'
 import { InferenceRulePicker } from './InferenceRulePicker'
+import { concernPickerSuffix } from '../axiomConcernModel'
 import {
   applyInsertionRecords,
   createProofPlan,
@@ -492,7 +493,7 @@ export function TopDownProofEditor({
               if (theorem) void suggestBackward(selectedHole, 'theorem', theorem)
             }} className="mt-1 w-full rounded border border-slate-300 px-2 py-1.5 text-sm">
               <option value="" disabled>{t("TopDownProofEditor_457")}</option>
-              {theorems.map((theorem) => <option key={theorem.id} value={theorem.id}>{theorem.name}</option>)}
+              {theorems.map((theorem) => <option key={theorem.id} value={theorem.id}>{theorem.name}{concernPickerSuffix(theorem)}</option>)}
             </select>
           </label>
           {showRules && <div>

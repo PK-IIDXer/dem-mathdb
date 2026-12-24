@@ -10,6 +10,7 @@ import { FormulaPreview } from '../components/FormulaPreview'
 import { DescriptionEditor } from '../components/DescriptionEditor'
 import { TagEditor } from '../components/TagEditor'
 import { UsedInTheoremsSection } from '../components/UsedInTheoremsSection'
+import { AxiomConcernBanner } from '../components/AxiomConcern'
 
 export function AxiomDetailPage() {
   useLanguage()
@@ -49,6 +50,7 @@ function AxiomDetailPageContent() {
       <Link to="/axioms" className="text-xs text-indigo-600 hover:underline">
         {t("AxiomDetailPage_478")}</Link>
       <section className="space-y-4 rounded-lg border border-slate-200 p-4">
+        <AxiomConcernBanner axiomPublicId={axiom.public_id} />
         <div className="flex items-center justify-between">
           <span className="font-mono text-base text-slate-800">{axiom.name}</span> <EntityBadge namespace={axiom.namespace_name} detail />
           <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{axiom.origin_kind}</span>

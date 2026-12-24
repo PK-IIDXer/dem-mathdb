@@ -96,6 +96,11 @@ def test_versions_volumes_profiles_and_logging():
         assert exclusions.startswith("**\n")
         assert "**/.env" in exclusions
     assert "!scripts/beta_admin.py" in (DEPLOY / "api.Dockerfile.dockerignore").read_text()
+    # build-base reads the reviewed axiom concerns from inside the image.
+    assert "COPY scripts/axiom_concerns.py ./scripts/" in api.splitlines()
+    assert "COPY data/axiom-concerns.json ./data/" in api.splitlines()
+    ignored = (DEPLOY / "api.Dockerfile.dockerignore").read_text().splitlines()
+    assert {"!scripts/axiom_concerns.py", "!data/", "!data/axiom-concerns.json"} <= set(ignored)
 
 
 def test_only_fixed_caddy_ip_is_trusted():

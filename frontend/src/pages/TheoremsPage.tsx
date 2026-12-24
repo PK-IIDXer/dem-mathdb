@@ -19,6 +19,8 @@ import { OnboardingCoach } from '../components/OnboardingCoach'
 import { ONBOARDING_TAG_NAME, onboardingQuery } from '../onboarding'
 import { useCommand } from '../commands/CommandProvider'
 import { hasPassedExternalCheck, theoremValidationCounts } from '../externalChecks'
+import { ConcernListBanner, TheoremConcernNotice } from '../components/AxiomConcern'
+import { concernStatusOf } from '../axiomConcernModel'
 
 export function TheoremsPage() {
   useLanguage()
@@ -295,6 +297,7 @@ const TheoremTable = memo(function TheoremTable({ theorems }: { theorems: Theore
       <p className="mb-2 text-xs text-slate-500">
         {t("TheoremsPage_831")}{validationCounts.demProven} {t("TheoremSearchPage_805")}{validationCounts.leanOnly}
       </p>
+      <ConcernListBanner theorems={theorems} />
       <table className="w-full text-left text-sm">
         <thead className="text-xs text-slate-500">
           <tr>
@@ -306,7 +309,7 @@ const TheoremTable = memo(function TheoremTable({ theorems }: { theorems: Theore
           {theorems.map((theorem) => (
             <tr
               key={theorem.id}
-              className="border-t border-slate-100 hover:bg-slate-50"
+              className={`border-t border-slate-100 ${concernStatusOf(theorem) === 'all_proofs' ? 'bg-red-50' : 'hover:bg-slate-50'}`}
             >
               <td className="py-1 pr-3">
                 <Link
@@ -330,6 +333,7 @@ const TheoremTable = memo(function TheoremTable({ theorems }: { theorems: Theore
                     ))}
                   </div>
                 )}
+                <TheoremConcernNotice theorem={theorem} compact />
               </td>
               <td className="py-1 pr-3 align-top text-slate-500">
                 <div>DEM: {theorem.status === 'proven' ? t("DependencyGraph_126") : t("DependencyGraph_125")}</div>

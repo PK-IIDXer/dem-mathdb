@@ -20,6 +20,8 @@ import { OnboardingCoach } from '../components/OnboardingCoach'
 import { ExternalChecksPanel } from '../components/ExternalChecksPanel'
 import { onboardingQuery } from '../onboarding'
 import { tagsApi } from '../api/tags'
+import { ConcernIcon, TheoremConcernNotice } from '../components/AxiomConcern'
+import { concernIdsOf } from '../axiomConcernModel'
 
 const STATUS_LABEL: Record<string, string> = {
   get conjecture() { return t("DependencyGraph_125") },
@@ -117,6 +119,7 @@ function TheoremDetailPageContent() {
             DEM: {STATUS_LABEL[theorem.status] ?? theorem.status}
           </span>
         </div>
+        <TheoremConcernNotice theorem={theorem} />
 
         <TheoremStatement theoremId={theoremId} context={variableContext} />
         {Object.keys(variableContext).length > 0 && (
@@ -171,17 +174,25 @@ function TheoremDetailPageContent() {
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          {proofs.map((proof, index) => (
-            <Link
-              key={proof.id}
-              to={`/theorems/${theorem.public_id}/proofs/${proof.public_id}`}
-              className={`rounded px-2 py-1 text-xs ${
-                proofId === proof.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 hover:bg-slate-200'
-              }`}
-            >
-              {t("ProofsPage_702")}{index + 1} {proof.name ?? ''} — {proof.status}
-            </Link>
-          ))}
+          {proofs.map((proof, index) => {
+            const concerned = concernIdsOf(proof).length > 0
+            const selected = proofId === proof.id
+            return (
+              <Link
+                key={proof.id}
+                to={`/theorems/${theorem.public_id}/proofs/${proof.public_id}`}
+                className={`rounded px-2 py-1 text-xs ${
+                  selected ? 'bg-indigo-600 text-white'
+                    : concerned ? 'border border-red-200 bg-red-50 text-red-900 hover:bg-red-100'
+                    : 'bg-slate-100 hover:bg-slate-200'
+                }`}
+              >
+                {concerned && !selected && <ConcernIcon />}
+                {t("ProofsPage_702")}{index + 1} {proof.name ?? ''} — {proof.status}
+                {concerned && ` · ${t('concernProofMark')}`}
+              </Link>
+            )
+          })}
           {proofs.length === 0 && <span className="text-xs text-slate-400">{t("AxiomSystemDetailPage_505")}</span>}
         </div>
       </section>

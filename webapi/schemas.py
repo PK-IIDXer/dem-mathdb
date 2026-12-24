@@ -352,6 +352,9 @@ class TheoremOut(BaseModel):
     remarks: str | None
     created_at: ApiDateTime
     updated_at: ApiDateTime
+    # Filled by webapi.theorem_output; only verified proofs count.
+    concern_status: Literal["none", "some_proofs", "all_proofs"] = "none"
+    concern_ids: list[str] = Field(default_factory=list)
 
     model_config = {"from_attributes": True}
 
@@ -518,8 +521,25 @@ class ProofOut(BaseModel):
     remarks: str | None
     created_at: ApiDateTime
     updated_at: ApiDateTime
+    # No default: a route that skips webapi.proof_output fails validation.
+    concern_ids: list[str]
 
     model_config = {"from_attributes": True}
+
+
+class AxiomConcernAxiomOut(BaseModel):
+    public_id: str
+    name: str
+    namespace_name: str
+
+
+class AxiomConcernOut(BaseModel):
+    public_id: str
+    title: str
+    description: str | None
+    source_url: str | None
+    raised_at: ApiDateTime
+    axioms: list[AxiomConcernAxiomOut]
 
 
 class ExplorationCreate(BaseModel):

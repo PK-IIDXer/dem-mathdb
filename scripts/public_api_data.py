@@ -19,12 +19,13 @@ from sqlalchemy.orm import Session
 
 from dem.api import DemServices
 from dem.db.models.theorem import Proof, Theorem
+from dem.services.axiom_concern import pin_report, unpin_report
 from dem.services.system_tags import visible_theorem_clause
 from webapi.deps import dem_services
 from webapi.main import app
 from webapi.routers.formulas import BATCH_MAX_IDS
 
-COMMON_PATHS = ("/config", "/symbols", "/tags", "/axiom-systems")
+COMMON_PATHS = ("/config", "/symbols", "/tags", "/axiom-systems", "/axiom-concerns")
 
 
 def initial_comparison_systems(systems: list[dict]) -> list[dict]:
@@ -100,6 +101,16 @@ def response_map(responses: dict[str, bytes]) -> bytes:
 
 async def capture_data(session: Session, application,
                        proof_ids: set[str] | None = None) -> dict[str, bytes]:
+    # The caller's one read-only snapshot cannot change, so the concern report
+    # is computed once instead of once per captured response.
+    report = pin_report(session)
+    try:
+        return await _capture_data(session, application, proof_ids, report)
+    finally:
+        unpin_report(session)
+
+
+async def _capture_data(session: Session, application, proof_ids, report) -> dict[str, bytes]:
     files = {}
     common = {path: await get_body(application, path) for path in COMMON_PATHS}
     files["common.json"] = response_map(common)
@@ -160,6 +171,7 @@ async def capture_data(session: Session, application,
         # the immutable snapshot or any validation/serialization code.
         session.expunge_all()
         session.info.clear()
+        pin_report(session, report)
     return files
 
 

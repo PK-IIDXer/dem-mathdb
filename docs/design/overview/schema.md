@@ -1,6 +1,6 @@
 # テーブル一覧
 
-`dem/db/models/` が定義する **5 層 30 テーブル**。本書は「どこに何があるか」と
+`dem/db/models/` が定義する **6 層 38 テーブル**。本書は「どこに何があるか」と
 「実装が実際に持っている列・制約」の索引である。各テーブルに関する詳細な設計は、
 同梱されているサービス設計書と、公開スナップショットでは省略された `../kernel/` の
 対応する設計書に記録されている。
@@ -9,7 +9,7 @@
 
 ---
 
-## 言語層 (8 テーブル)
+## 言語層 (9 テーブル)
 
 設計書: `kernel/symbol.md`, `kernel/formula.md`
 
@@ -23,6 +23,7 @@
 | `symbol_role` | カーネルが役割で引く記号。4 行 (`implication` / `universal_quantifier` / `biconditional` / `equality`) | `known_role` が 4 値を固定。`symbol_id` は UNIQUE |
 | `formula` | 論理式そのもの。`hash` UNIQUE で重複排除 | `token_count > 0` |
 | `formula_token` | polish notation の token 列 | `exactly_one_kind`: `symbol_id` と `de_bruijn_index` は排他。`(formula_id, position)` UNIQUE |
+| `shared_variable` | パッケージをまたいで共有する、所有者のない自由変数記号の印 | `symbol_id` が主キー |
 
 `symbol_type` の 7 行は「引数に取れる論理式の種類」と「固定 arity」を持つ。
 `arity` は `symbol` 側にあり、`symbol_type.fixed_arity` が非 NULL なら一致が要求される
@@ -30,7 +31,7 @@
 
 ---
 
-## 推論層 (13 テーブル)
+## 推論層 (15 テーブル)
 
 設計書: `kernel/inference-rule.md`, `kernel/axiom.md`, `kernel/theorem-proof.md`
 
@@ -49,11 +50,17 @@
 | `proof_step_subst_term` | 項型自由変数への代入 | — |
 | `proof_step_subst_prop` | 命題型自由変数への代入 (本体) | — |
 | `proof_step_subst_prop_param` | 命題型代入の形式パラメータ列 | `ord >= 0` |
+| `axiom_concern` | レビュー済みの「公理の疑義」。`resolved_at` が NULL の行が有効 | `public_id` UNIQUE、`title_not_blank`、`source_url_http`、`resolved_after_raised` |
+| `axiom_concern_member` | 疑義の対象となる公理の組 (多対多) | `(concern_id, axiom_id)` が主キー。疑義の削除は CASCADE、公理の削除は RESTRICT |
 
 代入は 3 テーブルに正規化されている。`proof_step_subst_prop` が本体式を、
 `proof_step_subst_prop_param` がその lambda 風の形式パラメータを順序付きで持つ。
 `proof_step_arg` と代入 3 テーブルはすべて `(proof_id, step_ord)` の複合 FK で
 `proof_step` に繋がっており、ステップが消えれば一緒に消える。
+
+`axiom_concern` の 2 表は表示のための情報で、proof validation・公理系の判定・
+`theorem.status` には使わない。行の正本は `data/axiom-concerns.json` で、
+package の export には含まれない。
 
 **`proof_step.applied_proof_id` は theorem ではなく proof を指す。** これが公理依存の
 再帰 CTE が決定的である理由であり、体系の要である (`architecture.md` §3)。
@@ -104,6 +111,20 @@ definition → axiom。
 
 ---
 
+## パッケージ層 (5 テーブル)
+
+| テーブル | 役割 | 押さえる制約 |
+| --- | --- | --- |
+| `package` | 配布単位の名前・所有者・公開範囲 | `name` UNIQUE、`known_visibility` |
+| `package_release` | package の版。manifest と content digest を持つ | `(package_id, version)` UNIQUE |
+| `release_dependency` | release が依存する package と版の範囲 | `(release_id, depends_package_id)` が主キー |
+| `release_lock_entry` | 依存を解決して固定した release | `not_self`、`(release_id, locked_release_id)` が主キー |
+| `installed_release` | この DB に導入済みの release | `release_id` が主キー |
+
+これらは配布の metadata で、数学的な検証の根拠には使わない。
+
+---
+
 ## DB 制約で表現しきれない整合性
 
 以下はアプリ層 (`ProofService.validate()` ほか) が担保する。設計上の一覧は
@@ -121,3 +142,5 @@ definition → axiom。
 
 - 2026-08-23: 初版。設計索引の全テーブル一覧を実装から取り直した。
 - 2026-09-27: `Base.metadata.tables` に合わせて 5 層 30 テーブルへ更新した。
+- 2026-12-24: `axiom_concern` / `axiom_concern_member` を追加した。未掲載だった
+  `shared_variable` とパッケージ層の 5 表も載せ、6 層 38 テーブルとした。

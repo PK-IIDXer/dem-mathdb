@@ -17,6 +17,7 @@ import { EXPLORATION_TAG_NAME } from '../exploration'
 import { useReadOnly } from '../ReadOnlyContext'
 import { BetaGettingStarted } from '../components/BetaGettingStarted'
 import { useBeta } from '../components/BetaContext'
+import { TheoremConcernNotice } from '../components/AxiomConcern'
 
 const STATUS_LABEL: Record<string, string> = {
   get conjecture() { return t("DependencyGraph_125") },
@@ -107,6 +108,7 @@ export function HomePage() {
                     <TheoremStatementPreview theorem={theorem} formulasWaiting={formulasWaiting} />
                   </div>
                 </Link>
+                <TheoremConcernNotice theorem={theorem} compact />
               </li>
             ))}
           </ul>

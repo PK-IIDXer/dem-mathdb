@@ -23,6 +23,7 @@
 | `definitions` | `DefinitionService` | — | 5 種の定義登録 (新 Symbol + 定義由来 axiom のアトミック二段組み) |
 | `tags` | `TagService` | — | axiom / theorem / definition へのタグ付け。source provenance に使う |
 | `what_if` | `WhatIfService` | — | 指定した公理を使わないと仮定した場合に、検証済みの証明を失う定理の集計。読み取り専用で、判定は `dem/services/axiom_impact.py` |
+| `axiom_concerns` | `AxiomConcernService` | — | レビュー済みの「疑義のある公理」と、それに依存する証明・定理の判定。読み取り専用。疑義テーブルに書くのは `axiom_concern_sync` のみ。入口は管理用 CLI (`scripts/axiom_concerns.py`) と β の base build (`scripts/beta_base.py`) |
 
 `DemApi` は `from_url()` / `create_schema()` / `seed_core()` / `initialize_database()` と、
 `session()` / `transaction()` のコンテキストマネージャを持つ。`seed_core()` が入れるのは
@@ -54,7 +55,8 @@
 ## REST API
 
 `webapi/` は上記サービスをほぼそのまま HTTP へ出す。主なルータは
-`symbols` / `formulas` / `axioms` / `theorems` / `proofs` / `definitions` / `tags` / `what_if`。
+`symbols` / `formulas` / `axioms` / `theorems` / `proofs` / `definitions` / `tags` / `what_if` /
+`axiom_concerns`。
 
 **REST 層に固有のロジックは無い。** 検証も公理依存の計算もすべてサービス側で行う。
 Swagger UI (`/docs`) が事実上のエンドポイント一覧なので、本フォルダにルータごとの
@@ -91,6 +93,9 @@ ISO 8601 の末尾 `Z` (`2026-09-14T12:24:15.285357Z`) で返す。SQLite のタ
 
 ## 履歴
 
+- 2026-12-24: `GET /axiom-concerns` と `AxiomConcernService` を追加した。有効な疑義だけを返し、
+  書き込み口は置かない。定理の応答に `concern_status` と `concern_ids`、証明の応答に
+  `concern_ids` を加えた。表示専用で、証明の状態や公理系の判定には使わない。
 - 2026-12-24: `GET /what-if/axioms` と `WhatIfService` を追加した。結果は表示専用で、証明の
   状態や公理系の判定には使わない。
 - 2026-09-16: REST API の日時を DB 方言にかかわらず UTC の `…Z` 形式で返す規約を追加した。

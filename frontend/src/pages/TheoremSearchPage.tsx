@@ -13,6 +13,8 @@ import { SearchFilterBar } from '../components/SearchFilterBar'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { usePrimeFormulas } from '../hooks/useFormulaLatex'
 import { hasPassedExternalCheck, theoremValidationCounts } from '../externalChecks'
+import { ConcernListBanner, TheoremConcernNotice } from '../components/AxiomConcern'
+import { concernStatusOf } from '../axiomConcernModel'
 
 /** How long the search box must stay unchanged before a theorem request is sent. */
 export const SEARCH_DEBOUNCE_MS = 300
@@ -141,13 +143,21 @@ const TheoremResults = memo(function TheoremResults({
         <span>{t("TheoremSearchPage_804")}{counts.demProven} {t("TheoremSearchPage_805")}{counts.leanOnly}）</span>
       </div>
 
+      <ConcernListBanner theorems={theorems} />
+
       <div className="grid grid-cols-2 gap-3">
         {theorems.map((theorem) => (
-          <button
+          // The card is a div so that the concern link sits beside the button, not inside it.
+          <div
             key={theorem.id}
+            className={`flex min-w-0 flex-col rounded-lg border hover:bg-indigo-50/40 ${
+              concernStatusOf(theorem) === 'all_proofs' ? 'border-red-200' : 'border-slate-200 hover:border-indigo-300'
+            }`}
+          >
+          <button
             type="button"
             onClick={() => navigate(`/theorems/${theorem.public_id}`)}
-            className="min-w-0 rounded-lg border border-slate-200 p-4 text-left hover:border-indigo-300 hover:bg-indigo-50/40"
+            className="w-full flex-1 rounded-lg p-4 text-left"
           >
             <div className="mb-1 flex items-center justify-between">
               <span className="font-mono text-sm text-slate-800">{theorem.name}</span> <EntityBadge namespace={theorem.namespace_name} />
@@ -180,6 +190,12 @@ const TheoremResults = memo(function TheoremResults({
               </div>
             )}
           </button>
+            {concernStatusOf(theorem) !== 'none' && (
+              <div className="px-4 pb-3">
+                <TheoremConcernNotice theorem={theorem} compact />
+              </div>
+            )}
+          </div>
         ))}
         {theorems.length === 0 && (
           <p className="col-span-2 text-sm text-slate-400">{t("TheoremSearchPage_808")}</p>

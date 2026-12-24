@@ -134,6 +134,8 @@ export interface AxiomSystemCreate {
   remarks?: string | null
 }
 
+export type ConcernStatus = 'none' | 'some_proofs' | 'all_proofs'
+
 export interface Theorem {
   id: number
   public_id: string
@@ -150,6 +152,9 @@ export interface Theorem {
   remarks: string | null
   created_at: string
   updated_at: string
+  /** How the verified proofs rest on axioms under concern. */
+  concern_status: ConcernStatus
+  concern_ids: string[]
 }
 
 export interface TheoremCreate {
@@ -205,6 +210,7 @@ export interface Proof {
   remarks: string | null
   created_at: string
   updated_at: string
+  concern_ids: string[]
 }
 
 export interface LemmaDependency {
@@ -417,6 +423,21 @@ export interface ExternalCheck {
   upstream_origin: string
   source_axioms: string[]
   axiom_comparison: AxiomComparison | null
+}
+
+export interface AxiomConcernAxiom {
+  public_id: string
+  name: string
+  namespace_name: string
+}
+
+export interface AxiomConcern {
+  public_id: string
+  title: string
+  description: string | null
+  source_url: string | null
+  raised_at: string
+  axioms: AxiomConcernAxiom[]
 }
 
 // The foundation's own Lean/DEM axiom-dependency comparison for one imported

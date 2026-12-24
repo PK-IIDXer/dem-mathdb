@@ -265,7 +265,7 @@ def test_empty_postgres_database_upgrades_to_head(seed_snapshot_factory) -> None
                 version = connection.scalar(
                     text("SELECT version_num FROM alembic_version")
                 )
-                assert version == "20261222_0001"
+                assert version == "20261224_0001"
                 tables = set(inspect(connection).get_table_names())
                 expected = {
                     "authoring_provenance",
@@ -287,7 +287,7 @@ def test_empty_postgres_database_upgrades_to_head(seed_snapshot_factory) -> None
             with engine.connect() as connection:
                 assert connection.scalar(
                     text("SELECT version_num FROM alembic_version")
-                ) == "20261222_0001"
+                ) == "20261224_0001"
         finally:
             engine.dispose()
 

@@ -395,6 +395,9 @@ class BetaAdmin:
             result = beta_base.build(engine.url.render_as_string(hide_password=False))
             if not result["ok"]:
                 raise AdminError("base build did not pass verification")
+        except beta_base.BaseCheckError as exc:
+            # Our own diagnostics, without URLs; other exceptions stay type-only.
+            raise AdminError(str(exc)) from exc
         finally:
             engine.dispose()
 

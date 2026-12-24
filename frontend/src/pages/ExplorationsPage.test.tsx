@@ -6,10 +6,12 @@ import type { ReactNode } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
+import { axiomConcernsApi } from '../api/axiomConcerns'
 import { explorationsApi } from '../api/explorations'
 import { proofsApi } from '../api/proofs'
 import { symbolsApi } from '../api/symbols'
 import type { ExplorationNote, Formula, ProofStep, Symbol } from '../api/types'
+import { ja } from '../i18n/messages/ja'
 import { ExplorationsPage } from './ExplorationsPage'
 
 vi.mock('../components/FormulaPicker', () => ({
@@ -77,6 +79,8 @@ const note = {
     remarks: null,
     created_at: '2026-10-07T00:00:00Z',
     updated_at: '2026-10-07T00:00:00Z',
+    concern_status: 'none',
+    concern_ids: [],
   },
   proof: {
     id: 20,
@@ -87,6 +91,7 @@ const note = {
     remarks: null,
     created_at: '2026-10-07T00:00:00Z',
     updated_at: '2026-10-07T00:00:00Z',
+    concern_ids: [],
   },
   premises: [formula],
   step_count: 1,
@@ -198,6 +203,29 @@ describe('推論ノート', () => {
 
     await waitFor(() => expect(promote).toHaveBeenCalledWith('00000000-0000-4000-8000-000000000010', 0, '昇格結果'))
     expect(await screen.findByRole('link', { name: '昇格結果' })).toBeTruthy()
+  })
+
+  it('warns on a note whose proof uses an axiom under concern', async () => {
+    const concernId = '00000000-0000-4000-8000-000000000101'
+    vi.spyOn(explorationsApi, 'get').mockResolvedValue({
+      ...note,
+      proof: { ...note.proof, concern_ids: [concernId] },
+    })
+    vi.spyOn(proofsApi, 'listSteps').mockResolvedValue([])
+    vi.spyOn(proofsApi, 'listFormulas').mockResolvedValue([])
+    vi.spyOn(symbolsApi, 'listSymbols').mockResolvedValue([])
+    vi.spyOn(axiomConcernsApi, 'list').mockResolvedValue([{
+      public_id: concernId,
+      title: '疑義の件名',
+      description: null,
+      source_url: null,
+      raised_at: '2026-10-07T00:00:00Z',
+      axioms: [{ public_id: 'axiom-30', name: '公理A', namespace_name: 'local' }],
+    }])
+    wrapper('/explorations/00000000-0000-4000-8000-000000000010', '/explorations/:id')
+
+    expect(await screen.findByText(ja.concernProofSingle(ja.concernQuotedName('公理A')))).toBeTruthy()
+    expect(screen.getByRole('link', { name: '疑義の件名' }).getAttribute('href')).toBe(`/axiom-concerns#${concernId}`)
   })
 
   it('shows the cited theorem name in a theorem-step justification', async () => {
