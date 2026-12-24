@@ -4,9 +4,12 @@ from contextlib import contextmanager
 
 from dem.db.seeds._variable_pool import ensure_variable, get_variable
 from dem.db.seeds import public_algebra, public_groups, public_fields_data, public_rings_data, public_orders_data
-from dem.db.seeds import public_quotients_data
+from dem.db.seeds import public_quotient_rings_data, public_quotients_data
 from dem.db.seeds.public_orders import OrderProofs
-from dem.db.seeds.public_ordered_rings_data import ROOT_CUT, SETS4, DEFINITIONS, STATEMENTS, THEOREM_NAMES, VARIABLES
+from dem.db.seeds.public_ordered_rings_data import (
+    DEFINITIONS, INVERSE, INVERSE_TOTAL, LEFT_INVERSE, RIGHT_INVERSE, ROOT_CUT, SETS4, STATEMENTS,
+    THEOREM_NAMES, VARIABLES,
+)
 from dem.db.seeds.public_zfc import THEOREM_NAMES as ZF
 from dem.db.seeds.public_set_tools import completed
 from dem.services.definition import DefinitionPublicIdKeys, DefinitionService
@@ -186,6 +189,8 @@ class OrderedRingProofs(OrderProofs):
         self.archimedes()
         self.square_root()
         self.fractions()
+        self.ring_isomorphisms()
+        self.ordered_isomorphisms()
 
     def records(self):
         with self.proving("ORS0"):
@@ -1475,3 +1480,201 @@ class OrderedRingProofs(OrderProofs):
             self.left(use("FO10"))
             self.sym(use("NI10", S=K, f=f))
 
+    def iff_trans(self, first, second):
+        a, _ = self.parts(self.tokens(first))
+        _, c = self.parts(self.tokens(second))
+        return self.iff_in(
+            self.by_assumption(a, lambda h: self.iff_out(second, self.iff_out(first, h))),
+            self.by_assumption(c, lambda h: self.iff_out(first, self.iff_out(second, h, True), True)),
+        )
+
+    def ring_iso_rule(self, key, *args, **terms):
+        return self.cite(public_quotient_rings_data.STATEMENTS[key][0], args=args, terms=terms)
+
+    def map_value_member(self, mapping, element, domain, codomain, graph):
+        value = self.cite("写像:値の所属", terms={"X": domain, "Y": codomain, "f": graph, "x": element},
+                          args=(self.need(self.isset(domain)), self.need(self.isset(codomain)),
+                                mapping, self.need(self.member(element, domain))))
+        return self.left(value)
+
+    def ring_isomorphisms(self):
+        """The converse of a ring isomorphism, obtained as a condition graph."""
+        R, S, f, x, y, z, v = map(self.atom, "RSfxyzv")
+        self.base = R
+        use, rw = self.use, self.rw
+        cr, cs = self.carrier(R), self.carrier(S)
+        maps = dict(X=cr, Y=cs)
+        graph = self.parse(INVERSE)
+        ev = lambda g, a: self.op("ev", g, a)
+        inverse = lambda a: ev(graph, a)
+        condition = {"φ²": (self.eq(ev(f, y), self.atom("c")), ("c", "y"))}
+        converse_sets = {"X": cs, "Y": cr}
+
+        def graph_value(point, value, total, point_in, value_in, equation):
+            return self.cite("写像:条件で作った写像の値", condition,
+                             {**converse_sets, "x": point, "y": value},
+                             args=(self.need(self.isset(cs)), self.need(self.isset(cr)), total,
+                                   point_in, value_in, equation))
+
+        with self.proving("RIV0") as (_, __, iso):
+            self.ring_iso_rule("RI2", iso)
+            use("BJ1", **maps)
+            use("BJ2", **maps)
+
+            def unique(_, member):
+                exists = use("SJ2", y=x, **maps)
+                predicate = lambda t: self.conj(self.member(t, cr), self.eq(ev(f, t), x))
+                first, second = self.assume(predicate(y)), self.assume(predicate(z))
+                self.left(first)
+                self.left(second)
+                self.trans(self.right(first), self.sym(self.right(second)))
+                same = use("IJ2", x=y, y=z, **maps)
+                only = self.gen(self.gen(self.close(first, self.close(second, same)), "z"), "y")
+                return self.cite("一意存在:存在と一意性から", {"φ¹": (predicate(v), ("v",))},
+                                 args=(exists, only))
+            self.law(self.parse(INVERSE_TOTAL), "x", unique)
+
+        with self.proving("RIV1"):
+            total = use("RIV0")
+            self.cite("写像:条件による構成", condition, converse_sets,
+                      args=(self.need(self.isset(cs)), self.need(self.isset(cr)), total))
+
+        with self.proving("RIV2") as (_, __, iso):
+            total = use("RIV0")
+            self.ring_iso_rule("RI2", iso)
+            use("BJ2", **maps)
+
+            def right_inverse(_, member):
+                def at(witness):
+                    member_x, equal = self.left(witness), self.right(witness)
+                    value = graph_value(y, x, total, member, member_x, equal)
+                    return self.trans(self.congruence(value, lambda t: ev(f, t)), equal)
+                return self.using_witness(use("SJ2", **maps), "x", at)
+            self.law(self.parse(RIGHT_INVERSE), "y", right_inverse)
+
+        with self.proving("RIV3") as (_, __, iso):
+            total = use("RIV0")
+            self.ring_iso_rule("RI1", iso)
+
+            def left_inverse(_, member):
+                image = use("RH6", x)
+                return graph_value(ev(f, x), x, total, image, member, self.refl(ev(f, x)))
+            self.law(self.parse(LEFT_INVERSE), "x", left_inverse)
+
+        with self.proving("RIV4") as (_, __, iso):
+            mapping, right, left = use("RIV1"), use("RIV2"), use("RIV3")
+            self.ring_iso_rule("RI1", iso)
+            unit = self.op("unit", R)
+            unit_member = self.need(self.member(unit, cr))
+            rw(self.mp(self.ui(left, unit), unit_member), use("RH2"))
+
+            def preserves(operation, closure, law):
+                def derive(_, mx, my):
+                    a, b = inverse(x), inverse(y)
+                    self.map_value_member(mapping, x, cs, cr, graph)
+                    self.map_value_member(mapping, y, cs, cr, graph)
+                    fx = self.mp(self.ui(right, x), mx)
+                    fy = self.mp(self.ui(right, y), my)
+                    combined = self.op(operation, R, a, b)
+                    member = use(closure, a, b)
+                    image = rw(use(law, a, b), fx, fy)
+                    return rw(self.mp(self.ui(left, combined), member), image)
+                return derive
+
+            self.law(self.instance("RH5", 2, f=graph, R=S, S=R), "xy", preserves("add", "R6", "RH3"))
+            self.law(self.instance("RH5", 3, f=graph, R=S, S=R), "xy", preserves("op", "A7", "RH4"))
+            use("RH5", f=graph, R=S, S=R)
+
+        with self.proving("RIV5") as (_, __, iso):
+            mapping, hom = use("RIV1"), use("RIV4")
+            right, left = use("RIV2"), use("RIV3")
+            self.ring_iso_rule("RI1", iso)
+            converse = dict(f=graph, X=cs, Y=cr)
+
+            def injective(_, mx, my, equal):
+                fx = self.mp(self.ui(right, x), mx)
+                fy = self.mp(self.ui(right, y), my)
+                return self.chain(self.sym(fx), self.congruence(equal, lambda t: ev(f, t)), fy)
+            self.law(self.instance("IJ3", 1, **converse), "xy", injective)
+            injection = use("IJ3", **converse)
+
+            def surjective(goal, member):
+                image = use("RH6", y)
+                equal = self.mp(self.ui(left, y), member)
+                return self.witness(goal, ev(f, y), self.pair(image, equal))
+            self.law(self.instance("SJ3", 1, **converse), "y", surjective)
+            use("SJ3", **converse)
+            bijection = use("BJ3", **converse)
+            self.ring_iso_rule("RI3", hom, bijection, f=graph, R=S, S=R)
+
+    def ordered_isomorphisms(self):
+        R, S, T, f, x, y = map(self.atom, "RSTfxy")
+        second = self.atom("f′")
+        self.base = R
+        use, rw = self.use, self.rw
+        cr, cs, ct = map(self.carrier, (R, S, T))
+        ev = lambda g, a: self.op("ev", g, a)
+        le = lambda r, a, b: self.op("le", r, a, b)
+        graph = self.parse(INVERSE)
+
+        with self.proving("ORI1") as (h,):
+            self.left(self.unfold(h))
+        with self.proving("ORI2") as (h, mx, my):
+            self.apply(self.uis(self.right(self.unfold(h)), x, y), mx, my)
+        with self.proving("ORI3") as args:
+            self.fold("IsOrderedRingIso", f, R, S, fact=self.pair(*args))
+
+        with self.proving("ORI4"):
+            identity = self.op("id", cr)
+            self.ring_iso_rule("RI4", self.need(self.op("IsRing", R)))
+            carrier_set = self.need(self.isset(cr))
+
+            def same(goal, mx, my):
+                ex, ey = (self.cite("写像:恒等写像の値", args=(carrier_set, member),
+                                    terms={"X": cr, "x": point}) for point, member in ((x, mx), (y, my)))
+                return self.both(lambda h: rw(h, self.sym(ex), self.sym(ey)),
+                                 lambda h: rw(h, ex, ey), goal)
+            self.law(self.instance("ORI3", 1, f=identity, S=R), "xy", same)
+            use("ORI3", f=identity, S=R)
+
+        with self.proving("ORI5"):
+            composite = self.op("∘", second, f)
+            later = dict(f=second, R=S, S=T)
+            rings = tuple(self.need(self.op("IsRing", r)) for r in (R, S, T))
+            first_iso, later_iso = use("ORI1"), use("ORI1", **later)
+            self.ring_iso_rule("RI5", *rings, first_iso, later_iso)
+            self.ring_iso_rule("RI1", first_iso)
+            self.ring_iso_rule("RI1", later_iso, **later)
+            first_map, later_map = use("RH1"), use("RH1", **later)
+            sets = tuple(self.need(self.isset(c)) for c in (cr, cs, ct))
+
+            def preserves(_, mx, my):
+                near = use("ORI2")
+                use("RH6", x)
+                use("RH6", y)
+                far = use("ORI2", ev(f, x), ev(f, y), **later)
+                values = tuple(self.cite(
+                    "写像:合成の値", args=(*sets, first_map, later_map, member),
+                    terms={"X": cr, "Y": cs, "Z": ct, "f": f, "g": second, "x": point},
+                ) for point, member in ((x, mx), (y, my)))
+                return rw(self.iff_trans(near, far), *map(self.sym, values))
+            self.law(self.instance("ORI3", 1, f=composite, S=T), "xy", preserves)
+            use("ORI3", f=composite, S=T)
+
+        with self.proving("ORI6") as (_, __, h):
+            use("ORI1")
+            use("RIV5")
+            mapping, right, left = use("RIV1"), use("RIV2"), use("RIV3")
+
+            def preserves(goal, mx, my):
+                a, b = ev(graph, x), ev(graph, y)
+                self.map_value_member(mapping, x, cs, cr, graph)
+                self.map_value_member(mapping, y, cs, cr, graph)
+                fx = self.mp(self.ui(right, x), mx)
+                fy = self.mp(self.ui(right, y), my)
+                fact = rw(use("ORI2", a, b), fx, fy)
+                return self.both(lambda h: self.iff_out(fact, h, True),
+                                 lambda h: self.iff_out(fact, h), goal)
+            self.law(self.instance("ORI3", 1, f=graph, R=S, S=R), "xy", preserves)
+            ordered = use("ORI3", f=graph, R=S, S=R)
+            self.witness(self.goal, graph, self.pair(ordered, self.pair(left, right)))

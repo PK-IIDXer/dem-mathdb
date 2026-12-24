@@ -2,12 +2,16 @@
 
 from dem.db.seeds.public_arithmetic import STATEMENTS as ARITHMETIC
 from dem.db.seeds.public_grothendieck import GrothendieckProofs
-from dem.db.seeds.public_natural_numbers import NaturalProofs
+from dem.db.seeds.public_natural_numbers import NaturalProofs, RECURSION_STATEMENTS
 from dem.db.seeds.public_ordered_rings_data import STATEMENTS as ORDERED_RINGS
 from dem.db.seeds.public_orders_data import STATEMENTS as ORDERS
 from dem.db.seeds.public_rings import RingProofs
+from dem.db.seeds.public_quotients_data import MAP_PROPERTY_STATEMENTS
 from dem.db.seeds.public_set_tools import completed
-from dem.db.seeds.public_integers_data import INTEGER_DEFINITIONS, ORDER_CANDIDATE, RSTR, STATEMENTS
+from dem.db.seeds.public_integers_data import (
+    ADDITIVE_T, EXTENSION_EXISTS, INTEGER_DEFINITIONS, NAT_HOM, ORDER_CANDIDATE,
+    RSTR, STATEMENTS, STEP_GRAPH,
+)
 from dem.services.definition import DefinitionPublicIdKeys, DefinitionService
 from dem.services.formula import FormulaService
 
@@ -89,6 +93,9 @@ class IntegerProofs(GrothendieckProofs, RingProofs):
         self.seed_integer_discreteness()
         self.seed_integer_least()
         self.seed_integer_order_uniqueness()
+        self.seed_ring_embedding_recursion()
+        self.seed_ring_embedding_extension()
+        self.seed_ordered_embedding()
 
     def begin(self, key):
         premises = self.start(tuple(map(self.parse, STATEMENTS[key][1])))
@@ -2566,3 +2573,633 @@ class IntegerProofs(GrothendieckProofs, RingProofs):
         self.apply(self.uis(self.ax("ZF外延性公理"), O, relation), so, self.integer("ZsetsOrd"),
                    self.gen(self.iff_in(forward, backward), "q"))
         self.end("ZO16")
+
+    # ------------------------------------------------------------------
+    # The ring homomorphism from ℤ into an arbitrary ring T
+    # ------------------------------------------------------------------
+    def bound(self, variables, conditions, derive):
+        """∀ variables. condition₁ → … → derive(assumed conditions)."""
+        guards = tuple(map(self.assume, conditions))
+        result = self.close_many(guards, derive(*guards))
+        for variable in reversed(variables):
+            result = self.gen(result, variable)
+        return result
+
+    def map_property(self, key, *args, **terms):
+        return self.cite(MAP_PROPERTY_STATEMENTS[key][0], terms=terms, args=args)
+
+    def value_in(self, mapping, member, domain, codomain, graph, point, domain_set, codomain_set):
+        value = self.cite("写像:値の所属", terms={"X": domain, "Y": codomain, "f": graph, "x": point},
+                          args=(domain_set, codomain_set, mapping, member))
+        return self.left(value)
+
+    def seed_ring_embedding_recursion(self):
+        T, x, y, z, v, n, m, k = map(self.atom, "Txyzvnmk")
+        zero, one = self.nzero, self.none
+        car = self.carrier(T)
+        unit, nil = self.op("unit", T), self.zero(T)
+        step = self.parse(STEP_GRAPH)
+        hom = self.parse(NAT_HOM)
+        successor_of = lambda t: self.add(T, t, unit)
+        at = lambda t: self.ev(hom, t)
+        condition = {"φ²": (self.eq(y, self.add(T, self.atom("c"), unit)), ("c", "y"))}
+        graph_terms = {"X": car, "Y": car}
+        recursion_terms = {"X": car, "a": nil, "g": step}
+
+        def monoid(ring):
+            return self.ring("R2", ring, R=T)
+
+        def semigroup(ring):
+            return self.algebra(12, monoid(ring), G=T)
+
+        def unit_in(ring):
+            return self.algebra(13, monoid(ring), G=T)
+
+        def zero_in(ring):
+            return self.ring("R9", ring, R=T)
+
+        def add_in(ring, first, second, a, b):
+            return self.ring("R6", ring, first, second, R=T, x=a, y=b)
+
+        ring, = self.begin("ZH0")
+
+        def unique(member):
+            value = successor_of(x)
+            value_in = add_in(ring, member, unit_in(ring), x, unit)
+            predicate = lambda t: self.conj(self.member(t, car), self.eq(t, value))
+            exists = self.ei(self.pair(value_in, self.refl(value)), "y", predicate(y), value)
+            first, second = self.assume(predicate(y)), self.assume(predicate(z))
+            same = self.trans(self.right(first), self.sym(self.right(second)))
+            only = self.gen(self.gen(self.close(first, self.close(second, same)), "z"), "y")
+            return self.cite("一意存在:存在と一意性から", {"φ¹": (predicate(v), ("v",))}, args=(exists, only))
+
+        self.bound(("x",), (self.member(x, car),), unique)
+        self.end("ZH0")
+
+        ring, = self.begin("ZH1")
+        total = self.integer("ZH0", ring)
+        car_set = self.carrier_is_set(T)
+        self.cite("写像:条件による構成", condition, graph_terms, args=(car_set, car_set, total))
+        self.end("ZH1")
+
+        ring, member = self.begin("ZH2")
+        total = self.integer("ZH0", ring)
+        car_set = self.carrier_is_set(T)
+        value = successor_of(x)
+        value_in = add_in(ring, member, unit_in(ring), x, unit)
+        self.cite("写像:条件で作った写像の値", condition, {**graph_terms, "x": x, "y": value},
+                  args=(car_set, car_set, total, member, value_in, self.refl(value)))
+        self.end("ZH2")
+
+        def recursion_facts(ring):
+            return self.carrier_is_set(T), zero_in(ring), self.integer("ZH1", ring)
+
+        for key, rule in (("ZH3", "R2"), ("ZH4", "R3")):
+            ring, = self.begin(key)
+            self.cite(RECURSION_STATEMENTS[rule][0], terms=recursion_terms, args=recursion_facts(ring))
+            self.end(key)
+
+        def natural_value(ring, term, member):
+            return self.integer("ZH5", ring, member, n=term)
+
+        ring, member = self.begin("ZH5")
+        self.value_in(self.integer("ZH3", ring), member, self.omega, car, hom, n,
+                      self.nat(4), self.carrier_is_set(T))
+        self.end("ZH5")
+
+        ring, member = self.begin("ZH6")
+        recurrence = self.cite(RECURSION_STATEMENTS["R4"][0], terms=recursion_terms,
+                               args=(*recursion_facts(ring), member))
+        self.trans(recurrence, self.integer("ZH2", ring, natural_value(ring, n, member), x=at(n)))
+        self.end("ZH6")
+
+        def succ(term):
+            return self.op("succ", term)
+
+        def successor_value(ring, term, member):
+            return self.integer("ZH6", ring, member, n=term)
+
+        def induction(proposition, initial, successor):
+            member = self.assume(self.member(k, self.omega))
+            hypothesis = self.assume(proposition)
+            step_line = self.gen(self.close(member, self.close(hypothesis, successor(member, hypothesis))), "k")
+            return self.cite("自然数:帰納法", props={"φ¹": (proposition, ("k",))}, args=(initial, step_line))
+
+        ring, mn, mm = self.begin("ZH7")
+        hn = natural_value(ring, n, mn)
+        initial = self.chain(
+            self.congruence(self.arithmetic("D1", mn, n=n), at),
+            self.sym(self.ring("R10", ring, hn, R=T, x=at(n))),
+            self.congruence(self.sym(self.integer("ZH4", ring)), lambda t: self.add(T, at(n), t)),
+        )
+
+        def add_step(mk, ih):
+            total_nk = self.arithmetic("C1", mn, mk, n=n, m=k)
+            hk = natural_value(ring, k, mk)
+            u = unit_in(ring)
+            return self.chain(
+                self.congruence(self.arithmetic("D2", mn, mk, n=n, m=k), at),
+                successor_value(ring, self.nadd(n, k), total_nk),
+                self.congruence(ih, successor_of),
+                self.ring("R7", ring, hn, hk, u, R=T, x=at(n), y=at(k), z=unit),
+                self.congruence(self.sym(successor_value(ring, k, mk)), lambda t: self.add(T, at(n), t)),
+            )
+
+        every = induction(self.eq(at(self.nadd(n, k)), self.add(T, at(n), at(k))), initial, add_step)
+        self.mp(self.ui(every, m), mm)
+        self.end("ZH7")
+
+        def times(a, b):
+            return self.multiply(T, a, b)
+
+        ring, mn, mm = self.begin("ZH8")
+        hn = natural_value(ring, n, mn)
+        initial = self.chain(
+            self.congruence(self.arithmetic("D3", mn, n=n), at),
+            self.integer("ZH4", ring),
+            self.sym(self.ring("R19", ring, hn, R=T, x=at(n))),
+            self.congruence(self.sym(self.integer("ZH4", ring)), lambda t: times(at(n), t)),
+        )
+
+        def mul_step(mk, ih):
+            product = self.arithmetic("C2", mn, mk, n=n, m=k)
+            hk = natural_value(ring, k, mk)
+            u = unit_in(ring)
+            right_unit = self.algebra(15, monoid(ring), hn, G=T, x=at(n))
+            return self.chain(
+                self.congruence(self.arithmetic("D4", mn, mk, n=n, m=k), at),
+                self.integer("ZH7", ring, product, mn, n=self.nmul(n, k), m=n),
+                self.congruence(ih, lambda t: self.add(T, t, at(n))),
+                self.congruence(self.sym(right_unit), lambda t: self.add(T, times(at(n), at(k)), t)),
+                self.sym(self.ring("R3", ring, hn, hk, u, R=T, x=at(n), y=at(k), z=unit)),
+                self.congruence(self.sym(successor_value(ring, k, mk)), lambda t: times(at(n), t)),
+            )
+
+        every = induction(self.eq(at(self.nmul(n, k)), times(at(n), at(k))), initial, mul_step)
+        self.mp(self.ui(every, m), mm)
+        self.end("ZH8")
+
+        ring, = self.begin("ZH9")
+        nat_zero = self.natural(zero)
+        self.chain(
+            self.congruence(self.definition("1"), at),
+            successor_value(ring, zero, nat_zero),
+            self.congruence(self.integer("ZH4", ring), successor_of),
+            self.ring("R11", ring, unit_in(ring), R=T, x=unit),
+        )
+        self.end("ZH9")
+
+        ring, = self.begin("ZH10")
+        additive = self.parse(ADDITIVE_T)
+        both = self.integer("Znat")
+        mapping = self.integer("ZH3", ring)
+        mapping = self.replace(self.sym(self.left(both)), mapping,
+                               lambda t: self.op("IsMap", hom, t, car))
+        car_set = self.carrier_is_set(T)
+        reduced = self.ring("AD2", car_set, R=T)
+        mapping = self.replace(self.sym(reduced), mapping,
+                               lambda t: self.op("IsMap", hom, self.carrier(self.N), t))
+        unit_value = self.chain(
+            self.congruence(self.arithmetic("G7"), at),
+            self.integer("ZH4", ring),
+            self.definition("zero", T),
+        )
+
+        def preserves(mx, my):
+            nx = self.nm_carrier(self.N, x, mx)
+            ny = self.nm_carrier(self.N, y, my)
+            hx, hy = natural_value(ring, x, nx), natural_value(ring, y, ny)
+            return self.chain(
+                self.congruence(self.arithmetic("G3", nx, ny, n=x, m=y), at),
+                self.integer("ZH7", ring, nx, ny, n=x, m=y),
+                self.sym(self.ring("AD1", car_set, R=T, x=at(x), y=at(y))),
+            )
+
+        law = self.on_product(self.carrier(self.N), preserves)
+        self.algebra("MH4", mapping, unit_value, law, f=hom, G=self.N, H=additive)
+        self.end("ZH10")
+
+    def seed_ring_embedding_extension(self):
+        T, g, x, y, n, m, a, b = map(self.atom, "Tgxynmab")
+        zero, one = self.nzero, self.none
+        car, zc = self.carrier(T), self.car
+        hom = self.parse(NAT_HOM)
+        additive = self.parse(ADDITIVE_T)
+        at = lambda t: self.ev(g, t)
+        plus = lambda p, q: self.add(T, p, q)
+        minus = lambda p: self.negative(T, p)
+        times = lambda p, q: self.multiply(T, p, q)
+        zneg = lambda p: self.negative(self.Z, p)
+
+        ring, = self.begin("ZH11")
+        abelian = self.ring("R1", ring, R=T)
+        group = self.abelian("AG1", abelian, G=additive)
+        universal = self.completion("GR18", self.integer("IZ1"), group, self.integer("ZH10", ring),
+                                    M=self.N, H=additive, f=hom)
+        body = self.opened(self.tokens(universal), "g")
+        exists = self.cite("一意存在:存在", props={"φ¹": (body, ("g",))}, args=(universal,))
+        target = self.parse(EXTENSION_EXISTS)
+
+        def extend(fact):
+            group_hom, agree = self.left(fact), self.right(fact)
+            car_set = self.carrier_is_set(T)
+            carrier_z = self.integer("Z1")
+            reduced = self.ring("AD2", car_set, R=T)
+            mapping = self.group("H1", group_hom, f=g, G=self.gr, H=additive)
+            mapping = self.replace(self.sym(carrier_z), mapping,
+                                   lambda t: self.op("IsMap", g, t, self.carrier(additive)))
+            mapping = self.replace(reduced, mapping, lambda t: self.op("IsMap", g, zc, t))
+
+            def additive_law(mx, my):
+                gx, gy = (self.replace(carrier_z, member, lambda t: self.member(point, t))
+                          for point, member in ((x, mx), (y, my)))
+                return self.chain(
+                    self.congruence(self.sym(self.integer("Zred", x=x, y=y)), at),
+                    self.group("H3", group_hom, gx, gy, f=g, G=self.gr, H=additive, x=x, y=y),
+                    self.ring("AD1", car_set, R=T, x=at(x), y=at(y)),
+                )
+
+            def natural_law(mn):
+                member = self.nm_carrier(self.N, n, mn, reverse=True)
+                value = self.mp(self.ui(agree, n), member)
+                return self.replace(self.sym(self.definition("ιℤ")), value,
+                                    lambda t: self.eq(at(self.ev(t, n)), self.ev(hom, n)))
+
+            additive_line = self.bound(("x", "y"), (self.member(x, zc), self.member(y, zc)), additive_law)
+            natural_line = self.bound(("n",), (self.member(n, self.omega),), natural_law)
+            found = self.pair(mapping, self.pair(additive_line, natural_line))
+            return self.ei(found, "g", self.opened(target, "g"), g)
+
+        self.using_witness(exists, "g", extend)
+        self.end("ZH11")
+
+        def natural_at(natural_law, term, member):
+            return self.mp(self.ui(natural_law, term), member)
+
+        def embedded(term, member):
+            return self.integer("Zimage", member, n=term)
+
+        def ring_z():
+            return self.integer("Z15")
+
+        def neg_in(point, member):
+            return self.ring("R12", ring_z(), member, R=self.Z, x=point)
+
+        def value(mapping, point, member, sets):
+            return self.value_in(mapping, member, zc, car, g, point, *sets)
+
+        def carrier_sets():
+            return self.carrier_is_set(self.Z), self.carrier_is_set(T)
+
+        ring, mapping, added, natural = self.begin("ZH12")
+        nat_zero = self.natural(zero)
+        self.chain(
+            self.congruence(self.sym(self.integer("E5")), at),
+            natural_at(natural, zero, nat_zero),
+            self.integer("ZH4", ring),
+        )
+        self.end("ZH12")
+
+        lines = self.begin("ZH13")
+        premises, mx = lines[:4], lines[4]
+        ring, mapping, added, natural = premises
+        negx = zneg(x)
+        mnx = neg_in(x, mx)
+        sets = carrier_sets()
+        split = self.apply(self.uis(added, x, negx), mx, mnx)
+        cancel = self.ring("R13", ring_z(), mx, R=self.Z, x=x)
+        total = self.chain(
+            self.sym(split),
+            self.congruence(cancel, at),
+            self.integer("ZH12", *premises),
+        )
+        self.sym(self.ring("R16", ring, value(mapping, x, mx, sets), value(mapping, negx, mnx, sets), total,
+                           R=T, x=at(x), y=at(negx)))
+        self.end("ZH13")
+
+        lines = self.begin("ZH14")
+        premises, (mx, my) = lines[:4], lines[4:]
+        added = premises[2]
+        negy = zneg(y)
+        split = self.apply(self.uis(added, x, negy), mx, neg_in(y, my))
+        inverse = self.integer("ZH13", *premises, my, x=y)
+        self.trans(split, self.congruence(inverse, lambda t: plus(at(x), t)))
+        self.end("ZH14")
+
+        lines = self.begin("ZH15")
+        premises, (mn, mm) = lines[:4], lines[4:]
+        ring, mapping, added, natural = premises
+        product = self.arithmetic("C2", mn, mm, n=n, m=m)
+        nm = self.nmul(n, m)
+        at_nm = natural_at(natural, nm, product)
+        at_n, at_m = natural_at(natural, n, mn), natural_at(natural, m, mm)
+        hn, hm = self.ev(hom, n), self.ev(hom, m)
+        self.chain(
+            self.congruence(self.sym(self.integer("E4", mn, mm, n=n, m=m)), at),
+            at_nm,
+            self.integer("ZH8", ring, mn, mm, n=n, m=m),
+            self.congruence(self.sym(at_n), lambda t: times(t, hm)),
+            self.congruence(self.sym(at_m), lambda t: times(at(self.image(n)), t)),
+        )
+        self.end("ZH15")
+
+        def times_t(ring, first, second, p, q):
+            monoid = self.ring("R2", ring, R=T)
+            return self.algebra(7, self.algebra(12, monoid, G=T), first, second, G=T, x=p, y=q)
+
+        def times_z(first, second, p, q):
+            monoid = self.ring("R2", ring_z(), R=self.Z)
+            return self.algebra(7, self.algebra(12, monoid, G=self.Z), first, second, G=self.Z, x=p, y=q)
+
+        lines = self.begin("ZH16")
+        premises, (mn, my) = lines[:4], lines[4:]
+        ring, mapping, added, natural = premises
+        representation = self.integer("E9", my, z=y)
+        image_n = self.image(n)
+
+        def with_parts(witness):
+            ma, mb, equal = self.unpack(witness, 2)
+            ia, ib = self.image(a), self.image(b)
+            nib = zneg(ib)
+            min_, mia, mib = embedded(n, mn), embedded(a, ma), embedded(b, mb)
+            mnib = neg_in(ib, mib)
+            p, q = self.zmul(image_n, ia), self.zmul(image_n, ib)
+            mp_, mq = times_z(min_, mia, image_n, ia), times_z(min_, mib, image_n, ib)
+            expanded = self.chain(
+                self.congruence(equal, lambda t: self.zmul(image_n, t)),
+                self.ring("R3", ring_z(), min_, mia, mnib, R=self.Z, x=image_n, y=ia, z=nib),
+                self.congruence(self.ring("R21", ring_z(), min_, mib, R=self.Z, x=image_n, y=ib),
+                                lambda t: self.zadd(p, t)),
+            )
+            gn, ga, gb = at(image_n), at(ia), at(ib)
+            left = self.chain(
+                self.congruence(expanded, at),
+                self.integer("ZH14", *premises, mp_, mq, x=p, y=q),
+                self.congruence(self.integer("ZH15", *premises, mn, ma, n=n, m=a),
+                                lambda t: plus(t, minus(at(q)))),
+                self.congruence(self.integer("ZH15", *premises, mn, mb, n=n, m=b),
+                                lambda t: plus(times(gn, ga), minus(t))),
+            )
+            sets = carrier_sets()
+            vn, va, vb = (value(mapping, point, member, sets)
+                          for point, member in ((image_n, min_), (ia, mia), (ib, mib)))
+            vnb = self.ring("R12", ring, vb, R=T, x=gb)
+            right = self.chain(
+                self.congruence(self.chain(self.congruence(equal, at),
+                                           self.integer("ZH14", *premises, mia, mib, x=ia, y=ib)),
+                                lambda t: times(gn, t)),
+                self.ring("R3", ring, vn, va, vnb, R=T, x=gn, y=ga, z=minus(gb)),
+                self.congruence(self.ring("R21", ring, vn, vb, R=T, x=gn, y=gb),
+                                lambda t: plus(times(gn, ga), t)),
+            )
+            return self.trans(left, self.sym(right))
+
+        self.witness_many(representation, "ab", with_parts)
+        self.end("ZH16")
+
+        lines = self.begin("ZH17")
+        premises, (mx, my) = lines[:4], lines[4:]
+        ring, mapping, added, natural = premises
+        representation = self.integer("E9", mx, z=x)
+
+        def on_parts(witness):
+            ma, mb, equal = self.unpack(witness, 2)
+            ia, ib = self.image(a), self.image(b)
+            nib = zneg(ib)
+            mia, mib = embedded(a, ma), embedded(b, mb)
+            mnib = neg_in(ib, mib)
+            p, q = self.zmul(ia, y), self.zmul(ib, y)
+            mp_, mq = times_z(mia, my, ia, y), times_z(mib, my, ib, y)
+            expanded = self.chain(
+                self.congruence(equal, lambda t: self.zmul(t, y)),
+                self.ring("R4", ring_z(), mia, mnib, my, R=self.Z, x=ia, y=nib, z=y),
+                self.congruence(self.ring("R20", ring_z(), mib, my, R=self.Z, x=ib, y=y),
+                                lambda t: self.zadd(p, t)),
+            )
+            ga, gb, gy = at(ia), at(ib), at(y)
+            left = self.chain(
+                self.congruence(expanded, at),
+                self.integer("ZH14", *premises, mp_, mq, x=p, y=q),
+                self.congruence(self.integer("ZH16", *premises, ma, my, n=a),
+                                lambda t: plus(t, minus(at(q)))),
+                self.congruence(self.integer("ZH16", *premises, mb, my, n=b),
+                                lambda t: plus(times(ga, gy), minus(t))),
+            )
+            sets = carrier_sets()
+            va, vb, vy = (value(mapping, point, member, sets)
+                          for point, member in ((ia, mia), (ib, mib), (y, my)))
+            vnb = self.ring("R12", ring, vb, R=T, x=gb)
+            right = self.chain(
+                self.congruence(self.chain(self.congruence(equal, at),
+                                           self.integer("ZH14", *premises, mia, mib, x=ia, y=ib)),
+                                lambda t: times(t, gy)),
+                self.ring("R4", ring, va, vnb, vy, R=T, x=ga, y=minus(gb), z=gy),
+                self.congruence(self.ring("R20", ring, vb, vy, R=T, x=gb, y=gy),
+                                lambda t: plus(times(ga, gy), t)),
+            )
+            return self.trans(left, self.sym(right))
+
+        self.witness_many(representation, "ab", on_parts)
+        self.end("ZH17")
+
+        premises = self.begin("ZH18")
+        ring, mapping, added, natural = premises
+        unit_value = self.chain(
+            self.congruence(self.sym(self.integer("E6")), at),
+            natural_at(natural, one, self.natural(one)),
+            self.integer("ZH9", ring),
+        )
+        multiplied = self.bound(
+            ("x", "y"), (self.member(x, zc), self.member(y, zc)),
+            lambda mx, my: self.integer("ZH17", *premises, mx, my, x=x, y=y),
+        )
+        self.ring("RH5", mapping, unit_value, added, multiplied, f=g, R=self.Z, S=T)
+        self.end("ZH18")
+
+        ring, = self.begin("ZH19")
+        exists = self.integer("ZH11", ring)
+        target = self.parse(STATEMENTS["ZH19"][2])
+        f = self.atom("f")
+
+        def found(fact):
+            mapping, added, natural = self.unpack(fact, 2)
+            ring_hom = self.integer("ZH18", ring, mapping, added, natural)
+            return self.ei(ring_hom, "f", self.opened(target, "f"), g)
+
+        self.using_witness(exists, "g", found)
+        self.end("ZH19")
+
+    # ------------------------------------------------------------------
+    # Every ring homomorphism from ℤ into an ordered ring is an order embedding
+    # ------------------------------------------------------------------
+    def seed_ordered_embedding(self):
+        T, f, x, y = map(self.atom, "Tfxy")
+        zc, car = self.car, self.carrier(T)
+        unit, nil = self.op("unit", T), self.zero(T)
+        zunit, znil = self.op("unit", self.Z), self.zero(self.Z)
+        at = lambda t: self.ev(f, t)
+        le = lambda r, a, b: self.op("le", r, a, b)
+        lt = lambda r, a, b: self.op("lt", r, a, b)
+        plus = lambda p, q: self.add(T, p, q)
+        zneg = lambda p: self.negative(self.Z, p)
+
+        def ring_t(ordered):
+            return self.ring("CR1", self.ordered_ring("ORG1", ordered, R=T), R=T)
+
+        def ring_z():
+            return self.integer("Z15")
+
+        def poset_t(ordered):
+            return self.order("LO1", self.ordered_ring("ORG3", ordered, R=T), P=T)
+
+        def value(ring_hom, point, member):
+            return self.ring("RH6", ring_hom, member, R=self.Z, S=T, f=f, x=point)
+
+        def unit_z():
+            return self.algebra(13, self.ring("R2", ring_z(), R=self.Z), G=self.Z)
+
+        def zero_z():
+            return self.ring("R9", ring_z(), R=self.Z)
+
+        def neg_z(point, member):
+            return self.ring("R12", ring_z(), member, R=self.Z, x=point)
+
+        def add_z(first, second, p, q):
+            return self.ring("R6", ring_z(), first, second, R=self.Z, x=p, y=q)
+
+        ordered, ring_hom, mx, nonneg = self.begin("ZH20")
+        natural = self.iff_out(self.integer("ZO5", mx, x=x), nonneg)
+        image = self.iff_out(self.integer("ZOimg", x=x), natural, True)
+        in_naturals = self.replace(self.sym(self.integer("ZO12")), image, lambda t: self.member(x, t))
+        preserved = self.ordered_ring("NIa", ring_z(), ring_t(ordered), ring_hom, R=self.Z, S=T, f=f)
+        self.ordered_ring("NI7", ordered, self.mp(self.ui(preserved, x), in_naturals), R=T, x=at(x))
+        self.end("ZH20")
+
+        ordered, ring_hom, mx, positive = self.begin("ZH21")
+        above = self.integer("ZO14", mx, positive, x=x)
+        ring = ring_t(ordered)
+        rz = ring_z()
+        nunit = zneg(zunit)
+        mu = unit_z()
+        mnu = neg_z(zunit, mu)
+        w = self.zadd(x, nunit)
+        mw = add_z(mx, mnu, x, nunit)
+        shifted = self.iff_out(self.ordered_ring("ORG9", self.integer("ZO10"), mu, mx,
+                                                 R=self.Z, x=zunit, y=x), above)
+        fw_nonneg = self.integer("ZH20", ordered, ring_hom, mw, shifted, x=w)
+        recombined = self.chain(
+            self.ring("R7", rz, mx, mnu, mu, R=self.Z, x=x, y=nunit, z=zunit),
+            self.congruence(self.ring("R14", rz, mu, R=self.Z, x=zunit), lambda t: self.zadd(x, t)),
+            self.ring("R10", rz, mx, R=self.Z, x=x),
+        )
+        split = self.chain(
+            self.congruence(self.sym(recombined), at),
+            self.ring("RH3", ring_hom, mw, mu, R=self.Z, S=T, f=f, x=w, y=zunit),
+            self.congruence(self.ring("RH2", ring_hom, R=self.Z, S=T, f=f), lambda t: plus(at(w), t)),
+        )
+        monoid = self.ring("R2", ring, R=T)
+        u_in = self.algebra(13, monoid, G=T)
+        nil_in = self.ring("R9", ring, R=T)
+        fw_in = value(ring_hom, w, mw)
+        below = self.ordered_ring("ORG4", ordered, nil_in, fw_in, u_in, fw_nonneg,
+                                  R=T, x=nil, y=at(w), z=unit)
+        below = self.replace(self.ring("R11", ring, u_in, R=T, x=unit), below,
+                             lambda t: le(T, t, plus(at(w), unit)))
+        below = self.replace(self.sym(split), below, lambda t: le(T, unit, t))
+        self.order("LT5", poset_t(ordered), nil_in, u_in, value(ring_hom, x, mx),
+                   self.ordered_ring("ORG13", ordered, R=T), below, P=T, x=nil, y=unit, z=at(x))
+        self.end("ZH21")
+
+        def difference(ring_hom, ring, p, q, mp_, mq):
+            """f(p - q) = f(p) - f(q)."""
+            nq = zneg(q)
+            return self.chain(
+                self.ring("RH3", ring_hom, mp_, neg_z(q, mq), R=self.Z, S=T, f=f, x=p, y=nq),
+                self.congruence(self.ring("RH9", ring_z(), ring, ring_hom, mq, R=self.Z, S=T, f=f, x=q),
+                                lambda t: plus(at(p), t)),
+            )
+
+        ordered, ring_hom, mx, my, below = self.begin("ZH22")
+        ring = ring_t(ordered)
+        ordered_z = self.integer("ZO10")
+        d = self.zadd(y, zneg(x))
+        md = add_z(my, neg_z(x, mx), y, zneg(x))
+        gap = self.iff_out(self.ordered_ring("ORG9", ordered_z, mx, my, R=self.Z, x=x, y=y), below)
+        positive = self.integer("ZH20", ordered, ring_hom, md, gap, x=d)
+        positive = self.replace(difference(ring_hom, ring, y, x, my, mx), positive,
+                                lambda t: le(T, nil, t))
+        self.iff_out(self.ordered_ring("ORG9", ordered, value(ring_hom, x, mx), value(ring_hom, y, my),
+                                       R=T, x=at(x), y=at(y)), positive, True)
+        self.end("ZH22")
+
+        ordered, ring_hom, mx, my, below = self.begin("ZH23")
+        ring = ring_t(ordered)
+        ordered_z = self.integer("ZO10")
+        linear_z = self.integer("ZO7")
+        goal = le(self.Z, x, y)
+        denied = self.assume(self.neg(goal))
+        strict = self.iff_out(self.order("LO4", linear_z, mx, my, P=self.Z, x=x, y=y), denied)
+        ny = zneg(y)
+        mny = neg_z(y, my)
+        d = self.zadd(x, ny)
+        md = add_z(mx, mny, x, ny)
+        shifted = self.ordered_ring("ORG8", ordered_z, my, mx, mny, strict, R=self.Z, x=y, y=x, z=ny)
+        shifted = self.replace(self.ring("R13", ring_z(), my, R=self.Z, x=y), shifted,
+                               lambda t: lt(self.Z, t, d))
+        positive = self.integer("ZH21", ordered, ring_hom, md, shifted, x=d)
+        fx, fy = value(ring_hom, x, mx), value(ring_hom, y, my)
+        nfy = self.negative(T, at(y))
+        mnfy = self.ring("R12", ring, fy, R=T, x=at(y))
+        above = self.ordered_ring("ORG4", ordered, fx, fy, mnfy, below, R=T, x=at(x), y=at(y), z=nfy)
+        above = self.replace(self.ring("R13", ring, fy, R=T, x=at(y)), above,
+                             lambda t: le(T, plus(at(x), nfy), t))
+        above = self.replace(self.sym(difference(ring_hom, ring, x, y, mx, my)), above,
+                             lambda t: le(T, t, nil))
+        nil_in = self.ring("R9", ring, R=T)
+        fd = value(ring_hom, d, md)
+        impossible = self.order("LT3", poset_t(ordered), nil_in, fd, positive, P=T, x=nil, y=at(d))
+        bottom = self.not_out(impossible, above)
+        double = self.not_in(self.close(denied, bottom))
+        self.mp(self.cite("二重否定除去", props={"φ": goal}), double)
+        self.end("ZH23")
+
+        ordered, ring_hom = self.begin("ZH24")
+
+        def both(mx, my):
+            forward = self.by_assumption(le(self.Z, x, y), lambda h: self.integer(
+                "ZH22", ordered, ring_hom, mx, my, h, x=x, y=y))
+            backward = self.by_assumption(le(T, at(x), at(y)), lambda h: self.integer(
+                "ZH23", ordered, ring_hom, mx, my, h, x=x, y=y))
+            return self.iff_in(forward, backward)
+
+        order_line = self.bound(("x", "y"), (self.member(x, zc), self.member(y, zc)), both)
+        mapping = self.ring("RH1", ring_hom, R=self.Z, S=T, f=f)
+        poset = poset_t(ordered)
+
+        def injective(mx, my, equal):
+            fx = value(ring_hom, x, mx)
+            same = self.order("PS1", poset, fx, P=T, x=at(x))
+            forward = self.replace(equal, same, lambda t: le(T, at(x), t))
+            backward = self.replace(equal, same, lambda t: le(T, t, at(x)))
+            first = self.integer("ZH23", ordered, ring_hom, mx, my, forward, x=x, y=y)
+            second = self.integer("ZH23", ordered, ring_hom, my, mx, backward, x=y, y=x)
+            poset_z = self.order("LO1", self.integer("ZO7"), P=self.Z)
+            return self.order("PS3", poset_z, mx, my, first, second, P=self.Z, x=x, y=y)
+
+        law = self.bound(("x", "y"), (self.member(x, zc), self.member(y, zc), self.eq(at(x), at(y))),
+                         injective)
+        injection = self.map_property("IJ3", mapping, law, f=f, X=zc, Y=car)
+        self.pair(injection, order_line)
+        self.end("ZH24")
+
+        ordered, = self.begin("ZH25")
+        exists = self.integer("ZH19", ring_t(ordered))
+        target = self.parse(STATEMENTS["ZH25"][2])
+
+        def found(ring_hom):
+            fact = self.pair(ring_hom, self.integer("ZH24", ordered, ring_hom))
+            return self.ei(fact, "f", self.opened(target, "f"), f)
+
+        self.using_witness(exists, "f", found)
+        self.end("ZH25")
+

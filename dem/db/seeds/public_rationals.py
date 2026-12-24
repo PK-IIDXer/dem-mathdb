@@ -9,6 +9,7 @@ from dem.db.seeds.public_integers import IntegerProofs, STATEMENTS as INTEGER_ST
 from dem.db.seeds.public_ordered_rings import OrderedRingProofs
 from dem.db.seeds.public_rationals_data import (
     DENOMINATORS,
+    ORDER_Q,
     RATIONAL_DEFINITIONS,
     SOLUTION,
     SQRT_Q,
@@ -1277,6 +1278,7 @@ class RationalOrderProofs(OrderedRingProofs):
         self.square_descent()
         self.incompleteness()
         self.absolute_value()
+        self.ordered_field_embedding()
 
     def projections(self):
         Z, Q = map(self.atom, ("ℤ", "ℚ"))
@@ -1789,3 +1791,169 @@ class RationalOrderProofs(OrderedRingProofs):
                 return self.witnesses(exists, "q", with_q)
 
             self.deny(self.parse(SQRT_Q), impossible)
+
+    # ------------------------------------------------------------------
+    # The order embedding of ℚ into an arbitrary ordered field
+    # ------------------------------------------------------------------
+    def ordered_field_embedding(self):
+        Z, Q, iq, F, R, g = map(self.atom, ("ℤ", "ℚ", "ιℚ", "F", "R", "g"))
+        a, b, c, d, x, y, p, q = map(self.atom, "abcdxypq")
+        use, rw, claim = self.use, self.rw, self.claim
+        mul = lambda r, left, right: self.op("op", r, left, right)
+        le = lambda r, left, right: self.op("le", r, left, right)
+
+        with self.proving("QHa") as (mz,):
+            claim("QO5")
+            claim("QE2")
+
+            def represent(facts):
+                ma, mb, positive, equal = self.unpack(facts, 4)
+                self.opposite(self.unequal(positive))
+                split, invertible = self.unpack(claim("Qdecomp"), 2)
+                ia, ib = self.ev(iq, a), self.ev(iq, b)
+                use("RH6", a, f=iq, R=Z, S=Q)
+                use("RH6", b, f=iq, R=Z, S=Q)
+                use("G7", S=Q, g=ib)
+                inverse = self.op("inv", Q, ib)
+                cleared = self.chain(
+                    self.congruence(self.trans(equal, split), lambda w: mul(Q, w, ib)),
+                    use("A8", ia, inverse, ib, base=Q),
+                    self.congruence(use("G9", S=Q, g=ib), lambda w: mul(Q, ia, w)),
+                    use("A15", ia, base=Q),
+                )
+                return self.introduce(self.goal, (a, b), self.join(ma, mb, positive, cleared))
+
+            self.witnesses(claim("QO4"), ("a", "b"), represent)
+
+        with self.proving("QHb", "R") as (ordered, mx, my, mp, mq, pp, pq, ex, ey):
+            m = mul(R, p, q)
+            use("A7", p, q)
+            positive = use("ORG5", p, q)
+            left = self.chain(
+                self.congruence(self.sym(ex), lambda w: mul(R, w, q)),
+                use("A8", x, p, q),
+                use("CR2", x, m),
+            )
+            right = self.chain(
+                self.congruence(self.sym(ey), lambda w: mul(R, w, p)),
+                use("A8", y, q, p),
+                self.congruence(use("CR2", q, p), lambda w: mul(R, y, w)),
+                use("CR2", y, m),
+            )
+            low, high = mul(R, m, x), mul(R, m, y)
+
+            def reflect(h):
+                def impossible(denied):
+                    self.iff_out(use("LO4", x, y), denied)
+                    use("ORG15", y, x, m)
+                    return self.not_out(use("LT3", high, low), h)
+                return self.by_contradiction(le(R, x, y), impossible)
+
+            fact = self.iff_in(
+                self.by_assumption(le(R, x, y), lambda h: use("ORG14", x, y, m)),
+                self.by_assumption(le(R, low, high), reflect),
+            )
+            rw(fact, self.sym(left), self.sym(right))
+
+        with self.proving("QHc", "F") as (ofield, hom, mx, my, ma, mb, mc, md, pb, pd, ex, ey):
+            claim("QO5")
+            iota = claim("QE2")
+            claim("Z15")
+            integral = dict(f=iq, R=Z, S=Q)
+            rational = dict(f=g, R=Q, S=F)
+            ia, ib, ic, idd = (self.ev(iq, n) for n in (a, b, c, d))
+            for n in (a, b, c, d):
+                use("RH6", n, **integral)
+            claim("ZH21", T=Q, f=iq, x=b)
+            claim("ZH21", T=Q, f=iq, x=d)
+            in_q = claim("QHb", R=Q, p=ib, q=idd, s=ia, t=ic)
+            ad, cb = mul(Z, a, d), mul(Z, c, b)
+            mad, mcb = use("A7", a, d, base=Z), use("A7", c, b, base=Z)
+            iota_ad = self.sym(use("RH4", a, d, **integral))
+            iota_cb = self.sym(use("RH4", c, b, **integral))
+            in_q = rw(in_q, iota_ad, iota_cb)
+
+            gx, gy = self.ev(g, x), self.ev(g, y)
+            for point in (x, y, ia, ib, ic, idd):
+                use("RH6", point, **rational)
+            composite = self.op("∘", g, iq)
+            use("RH11", f=iq, R=Z, S=Q, T=F, **{"f′": g})
+            sets = tuple(self.carrier_is_set(r) for r in (Z, Q, F))
+            maps = use("RH1", **integral), use("RH1", **rational)
+
+            def value(point, member):
+                return self.cite("写像:合成の値", args=(*sets, *maps, member), terms={
+                    "X": self.carrier(Z), "Y": self.carrier(Q), "Z": self.carrier(F),
+                    "f": iq, "g": g, "x": point,
+                })
+
+            for n, member, positive in ((b, mb, pb), (d, md, pd)):
+                rw(claim("ZH21", T=F, f=composite, x=n), value(n, member))
+            for point, denominator, numerator, cleared, at in ((x, ib, ia, ex, gx), (y, idd, ic, ey, gy)):
+                self.chain(self.sym(use("RH4", point, denominator, **rational)),
+                           self.congruence(cleared, lambda w: self.ev(g, w)))
+            in_f = claim("QHb", R=F, x=gx, y=gy, p=self.ev(g, ib), q=self.ev(g, idd),
+                         s=self.ev(g, ia), t=self.ev(g, ic))
+            in_f = rw(in_f, self.sym(use("RH4", ia, idd, **rational)),
+                      self.sym(use("RH4", ic, ib, **rational)), iota_ad, iota_cb)
+            embedding = self.right(claim("ZH24", T=F, f=composite))
+            on_integers = self.apply(self.uis(embedding, ad, cb), mad, mcb)
+            on_integers = rw(on_integers, value(ad, mad), value(cb, mcb))
+            integers_q = claim("QO6", x=ad, y=cb)
+
+            def forward(h):
+                integers = self.iff_out(integers_q, self.iff_out(in_q, h), True)
+                return self.iff_out(in_f, self.iff_out(on_integers, integers), True)
+
+            def backward(h):
+                integers = self.iff_out(on_integers, self.iff_out(in_f, h), True)
+                return self.iff_out(in_q, self.iff_out(integers_q, integers), True)
+
+            self.both(forward, backward)
+
+        with self.proving("QH1", "F"):
+            def compare(_, mx, my):
+                first = claim("QHa", z=x)
+                second = claim("QHa", z=y)
+
+                def with_first(facts):
+                    ma, mb, pb, ex = self.unpack(facts, 4)
+
+                    def with_second(others):
+                        mc, md, pd, ey = self.unpack(others, 4)
+                        return claim("QHc")
+
+                    return self.witnesses(second, ("c", "d"), with_second)
+
+                return self.witnesses(first, ("a", "b"), with_first)
+
+            self.law(self.parse(ORDER_Q), "xy", compare)
+
+        with self.proving("QH2", "F"):
+            claim("Q10")
+            use("OF2")
+            use("FD2")
+            use("FD13", f=g, F=Q, S=F)
+
+        with self.proving("QH3", "F"):
+            use("OF1")
+            use("OF2")
+            self.need(self.op("IsRing", F))
+            f = self.atom("f")
+
+            def with_integers(_):
+                self.left(claim("ZH24", T=F))
+                unique = claim("QU2")
+                body = self.opened(self.tokens(unique), "g")
+                exists = self.cite("一意存在:存在", props={"φ¹": (body, ("g",))}, args=(unique,))
+
+                def extended(facts):
+                    ring_hom = self.left(facts)
+                    order = claim("QH1")
+                    injective = claim("QH2")
+                    return self.introduce(self.goal, (g,), self.join(ring_hom, injective, order))
+
+                return self.using_witness(exists, "g", extended)
+
+            self.using_witness(claim("ZH19", T=F), "f", with_integers)
+

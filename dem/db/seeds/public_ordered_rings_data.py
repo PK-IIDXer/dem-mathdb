@@ -20,6 +20,9 @@ FRAC_ORD_BODY = (
     "(le(R, zero(R), op(R, add(R, op(R, b, s), neg(R, op(R, a, t))), op(R, s, t))) ∧ "
     f"q = ⟨,⟩(EqClass({FRAC_REL}, ⟨,⟩(a, s)), EqClass({FRAC_REL}, ⟨,⟩(b, t)))))))))"
 )
+ISO_ORDER = ("(∀ x. ∀ y. (x ∈ Car(R) → (y ∈ Car(R) → "
+             "(le(R, x, y) ↔ le(S, ev(f, x), ev(f, y))))))")
+ORDERED_RING_ISO_BODY = f"IsRingIso(f, R, S) ∧ {ISO_ORDER}"
 NATIN_BODY = ("{|} x. (x ∈ Car(R) ∧ (∀ u. (IsSet(u) → ((zero(R) ∈ u ∧ "
               "(∀ y. (y ∈ u → add(R, y, unit(R)) ∈ u))) → x ∈ u))))")
 
@@ -42,6 +45,8 @@ DEFINITIONS = (
     ("ordFrac", FunctionDefinitionInput, ("R",),
      "ordRingStr(Car(Frac(R)), AddOpr(Frac(R)), Opr(Frac(R)), FracOrd(R))",
      r"\operatorname{Frac}_{\leq}\left(#1\right)"),
+    ("IsOrderedRingIso", PredicateDefinitionInput, ("f", "R", "S"), ORDERED_RING_ISO_BODY,
+     r"#1 \mathrel{\mathsf{IsOrderedRingIsoFrom}} #2 \mathrel{\mathsf{To}} #3"),
 )
 VARIABLES = ("O",)
 
@@ -382,4 +387,33 @@ STATEMENTS.update({
     "FOe": ("商体の順序:正の元の積は正", (OR_R, *MEM[:2], f"lt({K}, {ZERO}, x)", f"lt({K}, {ZERO}, y)"),
             f"lt({K}, {ZERO}, op({K}, x, y))"),
 })
+# Inverse of a ring isomorphism, built as the graph of {(y, x) | f(x) = y}.
+INVERSE = ("({|} q. (∃ x. ∃ y. (x ∈ Car(S) ∧ (y ∈ Car(R) ∧ "
+           "(ev(f, y) = x ∧ q = ⟨,⟩(x, y))))))")
+RING_ISO = ("IsRing(R)", "IsRing(S)", "IsRingIso(f, R, S)")
+INVERSE_TOTAL = "(∀ x. (x ∈ Car(S) → (∃! y. (y ∈ Car(R) ∧ ev(f, y) = x))))"
+LEFT_INVERSE = f"(∀ x. (x ∈ Car(R) → ev({INVERSE}, ev(f, x)) = x))"
+RIGHT_INVERSE = f"(∀ y. (y ∈ Car(S) → ev(f, ev({INVERSE}, y)) = y))"
+ORDERED_INVERSE = (
+    "(∃ g. (IsOrderedRingIso(g, S, R) ∧ ((∀ x. (x ∈ Car(R) → ev(g, ev(f, x)) = x)) ∧ "
+    "(∀ y. (y ∈ Car(S) → ev(f, ev(g, y)) = y)))))"
+)
+ORDERED_ISO = "IsOrderedRingIso(f, R, S)"
+STATEMENTS.update({
+    "RIV0": ("環同型:逆向きの値の一意存在", RING_ISO, INVERSE_TOTAL),
+    "RIV1": ("環同型:逆向きのグラフは写像", RING_ISO, f"IsMap({INVERSE}, Car(S), Car(R))"),
+    "RIV2": ("環同型:逆写像は右逆", RING_ISO, RIGHT_INVERSE),
+    "RIV3": ("環同型:逆写像は左逆", RING_ISO, LEFT_INVERSE),
+    "RIV4": ("環同型:逆写像は環準同型", RING_ISO, f"IsRingHom({INVERSE}, S, R)"),
+    "RIV5": ("環同型:逆写像は環同型", RING_ISO, f"IsRingIso({INVERSE}, S, R)"),
+    "ORI1": ("順序環同型:環同型である", (ORDERED_ISO,), "IsRingIso(f, R, S)"),
+    "ORI2": ("順序環同型:大小を保ち反映する", (ORDERED_ISO, *R2),
+             "(le(R, x, y) ↔ le(S, ev(f, x), ev(f, y)))"),
+    "ORI3": ("順序環同型:導入", ("IsRingIso(f, R, S)", ISO_ORDER), ORDERED_ISO),
+    "ORI4": ("順序環同型:恒等写像", (OR_R,), "IsOrderedRingIso(id(Car(R)), R, R)"),
+    "ORI5": ("順序環同型:合成", (OR_R, "IsOrderedRing(S)", "IsOrderedRing(T)", ORDERED_ISO,
+                          "IsOrderedRingIso(f′, S, T)"), "IsOrderedRingIso(f′ ∘ f, R, T)"),
+    "ORI6": ("順序環同型:逆向きの同型の存在", (OR_R, "IsOrderedRing(S)", ORDERED_ISO), ORDERED_INVERSE),
+})
+
 THEOREM_NAMES = tuple(name for name, _, _ in STATEMENTS.values())

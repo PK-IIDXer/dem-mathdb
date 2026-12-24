@@ -423,7 +423,7 @@ def test_allowlisted_edges_do_not_change_exports(published_api):
     auditor.assert_catalog_unchanged()
 
 
-DEFINITION_NAMES = ['∅', '0', 'succ', 'ω', 'rec', '1', '+', '·', '^', 'Add', 'Mul', 'ℓcar', 'ℓop', 'mag', 'Car', 'Opr', 'op', 'unit', 'IsSemigroup', 'IsMonoid', 'IsCommMonoid', 'IsMonoidHom', 'IsInvertible', 'inv', 'IsGroup', 'IsGroupHom', 'IsSubgroup', 'IsNormalSubgroup', 'Ker', 'IsAbelianGroup', 'GrRel', 'GrOp', 'Groth', 'GrMap', 'ℓadd', 'ringStr', 'AddOpr', 'add', 'zero', 'neg', 'IsRing', 'IsCommRing', 'IsRingHom', 'IsIdeal', 'IsSubring', 'QuotRing', 'IsRingIso', 'RingRes', 'ZPairMul', 'ℤ', 'ιℤ', 'LeqN', 'ordN', 'LeqZ', 'IsIntegralDomain', 'IsField', 'IsMultSubset', 'LocRel', 'LocAdd', 'LocMul', 'Loc', 'LocMap', 'NonZero', 'Frac', 'IsPreorder', 'IsPartialOrder', 'IsTotalOrder', 'IsWellOrder', 'ℓord', 'OrdRel', 'ordStr', 'le', 'lt', 'IsPoset', 'IsLinearOrder', 'IsUpperBound', 'IsLowerBound', 'IsBoundedAbove', 'IsBoundedBelow', 'IsGreatest', 'IsLeast', 'IsSupremum', 'IsInfimum', 'sup', 'inf', 'max', 'min', 'IsDense', 'HasLubProperty', 'ordRingStr', 'IsOrderedRing', 'IsOrderedField', 'abs', 'NatIn', 'IsArchimedean', 'IsCompleteOrderedField', 'FracOrd', 'ordFrac', 'ℚ', 'ιℚ', 'IsEquivRel', 'EqClass', 'Quot', 'QuotMap', 'IsCongruence', 'QuotOp', 'Image', 'IsInjection', 'IsSurjection', 'IsBijection', 'KerRel', 'Cos', 'QuotGroup', 'IsGroupIso', 'Res']
+DEFINITION_NAMES = ['∅', '0', 'succ', 'ω', 'rec', '1', '+', '·', '^', 'Add', 'Mul', 'ℓcar', 'ℓop', 'mag', 'Car', 'Opr', 'op', 'unit', 'IsSemigroup', 'IsMonoid', 'IsCommMonoid', 'IsMonoidHom', 'IsInvertible', 'inv', 'IsGroup', 'IsGroupHom', 'IsSubgroup', 'IsNormalSubgroup', 'Ker', 'IsAbelianGroup', 'GrRel', 'GrOp', 'Groth', 'GrMap', 'ℓadd', 'ringStr', 'AddOpr', 'add', 'zero', 'neg', 'IsRing', 'IsCommRing', 'IsRingHom', 'IsIdeal', 'IsSubring', 'QuotRing', 'IsRingIso', 'RingRes', 'ZPairMul', 'ℤ', 'ιℤ', 'LeqN', 'ordN', 'LeqZ', 'IsIntegralDomain', 'IsField', 'IsMultSubset', 'LocRel', 'LocAdd', 'LocMul', 'Loc', 'LocMap', 'NonZero', 'Frac', 'IsPreorder', 'IsPartialOrder', 'IsTotalOrder', 'IsWellOrder', 'ℓord', 'OrdRel', 'ordStr', 'le', 'lt', 'IsPoset', 'IsLinearOrder', 'IsUpperBound', 'IsLowerBound', 'IsBoundedAbove', 'IsBoundedBelow', 'IsGreatest', 'IsLeast', 'IsSupremum', 'IsInfimum', 'sup', 'inf', 'max', 'min', 'IsDense', 'HasLubProperty', 'ordRingStr', 'IsOrderedRing', 'IsOrderedField', 'abs', 'NatIn', 'IsArchimedean', 'IsCompleteOrderedField', 'FracOrd', 'ordFrac', 'IsOrderedRingIso', 'ℚ', 'ιℚ', 'IsEquivRel', 'EqClass', 'Quot', 'QuotMap', 'IsCongruence', 'QuotOp', 'Image', 'IsInjection', 'IsSurjection', 'IsBijection', 'KerRel', 'Cos', 'QuotGroup', 'IsGroupIso', 'Res']
 
 
 def definition_write_cases(session, definition_name):
@@ -531,6 +531,7 @@ def definition_write_cases(session, definition_name):
         "IsOrderedField": ("OF4", "OF6"), "abs": ("AB8", "AB9"), "NatIn": ("NI5", "NI10"),
         "IsArchimedean": ("AR4", "AR6"), "IsCompleteOrderedField": ("AR5", "SQ1"),
         "FracOrd": ("FO1", "FO9"), "ordFrac": ("FO3", "FO8"),
+        "IsOrderedRingIso": ("ORI1", "ORI5"),
     }
     if definition_name in ordered_ring_checks:
         from dem.db.seeds.public_ordered_rings_data import STATEMENTS as ORDERED_RING_STATEMENTS

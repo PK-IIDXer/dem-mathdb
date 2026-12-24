@@ -53,7 +53,7 @@ def test_round_trip_all_formulas(all_seeded_session: Session) -> None:
         assert parse_core(rendered, table) == tokens, formula_id
         assert parse_convenience(rendered, table) == tokens, formula_id
         formula_count += 1
-    assert formula_count == 45436
+    assert formula_count == 47083
 
 
 @pytest.mark.parametrize("parser", (parse_core, parse_convenience))
@@ -228,7 +228,7 @@ def test_lexer_longest_match(all_seeded_session: Session) -> None:
     assert set(prefix_pairs) == {
         ("K", "KerRel"), ("Ker", "KerRel"), ("Quot", "QuotMap"), ("Quot", "QuotOp"), ("Quot", "QuotGroup"), ("R", "Res"),
         ("Add", "AddOpr"), ("IsRing", "IsRingHom"), ("a", "add"),
-        ("IsRing", "IsRingIso"), ("Quot", "QuotRing"), ("R", "RingRes"),
+        ("IsRing", "IsRingIso"), ("Quot", "QuotRing"), ("R", "RingRes"), ("IsOrderedRing", "IsOrderedRingIso"),
         *(("I", long) for long in (
             "Image", "IsAbelianGroup", "IsBijection", "IsClassMap", "IsClassRelation", "IsCommMonoid", "IsCommRing",
             "IsCongruence", "IsEquivRel", "IsField", "IsGroup", "IsGroupHom", "IsGroupIso", "IsIdeal",
@@ -239,7 +239,7 @@ def test_lexer_longest_match(all_seeded_session: Session) -> None:
             "IsPreorder", "IsPartialOrder", "IsTotalOrder", "IsWellOrder", "IsPoset", "IsLinearOrder",
             "IsUpperBound", "IsLowerBound", "IsBoundedAbove", "IsBoundedBelow", "IsGreatest", "IsLeast",
             "IsSupremum", "IsInfimum", "IsDense",
-            "IsOrderedRing", "IsOrderedField", "IsArchimedean", "IsCompleteOrderedField",
+            "IsOrderedRing", "IsOrderedField", "IsArchimedean", "IsCompleteOrderedField", "IsOrderedRingIso",
         )),
         ("n", "neg"), ("r", "ringStr"), ("z", "zero"),
         ("φ", "φ¹"), ("φ", "φ²"), ("φ", "φ³"), ("ψ", "ψ¹"),

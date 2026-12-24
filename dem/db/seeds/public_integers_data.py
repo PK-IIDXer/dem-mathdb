@@ -288,3 +288,71 @@ STATEMENTS.update({
     "ZOcandPair": ("整数の大小:候補の関係の対の所属", (*ORDER_CANDIDATE_PREMISES, *Z2_MEMBERS),
                    "(⟨,⟩(x, y) ∈ O ↔ ⟨,⟩(x, y) ∈ LeqZ)"),
 })
+
+# The canonical ring homomorphism ℤ → T: recursion on ω, then the group completion.
+STEP_GRAPH = ("({|} q. (∃ x. ∃ y. (x ∈ Car(T) ∧ (y ∈ Car(T) ∧ "
+              "(y = add(T, x, unit(T)) ∧ q = ⟨,⟩(x, y))))))")
+NAT_HOM = f"rec(Car(T), zero(T), {STEP_GRAPH})"
+ADDITIVE_T = "mag(Car(T), AddOpr(T))"
+STEP_TOTAL = "(∀ x. (x ∈ Car(T) → (∃! y. (y ∈ Car(T) ∧ y = add(T, x, unit(T))))))"
+HOM_ADD = ("(∀ x. ∀ y. (x ∈ Car(ℤ) → (y ∈ Car(ℤ) → "
+           "ev(g, add(ℤ, x, y)) = add(T, ev(g, x), ev(g, y)))))")
+HOM_NAT = f"(∀ n. (n ∈ ω → ev(g, ev(ιℤ, n)) = ev({NAT_HOM}, n)))"
+RING_T = ("IsRing(T)",)
+EXTENSION = (*RING_T, "IsMap(g, Car(ℤ), Car(T))", HOM_ADD, HOM_NAT)
+EXTENSION_EXISTS = f"(∃ g. (IsMap(g, Car(ℤ), Car(T)) ∧ ({HOM_ADD} ∧ {HOM_NAT})))"
+ORDER_Z = ("(∀ x. ∀ y. (x ∈ Car(ℤ) → (y ∈ Car(ℤ) → "
+           "(le(ℤ, x, y) ↔ le(T, ev(f, x), ev(f, y))))))")
+EMBEDDING = f"IsInjection(f, Car(ℤ), Car(T)) ∧ {ORDER_Z}"
+ORDERED_HOM = ("IsOrderedRing(T)", "IsRingHom(f, ℤ, T)")
+ZX = "x ∈ Car(ℤ)"
+ZXY = (ZX, "y ∈ Car(ℤ)")
+
+
+def nat_value(n):
+    return f"ev({NAT_HOM}, {n})"
+
+
+STATEMENTS.update({
+    "ZH0": ("整数から環へ:一を足す値の一意存在", RING_T, STEP_TOTAL),
+    "ZH1": ("整数から環へ:一を足す対応は写像", RING_T, f"IsMap({STEP_GRAPH}, Car(T), Car(T))"),
+    "ZH2": ("整数から環へ:一を足す写像の値", (*RING_T, "x ∈ Car(T)"),
+            f"ev({STEP_GRAPH}, x) = add(T, x, unit(T))"),
+    "ZH3": ("自然数から環へ:再帰写像は写像", RING_T, f"IsMap({NAT_HOM}, ω, Car(T))"),
+    "ZH4": ("自然数から環へ:零での値", RING_T, f"{nat_value('0')} = zero(T)"),
+    "ZH5": ("自然数から環へ:値の所属", (*RING_T, "n ∈ ω"), f"{nat_value('n')} ∈ Car(T)"),
+    "ZH6": ("自然数から環へ:後続での値", (*RING_T, "n ∈ ω"),
+            f"{nat_value('succ(n)')} = add(T, {nat_value('n')}, unit(T))"),
+    "ZH7": ("自然数から環へ:和を保つ", (*RING_T, *NM),
+            f"{nat_value('n + m')} = add(T, {nat_value('n')}, {nat_value('m')})"),
+    "ZH8": ("自然数から環へ:積を保つ", (*RING_T, *NM),
+            f"{nat_value('n · m')} = op(T, {nat_value('n')}, {nat_value('m')})"),
+    "ZH9": ("自然数から環へ:一での値", RING_T, f"{nat_value('1')} = unit(T)"),
+    "ZH10": ("自然数から環へ:加法のモノイド準同型", RING_T,
+             f"IsMonoidHom({NAT_HOM}, {N}, {ADDITIVE_T})"),
+    "ZH11": ("整数から環へ:加法を保つ延長の存在", RING_T, EXTENSION_EXISTS),
+    "ZH12": ("整数から環へ:延長は零元を保つ", EXTENSION, "ev(g, zero(ℤ)) = zero(T)"),
+    "ZH13": ("整数から環へ:延長は加法の逆元を保つ", (*EXTENSION, ZX), "ev(g, neg(ℤ, x)) = neg(T, ev(g, x))"),
+    "ZH14": ("整数から環へ:延長は差を保つ", (*EXTENSION, *ZXY),
+             "ev(g, add(ℤ, x, neg(ℤ, y))) = add(T, ev(g, x), neg(T, ev(g, y)))"),
+    "ZH15": ("整数から環へ:延長は自然数の積を保つ", (*EXTENSION, *NM),
+             "ev(g, op(ℤ, ev(ιℤ, n), ev(ιℤ, m))) = op(T, ev(g, ev(ιℤ, n)), ev(g, ev(ιℤ, m)))"),
+    "ZH16": ("整数から環へ:延長は自然数を左因子とする積を保つ", (*EXTENSION, "n ∈ ω", "y ∈ Car(ℤ)"),
+             "ev(g, op(ℤ, ev(ιℤ, n), y)) = op(T, ev(g, ev(ιℤ, n)), ev(g, y))"),
+    "ZH17": ("整数から環へ:延長は積を保つ", (*EXTENSION, *ZXY),
+             "ev(g, op(ℤ, x, y)) = op(T, ev(g, x), ev(g, y))"),
+    "ZH18": ("整数から環へ:延長は環準同型", EXTENSION, "IsRingHom(g, ℤ, T)"),
+    "ZH19": ("整数から環へ:環準同型の存在", RING_T, "(∃ f. IsRingHom(f, ℤ, T))"),
+    "ZH20": ("整数から順序環へ:非負の元の像は非負", (*ORDERED_HOM, ZX, "le(ℤ, zero(ℤ), x)"),
+             "le(T, zero(T), ev(f, x))"),
+    "ZH21": ("整数から順序環へ:正の元の像は正", (*ORDERED_HOM, ZX, "lt(ℤ, zero(ℤ), x)"),
+             "lt(T, zero(T), ev(f, x))"),
+    "ZH22": ("整数から順序環へ:大小を保つ", (*ORDERED_HOM, *ZXY, "le(ℤ, x, y)"),
+             "le(T, ev(f, x), ev(f, y))"),
+    "ZH23": ("整数から順序環へ:大小を反映する", (*ORDERED_HOM, *ZXY, "le(T, ev(f, x), ev(f, y))"),
+             "le(ℤ, x, y)"),
+    "ZH24": ("整数から順序環へ:環準同型は順序を保つ単射", ORDERED_HOM, EMBEDDING),
+    "ZH25": ("整数から順序環へ:順序を保つ単射環準同型の存在", ("IsOrderedRing(T)",),
+             f"(∃ f. (IsRingHom(f, ℤ, T) ∧ ({EMBEDDING})))"),
+})
+

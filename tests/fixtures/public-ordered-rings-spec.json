@@ -118,6 +118,18 @@
       "notation": "prefix",
       "precedence": null,
       "latex": "\\operatorname{Frac}_{\\leq}\\left(#1\\right)"
+    },
+    {
+      "name": "IsOrderedRingIso",
+      "id": "9ce1429a-895e-5b8a-9881-5e75daf2fe4a",
+      "symbol_id": "6c7e0d36-14b6-563c-8bde-05fc966b0685",
+      "axiom_id": "c5f10c47-6cb7-533c-a52f-4d9a6fdf1f83",
+      "kind": "predicate",
+      "hash": "aab14ce4de30a5cf22c2b5e11a48bf2e79e53893abe2102e9584eedd45c03631",
+      "dss": "∀ x. ∀ y. ∀ z. (IsOrderedRingIso(x, y, z)) ↔ ((IsRingIso(x, y, z)) ∧ (∀ x_1. ∀ y_1. (x_1 ∈ (Car(y))) → (y_1 ∈ (Car(y))) → ((le(y, x_1, y_1)) ↔ (le(z, ev(x, x_1), ev(x, y_1))))))",
+      "notation": "prefix",
+      "precedence": null,
+      "latex": "#1 \\mathrel{\\mathsf{IsOrderedRingIsoFrom}} #2 \\mathrel{\\mathsf{To}} #3"
     }
   ],
   "theorems": [
@@ -11535,9 +11547,806 @@
         "選言導入公理（左）",
         "選言除去公理"
       ]
+    },
+    {
+      "key": "RIV0",
+      "name": "環同型:逆向きの値の一意存在",
+      "id": "60ec9ea1-fcaf-5bdc-b8b2-6c1a37b23894",
+      "proof_id": "697f8a2c-da75-5b41-b548-a1ba25ef3496",
+      "hash": "d67cf28fcff84928015850e8f873013f59c198ae64a1774efa8166a058018dec",
+      "dss": "(∀ x. (x ∈ Car(S) → (∃! y. (y ∈ Car(R) ∧ ev(f, y) = x))))",
+      "premises": [
+        {
+          "dss": "IsRing(R)",
+          "hash": "052d9d496a129adc8fbb4ecfe49560e709fd2b32c93c672c4289c55b37da855a"
+        },
+        {
+          "dss": "IsRing(S)",
+          "hash": "c3b8a80a6e6d84e7984d2e4a5027d167e43e85a32be14d1283b3960c80dcbde8"
+        },
+        {
+          "dss": "IsRingIso(f, R, S)",
+          "hash": "1f3f86c27bf901546a964f63992d45ab5fe1ba949da2391f390aee69ce288400"
+        }
+      ],
+      "steps": 33,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsBijection 定義公理",
+        "IsInjection 定義公理",
+        "IsRingIso 定義公理",
+        "IsSurjection 定義公理",
+        "∃! 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "RIV1",
+      "name": "環同型:逆向きのグラフは写像",
+      "id": "8e3780a5-590b-5c25-9329-44a6c9cfd133",
+      "proof_id": "b492a24e-c14b-56c6-a3db-a100acc19a7f",
+      "hash": "c859ecf6a10fd29fd7a6f6820e9e0eaf049d6ad6844acc80b485b4d32493f3dc",
+      "dss": "IsMap(({|} q. (∃ x. ∃ y. (x ∈ Car(S) ∧ (y ∈ Car(R) ∧ (ev(f, y) = x ∧ q = ⟨,⟩(x, y)))))), Car(S), Car(R))",
+      "premises": [
+        {
+          "dss": "IsRing(R)",
+          "hash": "052d9d496a129adc8fbb4ecfe49560e709fd2b32c93c672c4289c55b37da855a"
+        },
+        {
+          "dss": "IsRing(S)",
+          "hash": "c3b8a80a6e6d84e7984d2e4a5027d167e43e85a32be14d1283b3960c80dcbde8"
+        },
+        {
+          "dss": "IsRingIso(f, R, S)",
+          "hash": "1f3f86c27bf901546a964f63992d45ab5fe1ba949da2391f390aee69ce288400"
+        }
+      ],
+      "steps": 11,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsBijection 定義公理",
+        "IsInjection 定義公理",
+        "IsMap 定義公理",
+        "IsMonoid 定義公理",
+        "IsRelation 定義公理",
+        "IsRing 定義公理",
+        "IsRingIso 定義公理",
+        "IsSemigroup 定義公理",
+        "IsSurjection 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "RIV2",
+      "name": "環同型:逆写像は右逆",
+      "id": "ed9d663e-80c4-5252-95f1-f0c86de0f99c",
+      "proof_id": "ed15cbed-ff36-534f-8ce7-728deb6ff60a",
+      "hash": "83d3cc630b30ec8fa7b8fb39c5507014710e251a5678ae3dd0e9ae1df2f72029",
+      "dss": "(∀ y. (y ∈ Car(S) → ev(f, ev(({|} q. (∃ x. ∃ y. (x ∈ Car(S) ∧ (y ∈ Car(R) ∧ (ev(f, y) = x ∧ q = ⟨,⟩(x, y)))))), y)) = y))",
+      "premises": [
+        {
+          "dss": "IsRing(R)",
+          "hash": "052d9d496a129adc8fbb4ecfe49560e709fd2b32c93c672c4289c55b37da855a"
+        },
+        {
+          "dss": "IsRing(S)",
+          "hash": "c3b8a80a6e6d84e7984d2e4a5027d167e43e85a32be14d1283b3960c80dcbde8"
+        },
+        {
+          "dss": "IsRingIso(f, R, S)",
+          "hash": "1f3f86c27bf901546a964f63992d45ab5fe1ba949da2391f390aee69ce288400"
+        }
+      ],
+      "steps": 34,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsBijection 定義公理",
+        "IsInjection 定義公理",
+        "IsMap 定義公理",
+        "IsMonoid 定義公理",
+        "IsRelation 定義公理",
+        "IsRing 定義公理",
+        "IsRingIso 定義公理",
+        "IsSemigroup 定義公理",
+        "IsSurjection 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "存在導入公理",
+        "存在除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "RIV3",
+      "name": "環同型:逆写像は左逆",
+      "id": "8711be12-6015-5cf5-a618-26cb4c88331f",
+      "proof_id": "567c880e-697c-585c-b021-4ebee048f28b",
+      "hash": "2e407983753d724aae0b1c8932fd0b4601e601b02008381baf589c8e5a83fc02",
+      "dss": "(∀ x. (x ∈ Car(R) → ev(({|} q. (∃ x. ∃ y. (x ∈ Car(S) ∧ (y ∈ Car(R) ∧ (ev(f, y) = x ∧ q = ⟨,⟩(x, y)))))), ev(f, x)) = x))",
+      "premises": [
+        {
+          "dss": "IsRing(R)",
+          "hash": "052d9d496a129adc8fbb4ecfe49560e709fd2b32c93c672c4289c55b37da855a"
+        },
+        {
+          "dss": "IsRing(S)",
+          "hash": "c3b8a80a6e6d84e7984d2e4a5027d167e43e85a32be14d1283b3960c80dcbde8"
+        },
+        {
+          "dss": "IsRingIso(f, R, S)",
+          "hash": "1f3f86c27bf901546a964f63992d45ab5fe1ba949da2391f390aee69ce288400"
+        }
+      ],
+      "steps": 17,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "Car 定義公理",
+        "IsBijection 定義公理",
+        "IsInjection 定義公理",
+        "IsMap 定義公理",
+        "IsMonoid 定義公理",
+        "IsRelation 定義公理",
+        "IsRing 定義公理",
+        "IsRingHom 定義公理",
+        "IsRingIso 定義公理",
+        "IsSemigroup 定義公理",
+        "IsSurjection 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "ev 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "∃! 定義公理",
+        "∅ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "RIV4",
+      "name": "環同型:逆写像は環準同型",
+      "id": "9010402f-2bfc-583a-8ac3-32752680fd81",
+      "proof_id": "9bf5808f-3020-5de5-a9fd-e6141e82b517",
+      "hash": "355fbd4438ad9353ce50ff9c1ed56ccad263575fc50acac0f3265b49ccc94274",
+      "dss": "IsRingHom(({|} q. (∃ x. ∃ y. (x ∈ Car(S) ∧ (y ∈ Car(R) ∧ (ev(f, y) = x ∧ q = ⟨,⟩(x, y)))))), S, R)",
+      "premises": [
+        {
+          "dss": "IsRing(R)",
+          "hash": "052d9d496a129adc8fbb4ecfe49560e709fd2b32c93c672c4289c55b37da855a"
+        },
+        {
+          "dss": "IsRing(S)",
+          "hash": "c3b8a80a6e6d84e7984d2e4a5027d167e43e85a32be14d1283b3960c80dcbde8"
+        },
+        {
+          "dss": "IsRingIso(f, R, S)",
+          "hash": "1f3f86c27bf901546a964f63992d45ab5fe1ba949da2391f390aee69ce288400"
+        }
+      ],
+      "steps": 91,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "AddOpr 定義公理",
+        "Car 定義公理",
+        "IsAbelianGroup 定義公理",
+        "IsBijection 定義公理",
+        "IsGroup 定義公理",
+        "IsInjection 定義公理",
+        "IsMap 定義公理",
+        "IsMonoid 定義公理",
+        "IsRelation 定義公理",
+        "IsRing 定義公理",
+        "IsRingHom 定義公理",
+        "IsRingIso 定義公理",
+        "IsSemigroup 定義公理",
+        "IsSurjection 定義公理",
+        "Opr 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "add 定義公理",
+        "ev 定義公理",
+        "mag 定義公理",
+        "op 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∃! 定義公理",
+        "∅ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "RIV5",
+      "name": "環同型:逆写像は環同型",
+      "id": "db6199f3-bfad-59d7-a01b-b882f91002ad",
+      "proof_id": "75b52f46-1aac-579e-aeef-43999e7eb599",
+      "hash": "160f9dd7a5b912919be883c740ace34738467b524183225c1c89e1b2336825d3",
+      "dss": "IsRingIso(({|} q. (∃ x. ∃ y. (x ∈ Car(S) ∧ (y ∈ Car(R) ∧ (ev(f, y) = x ∧ q = ⟨,⟩(x, y)))))), S, R)",
+      "premises": [
+        {
+          "dss": "IsRing(R)",
+          "hash": "052d9d496a129adc8fbb4ecfe49560e709fd2b32c93c672c4289c55b37da855a"
+        },
+        {
+          "dss": "IsRing(S)",
+          "hash": "c3b8a80a6e6d84e7984d2e4a5027d167e43e85a32be14d1283b3960c80dcbde8"
+        },
+        {
+          "dss": "IsRingIso(f, R, S)",
+          "hash": "1f3f86c27bf901546a964f63992d45ab5fe1ba949da2391f390aee69ce288400"
+        }
+      ],
+      "steps": 52,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "AddOpr 定義公理",
+        "Car 定義公理",
+        "IsAbelianGroup 定義公理",
+        "IsBijection 定義公理",
+        "IsGroup 定義公理",
+        "IsInjection 定義公理",
+        "IsMap 定義公理",
+        "IsMonoid 定義公理",
+        "IsRelation 定義公理",
+        "IsRing 定義公理",
+        "IsRingHom 定義公理",
+        "IsRingIso 定義公理",
+        "IsSemigroup 定義公理",
+        "IsSurjection 定義公理",
+        "Opr 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "add 定義公理",
+        "ev 定義公理",
+        "mag 定義公理",
+        "op 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∃! 定義公理",
+        "∅ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "ORI1",
+      "name": "順序環同型:環同型である",
+      "id": "f953c2c2-a3c4-5446-a5a6-4a8414ac001f",
+      "proof_id": "df8190ad-3997-5fdf-b0ee-95b9be10afbf",
+      "hash": "1f3f86c27bf901546a964f63992d45ab5fe1ba949da2391f390aee69ce288400",
+      "dss": "IsRingIso(f, R, S)",
+      "premises": [
+        {
+          "dss": "IsOrderedRingIso(f, R, S)",
+          "hash": "c02d7531d9ddd7280ce73407f2e026195ac87ccfc8d3c017640a7bb5d9cd36c4"
+        }
+      ],
+      "steps": 13,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsOrderedRingIso 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（左）"
+      ]
+    },
+    {
+      "key": "ORI2",
+      "name": "順序環同型:大小を保ち反映する",
+      "id": "8a789020-d289-5e8f-95ab-e72661817650",
+      "proof_id": "3f22a878-f5a6-5dee-894f-409dc09d2ace",
+      "hash": "22c3740b63caef31fe04a497b9260c1a6ad10b2d6609a8d15b98615402338e92",
+      "dss": "(le(R, x, y) ↔ le(S, ev(f, x), ev(f, y)))",
+      "premises": [
+        {
+          "dss": "IsOrderedRingIso(f, R, S)",
+          "hash": "c02d7531d9ddd7280ce73407f2e026195ac87ccfc8d3c017640a7bb5d9cd36c4"
+        },
+        {
+          "dss": "x ∈ Car(R)",
+          "hash": "d6de949931552629732cf03196b1165d055732dd5d94bf4b37905befe6e64647"
+        },
+        {
+          "dss": "y ∈ Car(R)",
+          "hash": "d407a88ee815f8b63a8301a0c2a83d54e6e341dfe07d89c30a546db02d6a3cc4"
+        }
+      ],
+      "steps": 21,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsOrderedRingIso 定義公理",
+        "全称除去公理",
+        "同値除去公理（左）",
+        "連言除去公理（右）"
+      ]
+    },
+    {
+      "key": "ORI3",
+      "name": "順序環同型:導入",
+      "id": "5665ca7a-1d36-5955-b657-5ffac1db008b",
+      "proof_id": "8a31ba0d-b884-5ff1-8b96-bce8a2ad5fa0",
+      "hash": "c02d7531d9ddd7280ce73407f2e026195ac87ccfc8d3c017640a7bb5d9cd36c4",
+      "dss": "IsOrderedRingIso(f, R, S)",
+      "premises": [
+        {
+          "dss": "IsRingIso(f, R, S)",
+          "hash": "1f3f86c27bf901546a964f63992d45ab5fe1ba949da2391f390aee69ce288400"
+        },
+        {
+          "dss": "(∀ x. ∀ y. (x ∈ Car(R) → (y ∈ Car(R) → (le(R, x, y) ↔ le(S, ev(f, x), ev(f, y))))))",
+          "hash": "c73eef45106fb5cf2128b866877feefd7c709bf9334347418e8ed847481b77ec"
+        }
+      ],
+      "steps": 15,
+      "valid": [
+        "直観主義論理（同値つき）",
+        "古典論理（同値つき）",
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "IsOrderedRingIso 定義公理",
+        "全称除去公理",
+        "同値除去公理（右）",
+        "連言導入公理"
+      ]
+    },
+    {
+      "key": "ORI4",
+      "name": "順序環同型:恒等写像",
+      "id": "6ffce4ca-24dd-5bfb-93e3-d66fa05d512d",
+      "proof_id": "419feb01-6ab2-5a1f-a98b-236f7fc78438",
+      "hash": "8a0fb8d67482da711535ae178c65f2e786d92f6aeb1d8096f7adc7a000cc2b2d",
+      "dss": "IsOrderedRingIso(id(Car(R)), R, R)",
+      "premises": [
+        {
+          "dss": "IsOrderedRing(R)",
+          "hash": "31aba9da81c3083abda1614ed589625203da1ace028c13ae8b1cf57e810073f9"
+        }
+      ],
+      "steps": 43,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "AddOpr 定義公理",
+        "Car 定義公理",
+        "IsAbelianGroup 定義公理",
+        "IsBijection 定義公理",
+        "IsCommRing 定義公理",
+        "IsGroup 定義公理",
+        "IsInjection 定義公理",
+        "IsMap 定義公理",
+        "IsMonoid 定義公理",
+        "IsOrderedRing 定義公理",
+        "IsOrderedRingIso 定義公理",
+        "IsRelation 定義公理",
+        "IsRing 定義公理",
+        "IsRingHom 定義公理",
+        "IsRingIso 定義公理",
+        "IsSemigroup 定義公理",
+        "IsSurjection 定義公理",
+        "Opr 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "add 定義公理",
+        "ev 定義公理",
+        "id 定義公理",
+        "mag 定義公理",
+        "op 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∃! 定義公理",
+        "∅ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "ORI5",
+      "name": "順序環同型:合成",
+      "id": "9d9e8a07-9619-5889-b566-067236c5a4f4",
+      "proof_id": "02c76280-d1ef-51e5-ba7a-ea7ba897c325",
+      "hash": "dbba8c361bd6d8d748df78b78eef5add79259160394b189396f7ea1784930553",
+      "dss": "IsOrderedRingIso(f′ ∘ f, R, T)",
+      "premises": [
+        {
+          "dss": "IsOrderedRing(R)",
+          "hash": "31aba9da81c3083abda1614ed589625203da1ace028c13ae8b1cf57e810073f9"
+        },
+        {
+          "dss": "IsOrderedRing(S)",
+          "hash": "6f13c7aa888e295e77f30c358c45f13d7c229f21d720bd8099e326a47ae26759"
+        },
+        {
+          "dss": "IsOrderedRing(T)",
+          "hash": "714069eec426613d38718a8d17f8417910c697c2fc6c584f0eaa10eee7a4aae0"
+        },
+        {
+          "dss": "IsOrderedRingIso(f, R, S)",
+          "hash": "c02d7531d9ddd7280ce73407f2e026195ac87ccfc8d3c017640a7bb5d9cd36c4"
+        },
+        {
+          "dss": "IsOrderedRingIso(f′, S, T)",
+          "hash": "f4102be13a5f52c979536e7bd2e2d15eb2af25b25c2bbec20b23dfceb4b52e2e"
+        }
+      ],
+      "steps": 73,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "AddOpr 定義公理",
+        "Car 定義公理",
+        "IsAbelianGroup 定義公理",
+        "IsBijection 定義公理",
+        "IsCommRing 定義公理",
+        "IsGroup 定義公理",
+        "IsInjection 定義公理",
+        "IsMap 定義公理",
+        "IsMonoid 定義公理",
+        "IsOrderedRing 定義公理",
+        "IsOrderedRingIso 定義公理",
+        "IsRelation 定義公理",
+        "IsRing 定義公理",
+        "IsRingHom 定義公理",
+        "IsRingIso 定義公理",
+        "IsSemigroup 定義公理",
+        "IsSurjection 定義公理",
+        "Opr 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "add 定義公理",
+        "ev 定義公理",
+        "mag 定義公理",
+        "op 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∃! 定義公理",
+        "∅ 定義公理",
+        "∘ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
+    },
+    {
+      "key": "ORI6",
+      "name": "順序環同型:逆向きの同型の存在",
+      "id": "ef0b448c-a5c4-5718-adf0-496a7e4e9180",
+      "proof_id": "59b9d7e0-210c-5ec7-9561-91bf192157ea",
+      "hash": "62d242eee93554cfe07eb5461e0d85999c8d10851be6fa24a3594251ad13a7b6",
+      "dss": "(∃ g. (IsOrderedRingIso(g, S, R) ∧ ((∀ x. (x ∈ Car(R) → ev(g, ev(f, x)) = x)) ∧ (∀ y. (y ∈ Car(S) → ev(f, ev(g, y)) = y)))))",
+      "premises": [
+        {
+          "dss": "IsOrderedRing(R)",
+          "hash": "31aba9da81c3083abda1614ed589625203da1ace028c13ae8b1cf57e810073f9"
+        },
+        {
+          "dss": "IsOrderedRing(S)",
+          "hash": "6f13c7aa888e295e77f30c358c45f13d7c229f21d720bd8099e326a47ae26759"
+        },
+        {
+          "dss": "IsOrderedRingIso(f, R, S)",
+          "hash": "c02d7531d9ddd7280ce73407f2e026195ac87ccfc8d3c017640a7bb5d9cd36c4"
+        }
+      ],
+      "steps": 65,
+      "valid": [
+        "ZF",
+        "ZFC",
+        "MK"
+      ],
+      "axioms": [
+        "AddOpr 定義公理",
+        "Car 定義公理",
+        "IsAbelianGroup 定義公理",
+        "IsBijection 定義公理",
+        "IsCommRing 定義公理",
+        "IsGroup 定義公理",
+        "IsInjection 定義公理",
+        "IsMap 定義公理",
+        "IsMonoid 定義公理",
+        "IsOrderedRing 定義公理",
+        "IsOrderedRingIso 定義公理",
+        "IsRelation 定義公理",
+        "IsRing 定義公理",
+        "IsRingHom 定義公理",
+        "IsRingIso 定義公理",
+        "IsSemigroup 定義公理",
+        "IsSurjection 定義公理",
+        "Opr 定義公理",
+        "ZF内包項外延性公理図式",
+        "ZF内包項所属公理図式",
+        "ZF分出公理図式",
+        "ZF和集合公理",
+        "ZF外延性公理",
+        "ZF対公理",
+        "ZF無限公理",
+        "ZF純粋性公理",
+        "ZF置換公理図式",
+        "ZF集合元性公理",
+        "add 定義公理",
+        "ev 定義公理",
+        "mag 定義公理",
+        "op 定義公理",
+        "{,} 定義公理",
+        "{} 定義公理",
+        "× 定義公理",
+        "ℓcar 定義公理",
+        "ℓop 定義公理",
+        "∃! 定義公理",
+        "∅ 定義公理",
+        "⊂ 定義公理",
+        "⟨,⟩ 定義公理",
+        "パース公理",
+        "全称除去公理",
+        "同値導入公理",
+        "同値除去公理（右）",
+        "同値除去公理（左）",
+        "否定導入公理",
+        "否定除去公理",
+        "存在導入公理",
+        "存在除去公理",
+        "矛盾除去公理",
+        "等号代入公理",
+        "等号反射律公理",
+        "連言導入公理",
+        "連言除去公理（右）",
+        "連言除去公理（左）",
+        "選言導入公理（右）",
+        "選言導入公理（左）",
+        "選言除去公理"
+      ]
     }
   ],
   "digests": {
-    "dem.public.ordered-rings@1.0.0": "1e042d037932d12c1f1d9440175a9b7b16ed7014c9b68992876e25fdcbcf07c9"
+    "dem.public.ordered-rings@1.0.0": "8d853b2e3f918f59cf2977528c80a0822afeb63c47845b1b331f25f2f078bcf0"
   }
 }
