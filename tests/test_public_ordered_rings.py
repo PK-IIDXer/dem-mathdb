@@ -138,6 +138,8 @@ def verify_unscaled_counterexample(session):
     pytest.param("ordFrac", "AddOpr(Frac(R)), Opr(Frac(R))", "Opr(Frac(R)), AddOpr(Frac(R))",
                  ("FO3",), id="ORR-M11"),
     pytest.param("ordRingStr", "ℓord", "ℓadd", ("ORS4",), id="ORR-M12"),
+    pytest.param("IsOrderedRingIso", "le(S, ev(f, x), ev(f, y))", "le(S, ev(f, y), ev(f, x))",
+                 ("ORI2", "ORI3", "ORI4"), id="ORR-M13"),
 ])
 def test_ordered_ring_definition_mutation(fresh_seeded_session, symbol, old, new, keys):
     session = fresh_seeded_session

@@ -18,6 +18,7 @@ FIXTURES = ("public-relations-maps-spec.json", "public-algebra-spec.json",
             "public-arithmetic-spec.json", "public-groups-spec.json", "public-rings-spec.json",
             "public-integers-spec.json", "public-fields-spec.json", "public-rationals-spec.json",
             "public-orders-spec.json", "public-ordered-rings-spec.json",
+            "public-reals-spec.json",
             "public-proof-pinning-spec.json")
 
 

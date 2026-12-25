@@ -86,6 +86,8 @@ def test_integer_release_depends_on_arithmetic_and_rings():
     assert by_key["public-fields"]["depends"] == ("public-rings",)
     assert by_key["public-rationals"]["name"] == "dem.public.rationals"
     assert by_key["public-rationals"]["depends"] == ("public-integers", "public-ordered-rings")
+    assert by_key["public-reals"]["name"] == "dem.public.reals"
+    assert by_key["public-reals"]["depends"] == ("public-rationals", "public-ordered-rings")
     assert by_key["public-orders"]["name"] == "dem.public.orders"
     assert by_key["public-orders"]["depends"] == ("public-algebra",)
     assert by_key["public-ordered-rings"]["name"] == "dem.public.ordered-rings"

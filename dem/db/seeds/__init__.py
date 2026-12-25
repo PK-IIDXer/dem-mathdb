@@ -203,10 +203,15 @@ def seed_public_rationals_layer(session):
     return _extend(session, seed_public_integers_layer(session), seed_public_rationals, (), (), THEOREM_NAMES)
 
 
+def seed_public_reals_layer(session):
+    from dem.db.seeds.public_reals import THEOREM_NAMES, seed_public_reals
+    return _extend(session, seed_public_rationals_layer(session), seed_public_reals, (), (), THEOREM_NAMES)
+
+
 def seed_public_proof_pinning_layer(session):
     from dem.db.seeds._notation import validate_display_shapes
     from dem.db.seeds.public_proof_pinning import THEOREM_NAMES, seed_public_proof_pinning
-    summary = _extend(session, seed_public_rationals_layer(session), seed_public_proof_pinning, (), (), THEOREM_NAMES)
+    summary = _extend(session, seed_public_reals_layer(session), seed_public_proof_pinning, (), (), THEOREM_NAMES)
     validate_display_shapes(session)
     return summary
 

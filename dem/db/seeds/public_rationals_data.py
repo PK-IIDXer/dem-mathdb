@@ -280,5 +280,28 @@ STATEMENTS.update({
     ), SQUARE_TWO),
 })
 
+# The order embedding of ℚ into an arbitrary ordered field F.
+ORDER_Q = ("(∀ x. ∀ y. (x ∈ Car(ℚ) → (y ∈ Car(ℚ) → "
+           "(le(ℚ, x, y) ↔ le(F, ev(g, x), ev(g, y))))))")
+FIELD_HOM = ("IsOrderedField(F)", "IsRingHom(g, ℚ, F)")
+FRACTION = ("∃ a. ∃ b. (a ∈ Car(ℤ) ∧ (b ∈ Car(ℤ) ∧ "
+            "(lt(ℤ, zero(ℤ), b) ∧ op(ℚ, z, ev(ιℚ, b)) = ev(ιℚ, a))))")
+CLEARED = ("IsOrderedRing(R)", "x ∈ Car(R)", "y ∈ Car(R)", "p ∈ Car(R)", "q ∈ Car(R)",
+           "lt(R, zero(R), p)", "lt(R, zero(R), q)", "op(R, x, p) = s", "op(R, y, q) = t")
+STATEMENTS.update({
+    "QHa": ("有理数:正の分母を払った表示", ("z ∈ Car(ℚ)",), FRACTION),
+    "QHb": ("順序環:正の分母を払った大小の比較", CLEARED,
+            "(le(R, x, y) ↔ le(R, op(R, s, q), op(R, t, p)))"),
+    "QHc": ("有理数から順序体へ:分数表示での大小の一致",
+            (*FIELD_HOM, "x ∈ Car(ℚ)", "y ∈ Car(ℚ)", *ABCD_Z, POS_B, "lt(ℤ, zero(ℤ), d)",
+             "op(ℚ, x, ev(ιℚ, b)) = ev(ιℚ, a)", "op(ℚ, y, ev(ιℚ, d)) = ev(ιℚ, c)"),
+            "(le(ℚ, x, y) ↔ le(F, ev(g, x), ev(g, y)))"),
+    "QH1": ("有理数から順序体へ:環準同型は大小を保ち反映する", FIELD_HOM, ORDER_Q),
+    "QH2": ("有理数から順序体へ:環準同型は単射", FIELD_HOM, "IsInjection(g, Car(ℚ), Car(F))"),
+    "QH3": ("有理数から順序体へ:順序を保つ単射環準同型の存在", ("IsOrderedField(F)",),
+            "(∃ g. (IsRingHom(g, ℚ, F) ∧ (IsInjection(g, Car(ℚ), Car(F)) ∧ "
+            f"{ORDER_Q})))"),
+})
+
 
 THEOREM_NAMES = tuple(name for name, _, _ in STATEMENTS.values())
