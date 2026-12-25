@@ -82,7 +82,7 @@ def verify_unmodified_copy(session, original):
     pytest.param("SeqRing", "z = op(R, ev(a, n), ev(b, n))", "z = add(R, ev(a, n), ev(b, n))",
                  ("SR7", "SR34"), id="REAL-M1-SeqRing"),
     pytest.param("IsSeqLimit", "lt(R, zero(R), e)", "le(R, zero(R), e)",
-                 ("LM2", "LM4"), id="REAL-M2-IsSeqLimit"),
+                 ("LM2", "LM3", "LM4", "EM8"), id="REAL-M2-IsSeqLimit"),
     pytest.param("IsCauchySeq", "neg(R, ev(x, m))", "neg(R, ev(x, n))",
                  ("CS2", "CS5"), id="REAL-M3-IsCauchySeq"),
     pytest.param("CauchyRing", "IsCauchySeq(u, R)", "IsMap(u, ω, Car(R))",
@@ -92,7 +92,7 @@ def verify_unmodified_copy(session, original):
     pytest.param("LeqR", "le(ℚ, ev(x, n), add(ℚ, ev(y, n), e))", "le(ℚ, ev(y, n), add(ℚ, ev(x, n), e))",
                  ("LQ2", "EM5"), id="REAL-M6-LeqR"),
     pytest.param("ℝ", "LeqR", "∅",
-                 ("RE4", "RO1"), id="REAL-M7-R"),
+                 ("RE7", "RO1"), id="REAL-M7-R"),
     pytest.param("ιℝ", "ω × {}(x)", "ω × {}(zero(ℚ))",
                  ("EM2", "EM4"), id="REAL-M8-iotaR"),
 ])
@@ -147,6 +147,13 @@ def test_real_definition_mutation(fresh_seeded_session, symbol, old, new, keys):
     pytest.param("GL6", "IsBoundedAbove(A, F)", id="REAL-P4-GL6-ub"),
     pytest.param("GL6", "(∃ a. a ∈ A)", id="REAL-P5-GL6-nonempty"),
     pytest.param("CO2", "IsBoundedAbove(A, ℝ)", id="REAL-P6-CO2-ub"),
+    pytest.param("CO2", "(∃ a. a ∈ A)", id="REAL-P7-CO2-nonempty"),
+    pytest.param("CAT2", "IsCompleteOrderedField(K)", id="REAL-P8-CAT2-K"),
+    pytest.param(
+        "GL16",
+        "(∀ M. (M ∈ Car(ℤ) → (∃ N. (N ∈ ω ∧ (∀ n. (n ∈ ω → (le(ordN, N, n) → lt(ℤ, M, ev(d, n)))))))))",
+        id="REAL-P9-GL16-unbounded",
+    ),
 ])
 def test_missing_hypothesis_rejects_proof(fresh_seeded_session, key, dropped):
     session = fresh_seeded_session

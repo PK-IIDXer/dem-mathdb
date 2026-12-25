@@ -547,7 +547,7 @@ def definition_write_cases(session, definition_name):
     real_checks = {
         "SeqRing": ("SR5", "SR34"), "IsSeqLimit": ("LM1", "LM4"),
         "IsCauchySeq": ("CS1", "CS5"), "CauchyRing": ("CR1", "CR2"),
-        "NullIdeal": ("NL1", "NL5"), "LeqR": ("RE4", "LQ2"),
+        "NullIdeal": ("NL1", "NL5"), "LeqR": ("RE7", "LQ2"),
         "ℝ": ("RF2", "CO4"), "ιℝ": ("EM2", "EM3"),
     }
     if definition_name in real_checks:
