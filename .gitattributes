@@ -2,3 +2,4 @@
 .githooks/* text eol=lf
 frontend/src/test/fixtures/public-integers.json text eol=lf
 frontend/src/test/fixtures/public-rationals.json text eol=lf
+frontend/src/test/fixtures/public-reals.json text eol=lf
