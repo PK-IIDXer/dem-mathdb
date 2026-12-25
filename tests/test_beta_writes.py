@@ -123,6 +123,7 @@ RELATION_PACKAGES = (
     package_name("public-ordered-rings"),
     package_name("public-integers"),
     package_name("public-rationals"),
+    package_name("public-reals"),
 )
 
 
@@ -164,6 +165,7 @@ def select_package_targets(session, package, tag_id=None):
             package_name("public-orders"): "le",
             package_name("public-ordered-rings"): "IsOrderedRing",
             package_name("public-rationals"): "ℚ",
+            package_name("public-reals"): "ℝ",
         }
         if package in special:
             symbol = first_owned(Symbol, Symbol.name == special[package])
@@ -423,7 +425,7 @@ def test_allowlisted_edges_do_not_change_exports(published_api):
     auditor.assert_catalog_unchanged()
 
 
-DEFINITION_NAMES = ['∅', '0', 'succ', 'ω', 'rec', '1', '+', '·', '^', 'Add', 'Mul', 'ℓcar', 'ℓop', 'mag', 'Car', 'Opr', 'op', 'unit', 'IsSemigroup', 'IsMonoid', 'IsCommMonoid', 'IsMonoidHom', 'IsInvertible', 'inv', 'IsGroup', 'IsGroupHom', 'IsSubgroup', 'IsNormalSubgroup', 'Ker', 'IsAbelianGroup', 'GrRel', 'GrOp', 'Groth', 'GrMap', 'ℓadd', 'ringStr', 'AddOpr', 'add', 'zero', 'neg', 'IsRing', 'IsCommRing', 'IsRingHom', 'IsIdeal', 'IsSubring', 'QuotRing', 'IsRingIso', 'RingRes', 'ZPairMul', 'ℤ', 'ιℤ', 'LeqN', 'ordN', 'LeqZ', 'IsIntegralDomain', 'IsField', 'IsMultSubset', 'LocRel', 'LocAdd', 'LocMul', 'Loc', 'LocMap', 'NonZero', 'Frac', 'IsPreorder', 'IsPartialOrder', 'IsTotalOrder', 'IsWellOrder', 'ℓord', 'OrdRel', 'ordStr', 'le', 'lt', 'IsPoset', 'IsLinearOrder', 'IsUpperBound', 'IsLowerBound', 'IsBoundedAbove', 'IsBoundedBelow', 'IsGreatest', 'IsLeast', 'IsSupremum', 'IsInfimum', 'sup', 'inf', 'max', 'min', 'IsDense', 'HasLubProperty', 'ordRingStr', 'IsOrderedRing', 'IsOrderedField', 'abs', 'NatIn', 'IsArchimedean', 'IsCompleteOrderedField', 'FracOrd', 'ordFrac', 'IsOrderedRingIso', 'ℚ', 'ιℚ', 'IsEquivRel', 'EqClass', 'Quot', 'QuotMap', 'IsCongruence', 'QuotOp', 'Image', 'IsInjection', 'IsSurjection', 'IsBijection', 'KerRel', 'Cos', 'QuotGroup', 'IsGroupIso', 'Res']
+DEFINITION_NAMES = ['∅', '0', 'succ', 'ω', 'rec', '1', '+', '·', '^', 'Add', 'Mul', 'ℓcar', 'ℓop', 'mag', 'Car', 'Opr', 'op', 'unit', 'IsSemigroup', 'IsMonoid', 'IsCommMonoid', 'IsMonoidHom', 'IsInvertible', 'inv', 'IsGroup', 'IsGroupHom', 'IsSubgroup', 'IsNormalSubgroup', 'Ker', 'IsAbelianGroup', 'GrRel', 'GrOp', 'Groth', 'GrMap', 'ℓadd', 'ringStr', 'AddOpr', 'add', 'zero', 'neg', 'IsRing', 'IsCommRing', 'IsRingHom', 'IsIdeal', 'IsSubring', 'QuotRing', 'IsRingIso', 'RingRes', 'ZPairMul', 'ℤ', 'ιℤ', 'LeqN', 'ordN', 'LeqZ', 'IsIntegralDomain', 'IsField', 'IsMultSubset', 'LocRel', 'LocAdd', 'LocMul', 'Loc', 'LocMap', 'NonZero', 'Frac', 'IsPreorder', 'IsPartialOrder', 'IsTotalOrder', 'IsWellOrder', 'ℓord', 'OrdRel', 'ordStr', 'le', 'lt', 'IsPoset', 'IsLinearOrder', 'IsUpperBound', 'IsLowerBound', 'IsBoundedAbove', 'IsBoundedBelow', 'IsGreatest', 'IsLeast', 'IsSupremum', 'IsInfimum', 'sup', 'inf', 'max', 'min', 'IsDense', 'HasLubProperty', 'ordRingStr', 'IsOrderedRing', 'IsOrderedField', 'abs', 'NatIn', 'IsArchimedean', 'IsCompleteOrderedField', 'FracOrd', 'ordFrac', 'IsOrderedRingIso', 'ℚ', 'ιℚ', 'SeqRing', 'IsSeqLimit', 'IsCauchySeq', 'CauchyRing', 'NullIdeal', 'LeqR', 'ℝ', 'ιℝ', 'IsEquivRel', 'EqClass', 'Quot', 'QuotMap', 'IsCongruence', 'QuotOp', 'Image', 'IsInjection', 'IsSurjection', 'IsBijection', 'KerRel', 'Cos', 'QuotGroup', 'IsGroupIso', 'Res']
 
 
 def definition_write_cases(session, definition_name):
@@ -542,6 +544,16 @@ def definition_write_cases(session, definition_name):
         from dem.db.seeds.public_rationals_data import STATEMENTS as RATIONAL_STATEMENTS
 
         names = tuple(RATIONAL_STATEMENTS[key][0] for key in rational_checks[definition_name])
+    real_checks = {
+        "SeqRing": ("SR5", "SR34"), "IsSeqLimit": ("LM1", "LM4"),
+        "IsCauchySeq": ("CS1", "CS5"), "CauchyRing": ("CR1", "CR2"),
+        "NullIdeal": ("NL1", "NL5"), "LeqR": ("RE4", "LQ2"),
+        "ℝ": ("RF2", "CO4"), "ιℝ": ("EM2", "EM3"),
+    }
+    if definition_name in real_checks:
+        from dem.db.seeds.public_reals_data import STATEMENTS as REAL_STATEMENTS
+
+        names = tuple(REAL_STATEMENTS[key][0] for key in real_checks[definition_name])
     quotient_checks = {
         "IsEquivRel": ("ER1", "ER4"), "EqClass": ("EC2", "EC5"), "Quot": ("QT2", "UP1"),
         "QuotMap": ("PR1", "PR2"), "IsCongruence": ("CG1", "CG3"), "QuotOp": ("QO1", "QO2"),

@@ -50,6 +50,7 @@ PHASE_VARIABLES = {
     "public_ordered_rings": ORDERED_RINGS_VARIABLES,
     "public_integers": ORDERED_RINGS_VARIABLES,
     "public_rationals": SEED_VARIABLES,
+    "public_reals": SEED_VARIABLES,
     "public_proof_pinning": SEED_VARIABLES,
 }
 FREE_TYPES = {SymbolTypeName.FREE_TERM_VAR.value, SymbolTypeName.FREE_PROP_VAR.value}
@@ -141,7 +142,7 @@ def test_public_seed_releases_use_schema_three(fresh_seeded_session):
     root = Path(__file__).resolve().parents[1]
     check_archive_schema(lambda path: (root / path).read_text(encoding="utf-8"))
     releases = _releases(fresh_seeded_session)
-    assert len(releases) == 20
+    assert len(releases) == 21
     assert all(type(row.manifest.get("schema_version")) is int and row.manifest["schema_version"] == 3
                for row in releases)
 
@@ -160,7 +161,7 @@ def test_public_archives_have_exact_shared_variables(fresh_seeded_session, tmp_p
                           (Definition, Definition.new_symbol_id)):
         assert session.scalar(select(column).select_from(model).where(column.in_(shared)).limit(1)) is None
     releases = _releases(session)
-    assert len(releases) == 20
+    assert len(releases) == 21
     for release in releases:
         expected = {}
         for symbol_id in _expected_references(session, release.id, shared):
