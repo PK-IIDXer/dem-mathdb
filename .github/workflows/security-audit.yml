@@ -1,0 +1,82 @@
+name: Beta security audit
+
+on:
+  schedule:
+    - cron: '15 0 * * 5' # Friday 09:15 JST
+    - cron: '15 0 * * 0-4,6'
+  workflow_dispatch:
+    inputs:
+      scope:
+        type: choice
+        options: [full, locks]
+        default: full
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    outputs:
+      status: ${{ steps.scan.outputs.status }}
+      high: ${{ steps.scan.outputs.high }}
+      critical: ${{ steps.scan.outputs.critical }}
+      kev: ${{ steps.scan.outputs.kev }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Verify immutable scanner release before extraction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          version=0.77.0
+          asset="trivy_${version}_Linux-64bit.tar.gz"
+          repo=aquasecurity/trivy
+          gh release download "v$version" -R "$repo" --pattern "$asset"
+          gh release verify-asset "v$version" "$asset" -R "$repo"
+          mkdir scanner
+          tar -xzf "$asset" -C scanner trivy
+          echo "$RUNNER_TEMP/scanner" >> "$GITHUB_PATH"
+      - name: Audit dependencies and check CISA KEV
+        id: scan
+        env:
+          SCOPE: ${{ inputs.scope || (github.event.schedule == '15 0 * * 5' && 'full') || 'locks' }}
+        run: python3 scripts/beta_security_audit.py "$SCOPE" --output "$RUNNER_TEMP/report"
+      - name: Publish sanitized report
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: beta-security-audit
+          path: ${{ runner.temp }}/report/audit.json
+          retention-days: 14
+          if-no-files-found: error
+
+  notify:
+    needs: audit
+    if: always() && github.ref == 'refs/heads/main' && (github.event.schedule != '15 0 * * 0-4,6' || needs.audit.result != 'success')
+    runs-on: ubuntu-24.04
+    permissions: {}
+    timeout-minutes: 3
+    steps:
+      - name: Optional aggregate notification
+        env:
+          WEBHOOK: ${{ secrets.DEM_SECURITY_SLACK_WEBHOOK }}
+          RESULT: ${{ needs.audit.result }}
+          STATUS: ${{ needs.audit.outputs.status }}
+          HIGH: ${{ needs.audit.outputs.high }}
+          CRITICAL: ${{ needs.audit.outputs.critical }}
+          KEV: ${{ needs.audit.outputs.kev }}
+        run: |
+          if [[ -z "$WEBHOOK" ]]; then
+            echo 'Slack disabled. See the Actions summary.'
+            exit 0
+          fi
+          [[ "$WEBHOOK" == https://hooks.slack.com/services/* ]] || exit 1
+          msg="DEM beta audit ($GITHUB_REF_NAME): $RESULT / ${STATUS:-incomplete}, critical=${CRITICAL:-?}, high=${HIGH:-?}, KEV=${KEV:-?} $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          jq -n --arg text "$msg" '{text:$text}' | curl --silent --fail --max-time 15 -H 'Content-Type: application/json' --data-binary @- "$WEBHOOK" >/dev/null
