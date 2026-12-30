@@ -8,7 +8,8 @@ from sqlalchemy import select
 
 from dem.db.models import AxiomSystem
 from dem.db.seeds._notation import validate_display_shapes
-from dem.db.seeds.public_real_constructions_data import DEFINITIONS, STATEMENTS
+from dem.db.seeds.public_real_constructions_data import DEFINITIONS, STATEMENTS, IN_LAW, covers
+from dem.db.seeds.public_reals_data import null_limit, qdiff
 from dem.services.formula import FormulaService
 from dem.services.proof import ProofService
 from dem.services.theorem import TheoremService
@@ -89,6 +90,17 @@ def test_construction_statements(fresh_seeded_session):
     ("GridUp", "{}(r)", "{}(zero(ℝ))", ("GA3", "GA12")),
     ("GridLow", "succ(x)", "x", ("GA6", "GA7")),
     ("GridLow", "neg(ℚ, inv", "inv(ℚ, inv", ("GA7", "GA21")),
+    ("IntLeft", "z ∈ a", "z ∈ b", ("NI1", "NI38")),
+    ("IntRight", "z ∈ b", "z ∈ a", ("NI2", "NI5")),
+    ("IntSeqs", "le(ordN, n, m)", "lt(ordN, n, m)", ("NI7", "NI9")),
+    ("IntSeqs", "ev(IntRight(x), m), ev(IntRight(x), n)",
+     "ev(IntRight(x), n), ev(IntRight(x), m)", ("NI10",)),
+    ("IntSeqs", "zero(ℚ)", "unit(ℚ)", ("NI17", "NI20")),
+    ("IntEq", "q ∈ Car(ℚ)", "q ∈ Car(ℝ)", ("NI27", "NI35")),
+    ("IntEq", "le(ℚ, q, ev(IntRight(y)", "lt(ℚ, q, ev(IntRight(y)", ("NI34",)),
+    ("IntLe", "IntRight(y)", "IntLeft(y)", ("NI29", "NI31")),
+    ("IntEval", "∀ n.", "∃ n.", ("NI23", "NI24")),
+    ("IntEval", "le(ℝ, y,", "lt(ℝ, y,", ("NI25", "NI40")),
 ])
 def test_definition_mutation(fresh_seeded_session, symbol, old, new, keys):
     definitions = {row[0]: row for row in DEFINITIONS}
@@ -183,6 +195,32 @@ def test_definition_mutation(fresh_seeded_session, symbol, old, new, keys):
     ("GA26", "r ∈ Car(ℝ)"),
     ("GA27", "r ∈ Car(ℝ)"),
     ("GA29", "r ∈ Car(ℝ)"),
+    ("NI1", "IsMap(a, ω, Car(ℚ))"),
+    ("NI2", "IsMap(b, ω, Car(ℚ))"),
+    ("NI5", IN_LAW.replace("IntLeft(x)", "a").replace("IntRight(x)", "b")),
+    ("NI5", null_limit(qdiff("a", "b"))),
+    ("NI7", "le(ordN, n, m)"),
+    ("NI10", "m ∈ ω"),
+    ("NI11", "x ∈ IntSeqs"),
+    ("NI14", "n ∈ ω"),
+    ("NI15", "x ∈ IntSeqs"),
+    ("NI18", "q ∈ Car(ℚ)"),
+    ("NI19", "lt(ℝ, zero(ℝ), e)"),
+    ("NI19", "le(ℝ, ev(ιℝ, q), e)"),
+    ("NI20", "x ∈ IntSeqs"),
+    ("NI21", covers("r")),
+    ("NI21", "r ∈ Car(ℝ)"),
+    ("NI22", "x ∈ IntSeqs"),
+    ("NI24", "x ∈ IntSeqs"),
+    ("NI30", "y ∈ IntSeqs"),
+    ("NI31", "x ∈ IntSeqs"),
+    ("NI32", "n ∈ ω"),
+    ("NI34", "x ∈ IntSeqs"),
+    ("NI34", "y ∈ IntSeqs"),
+    ("NI37", "r ∈ Car(ℝ)"),
+    ("NI38", "r ∈ Car(ℝ)"),
+    ("NI39", "x ∈ Car(ℚ)"),
+    ("NI40", "x ∈ Car(ℚ)"),
 ])
 def test_required_hypotheses(fresh_seeded_session, key, dropped):
     check_missing_hypothesis(fresh_seeded_session, STATEMENTS, original_proof, key, dropped)

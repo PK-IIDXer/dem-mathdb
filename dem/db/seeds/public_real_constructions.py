@@ -6,6 +6,7 @@ from dem.db.seeds._variable_pool import get_variable
 from dem.db.seeds.public_quotient_rings_data import STATEMENTS as QUOTIENT_RINGS
 from dem.db.seeds.public_quotients_data import MAP_PROPERTY_STATEMENTS as MAPS, QUOTIENT_STATEMENTS
 from dem.db.seeds.public_real_constructions_data import (
+    IL, IR, IN_BODY, IN_VALUE, IW, IN_EQ, IN_LE, IN_GRID, IV, JV, covers,
     GRID_A, GRID_B, GRID_G, GRID_H, GRID_WIDTH, STEP, lower_point, prefix_condition,
     CB_PROJECTION, COMPARE, CUT_BODY, CUT_IMAGE, CUT_SUP, DEFINITIONS, STATEMENTS, THEOREM_NAMES,
     CB_NULL, MONO_BODY, MONO_ORDER, MONO_VALUE, MV, MX, MY, UPPER_EQ, UPPER_LE, WA, WEIER_BODY, WX,
@@ -133,6 +134,10 @@ class ConstructionProofs(RealsProofs):
         self.grid_width()
         self.grid_monotone()
         self.grid_convergence()
+        self.intervals()
+        self.interval_limits()
+        self.interval_comparison()
+        self.interval_representatives()
 
     def quotient_comparison(self):
         X, R, f, x, y, a, b = map(self.atom, "XRfxyab")
@@ -1906,3 +1911,452 @@ class ConstructionProofs(RealsProofs):
             nesting = self.law(nested, "nm", lambda *_: self.ga(16))
             inclusion = self.law(covers, "n", lambda *_: self.ga(12))
             self.join(self.ga(8), self.ga(9), nesting, self.ga(21), inclusion)
+
+    def ni(self, number, **terms):
+        return self.lift(STATEMENTS, f"NI{number}", **terms)
+
+    def intervals(self):
+        Q, x, a, b, c, d, z = map(self.atom, "ℚxabcdz")
+        l, u = map(self.parse, (IL, IR))
+        pair = self.ordered(a, b)
+        for key, symbol, side in (("NI1", "IntLeft", self.left), ("NI2", "IntRight", self.right)):
+            with self.statement(key) as (ma, mb):
+                sa, sb = self.set_of_map(ma), self.set_of_map(mb)
+                definition = self.definition(symbol, pair)
+                exists = self.opened(self.parts(self.tokens(definition))[1], "z")
+
+                def extract(found):
+                    sc, sd, eq, hit = self.unpack(found, 4)
+                    same = self.cite("ZF:順序対の成分一致", terms=dict(a=a, b=b, c=c, d=d),
+                                     args=(sa, sb, sc, sd, eq))
+                    return self.rw(hit, self.sym(side(same)))
+
+                def include(hit):
+                    facts = self.join(sa, sb, self.refl(pair), hit)
+                    return self.witness(exists, a, self.witness(self.opened(exists, "a"), b, facts))
+
+                self.comprehension_value(definition, sa if key == "NI1" else sb,
+                                         lambda h: self.using_witness(h, "c", lambda k:
+                                             self.using_witness(k, "d", extract)), include)
+
+        def pair_set(h):
+            eq, ml, mu, _ = self.unpack(h, 4)
+            self.set_of_map(ml)
+            self.set_of_map(mu)
+            return self.rw(self.set_ordered(l, u), self.sym(eq))
+
+        with self.statement("NI3"):
+            seq = self.parse("({|} v. IsMap(v, ω, Car(ℚ)))")
+            sequences = self.claim("SE1", R=Q)
+            square = self.op("×", seq, seq)
+            self.cite("直積:集合性", terms=dict(X=seq, Y=seq), args=(sequences, sequences))
+            body = self.parse(IN_BODY)
+            section = self.separation(square, "x", body)
+            bounded = self.opened(self.parts(self.tokens(section))[0], "x")
+
+            def restrict(h):
+                eq, ml, mu, _ = self.unpack(h, 4)
+                rule = self.cite("直積:順序対の所属", terms=dict(X=seq, Y=seq, a=l, b=u),
+                                 args=(sequences, sequences, self.set_of_map(ml), self.set_of_map(mu)))
+                left = self.iff_out(self.claim("SE2", R=Q, x=l), ml, True)
+                right = self.iff_out(self.claim("SE2", R=Q, x=u), mu, True)
+                return self.pair(self.rw(self.iff_out(rule, self.pair(left, right), True), self.sym(eq)), h)
+
+            same = self.same_comprehension("x", bounded, body, self.right, restrict)
+            self.rw(section, same, self.sym(self.definition("IntSeqs")))
+
+        with self.statement("NI4"):
+            self.comprehension_membership(self.ni(3), self.definition("IntSeqs"), x, pair_set)
+
+        with self.statement("NI5") as guards:
+            rule = self.ni(4, x=pair)
+            body = self.rw(rule, self.ni(1), self.ni(2))
+            self.iff_out(body, self.join(self.refl(pair), *guards), True)
+
+        with self.statement("NI6") as (h,):
+            _, ml, mu, _ = self.unpack(self.iff_out(self.ni(4), h), 4)
+            self.pair(ml, mu)
+
+        n, m, zero = map(self.atom, "nm0")
+        ln, un, lm, um = self.ev(l, n), self.ev(u, n), self.ev(l, m), self.ev(u, m)
+        with self.statement("NI7") as (h, mn, mm, after):
+            _, _, _, law, _ = self.unpack(self.iff_out(self.ni(4), h), 5)
+            self.apply(self.uis(law, n, m), mn, mm, after)
+
+        with self.statement("NI8"):
+            self.unpack(self.ni(6), 2)
+            self.omega_set()
+            self.carrier_is_set(Q)
+            self.pair(self.value_in(l, Q, n), self.value_in(u, Q, n))
+
+        with self.statement("NI9"):
+            self.lift(STATEMENTS, "IX1")
+            self.left(self.right(self.ni(7, m=n)))
+
+        with self.statement("NI10") as (_, mn, mm):
+            self.grid_field(Q)
+            car = self.natural_order()
+            self.in_order(mn, car)
+            self.in_order(mm, car)
+            self.unpack(self.ni(8), 2)
+            self.unpack(self.ni(8, n=m), 2)
+
+            def compare(i, k, middle):
+                self.unpack(self.ni(7, n=i, m=k), 3)
+                return self.use("PS2", ln, middle, um, base=Q)
+
+            self.split(self.use("LO2", n, m, base=self.atom("ordN")),
+                       lambda _: compare(n, m, lm), lambda _: compare(m, n, un))
+
+        with self.statement("NI11"):
+            self.grid_field(Q)
+            omega = self.atom("ω")
+            self.omega_set()
+            self.carrier_is_set(Q)
+            ml, _ = self.unpack(self.ni(6), 2)
+            self.lift(NATURALS, 7)
+            self.unpack(self.ni(8, n=zero), 2)
+            X, upper = self.op("Image", l, omega), self.ev(u, zero)
+            seq = dict(f=l, X=omega, Y=self.car(Q), a=omega)
+            subset = self.lift(MAPS, "IM3", **seq)
+
+            def compare(h):
+                def term(found):
+                    _, _, eq = self.unpack(found, 3)
+                    return self.rw(self.ni(10, m=zero), eq)
+
+                return self.using_witness(self.iff_out(self.lift(MAPS, "IM2", y=a, **seq), h), "n", term)
+
+            self.under("a", (self.member(a, X),), compare)
+            bounded = self.bounded_above(subset, upper, self.use("UB3", A=X, u=upper, base=Q))
+            rule = self.bm(2, x=l)
+            law = self.parts(self.parts(self.parts(self.tokens(rule))[1])[1])[0]
+            mono = self.law(law, "nm", lambda *_: self.left(self.ni(7)))
+            self.iff_out(rule, self.join(ml, mono, bounded), True)
+
+        for key, number in (("NI12", 8), ("NI13", 12)):
+            with self.statement(key):
+                self.ni(11)
+                self.bm(number, x=l)
+
+    def interval_limits(self):
+        R, Q, j, omega = map(self.atom, ("ℝ", "ℚ", "ιℝ", "ω"))
+        x, y, n, m, r, q, e = map(self.atom, "xynmrqe")
+        l, u, value, width = map(self.parse, (IL, IR, IN_VALUE, IW))
+        ln, un = self.ev(l, n), self.ev(u, n)
+        jl, ju = self.op("∘", j, l), self.op("∘", j, u)
+
+        def composed(f, i):
+            return self.claim("GC2", F=R, j=j, f=f, n=i)
+
+        with self.statement("NI14"):
+            self.grid_field(R)
+            self.claim("EM3")
+            self.unpack(self.ni(6), 2)
+            self.unpack(self.ni(8), 2)
+            upper = self.image(j, R, un)
+            self.ni(13)
+            self.claim("LM5", R=R, c=upper)
+
+            def at(_):
+                self.unpack(self.ni(8, n=m), 2)
+                compare = self.ni(10, n=m, m=n)
+                embedded = self.iff_out(self.claim("EM5", x=self.ev(l, m), y=un), compare)
+                return self.rw(embedded, self.sym(composed(l, m)), self.sym(self.claim("SE5", R=R, c=upper, n=m)))
+
+            self.under("m", (self.member(m, omega),), at)
+            self.claim("LM9", R=R, x=jl, y=self.constant(upper), a=value, b=upper)
+
+        with self.statement("NI15"):
+            self.ni(11)
+            self.under("n", (self.member(n, omega),), lambda _: self.pair(self.bm(9, x=l), self.ni(14)))
+
+        with self.statement("NI16"):
+            self.grid_field(Q)
+            self.unpack(self.ni(6), 2)
+            self.q_claim("SR9", x=l)
+            self.q_claim("SR9", x=u)
+            self.q_claim("SR37", x=l)
+            negative = self.opp(l, self.parse("SeqRing(ℚ)"))
+            self.rw(self.q_claim("SR12", x=u, y=negative), self.q_claim("SR38", x=l))
+
+        with self.statement("NI17") as (h,):
+            self.unpack(self.iff_out(self.ni(4), h), 5)
+
+        with self.statement("NI18") as (*_, near):
+            self.grid_field(Q)
+            self.unpack(self.ni(8), 2)
+            self.rw(near, self.ni(16))
+            self.q_claim("OA24", a=un, b=ln, e=q)
+
+        with self.statement("NI19") as (_, mn, *_):
+            self.grid_field(R)
+            self.grid_field(Q)
+            self.claim("EM3")
+            self.unpack(self.ni(6), 2)
+            self.unpack(self.ni(8), 2)
+            self.ni(12)
+            a, b, delta = (self.image(j, R, t) for t in (ln, un, q))
+            total = self.plus(ln, q, Q)
+            self.use("R6", ln, q, base=Q)
+            bound = self.iff_out(self.claim("EM5", x=un, y=total), self.ni(18))
+            self.rw(bound, self.use("RH3", ln, q, base=Q, f=j, S=R))
+            self.use("ORG7", delta, e, a, base=R)
+            self.use("PS2", b, self.plus(a, delta, R), self.plus(a, e, R), base=R)
+            self.unpack(self.mp(self.ui(self.ni(15), n), mn), 2)
+            near = self.right(self.ga(24, r=value, u=a, v=b))
+            self.rw(near, self.sym(composed(u, n)))
+
+        with self.statement("NI20"):
+            self.base = R
+            self.claim("RO2")
+            self.claim("AF1")
+            self.claim("EM3")
+            self.unpack(self.ni(6), 2)
+            self.claim("GC1", F=R, j=j, f=u)
+            self.ni(12)
+            self.ni(17)
+
+            def close(epsilon):
+                def smaller(t, facts):
+                    self.unpack(facts, 3)
+
+                    def tail(index, natural, law):
+                        def near(i, mi, after):
+                            self.beyond(law, mi, after)
+                            return self.ni(19, q=t, e=epsilon, n=i)
+
+                        return self.eventually(ju, value, epsilon, index, natural, near)
+
+                    return self.threshold(self.q_claim("LM2", x=width, a=self.nil(Q), e=t), "N", tail)
+
+                return self.choose(self.claim("AF4", F=R, j=j, x=epsilon), "q", smaller)
+
+            self.every_positive(close)
+            self.claim("LM3", R=R, x=ju, a=value)
+
+        with self.statement("NI21") as (_, _, law):
+            self.grid_field(R)
+            self.claim("EM3")
+            self.unpack(self.ni(6), 2)
+            self.ni(12)
+            self.ni(13)
+            self.ni(20)
+            self.claim("LM5", R=R, c=r)
+            for seq, side in ((l, self.left), (u, self.right)):
+                def at(mn):
+                    bound = side(self.mp(self.ui(law, n), mn))
+                    return self.rw(bound, self.sym(composed(seq, n)), self.sym(self.claim("SE5", R=R, c=r)))
+
+                self.under("n", (self.member(n, omega),), at)
+            self.claim("LM9", R=R, x=jl, y=self.constant(r), a=value, b=r)
+            self.claim("LM9", R=R, x=self.constant(r), y=ju, a=r, b=value)
+            self.use("PS3", r, value, base=R)
+
+        with self.statement("NI22"):
+            predicate = self.conj(self.member(y, self.car(R)), self.parse(covers("y")))
+            given = self.assume(predicate)
+            self.unpack(given, 2)
+            unique = self.gen(self.close(given, self.ni(21, r=y)), "y")
+            self.cite("一意存在:導入", {"φ¹": (predicate, ("y",))}, {"t": value},
+                      args=(self.pair(self.ni(12), self.ni(15)), unique))
+
+        domain, target = self.atom("IntSeqs"), self.car(R)
+        condition = self.parse(covers("y"))
+        for key in ("NI23", "NI24"):
+            with self.statement(key):
+                sets = self.ni(3), self.carrier_is_set(R)
+                total = self.under("x", (self.member(x, domain),), lambda _: self.ni(22))
+                if key == "NI23":
+                    fact = self.map_from_total(condition, domain, target, sets, total)
+                else:
+                    self.ni(12)
+                    fact = self.map_value(condition, domain, target, sets, total, x, value, self.ni(15))
+                self.rw(fact, self.sym(self.definition("IntEval")))
+
+        with self.statement("NI25"):
+            self.rw(self.pair(self.ni(12), self.ni(15)), self.sym(self.ni(24)))
+
+    def interval_comparison(self):
+        Q, R, j, omega = map(self.atom, ("ℚ", "ℝ", "ιℝ", "ω"))
+        x, y, n, q = map(self.atom, "xynq")
+        domain = self.atom("IntSeqs")
+        l, u, s, t = map(self.parse, (IL, IR, IV, JV))
+        v, w = self.tmpl(IL, x=y), self.tmpl(IR, x=y)
+        a, b, c, d = (self.ev(seq, n) for seq in (l, u, v, w))
+        for name, condition, start in (("IntEq", IN_EQ, 26), ("IntLe", IN_LE, 28)):
+            props = {"φ²": (self.parse(condition), ("x", "y"))}
+            for offset, key in enumerate(("MPa", "MPb")):
+                with self.statement(f"NI{start + offset}"):
+                    self.ni(3)
+                    fact = self.lift(QUOTIENT_STATEMENTS, key, props=props, X=domain, Y=domain)
+                    self.rw(fact, self.sym(self.definition(name)))
+
+        with self.statement("NI30"):
+            self.grid_field(R)
+            self.claim("EM3")
+            for seq in (x, y):
+                self.unpack(self.ni(6, x=seq), 2)
+
+            def rational_terms():
+                self.unpack(self.ni(8), 2)
+                self.unpack(self.ni(8, x=y), 2)
+
+            def forward(law):
+                self.rw(self.ni(13), self.sym(self.ni(24)))
+                self.rw(self.ni(20, x=y), self.sym(self.ni(24, x=y)))
+
+                def at(mn):
+                    rational_terms()
+                    bound = self.iff_out(self.claim("EM5", x=a, y=d), self.mp(self.ui(law, n), mn))
+                    return self.rw(bound, *(self.sym(self.claim("GC2", F=R, j=j, f=f, n=n)) for f in (l, w)))
+
+                self.under("n", (self.member(n, omega),), at)
+                return self.claim("LM9", R=R, x=self.op("∘", j, l), y=self.op("∘", j, w), a=s, b=t)
+
+            def reverse(_):
+                _, first = self.unpack(self.ni(25), 2)
+                _, second = self.unpack(self.ni(25, x=y), 2)
+
+                def at(mn):
+                    rational_terms()
+                    ja, jd = self.image(j, R, a), self.image(j, R, d)
+                    self.left(self.mp(self.ui(first, n), mn))
+                    self.right(self.mp(self.ui(second, n), mn))
+                    self.use("PS2", ja, s, t, base=R)
+                    bound = self.use("PS2", ja, t, jd, base=R)
+                    return self.iff_out(self.claim("EM5", x=a, y=d), bound, True)
+
+                return self.under("n", (self.member(n, omega),), at)
+
+            self.both(forward, reverse)
+
+        with self.statement("NI31"):
+            self.compose_iff(self.ni(29), self.ni(30), self.goal)
+
+        with self.statement("NI32"):
+            self.grid_field(Q)
+            for seq in (x, y):
+                self.unpack(self.ni(8, x=seq), 2)
+                self.ni(9, x=seq)
+            exists = self.parts(self.goal)[0]
+
+            def forward(hit):
+                def compare(found):
+                    _, first, second = self.unpack(found, 3)
+                    self.unpack(first, 2)
+                    self.unpack(second, 2)
+                    return self.pair(self.use("PS2", a, q, d, base=Q), self.use("PS2", c, q, b, base=Q))
+
+                return self.using_witness(hit, "q", compare)
+
+            def reverse(bounds):
+                self.unpack(bounds, 2)
+
+                # The larger left endpoint belongs to both rational intervals.
+                def meet(z):
+                    self.use("PS1", z, base=Q)
+
+                    def inside(left, right):
+                        return self.pair(self.need(self.leq(left, z, Q)), self.need(self.leq(z, right, Q)))
+
+                    facts = self.join(self.need(self.member(z, self.car(Q))), inside(a, b), inside(c, d))
+                    return self.witness(exists, z, facts)
+
+                return self.split(self.use("LO2", a, c, base=Q), lambda _: meet(c), lambda _: meet(a))
+
+            self.both(forward, reverse)
+
+        with self.statement("NI33"):
+            def forward(law):
+                def direction(side):
+                    def at(mn):
+                        return side(self.iff_out(self.ni(32), self.mp(self.ui(law, n), mn)))
+
+                    return self.under("n", (self.member(n, omega),), at)
+
+                return self.pair(direction(self.left), direction(self.right))
+
+            def reverse(bounds):
+                left, right = self.unpack(bounds, 2)
+
+                def at(mn):
+                    both = self.pair(self.mp(self.ui(left, n), mn), self.mp(self.ui(right, n), mn))
+                    return self.iff_out(self.ni(32), both, True)
+
+                return self.under("n", (self.member(n, omega),), at)
+
+            self.both(forward, reverse)
+
+        with self.statement("NI34"):
+            self.grid_field(R)
+            self.left(self.ni(25))
+            self.left(self.ni(25, x=y))
+            eq, meet = self.ni(27), self.ni(33)
+            first, second = self.ni(30), self.ni(30, x=y, y=x)
+
+            def forward(hit):
+                both = self.iff_out(meet, self.iff_out(eq, hit))
+                self.iff_out(first, self.left(both))
+                self.iff_out(second, self.right(both))
+                return self.use("PS3", s, t, base=R)
+
+            def reverse(same):
+                refl = self.use("PS1", s, base=R)
+                normal = self.rewrite(same, refl, lambda z: self.leq(s, z, R))
+                opposite = self.rewrite(same, refl, lambda z: self.leq(z, s, R))
+                both = self.pair(self.iff_out(first, normal, True), self.iff_out(second, opposite, True))
+                return self.iff_out(eq, self.iff_out(meet, both, True), True)
+
+            self.both(forward, reverse)
+
+        terms = dict(R=self.atom("IntEq"), f=self.atom("IntEval"), X=domain)
+        with self.statement("NI35"):
+            self.ni(3)
+            self.ni(26)
+            self.law(self.tmpl(STATEMENTS["RC1"][1][2], **terms), "xy", lambda *_: self.ni(34))
+            self.lift(STATEMENTS, "RC1", **terms)
+
+        with self.statement("NI36"):
+            self.ni(3)
+            self.ni(35)
+            self.lift(STATEMENTS, "RC2", **terms)
+
+    def interval_representatives(self):
+        Q, x, n, m = map(self.atom, "ℚxnm")
+        l, u, grid = map(self.parse, (GRID_A, GRID_B, IN_GRID))
+        with self.statement("NI37"):
+            self.unpack(self.ga(29), 5)
+            self.ni(5, a=l, b=u)
+
+        with self.statement("NI38"):
+            self.ga(8)
+            self.ga(9)
+            self.ni(37)
+            self.rw(self.ni(24, x=grid), self.ni(1, a=l, b=u), self.ga(28))
+
+        seq = self.constant(x)
+        with self.statement("NI39"):
+            self.grid_field(Q)
+            self.q_claim("SE4", c=x)
+            self.bm(27)
+            value = self.ev(self.atom("MonoEval"), seq)
+            self.iff_out(self.bm(17, x=seq, y=seq), self.refl(value), True)
+            refl = self.use("PS1", x, base=Q)
+
+            def nested(_, *guards):
+                def compare(i, k):
+                    left = self.sym(self.q_claim("SE5", c=x, n=i))
+                    right = self.sym(self.q_claim("SE5", c=x, n=k))
+                    first = self.rewrite(left, refl, lambda z: self.leq(z, x, Q))
+                    return self.rewrite(right, first, lambda z: self.leq(self.ev(seq, i), z, Q))
+
+                return self.join(compare(n, m), compare(m, m), compare(m, n))
+
+            self.law(self.tmpl(STATEMENTS["NI5"][1][2], a=seq, b=seq), "nm", nested)
+            self.ni(5, a=seq, b=seq)
+
+        with self.statement("NI40"):
+            self.q_claim("SE4", c=x)
+            self.ni(39)
+            self.rw(self.ni(24, x=self.ordered(seq, seq)), self.ni(1, a=seq, b=seq), self.bm(28))

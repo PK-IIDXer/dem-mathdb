@@ -445,4 +445,120 @@ STATEMENTS.update({
              f"({null_limit(GRID_WIDTH)} ∧ (∀ n. (n ∈ ω → {GRID_BRACKET}))))))"),
 })
 
+
+# A representative is the ordered pair of its endpoint sequences.
+IL, IR = "IntLeft(x)", "IntRight(x)"
+ILN, IRN = f"ev({IL}, n)", f"ev({IR}, n)"
+ILM, IRM = f"ev({IL}, m)", f"ev({IR}, m)"
+IW = qdiff(IL, IR)
+IN_NEST = f"(le(ℚ, {ILN}, {ILM}) ∧ (le(ℚ, {ILM}, {IRM}) ∧ le(ℚ, {IRM}, {IRN})))"
+IN_LAW = f"(∀ n. ∀ m. (n ∈ ω → (m ∈ ω → (le(ordN, n, m) → {IN_NEST}))))"
+IN_BODY = (f"(x = ⟨,⟩({IL}, {IR}) ∧ ({qmap(IL)} ∧ ({qmap(IR)} ∧ "
+           f"({IN_LAW} ∧ {null_limit(IW)}))))")
+IN_X = "x ∈ IntSeqs"
+IN_PAIR = (IN_X, "y ∈ IntSeqs")
+IN_VALUE = f"ev(MonoEval, {IL})"
+IV, JV = "ev(IntEval, x)", "ev(IntEval, y)"
+
+
+def bracket(value):
+    return f"(le(ℝ, {embedded_term(IL)}, {value}) ∧ le(ℝ, {value}, {embedded_term(IR)}))"
+
+
+def covers(value):
+    return f"(∀ n. (n ∈ ω → {bracket(value)}))"
+
+
+def between_q(lo, hi):
+    return f"(le(ℚ, {lo}, q) ∧ le(ℚ, q, {hi}))"
+
+
+def int_graph(condition, target="IntSeqs"):
+    return ("{|} z. (∃ x. ∃ y. (x ∈ IntSeqs ∧ "
+            f"(y ∈ {target} ∧ (({condition}) ∧ z = ⟨,⟩(x, y)))))")
+
+
+JLN, JRN = "ev(IntLeft(y), n)", "ev(IntRight(y), n)"
+MEET = f"(∃ q. (q ∈ Car(ℚ) ∧ ({between_q(ILN, IRN)} ∧ {between_q(JLN, JRN)})))"
+IN_EQ = f"(∀ n. (n ∈ ω → {MEET}))"
+IN_LE = f"(∀ n. (n ∈ ω → le(ℚ, {ILN}, {JRN})))"
+IN_BACK = f"(∀ n. (n ∈ ω → le(ℚ, {JLN}, {IRN})))"
+IN_COMPARE = f"le(ℝ, {IV}, {JV})"
+IN_PAIR_TERM = "⟨,⟩(a, b)"
+IN_SEQ = (qmap("a"), qmap("b"))
+IN_GRID = f"⟨,⟩({GRID_A}, {GRID_B})"
+IN_CONST = f"⟨,⟩({const('x')}, {const('x')})"
+
+for _name, _var, _tex in (("IntLeft", "a", "L"), ("IntRight", "b", "U")):
+    DEFINITIONS += ((_name, FunctionDefinitionInput, ("x",),
+                     "{|} z. (∃ a. ∃ b. (IsSet(a) ∧ (IsSet(b) ∧ "
+                     f"(x = ⟨,⟩(a, b) ∧ z ∈ {_var}))))", rf"\mathsf{{{_tex}}}\left(#1\right)"),)
+
+DEFINITIONS += (
+    ("IntSeqs", FunctionDefinitionInput, (), f"{{|}} x. {IN_BODY}", r"\mathsf{Nest}"),
+    ("IntEq", FunctionDefinitionInput, (), int_graph(IN_EQ), r"\mathsf{Eq}_{\mathsf{Nest}}"),
+    ("IntLe", FunctionDefinitionInput, (), int_graph(IN_LE), r"\mathsf{Le}_{\mathsf{Nest}}"),
+    ("IntEval", FunctionDefinitionInput, (), int_graph(covers("y"), "Car(ℝ)"), r"\Phi_{\mathsf{Nest}}"),
+)
+
+IN_AT = (IN_X, NAT_N)
+IN_LIM = f"IsSeqLimit(ιℝ ∘ {IL}, {IN_VALUE}, ℝ)"
+IN_RIM = f"IsSeqLimit(ιℝ ∘ {IR}, {IN_VALUE}, ℝ)"
+IN_UNIQUE = f"(∃! y. (y ∈ Car(ℝ) ∧ {covers('y')}))"
+IN_NEAR = f"le(ℚ, abs(ℚ, add(ℚ, ev({IW}, n), neg(ℚ, zero(ℚ)))), q)"
+IN_HIT = "⟨,⟩(x, y) ∈ IntEq"
+IN_CMP = "⟨,⟩(x, y) ∈ IntLe"
+
+STATEMENTS.update({
+    "NI1": ("縮小区間列:左端列の取り出し", IN_SEQ, f"IntLeft({IN_PAIR_TERM}) = a"),
+    "NI2": ("縮小区間列:右端列の取り出し", IN_SEQ, f"IntRight({IN_PAIR_TERM}) = b"),
+    "NI3": ("縮小区間列:代表元全体の集合性", (), "IsSet(IntSeqs)"),
+    "NI4": ("縮小区間列:代表元の条件", (), f"({IN_X} ↔ {IN_BODY})"),
+    "NI5": ("縮小区間列:端点列からの構成",
+            (*IN_SEQ, IN_LAW.replace(IL, "a").replace(IR, "b"), null_limit(qdiff("a", "b"))),
+            f"{IN_PAIR_TERM} ∈ IntSeqs"),
+    "NI6": ("縮小区間列:両端は有理数列", (IN_X,), f"({qmap(IL)} ∧ {qmap(IR)})"),
+    "NI7": ("縮小区間列:入れ子性", (IN_X, *NAT_PAIR), IN_NEST),
+    "NI8": ("縮小区間列:両端の項は有理数", IN_AT, f"({ILN} ∈ Car(ℚ) ∧ {IRN} ∈ Car(ℚ))"),
+    "NI9": ("縮小区間列:左端は右端以下", IN_AT, f"le(ℚ, {ILN}, {IRN})"),
+    "NI10": ("縮小区間列:異なる添字の端点の比較", (*IN_AT, "m ∈ ω"), f"le(ℚ, {ILN}, {IRM})"),
+    "NI11": ("縮小区間列:左端列は有界単調列", (IN_X,), f"{IL} ∈ MonoSeqs"),
+    "NI12": ("縮小区間列:左端の上限は実数", (IN_X,), f"{IN_VALUE} ∈ Car(ℝ)"),
+    "NI13": ("縮小区間列:左端の像の収束", (IN_X,), IN_LIM),
+    "NI14": ("縮小区間列:各右端の像は左端の上限以上", IN_AT,
+             f"le(ℝ, {IN_VALUE}, {embedded_term(IR)})"),
+    "NI15": ("縮小区間列:左端の上限は共通点", (IN_X,), covers(IN_VALUE)),
+    "NI16": ("縮小区間列:幅の列の値", IN_AT, f"ev({IW}, n) = add(ℚ, {IRN}, neg(ℚ, {ILN}))"),
+    "NI17": ("縮小区間列:幅の零収束", (IN_X,), null_limit(IW)),
+    "NI18": ("縮小区間列:有理誤差による右端の評価", (*IN_AT, "q ∈ Car(ℚ)", IN_NEAR),
+             f"le(ℚ, {IRN}, add(ℚ, {ILN}, q))"),
+    "NI19": ("縮小区間列:実誤差による右端の評価",
+             (*IN_AT, *REAL_EPS, "q ∈ Car(ℚ)", "le(ℝ, ev(ιℝ, q), e)", IN_NEAR),
+             f"le(ℝ, abs(ℝ, add(ℝ, ev(ιℝ ∘ {IR}, n), neg(ℝ, {IN_VALUE}))), e)"),
+    "NI20": ("縮小区間列:右端の像も左端の上限に収束", (IN_X,), IN_RIM),
+    "NI21": ("縮小区間列:共通点の同定", (IN_X, REAL_R, covers("r")), f"r = {IN_VALUE}"),
+    "NI22": ("縮小区間列:共通点の一意存在", (IN_X,), IN_UNIQUE),
+    "NI23": ("縮小区間列:評価は写像", (), "IsMap(IntEval, IntSeqs, Car(ℝ))"),
+    "NI24": ("縮小区間列:評価は左端列の評価に等しい", (IN_X,), f"{IV} = {IN_VALUE}"),
+    "NI25": ("縮小区間列:評価値は共通点", (IN_X,), f"({IV} ∈ Car(ℝ) ∧ {covers(IV)})"),
+    "NI26": ("縮小区間列:交差が定める関係", (), "IsRelation(IntEq, IntSeqs, IntSeqs)"),
+    "NI27": ("縮小区間列:交差による同値条件", IN_PAIR, f"({IN_HIT} ↔ {IN_EQ})"),
+    "NI28": ("縮小区間列:端点比較が定める関係", (), "IsRelation(IntLe, IntSeqs, IntSeqs)"),
+    "NI29": ("縮小区間列:端点による比較条件", IN_PAIR, f"({IN_CMP} ↔ {IN_LE})"),
+    "NI30": ("縮小区間列:端点比較と評価値の順序", IN_PAIR, f"({IN_LE} ↔ {IN_COMPARE})"),
+    "NI31": ("縮小区間列:評価の順序保存と反映", IN_PAIR, f"({IN_CMP} ↔ {IN_COMPARE})"),
+    "NI32": ("縮小区間列:有理閉区間の交差判定", (*IN_PAIR, NAT_N),
+             f"({MEET} ↔ (le(ℚ, {ILN}, {JRN}) ∧ le(ℚ, {JLN}, {IRN})))"),
+    "NI33": ("縮小区間列:交差と両方向の比較", IN_PAIR, f"({IN_EQ} ↔ ({IN_LE} ∧ {IN_BACK}))"),
+    "NI34": ("縮小区間列:同値と評価値の一致", IN_PAIR, f"({IN_HIT} ↔ {IV} = {JV})"),
+    "NI35": ("縮小区間列:評価の核との一致", (), "IntEq = KerRel(IntEval, IntSeqs)"),
+    "NI36": ("縮小区間列:同値関係性", (), "IsEquivRel(IntEq, IntSeqs)"),
+    "NI37": ("縮小区間列:格子近似は代表元", (REAL_R,), f"{IN_GRID} ∈ IntSeqs"),
+    "NI38": ("縮小区間列:格子近似の評価", (REAL_R,), f"ev(IntEval, {IN_GRID}) = r"),
+    "NI39": ("縮小区間列:有理定数区間列は代表元", (RAT_X,), f"{IN_CONST} ∈ IntSeqs"),
+    "NI40": ("縮小区間列:定数区間列の評価と有理数の埋め込み", (RAT_X,),
+             f"ev(IntEval, {IN_CONST}) = ev(ιℝ, x)"),
+})
+
+
 THEOREM_NAMES = tuple(row[0] for row in STATEMENTS.values())

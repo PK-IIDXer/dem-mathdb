@@ -1274,6 +1274,156 @@
       "latex_template": null,
       "remarks": null,
       "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 232,
+      "public_id": "ab11bc0d-b8b1-5641-a41d-cd3fcb59e611",
+      "name": "IntLeft",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{L}\\left(#1\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 233,
+      "public_id": "de9e7031-8a68-5858-a8dd-8ffb02f866cd",
+      "name": "IntRight",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{U}\\left(#1\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 234,
+      "public_id": "133085ad-537e-5542-8700-e82a34da3912",
+      "name": "IntSeqs",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Nest}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 235,
+      "public_id": "d0bb273c-3810-5ef1-abff-11c9a105c0a8",
+      "name": "IntEq",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Eq}_{\\mathsf{Nest}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 236,
+      "public_id": "8f279114-31f4-564a-a481-618177f015dc",
+      "name": "IntLe",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Le}_{\\mathsf{Nest}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 237,
+      "public_id": "fa13b2de-a22a-5ffb-b551-717cb18806ab",
+      "name": "IntEval",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\Phi_{\\mathsf{Nest}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
     }
   ],
   "samples": [
@@ -2475,6 +2625,179 @@
         },
         {
           "symbol_id": 34,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IntLeft(x)",
+      "tokens": [
+        {
+          "symbol_id": 232,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IntRight(x)",
+      "tokens": [
+        {
+          "symbol_id": 233,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "x ∈ IntSeqs",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 234,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IntEq",
+      "tokens": [
+        {
+          "symbol_id": 235,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IntLe",
+      "tokens": [
+        {
+          "symbol_id": 236,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IntEval",
+      "tokens": [
+        {
+          "symbol_id": 237,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(IntEval, x) = ev(MonoEval, IntLeft(x))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 237,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 215,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 232,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IntEq = KerRel(IntEval, IntSeqs)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 235,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 237,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 234,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsSeqLimit(ιℝ ∘ IntRight(x), ev(IntEval, x), ℝ)",
+      "tokens": [
+        {
+          "symbol_id": 195,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 59,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 233,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 237,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 200,
           "de_bruijn_index": null
         }
       ]
@@ -4500,6 +4823,496 @@
       "id": "8e7814fa-a461-5fbf-b435-f912cdb84867",
       "ja": "実数の格子近似:実数への埋め込みと後続分母の条件",
       "en": "Rational grids: Embedding and successor denominators"
+    },
+    {
+      "id": "ab11bc0d-b8b1-5641-a41d-cd3fcb59e611",
+      "ja": "左端列",
+      "en": "Left endpoints"
+    },
+    {
+      "id": "1b9007a5-3614-51df-afa6-dc86d4764308",
+      "ja": "左端列",
+      "en": "Left endpoints"
+    },
+    {
+      "id": "8d0df273-49f6-5019-9ad5-883960d4e9fa",
+      "ja": "左端列",
+      "en": "Left endpoints"
+    },
+    {
+      "id": "de9e7031-8a68-5858-a8dd-8ffb02f866cd",
+      "ja": "右端列",
+      "en": "Right endpoints"
+    },
+    {
+      "id": "f756fc61-94c4-5e1a-a183-0cc86c90bf84",
+      "ja": "右端列",
+      "en": "Right endpoints"
+    },
+    {
+      "id": "19f0485d-192b-5c71-9aa1-769d2ce7b132",
+      "ja": "右端列",
+      "en": "Right endpoints"
+    },
+    {
+      "id": "133085ad-537e-5542-8700-e82a34da3912",
+      "ja": "縮小有理閉区間列",
+      "en": "Nested shrinking rational intervals"
+    },
+    {
+      "id": "02ba89df-cdaf-5c7a-a437-6c2acf90a073",
+      "ja": "縮小有理閉区間列",
+      "en": "Nested shrinking rational intervals"
+    },
+    {
+      "id": "f8b07fbc-a10b-5492-804f-5abc2cca0ee7",
+      "ja": "縮小有理閉区間列",
+      "en": "Nested shrinking rational intervals"
+    },
+    {
+      "id": "d0bb273c-3810-5ef1-abff-11c9a105c0a8",
+      "ja": "縮小区間列の同値関係",
+      "en": "Interval equivalence"
+    },
+    {
+      "id": "a2b5c997-ccd9-559a-b549-d834a2e9aa8b",
+      "ja": "縮小区間列の同値関係",
+      "en": "Interval equivalence"
+    },
+    {
+      "id": "9131bbe3-6061-5f31-9bbf-62f511b0a2ce",
+      "ja": "縮小区間列の同値関係",
+      "en": "Interval equivalence"
+    },
+    {
+      "id": "8f279114-31f4-564a-a481-618177f015dc",
+      "ja": "縮小区間列の比較",
+      "en": "Interval comparison"
+    },
+    {
+      "id": "f4704d8b-4f28-5530-bdec-4d411f14160e",
+      "ja": "縮小区間列の比較",
+      "en": "Interval comparison"
+    },
+    {
+      "id": "2c1187e8-b402-564d-821d-74f23945d7cd",
+      "ja": "縮小区間列の比較",
+      "en": "Interval comparison"
+    },
+    {
+      "id": "fa13b2de-a22a-5ffb-b551-717cb18806ab",
+      "ja": "縮小区間列の評価",
+      "en": "Interval evaluation"
+    },
+    {
+      "id": "fcc41cf0-4c4c-5b9d-866e-74bcb477dba3",
+      "ja": "縮小区間列の評価",
+      "en": "Interval evaluation"
+    },
+    {
+      "id": "c21ec292-92e2-50e1-ac86-f4174747bee8",
+      "ja": "縮小区間列の評価",
+      "en": "Interval evaluation"
+    },
+    {
+      "id": "8695e3a2-4510-5402-90a2-6023abb886ef",
+      "ja": "縮小区間列:左端列の取り出し",
+      "en": "Nested intervals: Left projection"
+    },
+    {
+      "id": "4932a157-5a2f-5a44-8f03-7ee6a5456cc5",
+      "ja": "縮小区間列:左端列の取り出し",
+      "en": "Nested intervals: Left projection"
+    },
+    {
+      "id": "ae6ffed4-5e05-531f-839c-f2fed0aac392",
+      "ja": "縮小区間列:右端列の取り出し",
+      "en": "Nested intervals: Right projection"
+    },
+    {
+      "id": "cac5a397-d361-5d74-af6a-75fcf258a19b",
+      "ja": "縮小区間列:右端列の取り出し",
+      "en": "Nested intervals: Right projection"
+    },
+    {
+      "id": "31cb3cf7-ecdb-55cc-97bf-216d514213e4",
+      "ja": "縮小区間列:代表元全体の集合性",
+      "en": "Nested intervals: Set of representatives"
+    },
+    {
+      "id": "e80dbc33-a36f-57bf-a332-cd96dcfcf9cf",
+      "ja": "縮小区間列:代表元全体の集合性",
+      "en": "Nested intervals: Set of representatives"
+    },
+    {
+      "id": "0600b8e9-6c95-5e03-b082-812047fde98c",
+      "ja": "縮小区間列:代表元の条件",
+      "en": "Nested intervals: Membership criterion"
+    },
+    {
+      "id": "64f26b9d-b8f4-5110-aed6-89ac90f72f2b",
+      "ja": "縮小区間列:代表元の条件",
+      "en": "Nested intervals: Membership criterion"
+    },
+    {
+      "id": "48fb53d7-26e3-5618-8319-8067edfd5040",
+      "ja": "縮小区間列:端点列からの構成",
+      "en": "Nested intervals: Pair construction"
+    },
+    {
+      "id": "a3e154bd-8790-5b79-90bf-2214b945b18a",
+      "ja": "縮小区間列:端点列からの構成",
+      "en": "Nested intervals: Pair construction"
+    },
+    {
+      "id": "397f5564-d570-5d65-b823-1658ff1ecca4",
+      "ja": "縮小区間列:両端は有理数列",
+      "en": "Nested intervals: Endpoint sequences"
+    },
+    {
+      "id": "ebd1e5bd-ab97-5754-a233-e4cb9339c940",
+      "ja": "縮小区間列:両端は有理数列",
+      "en": "Nested intervals: Endpoint sequences"
+    },
+    {
+      "id": "fdab4189-3e33-5462-a1a8-81e44e10ebc0",
+      "ja": "縮小区間列:入れ子性",
+      "en": "Nested intervals: Nesting"
+    },
+    {
+      "id": "abccd6d0-3d48-5118-8f84-b2caf01b4307",
+      "ja": "縮小区間列:入れ子性",
+      "en": "Nested intervals: Nesting"
+    },
+    {
+      "id": "b8a7e30f-468b-5d3d-a17c-d00cf2b8ac52",
+      "ja": "縮小区間列:両端の項は有理数",
+      "en": "Nested intervals: Rational endpoints"
+    },
+    {
+      "id": "87700926-5827-5ebf-9151-ee2d9b66f541",
+      "ja": "縮小区間列:両端の項は有理数",
+      "en": "Nested intervals: Rational endpoints"
+    },
+    {
+      "id": "9d33fa0c-d06a-5a68-a2ee-aa589faafd4f",
+      "ja": "縮小区間列:左端は右端以下",
+      "en": "Nested intervals: Nonempty intervals"
+    },
+    {
+      "id": "7580e99d-ae07-5991-b388-7cbd7d59e02a",
+      "ja": "縮小区間列:左端は右端以下",
+      "en": "Nested intervals: Nonempty intervals"
+    },
+    {
+      "id": "75ce1404-5c1d-59bc-9973-97c7ac7847ab",
+      "ja": "縮小区間列:異なる添字の端点の比較",
+      "en": "Nested intervals: Comparison across indices"
+    },
+    {
+      "id": "b685dff5-550f-516b-9365-84b84805a796",
+      "ja": "縮小区間列:異なる添字の端点の比較",
+      "en": "Nested intervals: Comparison across indices"
+    },
+    {
+      "id": "4f9a9ca1-9633-583d-88e6-f4759ed1bbbb",
+      "ja": "縮小区間列:左端列は有界単調列",
+      "en": "Nested intervals: Bounded monotone left endpoints"
+    },
+    {
+      "id": "a7c4664e-085a-5df2-98c8-21ad41dbf1c8",
+      "ja": "縮小区間列:左端列は有界単調列",
+      "en": "Nested intervals: Bounded monotone left endpoints"
+    },
+    {
+      "id": "0278afe8-2535-5e67-9c5b-65b5d0e66426",
+      "ja": "縮小区間列:左端の上限は実数",
+      "en": "Nested intervals: Real supremum"
+    },
+    {
+      "id": "4ff527d8-4cd8-56b7-b415-3da4fcbb86ef",
+      "ja": "縮小区間列:左端の上限は実数",
+      "en": "Nested intervals: Real supremum"
+    },
+    {
+      "id": "15de6e2f-3e0f-5ac0-a232-7abb35f3aa53",
+      "ja": "縮小区間列:左端の像の収束",
+      "en": "Nested intervals: Left endpoint limit"
+    },
+    {
+      "id": "764fe557-1b34-565c-8167-0608998782ab",
+      "ja": "縮小区間列:左端の像の収束",
+      "en": "Nested intervals: Left endpoint limit"
+    },
+    {
+      "id": "1ba7f593-d2d2-57e0-8726-a6b5e22dedae",
+      "ja": "縮小区間列:各右端の像は左端の上限以上",
+      "en": "Nested intervals: Upper bound on the supremum"
+    },
+    {
+      "id": "f655cfaa-1ba0-5df0-aa33-bb59210321d9",
+      "ja": "縮小区間列:各右端の像は左端の上限以上",
+      "en": "Nested intervals: Upper bound on the supremum"
+    },
+    {
+      "id": "9250c85a-606b-5320-b198-b0260cfdbfb6",
+      "ja": "縮小区間列:左端の上限は共通点",
+      "en": "Nested intervals: Existence of a common point"
+    },
+    {
+      "id": "586dec72-41fc-53d6-8ee6-74660211e856",
+      "ja": "縮小区間列:左端の上限は共通点",
+      "en": "Nested intervals: Existence of a common point"
+    },
+    {
+      "id": "2d31d5a3-aacd-5f3b-a5e2-460bf32f21b7",
+      "ja": "縮小区間列:幅の列の値",
+      "en": "Nested intervals: Width at an index"
+    },
+    {
+      "id": "4183c8c6-b520-5dbf-8a8b-8f92a896dc1e",
+      "ja": "縮小区間列:幅の列の値",
+      "en": "Nested intervals: Width at an index"
+    },
+    {
+      "id": "8d109bd4-cdd1-51a6-b7a4-6794b86b7f18",
+      "ja": "縮小区間列:幅の零収束",
+      "en": "Nested intervals: Vanishing width"
+    },
+    {
+      "id": "87cf88a3-5ab5-5648-b3f6-d1513172ee14",
+      "ja": "縮小区間列:幅の零収束",
+      "en": "Nested intervals: Vanishing width"
+    },
+    {
+      "id": "82acdafb-55d3-59dd-8ffc-b9f026f5ec3a",
+      "ja": "縮小区間列:有理誤差による右端の評価",
+      "en": "Nested intervals: Rational error bound"
+    },
+    {
+      "id": "bc161d4f-4c94-53d3-a7f9-e9e784a269ac",
+      "ja": "縮小区間列:有理誤差による右端の評価",
+      "en": "Nested intervals: Rational error bound"
+    },
+    {
+      "id": "c5745f16-f8b4-5299-9c26-33e847798855",
+      "ja": "縮小区間列:実誤差による右端の評価",
+      "en": "Nested intervals: Real error bound"
+    },
+    {
+      "id": "c8641aa9-5ead-5fba-8264-d5e341d75f06",
+      "ja": "縮小区間列:実誤差による右端の評価",
+      "en": "Nested intervals: Real error bound"
+    },
+    {
+      "id": "b66634b4-c62f-55c2-8b6a-42b1047d1973",
+      "ja": "縮小区間列:右端の像も左端の上限に収束",
+      "en": "Nested intervals: Right endpoint limit"
+    },
+    {
+      "id": "8b90f595-ae6f-519e-a614-172acf1a3490",
+      "ja": "縮小区間列:右端の像も左端の上限に収束",
+      "en": "Nested intervals: Right endpoint limit"
+    },
+    {
+      "id": "893201d0-6639-5f22-8d24-2f912cd75fcd",
+      "ja": "縮小区間列:共通点の同定",
+      "en": "Nested intervals: Identification of any common point"
+    },
+    {
+      "id": "479e9599-304b-5a2b-bffc-95d530ed87f0",
+      "ja": "縮小区間列:共通点の同定",
+      "en": "Nested intervals: Identification of any common point"
+    },
+    {
+      "id": "66690170-4da6-5c03-9322-34f41694c794",
+      "ja": "縮小区間列:共通点の一意存在",
+      "en": "Nested intervals: Unique common point"
+    },
+    {
+      "id": "ca4ed0a5-dea3-5c44-8f40-ed5d4f159195",
+      "ja": "縮小区間列:共通点の一意存在",
+      "en": "Nested intervals: Unique common point"
+    },
+    {
+      "id": "f0963787-5d9f-5bb3-8ab0-9a6b94182143",
+      "ja": "縮小区間列:評価は写像",
+      "en": "Nested intervals: Evaluation map"
+    },
+    {
+      "id": "ab09c6d3-4484-58ea-827b-1eca16ef8455",
+      "ja": "縮小区間列:評価は写像",
+      "en": "Nested intervals: Evaluation map"
+    },
+    {
+      "id": "aa900899-bce8-59a9-b80e-d7c6d2178e67",
+      "ja": "縮小区間列:評価は左端列の評価に等しい",
+      "en": "Nested intervals: Evaluation by left endpoints"
+    },
+    {
+      "id": "36482d09-e847-59fe-92c0-6e5af93b1c91",
+      "ja": "縮小区間列:評価は左端列の評価に等しい",
+      "en": "Nested intervals: Evaluation by left endpoints"
+    },
+    {
+      "id": "ed925b55-c277-582b-ae2f-d25f27dd9973",
+      "ja": "縮小区間列:評価値は共通点",
+      "en": "Nested intervals: Location of the value"
+    },
+    {
+      "id": "41962a19-38f0-5fc1-8ee9-87aef074109a",
+      "ja": "縮小区間列:評価値は共通点",
+      "en": "Nested intervals: Location of the value"
+    },
+    {
+      "id": "e42a93f3-9622-5ba5-91bd-53ea963ebce0",
+      "ja": "縮小区間列:交差が定める関係",
+      "en": "Nested intervals: Intersection relation"
+    },
+    {
+      "id": "e61e851f-2938-58d3-8d54-692018f4b078",
+      "ja": "縮小区間列:交差が定める関係",
+      "en": "Nested intervals: Intersection relation"
+    },
+    {
+      "id": "0d4150d2-947d-5d12-8658-a515a9fed6a2",
+      "ja": "縮小区間列:交差による同値条件",
+      "en": "Nested intervals: Intersection criterion"
+    },
+    {
+      "id": "3ca68c75-a2f2-574f-a212-11ac00590d5e",
+      "ja": "縮小区間列:交差による同値条件",
+      "en": "Nested intervals: Intersection criterion"
+    },
+    {
+      "id": "fc157bb3-5002-5efd-bc80-4b34c76380b9",
+      "ja": "縮小区間列:端点比較が定める関係",
+      "en": "Nested intervals: Endpoint relation"
+    },
+    {
+      "id": "18a5098d-6545-59c5-a7c5-53d5ed64bfcd",
+      "ja": "縮小区間列:端点比較が定める関係",
+      "en": "Nested intervals: Endpoint relation"
+    },
+    {
+      "id": "8a13f007-6db1-5b86-a7e4-f415e857be15",
+      "ja": "縮小区間列:端点による比較条件",
+      "en": "Nested intervals: Comparison criterion"
+    },
+    {
+      "id": "ad9c1e0f-ccb4-58d4-b73e-f5cd1166ed33",
+      "ja": "縮小区間列:端点による比較条件",
+      "en": "Nested intervals: Comparison criterion"
+    },
+    {
+      "id": "f2700860-43e7-5f3b-b52a-37d69393077b",
+      "ja": "縮小区間列:端点比較と評価値の順序",
+      "en": "Nested intervals: Comparison of values"
+    },
+    {
+      "id": "78e87519-f7f4-58b8-bdaa-6181b25c72ac",
+      "ja": "縮小区間列:端点比較と評価値の順序",
+      "en": "Nested intervals: Comparison of values"
+    },
+    {
+      "id": "99c19f30-7044-595a-84d9-44d000f52ed1",
+      "ja": "縮小区間列:評価の順序保存と反映",
+      "en": "Nested intervals: Order preservation and reflection"
+    },
+    {
+      "id": "64ea0b95-6317-5927-aacd-6bebdb9aace2",
+      "ja": "縮小区間列:評価の順序保存と反映",
+      "en": "Nested intervals: Order preservation and reflection"
+    },
+    {
+      "id": "857b3813-dbcf-53ea-9224-a7045529f8b1",
+      "ja": "縮小区間列:有理閉区間の交差判定",
+      "en": "Nested intervals: Rational intersection test"
+    },
+    {
+      "id": "f26d75b2-dd7c-5b51-9818-377cc2354479",
+      "ja": "縮小区間列:有理閉区間の交差判定",
+      "en": "Nested intervals: Rational intersection test"
+    },
+    {
+      "id": "d05ab8fd-b182-5868-9a7a-f2603709d917",
+      "ja": "縮小区間列:交差と両方向の比較",
+      "en": "Nested intervals: Intersection and mutual comparison"
+    },
+    {
+      "id": "d58626aa-e5d7-504d-a8da-edc2b3545737",
+      "ja": "縮小区間列:交差と両方向の比較",
+      "en": "Nested intervals: Intersection and mutual comparison"
+    },
+    {
+      "id": "af90a562-fcd9-50f3-808d-f72ba2dae371",
+      "ja": "縮小区間列:同値と評価値の一致",
+      "en": "Nested intervals: Equality of values"
+    },
+    {
+      "id": "1bf7c8a4-9ef0-5ec4-9f14-01057d1edc68",
+      "ja": "縮小区間列:同値と評価値の一致",
+      "en": "Nested intervals: Equality of values"
+    },
+    {
+      "id": "6210a1e9-2e28-51dc-99bc-1d0472ecdd1f",
+      "ja": "縮小区間列:評価の核との一致",
+      "en": "Nested intervals: Kernel of evaluation"
+    },
+    {
+      "id": "578875af-3eae-5153-97e1-4b62bfd8c9bd",
+      "ja": "縮小区間列:評価の核との一致",
+      "en": "Nested intervals: Kernel of evaluation"
+    },
+    {
+      "id": "32a12530-229d-5bfb-adb7-47a6f1606edb",
+      "ja": "縮小区間列:同値関係性",
+      "en": "Nested intervals: Equivalence relation"
+    },
+    {
+      "id": "3104208c-2903-51aa-8871-083e652149ef",
+      "ja": "縮小区間列:同値関係性",
+      "en": "Nested intervals: Equivalence relation"
+    },
+    {
+      "id": "d71cf647-cf5b-51d5-956b-cd7057d19d2a",
+      "ja": "縮小区間列:格子近似は代表元",
+      "en": "Nested intervals: Grid representative"
+    },
+    {
+      "id": "5cf515f8-d023-5aea-93f3-7f2a383048be",
+      "ja": "縮小区間列:格子近似は代表元",
+      "en": "Nested intervals: Grid representative"
+    },
+    {
+      "id": "039ea1da-6908-5303-8177-be4508db7728",
+      "ja": "縮小区間列:格子近似の評価",
+      "en": "Nested intervals: Grid evaluation"
+    },
+    {
+      "id": "60c07f37-8eea-5b30-a074-995092685c0a",
+      "ja": "縮小区間列:格子近似の評価",
+      "en": "Nested intervals: Grid evaluation"
+    },
+    {
+      "id": "1d568e13-7360-58b6-b24c-7296c3ba70b3",
+      "ja": "縮小区間列:有理定数区間列は代表元",
+      "en": "Nested intervals: Constant point intervals"
+    },
+    {
+      "id": "beec92ed-15b6-57f5-a450-1a7f53f6d212",
+      "ja": "縮小区間列:有理定数区間列は代表元",
+      "en": "Nested intervals: Constant point intervals"
+    },
+    {
+      "id": "20d041bf-d5ed-58fe-93f0-fee953da0f24",
+      "ja": "縮小区間列:定数区間列の評価と有理数の埋め込み",
+      "en": "Nested intervals: Compatibility with rational embedding"
+    },
+    {
+      "id": "487c9c33-062b-5437-80be-6451d21cc843",
+      "ja": "縮小区間列:定数区間列の評価と有理数の埋め込み",
+      "en": "Nested intervals: Compatibility with rational embedding"
     }
   ]
 }
