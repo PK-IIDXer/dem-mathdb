@@ -124,6 +124,7 @@ RELATION_PACKAGES = (
     package_name("public-integers"),
     package_name("public-rationals"),
     package_name("public-reals"),
+    package_name("public-real-constructions"),
 )
 
 
@@ -166,6 +167,7 @@ def select_package_targets(session, package, tag_id=None):
             package_name("public-ordered-rings"): "IsOrderedRing",
             package_name("public-rationals"): "ℚ",
             package_name("public-reals"): "ℝ",
+            package_name("public-real-constructions"): "lim",
         }
         if package in special:
             symbol = first_owned(Symbol, Symbol.name == special[package])
@@ -425,7 +427,7 @@ def test_allowlisted_edges_do_not_change_exports(published_api):
     auditor.assert_catalog_unchanged()
 
 
-DEFINITION_NAMES = ['∅', '0', 'succ', 'ω', 'rec', '1', '+', '·', '^', 'Add', 'Mul', 'ℓcar', 'ℓop', 'mag', 'Car', 'Opr', 'op', 'unit', 'IsSemigroup', 'IsMonoid', 'IsCommMonoid', 'IsMonoidHom', 'IsInvertible', 'inv', 'IsGroup', 'IsGroupHom', 'IsSubgroup', 'IsNormalSubgroup', 'Ker', 'IsAbelianGroup', 'GrRel', 'GrOp', 'Groth', 'GrMap', 'ℓadd', 'ringStr', 'AddOpr', 'add', 'zero', 'neg', 'IsRing', 'IsCommRing', 'IsRingHom', 'IsIdeal', 'IsSubring', 'QuotRing', 'IsRingIso', 'RingRes', 'ZPairMul', 'ℤ', 'ιℤ', 'LeqN', 'ordN', 'LeqZ', 'IsIntegralDomain', 'IsField', 'IsMultSubset', 'LocRel', 'LocAdd', 'LocMul', 'Loc', 'LocMap', 'NonZero', 'Frac', 'IsPreorder', 'IsPartialOrder', 'IsTotalOrder', 'IsWellOrder', 'ℓord', 'OrdRel', 'ordStr', 'le', 'lt', 'IsPoset', 'IsLinearOrder', 'IsUpperBound', 'IsLowerBound', 'IsBoundedAbove', 'IsBoundedBelow', 'IsGreatest', 'IsLeast', 'IsSupremum', 'IsInfimum', 'sup', 'inf', 'max', 'min', 'IsDense', 'HasLubProperty', 'ordRingStr', 'IsOrderedRing', 'IsOrderedField', 'abs', 'NatIn', 'IsArchimedean', 'IsCompleteOrderedField', 'FracOrd', 'ordFrac', 'IsOrderedRingIso', 'ℚ', 'ιℚ', 'SeqRing', 'IsSeqLimit', 'IsCauchySeq', 'CauchyRing', 'NullIdeal', 'LeqR', 'ℝ', 'ιℝ', 'IsEquivRel', 'EqClass', 'Quot', 'QuotMap', 'IsCongruence', 'QuotOp', 'Image', 'IsInjection', 'IsSurjection', 'IsBijection', 'KerRel', 'Cos', 'QuotGroup', 'IsGroupIso', 'Res']
+DEFINITION_NAMES = ['∅', '0', 'succ', 'ω', 'rec', '1', '+', '·', '^', 'Add', 'Mul', 'ℓcar', 'ℓop', 'mag', 'Car', 'Opr', 'op', 'unit', 'IsSemigroup', 'IsMonoid', 'IsCommMonoid', 'IsMonoidHom', 'IsInvertible', 'inv', 'IsGroup', 'IsGroupHom', 'IsSubgroup', 'IsNormalSubgroup', 'Ker', 'IsAbelianGroup', 'GrRel', 'GrOp', 'Groth', 'GrMap', 'ℓadd', 'ringStr', 'AddOpr', 'add', 'zero', 'neg', 'IsRing', 'IsCommRing', 'IsRingHom', 'IsIdeal', 'IsSubring', 'QuotRing', 'IsRingIso', 'RingRes', 'ZPairMul', 'ℤ', 'ιℤ', 'LeqN', 'ordN', 'LeqZ', 'IsIntegralDomain', 'IsField', 'IsMultSubset', 'LocRel', 'LocAdd', 'LocMul', 'Loc', 'LocMap', 'NonZero', 'Frac', 'IsPreorder', 'IsPartialOrder', 'IsTotalOrder', 'IsWellOrder', 'ℓord', 'OrdRel', 'ordStr', 'le', 'lt', 'IsPoset', 'IsLinearOrder', 'IsUpperBound', 'IsLowerBound', 'IsBoundedAbove', 'IsBoundedBelow', 'IsGreatest', 'IsLeast', 'IsSupremum', 'IsInfimum', 'sup', 'inf', 'max', 'min', 'IsDense', 'HasLubProperty', 'ordRingStr', 'IsOrderedRing', 'IsOrderedField', 'abs', 'NatIn', 'IsArchimedean', 'IsCompleteOrderedField', 'FracOrd', 'ordFrac', 'IsOrderedRingIso', 'ℚ', 'ιℚ', 'SeqRing', 'IsSeqLimit', 'IsCauchySeq', 'CauchyRing', 'NullIdeal', 'LeqR', 'ℝ', 'ιℝ', 'IsConvergentSeq', 'lim', 'DedCuts', 'RealCut', 'DedEval', 'WeierSets', 'RatUpper', 'WeierEq', 'WeierLe', 'WeierEval', 'MonoSeqs', 'MonoEq', 'MonoLe', 'MonoEval', 'PrefixMax', 'PrefixMin', 'GridUp', 'GridLow', 'IsEquivRel', 'EqClass', 'Quot', 'QuotMap', 'IsCongruence', 'QuotOp', 'Image', 'IsInjection', 'IsSurjection', 'IsBijection', 'KerRel', 'Cos', 'QuotGroup', 'IsGroupIso', 'Res']
 
 
 def definition_write_cases(session, definition_name):
@@ -554,6 +556,20 @@ def definition_write_cases(session, definition_name):
         from dem.db.seeds.public_reals_data import STATEMENTS as REAL_STATEMENTS
 
         names = tuple(REAL_STATEMENTS[key][0] for key in real_checks[definition_name])
+    construction_checks = {
+        "lim": ("LIM3", "LIM4"), "IsConvergentSeq": ("LIM1", "LIM2"),
+        "WeierSets": ("WE1", "WE2"), "RatUpper": ("WE3", "WE4"),
+        "WeierEq": ("WE24", "WE25"), "WeierLe": ("WE26", "WE27"), "WeierEval": ("WE11", "WE12"),
+        "MonoSeqs": ("BM1", "BM2"), "MonoEq": ("BM20", "BM21"),
+        "MonoLe": ("BM22", "BM23"), "MonoEval": ("BM4", "BM5"),
+        "PrefixMax": ("PX6", "PX7"), "PrefixMin": ("PN6", "PN7"),
+        "GridUp": ("GA2", "GA3"), "GridLow": ("GA6", "GA7"),
+        "DedCuts": ("DC1", "DC2"), "RealCut": ("DC11", "DC12"), "DedEval": ("DC9", "DC10"),
+    }
+    if definition_name in construction_checks:
+        from dem.db.seeds.public_real_constructions_data import STATEMENTS as CONSTRUCTION_STATEMENTS
+
+        names = tuple(CONSTRUCTION_STATEMENTS[key][0] for key in construction_checks[definition_name])
     quotient_checks = {
         "IsEquivRel": ("ER1", "ER4"), "EqClass": ("EC2", "EC5"), "Quot": ("QT2", "UP1"),
         "QuotMap": ("PR1", "PR2"), "IsCongruence": ("CG1", "CG3"), "QuotOp": ("QO1", "QO2"),

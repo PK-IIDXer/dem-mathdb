@@ -53,7 +53,7 @@ def test_round_trip_all_formulas(all_seeded_session: Session) -> None:
         assert parse_core(rendered, table) == tokens, formula_id
         assert parse_convenience(rendered, table) == tokens, formula_id
         formula_count += 1
-    assert formula_count == 58087
+    assert formula_count == 61581
 
 
 @pytest.mark.parametrize("parser", (parse_core, parse_convenience))
@@ -229,6 +229,10 @@ def test_lexer_longest_match(all_seeded_session: Session) -> None:
         ("K", "KerRel"), ("Ker", "KerRel"), ("Quot", "QuotMap"), ("Quot", "QuotOp"), ("Quot", "QuotGroup"), ("R", "Res"),
         ("Add", "AddOpr"), ("IsRing", "IsRingHom"), ("a", "add"),
         ("IsRing", "IsRingIso"), ("Quot", "QuotRing"), ("R", "RingRes"), ("IsOrderedRing", "IsOrderedRingIso"),
+        ("R", "RealCut"), ("R", "RatUpper"),
+        ("W", "WeierSets"), ("W", "WeierEq"), ("W", "WeierLe"), ("W", "WeierEval"),
+        ("M", "MonoSeqs"), ("M", "MonoEq"), ("M", "MonoLe"), ("M", "MonoEval"),
+        ("P", "PrefixMax"), ("P", "PrefixMin"), ("G", "GridUp"), ("G", "GridLow"),
         ("S", "SeqRing"), ("N", "NullIdeal"),
         *(("I", long) for long in (
             "Image", "IsAbelianGroup", "IsBijection", "IsClassMap", "IsClassRelation", "IsCommMonoid", "IsCommRing",
@@ -241,7 +245,7 @@ def test_lexer_longest_match(all_seeded_session: Session) -> None:
             "IsUpperBound", "IsLowerBound", "IsBoundedAbove", "IsBoundedBelow", "IsGreatest", "IsLeast",
             "IsSupremum", "IsInfimum", "IsDense",
             "IsOrderedRing", "IsOrderedField", "IsArchimedean", "IsCompleteOrderedField", "IsOrderedRingIso",
-            "IsSeqLimit", "IsCauchySeq",
+            "IsSeqLimit", "IsCauchySeq", "IsConvergentSeq",
         )),
         ("n", "neg"), ("r", "ringStr"), ("z", "zero"),
         ("φ", "φ¹"), ("φ", "φ²"), ("φ", "φ³"), ("ψ", "ψ¹"),
@@ -249,7 +253,7 @@ def test_lexer_longest_match(all_seeded_session: Session) -> None:
         ("G", "GrRel"), ("G", "GrOp"), ("G", "Groth"), ("G", "GrMap"),
         ("IsMonoid", "IsMonoidHom"), ("M", "Mul"), ("Z", "ZPairMul"),
         ("A", "Add"), ("A", "AddOpr"), ("P", "Preimage"), ("H", "HasLubProperty"),
-        ("l", "le"), ("l", "lt"), ("m", "max"), ("m", "min"), ("s", "sup"), ("i", "inf"),
+        ("l", "le"), ("l", "lt"), ("l", "lim"), ("m", "max"), ("m", "min"), ("s", "sup"), ("i", "inf"),
         ("O", "OrdRel"), ("O", "Opr"), ("a", "abs"), ("N", "NatIn"), ("F", "FracOrd"), ("Frac", "FracOrd"),
         ("F", "Frac"), ("Loc", "LocAdd"), ("Loc", "LocMap"), ("Loc", "LocMul"), ("Loc", "LocRel"), ("N", "NonZero"),
     }

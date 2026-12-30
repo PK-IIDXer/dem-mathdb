@@ -97,9 +97,12 @@ def verify_unmodified_copy(session, original):
                  ("EM2", "EM4"), id="REAL-M8-iotaR"),
 ])
 def test_real_definition_mutation(fresh_seeded_session, symbol, old, new, keys):
-    session = fresh_seeded_session
+    check_definition_mutation(fresh_seeded_session, DEFINITIONS, original_proof, symbol, old, new, keys)
+
+
+def check_definition_mutation(session, definitions, get_proof, symbol, old, new, keys):
     fs, ps, axs = FormulaService(session), ProofService(session), AxiomService(session)
-    _, kind, params, body, _ = DEFINITIONS[symbol]
+    _, kind, params, body, _ = definitions[symbol]
     assert body.count(old) == 1
     body = body.replace(old, new)
     term = f"{symbol}({', '.join(params)})" if params else symbol
@@ -118,7 +121,7 @@ def test_real_definition_mutation(fresh_seeded_session, symbol, old, new, keys):
 
     verified = set()
     for key in keys:
-        original = original_proof(session, key)
+        original = get_proof(session, key)
         path = proof_path(session, original.id, actual.id)
         assert path
         leaf = ps.get(path[-1])
@@ -156,12 +159,15 @@ def test_real_definition_mutation(fresh_seeded_session, symbol, old, new, keys):
     ),
 ])
 def test_missing_hypothesis_rejects_proof(fresh_seeded_session, key, dropped):
-    session = fresh_seeded_session
+    check_missing_hypothesis(fresh_seeded_session, STATEMENTS, original_proof, key, dropped)
+
+
+def check_missing_hypothesis(session, statements, get_proof, key, dropped):
     ts, fs = TheoremService(session), FormulaService(session)
-    original = original_proof(session, key)
+    original = get_proof(session, key)
     verify_unmodified_copy(session, original)
     theorem = ts.get(original.theorem_id)
-    premises = STATEMENTS[key][1]
+    premises = statements[key][1]
     new_ids = [fs.register(fs.parse_text(p)[0]).id for p in premises if p != dropped]
     copy = ts.register(f"Altered premises for {key}", theorem.conclusion_formula_id, new_ids)
     removed = premises.index(dropped)
