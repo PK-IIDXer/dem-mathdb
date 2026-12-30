@@ -164,7 +164,8 @@ def collect(name, work, live, kev):
             (work / path).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile("/" + path, work / path)
         result = inventory(name, scan("rootfs", work, live=True), kev)
-        result.update(kernel=os.uname().release, reboot_required=Path("/run/reboot-required").exists())
+        result.update(kernel=os.uname().release, reboot_required=Path("/run/reboot-required").exists(),
+                      installed_images=installed_images((work / "var/lib/dpkg/status").read_text(encoding="utf8")))
         return result
     image = running_image(name) if live else candidate(name)
     if not re.fullmatch(r"sha256:[a-f0-9]{64}", image):
@@ -198,11 +199,124 @@ def write_report(path, report):
         tmp.unlink(missing_ok=True)
 
 
+RELEASE = re.compile(r"(\d+\.\d+\.\d+)-(\d+)-([a-z0-9][a-z0-9-]*)")
+KERNEL_PACKAGE = re.compile(
+    r"linux-(?:image(?:-unsigned)?|modules(?:-extra)?|headers|tools|cloud-tools)-"
+    r"(\d+\.\d+\.\d+-\d+-[a-z0-9][a-z0-9-]*)")
+AWS_PACKAGE = re.compile(r"linux-aws-(?:\d+\.\d+-)?(?:headers|tools)-(\d+\.\d+\.\d+-\d+)")
+
+
+def installed_images(status):
+    images = {}
+    for stanza in status.split("\n\n"):
+        if not stanza.startswith("Package: linux-image-"):
+            continue
+        fields = dict(line.split(": ", 1) for line in stanza.splitlines()
+                      if line.startswith(("Package: ", "Status: ", "Version: ")))
+        release = fields["Package"].removeprefix("linux-image-")
+        if (RELEASE.fullmatch(release) and fields.get("Status") == "install ok installed"
+                and fields.get("Version")):
+            images[release] = fields["Version"]
+    return images
+
+
+def kernel_group(pkg, running):
+    match = KERNEL_PACKAGE.fullmatch(pkg)
+    aws = AWS_PACKAGE.fullmatch(pkg)
+    if match or aws:
+        if not RELEASE.fullmatch(running):
+            return "unknown"
+        release = match[1] if match else aws[1] + "-aws"
+        return "running" if release == running else "other"
+    if pkg in {"linux-tools-common", "linux-cloud-tools-common", "linux-libc-dev"}:
+        return "shared"
+    return "unknown" if pkg.startswith("linux-") else "userspace"
+
+
+def staged_fixes(host):
+    """Only count exact fixed builds of a newer ABI on the same kernel line."""
+    running = RELEASE.fullmatch(host.get("kernel", ""))
+    if not running or host.get("reboot_required") is not True:
+        return set()
+    versions = set()
+    for release, version in host.get("installed_images", {}).items():
+        candidate = RELEASE.fullmatch(release)
+        if (candidate and candidate[1] == running[1] and candidate[3] == running[3]
+                and int(candidate[2]) > int(running[2])):
+            versions.add(version)
+    return versions
+
+
+def priority(row):
+    return row["severity"] in {"HIGH", "CRITICAL"} or bool(row["kev"])
+
+
+def distinct(rows):
+    """One scanner ID per scope, at its highest reported severity."""
+    highest = {}
+    for row in rows:
+        ident = row["id"]
+        rank = LEVELS.index(row["severity"])
+        highest[ident] = min(rank, highest.get(ident, rank))
+    counts = Counter(highest.values())
+    return dict(total=len(highest), **{level.lower(): counts[i] for i, level in enumerate(LEVELS)})
+
+
+def triage(report):
+    targets = report["targets"]
+    host = targets.get("ubuntu", {})
+    groups = {key: [] for key in ("running", "other", "shared", "unknown", "userspace")}
+    staged = staged_fixes(host)
+    waiting = set()
+    for row in host.get("findings", []):
+        group = kernel_group(row["package"], host.get("kernel", ""))
+        groups[group].append(row)
+        if group == "running" and priority(row) and row.get("fixed") in staged:
+            waiting.add(row["id"])
+    fixes = {}
+    for target in targets.values():
+        for row in target["findings"]:
+            if priority(row):
+                fixes.setdefault(row["id"], set()).add(bool((row.get("fixed") or "").strip()))
+    coverage = Counter("some" if len(v) == 2 else "all" if True in v else "unknown"
+                       for v in fixes.values())
+    can_check = host and (host.get("reboot_required") is False or (
+        host.get("reboot_required") is True and "installed_images" in host
+        and RELEASE.fullmatch(host.get("kernel", ""))))
+    return dict(unique=distinct(r for t in targets.values() for r in t["findings"]),
+                targets={name: distinct(t["findings"]) for name, t in targets.items()},
+                kernel={key: distinct(rows) for key, rows in groups.items()} if host else {},
+                fixes={k: coverage[k] for k in ("all", "some", "unknown")},
+                reboot_candidates=len(waiting) if can_check else None)
+
+
+def active_ids(report):
+    host = report["targets"].get("ubuntu", {})
+    if not RELEASE.fullmatch(host.get("kernel", "")):
+        return None
+    return {r["id"] for r in host["findings"]
+            if priority(r) and kernel_group(r["package"], host["kernel"]) == "running"}
+
+
+def changes(previous, report):
+    if previous["scope"] != "live" or previous["errors"] or report["errors"]:
+        return None
+    def delta(before, after):
+        return dict(added=len(after - before), removed=len(before - after))
+    before, after = priorities(previous), priorities(report)
+    result = delta(before, after)
+    result["ids"] = delta({r[2] for r in before}, {r[2] for r in after})
+    old, new = active_ids(previous), active_ids(report)
+    if old is not None and new is not None:
+        result["running"] = delta(old, new)
+    return result
+
+
 def priorities(report):
     # Updating a package without fixing the same advisory is not a new alert.
     return {(name, row["package"], row["id"], row["severity"], tuple(row["kev"] or []))
             for name, target in report["targets"].items() for row in target["findings"]
-            if row["severity"] in {"HIGH", "CRITICAL"} or row["kev"]}
+            if priority(row)}
 
 
 def compare_images(live, reference):
@@ -235,11 +349,15 @@ def publish_live(output, report):
         previous = json.loads(baseline.read_text(encoding="utf8"))
         if previous["scope"] != "live" or previous["errors"]:
             raise ValueError("Invalid comparison baseline")
-        before, after = priorities(previous), priorities(report)
-        delta = dict(added=len(after - before), removed=len(before - after))
+        delta = changes(previous, report)
+    analysis = report.get("triage") or triage(report)
+    report["delta"] = delta
+    write_report(output / "audit.json", report)
     brief = dict(time=report["time"], summary=report["summary"], errors=len(report["errors"]),
                  security=report.get("updates", {}).get("security"), delta=delta,
-                 reboot=report["targets"].get("ubuntu", {}).get("reboot_required"))
+                 reboot=report["targets"].get("ubuntu", {}).get("reboot_required"),
+                 triage={**analysis, "targets": {k: analysis["targets"][k]
+                         for k in ("ubuntu", "api", "web", "db") if k in analysis["targets"]}})
     write_report(output / "summary.json", brief)
     if not report["errors"]:
         write_report(baseline, report)
@@ -253,13 +371,52 @@ def summarize(report):
     maintenance = (report.get("updates", {}).get("security")
                    or report["targets"].get("ubuntu", {}).get("reboot_required"))
     status = "incomplete" if report["errors"] else "urgent" if urgent else "review" if rows or maintenance else "clear"
+    unique = distinct(rows)
     return dict(status=status, **{level.lower(): counts[level] for level in LEVELS},
+                unique_critical=unique["critical"], unique_high=unique["high"],
                 kev=len(hits) if "KEV" not in report["errors"] else "unknown")
 
 
 def display(value):
     # Scanner values are untrusted. Only render bounded, single-line code spans.
     return "`" + re.sub(r"[^A-Za-z0-9._+:/,~ -]", "?", value[:120]) + "`"
+
+
+def triage_lines(analysis, delta=None):
+    counts = analysis["unique"]
+    fixes = analysis["fixes"]
+    lines = ["### Distinct advisory IDs (highest severity per scope)",
+             f"Critical {counts['critical']} / High {counts['high']} / all {counts['total']}",
+             "", "| Scope | Critical | High | All |", "|---|---:|---:|---:|"]
+    for name, values in list(analysis["targets"].items()) + list(analysis["kernel"].items()):
+        lines.append(f"| {name} | {values['critical']} | {values['high']} | {values['total']} |")
+    lines += ["", "Priority IDs with a listed fix across affected priority rows: "
+              f"all {fixes['all']}, some {fixes['some']}, unknown {fixes['unknown']}."]
+    if analysis["kernel"]:
+        candidates = analysis["reboot_candidates"]
+        lines += ["", "Ubuntu groups overlap by ID. Running means ABI match, not verified exposure.",
+                  f"Priority IDs with an installed reboot candidate: {candidates if candidates is not None else 'unknown'}."]
+    if delta:
+        for k in ("ids", "running"):
+            if k in delta:
+                lines.append(f"Priority {k}: +{delta[k]['added']} / -{delta[k]['removed']}")
+    return lines
+
+
+def highlighted(report):
+    # Show one representative per target and ID. Never let old kernel headers
+    # crowd out KEV matches or the deployed application in a bounded preview.
+    def order(item):
+        name, row = item
+        group = kernel_group(row["package"], report["targets"][name].get("kernel", "")) if name == "ubuntu" else ""
+        return (not row["kev"], group in ("shared", "other"), not row.get("fixed"),
+                name == "ubuntu", name, row["id"], row["package"])
+    rows = [(name, r) for name, t in report["targets"].items() for r in t["findings"]
+            if r["severity"] == "CRITICAL" or r["kev"]]
+    representatives = {}
+    for name, row in sorted(rows, key=order):
+        representatives.setdefault((name, row["id"]), (name, row))
+    return list(representatives.values())
 
 
 def markdown(report):
@@ -276,13 +433,13 @@ def markdown(report):
         if result.get("unversioned_go_roots"):
             lines.append(f"\n{name}: unversioned Go roots excluded from package counts: "
                          f"{result['unversioned_go_roots']}.")
-    priority = [(name, row) for name, result in report["targets"].items()
-                for row in result["findings"] if row["severity"] == "CRITICAL" or row["kev"]]
-    if priority:
-        lines += ["", "### Critical / KEV (first 25)", "",
+    lines += [""] + triage_lines(report.get("triage") or triage(report), report.get("delta"))
+    examples = highlighted(report)
+    if examples:
+        lines += ["", "### Critical / KEV (one example per target and ID, first 25)", "",
                   "| Target | ID | Package | Installed | Fix | KEV |",
                   "|---|---|---|---|---|---|"]
-        for name, row in priority[:25]:
+        for name, row in examples[:25]:
             kev = "unknown" if row["kev"] is None else ", ".join(row["kev"]) or "-"
             values = [name, row["id"], row["package"], row["installed"], row["fixed"] or "-", kev]
             lines.append("| " + " | ".join(map(display, values)) + " |")
@@ -301,11 +458,30 @@ def markdown(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scope", choices=["locks", "full", "live"])
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--replay-live", type=Path, help="Print counts from an existing live report offline")
+    parser.add_argument("--previous-live", type=Path, help="Previous complete live report for offline comparison")
     parser.add_argument("--publish-live", action="store_true",
                         help="Queue an aggregate for the existing beta notification service")
     parser.add_argument("--reference-full", type=Path, help="Compare live images to a local full audit JSON")
     args = parser.parse_args()
+    if args.replay_live:
+        if args.scope != "live" or args.output or args.publish_live or args.reference_full:
+            parser.error("Offline replay only accepts live and --previous-live")
+        report = json.loads(args.replay_live.read_text(encoding="utf8"))
+        if report["scope"] != "live" or not set(report["targets"]) <= {"ubuntu", "api", "web", "db"}:
+            parser.error("Expected a live report")
+        delta = None
+        if args.previous_live:
+            previous = json.loads(args.previous_live.read_text(encoding="utf8"))
+            delta = changes(previous, report)
+            if delta is None:
+                parser.error("Comparison requires two complete live reports")
+        print("Incomplete audit" if report["errors"] else "Offline replay of live findings")
+        print("\n".join(triage_lines(triage(report), delta)))
+        return 2 if report["errors"] else 0
+    if not args.output or args.previous_live:
+        parser.error("Scanning requires --output; --previous-live requires --replay-live")
     if (args.publish_live or args.reference_full) and args.scope != "live":
         parser.error("--publish-live and --reference-full require live")
     if args.reference_full and args.reference_full.resolve() == (args.output / "audit.json").resolve():
@@ -350,9 +526,11 @@ def main():
             except Exception as exc:
                 report["errors"]["comparison"] = type(exc).__name__
     summary = report["summary"] = summarize(report)
-    write_report(args.output / "audit.json", report)
+    report["triage"] = triage(report)
     if args.publish_live:
         publish_live(args.output, report)
+    else:
+        write_report(args.output / "audit.json", report)
     print(markdown(report))
     if not live and os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as stream:
