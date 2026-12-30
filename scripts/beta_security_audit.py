@@ -54,13 +54,30 @@ def inventory(name, report, kev):
     if report["SchemaVersion"] != 2:
         raise ValueError("Unsupported scanner schema")
     packages = set()
+    go_modules = set()
+    unversioned_roots = 0
     types = set()
     rows = {}
     for result in report["Results"]:
         if result.get("Packages"):
             types.add(result["Type"])
         for package in result.get("Packages") or []:
-            packages.add((package["Name"], package["Version"]))
+            pkg = package["Name"]
+            if not isinstance(pkg, str) or not pkg:
+                raise ValueError("Invalid package name")
+            # Trivy omits empty versions for locally built Go main modules.
+            # Count these separately. They cannot prove Caddy coverage.
+            kind = result["Type"]
+            if (kind == "gobinary" and package.get("Relationship") == "root"
+                    and package.get("Version", "") == ""):
+                unversioned_roots += 1
+                continue
+            version = package["Version"]
+            if not isinstance(version, str) or not version.strip():
+                raise ValueError("Invalid package version")
+            if kind == "gobinary":
+                go_modules.add(pkg)
+            packages.add((pkg, version))
         for v in result.get("Vulnerabilities") or []:
             ident, pkg, version = v["VulnerabilityID"], v["PkgName"], v["InstalledVersion"]
             level = v.get("Severity") or "UNKNOWN"
@@ -88,7 +105,7 @@ def inventory(name, report, kev):
             if not pins or any((normalize(p), v) not in actual for p, v in pins):
                 raise ValueError("Incomplete Python inventory")
     elif name == "web":
-        if not {"alpine", "gobinary"} <= types or not any("caddyserver/caddy" in p for p in names):
+        if "alpine" not in types or "github.com/caddyserver/caddy/v2" not in go_modules:
             raise ValueError("Missing Caddy inventory")
     elif name == "api":
         if "debian" not in types or "fastapi" not in names:
@@ -98,7 +115,8 @@ def inventory(name, report, kev):
             raise ValueError("Missing PostgreSQL inventory")
     elif name == "ubuntu" and ("ubuntu" not in types or "libc6" not in names):
         raise ValueError("Missing Ubuntu inventory")
-    return {"packages": len(packages), "findings": list(rows.values())}
+    return {"packages": len(packages), "unversioned_go_roots": unversioned_roots,
+            "findings": list(rows.values())}
 
 
 def candidate(name):
@@ -148,6 +166,11 @@ def summarize(report):
                 kev=len(hits) if "KEV" not in report["errors"] else "unknown")
 
 
+def display(value):
+    # Scanner values are untrusted. Only render bounded, single-line code spans.
+    return "`" + re.sub(r"[^A-Za-z0-9._+:/,~ -]", "?", value[:120]) + "`"
+
+
 def markdown(report):
     summary = report["summary"]
     lines = ["## DEM beta security audit · " + report["scope"],
@@ -158,6 +181,20 @@ def markdown(report):
         lines.append(f"| {name} | {result['packages']} | {len(result['findings'])} |")
     for name, error in report["errors"].items():
         lines.append(f"| {name} | incomplete | {error} |")
+    for name, result in report["targets"].items():
+        if result.get("unversioned_go_roots"):
+            lines.append(f"\n{name}: unversioned Go roots excluded from package counts: "
+                         f"{result['unversioned_go_roots']}.")
+    priority = [(name, row) for name, result in report["targets"].items()
+                for row in result["findings"] if row["severity"] == "CRITICAL" or row["kev"]]
+    if priority:
+        lines += ["", "### Critical / KEV (first 25)", "",
+                  "| Target | ID | Package | Installed | Fix | KEV |",
+                  "|---|---|---|---|---|---|"]
+        for name, row in priority[:25]:
+            kev = "unknown" if row["kev"] is None else ", ".join(row["kev"]) or "-"
+            values = [name, row["id"], row["package"], row["installed"], row["fixed"] or "-", kev]
+            lines.append("| " + " | ".join(map(display, values)) + " |")
     if report["scope"] != "live":
         lines += ["", "Repository inputs only. Running images and host OS were not inspected."]
     return "\n".join(lines)
@@ -190,6 +227,11 @@ def main():
                 report["targets"][name] = collect(name, Path(work), live, kev)
         except Exception as exc:
             report["errors"][name] = type(exc).__name__
+            if isinstance(exc, KeyError) and exc.args and exc.args[0] in (
+                "SchemaVersion", "Results", "Type", "Name", "Version", "VulnerabilityID",
+                "PkgName", "InstalledVersion", "packages", "version",
+            ):
+                report["errors"][name] = f"Missing field {exc.args[0]}"
             if type(exc) is ValueError and str(exc).startswith(("Missing ", "Incomplete ", "Empty ")):
                 print(str(exc))
     summary = report["summary"] = summarize(report)

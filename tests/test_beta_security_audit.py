@@ -98,6 +98,44 @@ def test_dispatch(tmp_path, monkeypatch, scope, broken):
     assert "Running images" in (tmp_path / "summary").read_text()
 
 
+@pytest.mark.parametrize("empty", [{}, {"Version": ""}])
+def test_go_main_without_version_keeps_caddy_findings(empty):
+    report = trivy("alpine", [("musl", "1")])
+    module = "github.com/caddyserver/caddy/v2"
+    finding = dict(VulnerabilityID=CVE, PkgName=module, InstalledVersion="v2.11.7",
+                   Severity="CRITICAL", FixedVersion="v2.11.9")
+    go = trivy("gobinary", [(module, "v2.11.7")], [finding])["Results"][0]
+    go["Packages"].insert(0, dict(Name="local-build", Relationship="root", **empty))
+    report["Results"].append(go)
+    web = audit.inventory("web", report, set())
+    assert web["packages"] == 2 and web["unversioned_go_roots"] == 1
+    result = dict(targets={"web": web}, errors={}, scope="full")
+    result["summary"] = audit.summarize(result)
+    assert result["summary"]["status"] == "urgent"
+    assert CVE in audit.markdown(result) and "v2.11.9" in audit.markdown(result)
+    go["Packages"][0]["Relationship"] = "direct"
+    with pytest.raises((KeyError, ValueError)):
+        audit.inventory("web", report, set())
+    go["Packages"] = [dict(Name=module, Relationship="root")]
+    with pytest.raises(ValueError, match="Caddy"):
+        audit.inventory("web", report, set())
+
+
+def test_missing_key_diagnostics(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["audit", "locks", "--output", str(tmp_path)])
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.setattr(audit.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(json.dumps(CATALOG).encode()))
+
+    def missing(name, *args):
+        raise KeyError("Version" if name == "python" else "private")
+
+    monkeypatch.setattr(audit, "collect", missing)
+    assert audit.main() == 2
+    data = (tmp_path / "audit.json").read_text()
+    assert "Missing field Version" in data and "private" not in data
+    assert "@" not in audit.display("@user|\n`[x](url)")
+
+
 def test_workflow_boundary():
     workflow = yaml.safe_load((audit.ROOT / ".github/workflows/security-audit.yml").read_text(encoding="utf8"))
     triggers = workflow.get("on", workflow.get(True))
