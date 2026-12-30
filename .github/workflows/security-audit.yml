@@ -24,6 +24,8 @@ jobs:
       status: ${{ steps.scan.outputs.status }}
       high: ${{ steps.scan.outputs.high }}
       critical: ${{ steps.scan.outputs.critical }}
+      unique_critical: ${{ steps.scan.outputs.unique_critical }}
+      unique_high: ${{ steps.scan.outputs.unique_high }}
       kev: ${{ steps.scan.outputs.kev }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -71,6 +73,8 @@ jobs:
           STATUS: ${{ needs.audit.outputs.status }}
           HIGH: ${{ needs.audit.outputs.high }}
           CRITICAL: ${{ needs.audit.outputs.critical }}
+          UNIQUE_CRITICAL: ${{ needs.audit.outputs.unique_critical }}
+          UNIQUE_HIGH: ${{ needs.audit.outputs.unique_high }}
           KEV: ${{ needs.audit.outputs.kev }}
         run: |
           if [[ -z "$WEBHOOK" ]]; then
@@ -78,5 +82,5 @@ jobs:
             exit 0
           fi
           [[ "$WEBHOOK" == https://hooks.slack.com/services/* ]] || exit 1
-          msg="DEM beta audit ($GITHUB_REF_NAME): $RESULT / ${STATUS:-incomplete}, critical=${CRITICAL:-?}, high=${HIGH:-?}, KEV=${KEV:-?} $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          msg="DEM beta audit ($GITHUB_REF_NAME): $RESULT / ${STATUS:-incomplete}, distinct IDs critical=${UNIQUE_CRITICAL:-?}, high=${UNIQUE_HIGH:-?}, KEV=${KEV:-?}, raw C/H=${CRITICAL:-?}/${HIGH:-?} $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           jq -n --arg text "$msg" '{text:$text}' | curl --silent --fail --max-time 15 -H 'Content-Type: application/json' --data-binary @- "$WEBHOOK" >/dev/null

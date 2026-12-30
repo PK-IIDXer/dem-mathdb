@@ -1,5 +1,29 @@
 # β版の脆弱性監査（S1）
 
+## S1.3 の集計と再起動前後の比較
+
+従来の検出行、緊急判定、終了コードは維持する。追加の集計では各範囲内で
+同じ ID を最高の重大度で一度だけ数える。別名の ID は統合しない。
+Ubuntu は稼働 ABI 一致（running）、別 ABI（other）、共通パッケージ（shared）、
+分類不明の linux-*（unknown）、その他（userspace）に分ける。同じ ID は
+複数の範囲に出現し得る。ABI 一致だけでは実際の影響や到達可能性は確定しない。
+
+Priority は Critical、High または KEV の行を対象とする。修正版の記載が
+同一 ID の対象行すべてにある場合は all、一部は some、記載なしは unknown。
+再起動候補は再起動要求があり、稼働 ABI の対象行の修正版と同じ版の
+同系列・同フレーバーの新しい ABI のイメージが導入済みの場合に数える。
+起動先や修正の完了を保証しない。旧形式で導入情報がない場合は判定を保留する。
+
+live の差分は前回の完全な監査と比較し、従来の対象・パッケージ・ID の組に加え、
+全体の Priority ID と稼働 ABI の Priority ID の増減を表示する。
+減少には分類の移動も含む。ホスト側の監査スクリプトと通知側は別途更新する。
+更新した監査スクリプトでは次の例のように保存済みの live 結果を再集計できる。
+再スキャン、基準の上書き、Slack 送信は行わない。
+
+```sh
+python3 -I scripts/beta_security_audit.py live --replay-live after/audit.json --previous-live before/audit.json
+```
+
 ## 実行と確認
 
 既定ブランチ main に反映後、GitHub Actions の **Beta security audit** で

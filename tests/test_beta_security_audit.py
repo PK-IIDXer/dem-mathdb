@@ -212,6 +212,82 @@ def test_live_timer_is_separate_from_reset():
     assert "MemoryMax=512M" in service and "UMask=0077" in service
 
 
+def kernel_report(abi, reboot):
+    def finding(pkg, ident, fixed=""):
+        return dict(id=ident, package=pkg, installed="1", fixed=fixed, severity="CRITICAL", kev=[])
+
+    findings = [finding("linux-aws-7.0-headers-7.0.0-1017", CVE, "7.0.0-1021.22~24.04.1"),
+                finding("linux-modules-7.0.0-1017-aws", CVE, "7.0.0-1021.22~24.04.1"),
+                finding("linux-tools-common", CVE),
+                finding("linux-headers-7.0.0-1021-aws", "CVE-2026-99999"),
+                finding("linux-tools-7.0.0-1017-aws", "CVE-2026-99999")]
+    ubuntu = dict(kernel=f"7.0.0-{abi}-aws", reboot_required=reboot, packages=5, findings=findings,
+                  installed_images={"7.0.0-1021-aws": "7.0.0-1021.22~24.04.1"})
+    return dict(scope="live", errors={}, targets=dict(ubuntu=ubuntu))
+
+
+def test_reboot_reclassifies_without_suppressing_raw_findings():
+    old = kernel_report(1017, True)
+    new = kernel_report(1021, False)
+    assert audit.summarize(old) == audit.summarize(new)
+    assert audit.summarize(new)["critical"] == 5
+    assert audit.summarize(new)["unique_critical"] == 2
+    assert audit.summarize(new)["status"] == "urgent"
+    assert audit.triage(old)["reboot_candidates"] == 1
+    assert audit.triage(new)["reboot_candidates"] == 0
+    groups = audit.triage(new)["kernel"]
+    assert [groups[k]["critical"] for k in ("running", "other", "shared")] == [1, 2, 1]
+    assert audit.triage(new)["fixes"] == dict(all=0, some=1, unknown=1)
+    assert audit.changes(old, new)["running"] == dict(added=0, removed=1)
+    assert audit.changes(old, new)["ids"] == dict(added=0, removed=0)
+    old["errors"]["web"] = "error"
+    assert audit.changes(old, new) is None
+
+
+def test_installed_image_evidence_is_required():
+    status = ("Package: linux-image-7.0.0-1021-aws\nStatus: install ok installed\nVersion: 7.0.0-1021.22~24.04.1\n")
+    report = kernel_report(1017, True)
+    host = report["targets"]["ubuntu"]
+    assert audit.installed_images(status) == host.pop("installed_images")
+    assert audit.triage(report)["reboot_candidates"] is None
+    for bad in (status.replace("install ok installed", "deinstall ok config-files"),
+                status.replace("-aws", "-generic"), status.replace(".22~", ".21~"),
+                status.replace("linux-image-", "linux-headers-"),
+                status.replace("1021-aws", "1016-aws")):
+        host["installed_images"] = audit.installed_images(bad)
+        assert audit.triage(report)["reboot_candidates"] == 0
+    assert audit.kernel_group("linux-modules-7.0.0-10170-aws", "7.0.0-1017-aws") == "other"
+    assert audit.kernel_group("linux-headers-7.0.0-1017-aws", "") == "unknown"
+
+
+def test_distinct_ranking_and_kev_preview():
+    report = kernel_report(1021, False)
+    first = report["targets"]["ubuntu"]["findings"][0]
+    report["targets"]["api"] = dict(packages=1, findings=[
+        dict(first, severity="HIGH"), dict(first, id="GHSA-example", severity="LOW", kev=[CVE])])
+    triage = audit.triage(report)
+    assert triage["unique"]["high"] == 0 and triage["targets"]["api"]["high"] == 1
+    assert triage["unique"]["total"] == 3
+    assert audit.highlighted(report)[0][1]["id"] == "GHSA-example"
+    assert len(audit.highlighted(report)) == 3
+
+
+def test_read_only_replay(tmp_path, monkeypatch, capsys):
+    old, new = tmp_path / "old.json", tmp_path / "new.json"
+    old.write_text(json.dumps(kernel_report(1017, True)))
+    new.write_text(json.dumps(kernel_report(1021, False)))
+    original = new.read_bytes()
+    monkeypatch.setattr(sys, "argv", ["audit", "live", "--replay-live", str(new), "--previous-live", str(old)])
+    monkeypatch.setattr(audit.urllib.request, "urlopen", lambda *a, **k: pytest.fail("No network"))
+    assert audit.main() == 0
+    text = capsys.readouterr().out
+    assert "Priority running: +0 / -1" in text and CVE not in text
+    assert new.read_bytes() == original
+    sys.argv.append("--publish-live")
+    with pytest.raises(SystemExit):
+        audit.main()
+
+
 def test_workflow_boundary():
     workflow = yaml.safe_load((audit.ROOT / ".github/workflows/security-audit.yml").read_text(encoding="utf8"))
     triggers = workflow.get("on", workflow.get(True))

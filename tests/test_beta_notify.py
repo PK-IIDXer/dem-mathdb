@@ -36,6 +36,9 @@ def test_live_security_delivery(home, receiver):
     assert notify.deliver(home, url, NOW)
     assert len(messages) == 2 and "private" not in json.dumps(messages)
     assert "High 1" in messages[-1]["text"] and "updates 4, reboot yes" in messages[-1]["text"]
+    assert "Distinct IDs" in messages[-1]["text"]
+    assert "raw C/H 0/1" in messages[-1]["text"]
+    assert "Critical IDs: ubuntu 0, api ?" in messages[-1]["text"]
     report.update(time=(NOW + timedelta(days=7)).isoformat(), errors={"web": "failure"})
     report["summary"] = audit.summarize(report)
     audit.publish_live(folder, report)
@@ -47,6 +50,11 @@ def test_live_security_delivery(home, receiver):
     audit.publish_live(folder, report)
     assert notify.deliver(home, url, NOW) and "+1 / -0" in messages[-1]["text"]
     assert len(messages) == 4
+    assert "Priority ids: +1 / -0" in messages[-1]["text"]
+    brief = json.loads((folder / "summary.json").read_text())
+    brief["triage"]["kernel"]["running"]["critical"] = "@channel"
+    with pytest.raises(ValueError):
+        notify.security_text(brief)
 
 
 def test_live_security_invalid_counts_never_sent(home, receiver):

@@ -280,9 +280,32 @@ def security_text(brief):
         f"Ubuntu security updates {pending}, reboot {restart}",
         f"Audit errors {count(brief['errors'])}",
     ]
+    if "triage" in brief:
+        triage = brief["triage"]
+        unique = triage["unique"]
+        lines[1] = (f"Distinct IDs: Critical {count(unique['critical'])}, High {count(unique['high'])}, "
+                    f"KEV {kev} (raw C/H {count(summary['critical'])}/{count(summary['high'])})")
+        targets = triage["targets"]
+        lines.append("Critical IDs: " + ", ".join(
+            f"{name} {count(targets[name]['critical'])}" if name in targets else f"{name} ?"
+            for name in ("ubuntu", "api", "web", "db")))
+        groups = triage["kernel"]
+        if groups:
+            lines.append("Ubuntu Critical IDs (overlap): " + ", ".join(
+                f"{key} {count(groups[key]['critical'])}"
+                for key in ("running", "other", "shared", "unknown", "userspace")))
+        fixes = triage["fixes"]
+        lines.append(f"Priority IDs with listed fixes: all {count(fixes['all'])}, "
+                     f"some {count(fixes['some'])}, unknown {count(fixes['unknown'])}")
+        if triage["reboot_candidates"] is not None:
+            lines.append(f"Priority IDs with reboot candidates: {count(triage['reboot_candidates'])}")
     if brief["delta"] is not None:
         lines.append(f"Priority changes since last complete scan: +{count(brief['delta']['added'])}"
                      f" / -{count(brief['delta']['removed'])}")
+        for key in ("ids", "running"):
+            if key in brief["delta"]:
+                row = brief["delta"][key]
+                lines.append(f"Priority {key}: +{count(row['added'])} / -{count(row['removed'])}")
     return "\n".join(lines)
 
 
