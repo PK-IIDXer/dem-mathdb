@@ -18,6 +18,48 @@ spec.loader.exec_module(notify)
 NOW = datetime(2026, 10, 23, tzinfo=timezone.utc)
 
 
+def test_live_security_delivery(home, receiver):
+    from scripts import beta_security_audit as audit
+
+    url, messages, responses = receiver
+    folder = home / "host-state/security-audit"
+    folder.mkdir()
+    finding = dict(package="private-name", id="private-id", severity="HIGH", kev=[], installed="1")
+    report = dict(scope="live", time=NOW.isoformat(), errors={}, updates={"security": 4},
+                  targets={"ubuntu": {"reboot_required": True, "findings": [finding]}})
+    report["summary"] = audit.summarize(report)
+    audit.publish_live(folder, report)
+    assert "private" not in (folder / "summary.json").read_text()
+    responses.append(500)
+    assert not notify.deliver(home, url, NOW)
+    assert notify.deliver(home, url, NOW)
+    assert notify.deliver(home, url, NOW)
+    assert len(messages) == 2 and "private" not in json.dumps(messages)
+    assert "High 1" in messages[-1]["text"] and "updates 4, reboot yes" in messages[-1]["text"]
+    report.update(time=(NOW + timedelta(days=7)).isoformat(), errors={"web": "failure"})
+    report["summary"] = audit.summarize(report)
+    audit.publish_live(folder, report)
+    assert notify.deliver(home, url, NOW) and "incomplete" in messages[-1]["text"]
+    report.update(time=(NOW + timedelta(days=14)).isoformat(), errors={})
+    finding["installed"] = "2"
+    report["targets"]["ubuntu"]["findings"].append(dict(finding, id="new"))
+    report["summary"] = audit.summarize(report)
+    audit.publish_live(folder, report)
+    assert notify.deliver(home, url, NOW) and "+1 / -0" in messages[-1]["text"]
+    assert len(messages) == 4
+
+
+def test_live_security_invalid_counts_never_sent(home, receiver):
+    url, messages, _ = receiver
+    folder = home / "host-state/security-audit"
+    folder.mkdir()
+    notify.atomic_json(folder / "summary.json", dict(
+        time=NOW.isoformat(), summary=dict(status="urgent", critical="@channel", high=1, kev=0),
+        errors=0, reboot=False, security=1, delta=None))
+    assert not notify.deliver(home, url, NOW)
+    assert not messages
+
+
 @pytest.fixture
 def receiver():
     messages, responses = [], []

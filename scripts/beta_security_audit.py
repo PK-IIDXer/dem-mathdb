@@ -35,13 +35,15 @@ def catalog(data):
     return ids
 
 
-def scan(kind, target):
+def scan(kind, target, *, live=False):
     args = ["trivy", kind, "--quiet", "--scanners", "vuln", "--format", "json",
             "--list-all-pkgs", "--timeout", "10m", "--ignorefile", os.devnull]
     if kind == "fs":
         args += ["--include-dev-deps"]
     if kind == "image":
         args += ["--image-src", "docker"]
+    if live:
+        args += ["--parallel", "1", "--disable-telemetry", "--offline-scan"]
     return json.loads(run(*args, str(target)))
 
 
@@ -132,6 +134,24 @@ def candidate(name):
     return run("docker", "image", "inspect", "--format", "{{.Id}}", image)
 
 
+def running_image(name):
+    image = run("docker", "inspect", "--type", "container", "--format",
+                "{{if .State.Running}}{{.Image}}{{end}}", "dem-beta-" + name + "-1")
+    if not re.fullmatch(r"sha256:[a-f0-9]{64}", image):
+        raise ValueError("No running image")
+    return image
+
+
+def host_updates():
+    # apt-check reads the local package lists. It prints total;security on stderr.
+    result = subprocess.run(["/usr/lib/update-notifier/apt-check"], capture_output=True,
+                            text=True, timeout=90, check=True)
+    match = re.fullmatch(r"(\d+);(\d+)", result.stderr.strip())
+    if not match or int(match[2]) > int(match[1]):
+        raise ValueError("Invalid apt-check result")
+    return dict(pending=int(match[1]), security=int(match[2]))
+
+
 def collect(name, work, live, kev):
     if name in LOCKS:
         filename = "package-lock.json" if name == "npm" else "requirements.txt"
@@ -143,17 +163,86 @@ def collect(name, work, live, kev):
         for path in ("etc/os-release", "var/lib/dpkg/status"):
             (work / path).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile("/" + path, work / path)
-        result = inventory(name, scan("rootfs", work), kev)
+        result = inventory(name, scan("rootfs", work, live=True), kev)
         result.update(kernel=os.uname().release, reboot_required=Path("/run/reboot-required").exists())
         return result
-    if live:
-        image = run("docker", "inspect", "--type", "container", "--format",
-                    "{{if .State.Running}}{{.Image}}{{end}}", "dem-beta-" + name + "-1")
-    else:
-        image = candidate(name)
+    image = running_image(name) if live else candidate(name)
     if not re.fullmatch(r"sha256:[a-f0-9]{64}", image):
         raise ValueError("No image ID")
-    return dict(inventory(name, scan("image", image), kev), image=image)
+    return dict(inventory(name, scan("image", image, live=live), kev), image=image)
+
+
+def check_live(report):
+    """Keep partial results, but never label a changed deployment complete."""
+    try:
+        report["updates"] = host_updates()
+    except Exception as exc:
+        report["errors"]["apt-check"] = type(exc).__name__
+    for name in ("api", "web", "db"):
+        if name in report["targets"]:
+            try:
+                if running_image(name) != report["targets"][name]["image"]:
+                    report["errors"][name] = "Image changed during scan"
+            except Exception as exc:
+                report["errors"][name] = type(exc).__name__
+
+
+def write_report(path, report):
+    # The notification timer must see either the previous or the complete new run.
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        tmp = Path(stream.name)
+    try:
+        tmp.write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def priorities(report):
+    # Updating a package without fixing the same advisory is not a new alert.
+    return {(name, row["package"], row["id"], row["severity"], tuple(row["kev"] or []))
+            for name, target in report["targets"].items() for row in target["findings"]
+            if row["severity"] in {"HIGH", "CRITICAL"} or row["kev"]}
+
+
+def compare_images(live, reference):
+    """Compare only like targets. No host details or reference strings go to Slack."""
+    if (reference.get("scope") != "full" or reference.get("errors") != {}
+            or reference["summary"]["status"] not in {"clear", "review", "urgent"}):
+        raise ValueError("Expected a complete full audit")
+    comparison = {}
+    for name in ("api", "web", "db"):
+        candidate = reference["targets"][name]
+        actual = live["targets"][name]
+        for target in (candidate, actual):
+            if not re.fullmatch(r"sha256:[a-f0-9]{64}", target["image"]):
+                raise ValueError("Invalid comparison image")
+        deployed, built = [
+            {(r["id"], r["package"], r["installed"]) for r in t["findings"]}
+            for t in (actual, candidate)
+        ]
+        comparison[name] = dict(same_image=actual["image"] == candidate["image"],
+                                common=len(deployed & built), live_only=len(deployed - built),
+                                full_only=len(built - deployed))
+    return comparison
+
+
+def publish_live(output, report):
+    # Only a complete live scan can serve as the next comparison baseline.
+    baseline = output / "last-complete.json"
+    delta = None
+    if not report["errors"] and baseline.exists():
+        previous = json.loads(baseline.read_text(encoding="utf8"))
+        if previous["scope"] != "live" or previous["errors"]:
+            raise ValueError("Invalid comparison baseline")
+        before, after = priorities(previous), priorities(report)
+        delta = dict(added=len(after - before), removed=len(before - after))
+    brief = dict(time=report["time"], summary=report["summary"], errors=len(report["errors"]),
+                 security=report.get("updates", {}).get("security"), delta=delta,
+                 reboot=report["targets"].get("ubuntu", {}).get("reboot_required"))
+    write_report(output / "summary.json", brief)
+    if not report["errors"]:
+        write_report(baseline, report)
 
 
 def summarize(report):
@@ -161,7 +250,9 @@ def summarize(report):
     counts = Counter(row["severity"] for row in rows)
     hits = {cve for row in rows for cve in row["kev"] or []}
     urgent = bool(hits or counts["CRITICAL"] or counts["HIGH"])
-    status = "incomplete" if report["errors"] else "urgent" if urgent else "review" if rows else "clear"
+    maintenance = (report.get("updates", {}).get("security")
+                   or report["targets"].get("ubuntu", {}).get("reboot_required"))
+    status = "incomplete" if report["errors"] else "urgent" if urgent else "review" if rows or maintenance else "clear"
     return dict(status=status, **{level.lower(): counts[level] for level in LEVELS},
                 kev=len(hits) if "KEV" not in report["errors"] else "unknown")
 
@@ -197,6 +288,13 @@ def markdown(report):
             lines.append("| " + " | ".join(map(display, values)) + " |")
     if report["scope"] != "live":
         lines += ["", "Repository inputs only. Running images and host OS were not inspected."]
+    else:
+        host = report["targets"].get("ubuntu", {})
+        updates = report.get("updates", {})
+        lines += ["", f"Kernel {host.get('kernel', '?')} / reboot required {host.get('reboot_required', '?')}",
+                  f"APT pending {updates.get('pending', '?')} / security {updates.get('security', '?')} (local lists)"]
+        for name, values in report.get("comparison", {}).items():
+            lines.append(f"{name} vs full: " + " ".join(f"{k}={v}" for k, v in values.items()))
     return "\n".join(lines)
 
 
@@ -204,7 +302,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scope", choices=["locks", "full", "live"])
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--publish-live", action="store_true",
+                        help="Queue an aggregate for the existing beta notification service")
+    parser.add_argument("--reference-full", type=Path, help="Compare live images to a local full audit JSON")
     args = parser.parse_args()
+    if (args.publish_live or args.reference_full) and args.scope != "live":
+        parser.error("--publish-live and --reference-full require live")
+    if args.reference_full and args.reference_full.resolve() == (args.output / "audit.json").resolve():
+        parser.error("Reference would be overwritten")
     args.output.mkdir(mode=0o700, parents=True, exist_ok=True)
     live = args.scope == "live"
     report = dict(scope=args.scope, time=datetime.now(timezone.utc).isoformat(),
@@ -234,8 +339,20 @@ def main():
                 report["errors"][name] = f"Missing field {exc.args[0]}"
             if type(exc) is ValueError and str(exc).startswith(("Missing ", "Incomplete ", "Empty ")):
                 print(str(exc))
+    if live:
+        check_live(report)
+        if args.reference_full:
+            try:
+                if args.reference_full.stat().st_size > 8 * 1024 * 1024:
+                    raise ValueError("Oversized reference")
+                reference = json.loads(args.reference_full.read_text(encoding="utf8"))
+                report["comparison"] = compare_images(report, reference)
+            except Exception as exc:
+                report["errors"]["comparison"] = type(exc).__name__
     summary = report["summary"] = summarize(report)
-    (args.output / "audit.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
+    write_report(args.output / "audit.json", report)
+    if args.publish_live:
+        publish_live(args.output, report)
     print(markdown(report))
     if not live and os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as stream:
