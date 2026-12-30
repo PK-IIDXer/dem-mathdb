@@ -136,6 +136,82 @@ def test_missing_key_diagnostics(tmp_path, monkeypatch):
     assert "@" not in audit.display("@user|\n`[x](url)")
 
 
+def test_live_inventory_and_replacement(monkeypatch):
+    from types import SimpleNamespace
+    image = "sha256:" + "a" * 64
+    calls = []
+
+    def run(*args):
+        calls.append(args)
+        return image if args[0] == "docker" else "{}"
+
+    monkeypatch.setattr(audit, "run", run)
+    monkeypatch.setattr(audit.subprocess, "run", lambda *a, **kw: SimpleNamespace(stderr="12;3"))
+    assert audit.running_image("db") == image
+    audit.scan("image", image, live=True)
+    assert calls[0][-1] == "dem-beta-db-1"
+    assert "--offline-scan" in calls[1] and "--disable-telemetry" in calls[1]
+    assert calls[1][-1] == image and "docker" in calls[1]
+    report = dict(errors={}, targets={"api": {"image": image}, "db": {"image": "changed"}})
+    audit.check_live(report)
+    assert report["updates"] == {"pending": 12, "security": 3}
+    assert set(report["errors"]) == {"db"}
+    monkeypatch.setattr(audit, "run", lambda *args: "")
+    monkeypatch.setattr(audit.subprocess, "run", lambda *a, **kw: SimpleNamespace(stderr="3;12"))
+    audit.check_live(report)
+    assert set(report["errors"]) == {"api", "db", "apt-check"}
+
+
+def test_live_dispatch_is_opt_in(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["audit", "live", "--output", str(tmp_path)])
+    monkeypatch.setattr(audit.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(json.dumps(CATALOG).encode()))
+    monkeypatch.setattr(audit, "running_image", lambda name: name)
+    monkeypatch.setattr(audit, "host_updates", lambda: dict(pending=12, security=2))
+    monkeypatch.setattr(audit, "collect", lambda name, *a: dict(
+        packages=10, findings=[], image=name, reboot_required=True))
+    assert audit.main() == 0
+    assert not (tmp_path / "summary.json").exists()
+    sys.argv.append("--publish-live")
+    assert audit.main() == 0
+    brief = json.loads((tmp_path / "summary.json").read_text())
+    assert brief["reboot"] and brief["security"] == 2 and brief["delta"] is None
+    assert set(json.loads((tmp_path / "audit.json").read_text())["targets"]) == {"api", "web", "db", "ubuntu"}
+    sys.argv[1] = "full"
+    with pytest.raises(SystemExit):
+        audit.main()
+
+
+def test_live_reference_uses_exact_image_and_package_versions():
+    def report(version, digest):
+        target = dict(image="sha256:" + digest * 64,
+                      findings=[dict(id=CVE, package="example", installed=version)])
+        return dict(targets=dict(api=target, web=target, db=target), summary=dict(status="urgent"),
+                    scope="full", errors={})
+
+    live = report("2", "a")
+    live["scope"] = "live"
+    live["targets"]["ubuntu"] = {}
+    full = report("1", "b")
+    full["targets"]["web"] = live["targets"]["web"]
+    result = audit.compare_images(live, full)
+    assert set(result) == {"web", "api", "db"}
+    assert result["api"] == dict(same_image=False, common=0, live_only=1, full_only=1)
+    assert result["web"] == dict(same_image=True, common=1, live_only=0, full_only=0)
+    full["errors"]["web"] = "failed"
+    with pytest.raises(ValueError):
+        audit.compare_images(live, full)
+
+
+def test_live_timer_is_separate_from_reset():
+    folder = audit.ROOT / "deploy/beta/security-audit"
+    service = (folder / "dem-beta-security-audit.service").read_text()
+    timer = (folder / "dem-beta-security-audit.timer").read_text()
+    assert "Fri *-*-* 10:15:00 Asia/Tokyo" in timer and "Persistent=false" in timer
+    assert "flock -n operation.lock" in service and "--publish-live" in service
+    assert "EnvironmentFile=" not in service and "WEBHOOK" not in service
+    assert "MemoryMax=512M" in service and "UMask=0077" in service
+
+
 def test_workflow_boundary():
     workflow = yaml.safe_load((audit.ROOT / ".github/workflows/security-audit.yml").read_text(encoding="utf8"))
     triggers = workflow.get("on", workflow.get(True))

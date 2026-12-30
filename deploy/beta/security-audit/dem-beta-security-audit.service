@@ -1,0 +1,27 @@
+[Unit]
+Description=Inspect beta host packages and running images for security updates
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+UMask=0077
+WorkingDirectory=/var/lib/dem-beta/host-state
+CacheDirectory=dem-beta-security-audit
+CacheDirectoryMode=0700
+Environment=TRIVY_CACHE_DIR=/var/cache/dem-beta-security-audit GOMEMLIMIT=260MiB GOMAXPROCS=1
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+# Check for maintenance at startup. Never hold the operations lock during scans.
+ExecStartPre=/usr/bin/flock -n operation.lock /usr/bin/true
+ExecStart=/usr/bin/python3 -I /usr/local/lib/dem-beta-audit/beta_security_audit.py live --output security-audit --publish-live
+TimeoutStartSec=50min
+Nice=15
+CPUQuota=50%
+MemoryHigh=384M
+MemoryMax=512M
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/dem-beta/host-state
+StandardOutput=null

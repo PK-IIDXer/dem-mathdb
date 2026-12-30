@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly beta host security audit
+
+[Timer]
+OnCalendar=Fri *-*-* 10:15:00 Asia/Tokyo
+Persistent=false
+
+[Install]
+WantedBy=timers.target

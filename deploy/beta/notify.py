@@ -254,6 +254,60 @@ def traffic_notifications(home, webhook, now):
         return False
 
 
+def security_text(brief):
+    """Use only validated aggregates, never format free-form report fields."""
+    def count(n):
+        if type(n) is not int or not 0 <= n <= 99999999:
+            raise ValueError("invalid count")
+        return str(n)
+
+    stamp = datetime.fromisoformat(brief["time"])
+    if stamp.tzinfo is None:
+        raise ValueError("invalid scan time")
+    summary = brief["summary"]
+    status = summary["status"]
+    if status not in ("clear", "review", "urgent", "incomplete"):
+        raise ValueError("invalid status")
+    kev = "unknown" if summary["kev"] == "unknown" else count(summary["kev"])
+    reboot = brief["reboot"]
+    if reboot is not None and type(reboot) is not bool:
+        raise ValueError("invalid reboot state")
+    pending = "unknown" if brief["security"] is None else count(brief["security"])
+    restart = {True: "yes", False: "no", None: "unknown"}[reboot]
+    lines = [
+        f"DEM beta live audit · {stamp.astimezone(timezone.utc):%Y-%m-%d %H:%M} UTC · {status}",
+        f"Critical {count(summary['critical'])}, High {count(summary['high'])}, KEV {kev}",
+        f"Ubuntu security updates {pending}, reboot {restart}",
+        f"Audit errors {count(brief['errors'])}",
+    ]
+    if brief["delta"] is not None:
+        lines.append(f"Priority changes since last complete scan: +{count(brief['delta']['added'])}"
+                     f" / -{count(brief['delta']['removed'])}")
+    return "\n".join(lines)
+
+
+def security_notification(home, webhook):
+    directory = home / "host-state/security-audit"
+    path = directory / "summary.json"
+    receipt = directory / "delivered.json"
+    try:
+        if directory.is_symlink():
+            raise ValueError("invalid audit directory")
+        if not path.exists():
+            return True
+        brief = read_json(path)
+        text = security_text(brief)
+        if receipt.exists() and read_json(receipt)["time"] == brief["time"]:
+            return True
+        if not post(webhook, payload(text)):
+            return False
+        atomic_json(receipt, {"time": brief["time"]})
+        return True
+    except Exception:
+        print("dem-beta notify: security summary processing failed")
+        return False
+
+
 def deliver(home, webhook, now=None):
     now = now or datetime.now(timezone.utc)
     directory = home / "contacts"
@@ -311,7 +365,8 @@ def deliver(home, webhook, now=None):
         if not post(webhook, payload(text)):
             return False
         path.replace(sent / path.name)
-    return traffic_notifications(home, webhook, now)
+    traffic_ok = traffic_notifications(home, webhook, now)
+    return security_notification(home, webhook) and traffic_ok
 
 
 def main():
