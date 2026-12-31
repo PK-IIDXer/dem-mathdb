@@ -15,7 +15,7 @@ afterEach(() => setLanguage('ja'))
 
 it('pins the real constructions notation fixture', () => {
   expect(createHash('sha256').update(readFileSync('src/test/fixtures/public-real-constructions.json')).digest('hex'))
-    .toBe('edf7c796229d1875fcfcbc1b889592badff88f477b2935a21126c2c2e92153d6')
+    .toBe('1447cf6d25a96667867bb45a68590792f4577e5c2c2d95b3028fd283df062561')
 })
 
 it.each(fixture.samples)('round-trips and renders $text', ({ text, tokens }) => {
@@ -68,7 +68,7 @@ it.each([
 
 it.each(['ja', 'en'] as const)('labels the new definitions and proofs in %s', language => {
   setLanguage(language)
-  expect(fixture.copy).toHaveLength(657)
+  expect(fixture.copy).toHaveLength(747)
   for (const row of fixture.copy) {
     const copy = publicSetCopy(row.id)
     expect(copy?.name).toBe(row[language])

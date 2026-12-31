@@ -6523,6 +6523,456 @@
       "id": "b60b785a-0d47-55fb-afba-fc34eabd404b",
       "ja": "コーシー列商:有理数の順序の保存と反映",
       "en": "Cauchy quotient: Rational order embedding"
+    },
+    {
+      "id": "c97557f9-d6e8-56ee-a1a4-4c278414d268",
+      "ja": "実数の比較:有理上界による分離",
+      "en": "Real comparison: Separation by rational bounds"
+    },
+    {
+      "id": "828712ad-6719-5813-8483-a93a5aade69e",
+      "ja": "実数の比較:有理上界による分離",
+      "en": "Real comparison: Separation by rational bounds"
+    },
+    {
+      "id": "eab584fd-3901-5c1e-b2be-7c658afc350b",
+      "ja": "構成間の同型:有理数を保てば評価が一致",
+      "en": "Order isomorphisms: Preservation of real values"
+    },
+    {
+      "id": "ddcf9edc-8a56-5074-948c-39ee1b278b73",
+      "ja": "構成間の同型:有理数を保てば評価が一致",
+      "en": "Order isomorphisms: Preservation of real values"
+    },
+    {
+      "id": "c3ea000a-8d5a-5a9e-a6aa-a0a8948ebdb8",
+      "ja": "構成間の同型:評価による像の同定",
+      "en": "Order isomorphisms: Identifying the image"
+    },
+    {
+      "id": "930e334e-93c5-54ac-aa42-1e2b3a88fb0a",
+      "ja": "構成間の同型:評価による像の同定",
+      "en": "Order isomorphisms: Identifying the image"
+    },
+    {
+      "id": "cbb708c6-4a8a-5ab9-917b-f8e9631fcb80",
+      "ja": "構成間の同型:評価が一致する元の一意存在",
+      "en": "Real values: Unique matching point"
+    },
+    {
+      "id": "d1bb1f84-5f08-58c8-8b63-5735f945427b",
+      "ja": "構成間の同型:評価が一致する元の一意存在",
+      "en": "Real values: Unique matching point"
+    },
+    {
+      "id": "654920ea-d6e4-5d1c-bbe7-b86ac1d80fc2",
+      "ja": "構成間の同型:評価が一致する写像の構成",
+      "en": "Real values: Graph of matching pairs"
+    },
+    {
+      "id": "e93544cf-c5a2-5e59-b7a7-4845e2b23cc2",
+      "ja": "構成間の同型:評価が一致する写像の構成",
+      "en": "Real values: Graph of matching pairs"
+    },
+    {
+      "id": "aa56c878-061e-5a9d-a100-632d5df5a45e",
+      "ja": "構成間の同型:評価が一致する写像の全単射性",
+      "en": "Real values: Bijectivity of a matching map"
+    },
+    {
+      "id": "4e73b6e3-1aff-57bd-a9a2-f8f8c0560853",
+      "ja": "構成間の同型:評価が一致する写像の全単射性",
+      "en": "Real values: Bijectivity of a matching map"
+    },
+    {
+      "id": "f013cf2f-1f5b-5655-9d05-62a021d72431",
+      "ja": "構成間の同型:評価の一致から順序と有理数の保存",
+      "en": "Real values: Transport of order and rationals"
+    },
+    {
+      "id": "500b4a63-90ed-5106-87f0-eec2a9fe83eb",
+      "ja": "構成間の同型:評価の一致から順序と有理数の保存",
+      "en": "Real values: Transport of order and rationals"
+    },
+    {
+      "id": "c56ae0cc-7d27-5ea2-a53e-f55c68f36f3f",
+      "ja": "構成間の同型:有理数を保つ順序同型の一意存在",
+      "en": "Real constructions: Unique order isomorphism over the rationals"
+    },
+    {
+      "id": "eb9168da-fc67-5aea-b16d-62b22edc454a",
+      "ja": "構成間の同型:有理数を保つ順序同型の一意存在",
+      "en": "Real constructions: Unique order isomorphism over the rationals"
+    },
+    {
+      "id": "9dd76d9f-5303-5651-a5fa-31f3a2c64e4d",
+      "ja": "切断:有理数の埋め込みを備えた実数のモデル",
+      "en": "Dedekind cuts: Real model with rational embedding"
+    },
+    {
+      "id": "d454a210-1816-50b5-b2c5-7fdaa25ed3c8",
+      "ja": "切断:有理数の埋め込みを備えた実数のモデル",
+      "en": "Dedekind cuts: Real model with rational embedding"
+    },
+    {
+      "id": "bd1f1008-6942-52fc-bad4-20ff2aab0dbc",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Weierstrass classes: Real model with rational embedding"
+    },
+    {
+      "id": "63061cda-70ee-5111-ab63-bd2c5bcbe056",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Weierstrass classes: Real model with rational embedding"
+    },
+    {
+      "id": "38208c8b-ed82-5db9-ad55-6e60550e7771",
+      "ja": "単調列商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Monotone sequence classes: Real model with rational embedding"
+    },
+    {
+      "id": "14987a28-8652-5503-a2de-6765be1c6b43",
+      "ja": "単調列商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Monotone sequence classes: Real model with rational embedding"
+    },
+    {
+      "id": "20350710-ebab-513a-b669-b979bf111e3c",
+      "ja": "縮小区間列商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Nested interval classes: Real model with rational embedding"
+    },
+    {
+      "id": "3e1132aa-7803-5758-af8d-e7c40ba8027c",
+      "ja": "縮小区間列商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Nested interval classes: Real model with rational embedding"
+    },
+    {
+      "id": "f600f819-cfe9-5abb-86a2-683550924b36",
+      "ja": "コーシー列商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Cauchy classes: Real model with rational embedding"
+    },
+    {
+      "id": "fc40ff90-adf3-5664-992f-9561980aefc8",
+      "ja": "コーシー列商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Cauchy classes: Real model with rational embedding"
+    },
+    {
+      "id": "4c131fc7-2587-59a2-a206-53490f2a7279",
+      "ja": "切断から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "9acb4d64-f7a8-5b16-b9bd-011eeeeb3bd8",
+      "ja": "切断から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "77d40408-1b4f-5348-98ee-d4c95c3a9c7a",
+      "ja": "切断からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "f6d50543-4764-521f-ba80-22b569e6d8cc",
+      "ja": "切断からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "706ce0cf-b447-5743-9b9c-fe2b036ff2b3",
+      "ja": "切断から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "699ede2f-980b-5b64-a47c-0b287ffa94f5",
+      "ja": "切断から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "1a8fb5b4-51fc-5113-96a2-94c4ff33faeb",
+      "ja": "切断から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "483f38d2-e4c4-5249-971a-b918cbd429e1",
+      "ja": "切断から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "5c713d4a-1dbc-50fb-acbf-7a85f48410c0",
+      "ja": "切断からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "395537f1-6920-5d4c-8b01-f3557a1f0e4b",
+      "ja": "切断からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "21fe5e85-5e6f-5dc0-a0ed-bee8700b40ca",
+      "ja": "ワイエルシュトラス商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "2d720891-c2b8-5c1a-bdef-3a72cb4dfbff",
+      "ja": "ワイエルシュトラス商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "5cc70648-a472-5d6f-b0c3-72ab26fc60ec",
+      "ja": "ワイエルシュトラス商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "cd976f76-0b7b-50e6-8ce5-baf1073b9713",
+      "ja": "ワイエルシュトラス商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "74b5eeed-2a72-5e14-b29a-214317dd39c1",
+      "ja": "ワイエルシュトラス商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "54bc6e37-b6db-5284-b69e-3f817bebd45d",
+      "ja": "ワイエルシュトラス商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "63be66db-6cc6-5889-a6d5-4ec02f2cd38f",
+      "ja": "ワイエルシュトラス商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "55847480-e458-58b4-b6c9-631771d4d84a",
+      "ja": "ワイエルシュトラス商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "1496af75-ea43-5de4-a6c1-a92728748e89",
+      "ja": "ワイエルシュトラス商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "6b4093dd-e836-57ea-b466-3d5a8ec10783",
+      "ja": "ワイエルシュトラス商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "a5ac2bf2-7ad9-5b99-9e23-ec6b58a6bf3b",
+      "ja": "単調列商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "42250efe-6e94-5464-8269-37bbc1880068",
+      "ja": "単調列商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "0f1b4347-58ee-5152-b946-60cfd9d6ac69",
+      "ja": "単調列商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "1dce4128-27d8-580f-8303-16a523a0121c",
+      "ja": "単調列商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "6ce8560c-8319-5134-abed-968a6496e01f",
+      "ja": "単調列商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "84c72223-9dbc-546c-bc11-1bfdeb74b739",
+      "ja": "単調列商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "da8d826d-0b09-5897-ae69-3d150163d8e7",
+      "ja": "単調列商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "b66427c9-7b0e-5c19-bcd3-0b8dde7b600d",
+      "ja": "単調列商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "31cd6467-72a1-5515-8038-84cf7211f136",
+      "ja": "単調列商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "29c641c7-c25a-5e15-a0c6-f8f9f07803ac",
+      "ja": "単調列商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "734344b4-b9d0-5b15-be96-b42ca35831f9",
+      "ja": "縮小区間列商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "ff536e19-a2ff-5dda-86b0-ac649422fac9",
+      "ja": "縮小区間列商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "bfa02f0b-fdf8-5dd8-8c26-d2712f8e7d10",
+      "ja": "縮小区間列商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "89787c7b-a594-556b-abd6-e7de2c32fcc9",
+      "ja": "縮小区間列商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "35e51992-8378-5b2f-9794-baf715db11ef",
+      "ja": "縮小区間列商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "8ef817d3-7c67-5f66-8c49-2b00b8021d1a",
+      "ja": "縮小区間列商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "53877f96-fa56-5671-aeea-b746bbae5473",
+      "ja": "縮小区間列商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "3428a8b5-66a3-5c74-9453-4ba46c4ed474",
+      "ja": "縮小区間列商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "96cc5395-76d3-5495-a0a0-87366552dcea",
+      "ja": "縮小区間列商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "95472b13-577f-5748-9f6c-26575639e1bb",
+      "ja": "縮小区間列商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "f8e43a46-5f0a-565e-98a3-f036b41d32ac",
+      "ja": "コーシー列商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "ad6090cc-3076-522e-9bce-0e83e734d59b",
+      "ja": "コーシー列商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "9beda2db-a67c-552b-8093-e0fd10df4b13",
+      "ja": "コーシー列商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "eac1441b-8137-5d34-ae02-01226656de5d",
+      "ja": "コーシー列商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "141c1222-3b6e-50ff-86d1-d408cda76b04",
+      "ja": "コーシー列商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "ad48893c-251e-5d68-a1ec-b0352a79faae",
+      "ja": "コーシー列商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "1a452e7b-c3b9-5730-b555-ecbdf4668541",
+      "ja": "コーシー列商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "88c8cf63-2c80-5852-bf7e-aec9df640549",
+      "ja": "コーシー列商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "19afd132-c391-5d84-bd18-087d5264fefb",
+      "ja": "コーシー列商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "662024b0-a646-5d9c-ade6-e7eb7ebf5f10",
+      "ja": "コーシー列商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "7844fe6f-fbbf-5285-befe-4886644ceaed",
+      "ja": "上界と切断:下組は有理上界集合の補集合",
+      "en": "Upper bounds and cuts: Complement"
+    },
+    {
+      "id": "58208c60-7f46-5caa-86a7-a52fdd717ff4",
+      "ja": "上界と切断:下組は有理上界集合の補集合",
+      "en": "Upper bounds and cuts: Complement"
+    },
+    {
+      "id": "993a71a0-72af-50ee-81cf-689f3da4bf59",
+      "ja": "上界と切断:上界集合の一致と下組の一致",
+      "en": "Upper bounds and cuts: Equality"
+    },
+    {
+      "id": "beb4c3eb-2491-54cb-b19a-cc3ca1c81e00",
+      "ja": "上界と切断:上界集合の一致と下組の一致",
+      "en": "Upper bounds and cuts: Equality"
+    },
+    {
+      "id": "3f5649a8-77a6-596f-b7ba-170a0ab2940e",
+      "ja": "上界と切断:商から下組への対応",
+      "en": "Weierstrass classes to Dedekind cuts"
+    },
+    {
+      "id": "436598d9-5b02-50da-a452-0aee65ba5e34",
+      "ja": "上界と切断:商から下組への対応",
+      "en": "Weierstrass classes to Dedekind cuts"
+    },
+    {
+      "id": "c1870bd7-3e84-56ab-a533-9ba14ec837fd",
+      "ja": "単調列と上界:値域の類への対応",
+      "en": "Monotone sequences to Weierstrass classes"
+    },
+    {
+      "id": "c7fdcfef-1e59-5b52-ac3e-b5ab09f4ad8e",
+      "ja": "単調列と上界:値域の類への対応",
+      "en": "Monotone sequences to Weierstrass classes"
+    },
+    {
+      "id": "924acc90-865c-5cb2-bf5e-0f25984b9bc7",
+      "ja": "区間列と単調列:左端列の類への対応",
+      "en": "Nested intervals to monotone sequences"
+    },
+    {
+      "id": "c2c5f1fe-329d-5c5f-893b-196b2b252c93",
+      "ja": "区間列と単調列:左端列の類への対応",
+      "en": "Nested intervals to monotone sequences"
+    },
+    {
+      "id": "0086e667-cfd4-55b0-ba3a-e24bc7df8548",
+      "ja": "切断と区間列:格子近似の類への対応",
+      "en": "Dedekind cuts to nested intervals"
+    },
+    {
+      "id": "199bed1d-7d82-5f2b-8fa5-d46191982940",
+      "ja": "切断と区間列:格子近似の類への対応",
+      "en": "Dedekind cuts to nested intervals"
+    },
+    {
+      "id": "1db258c9-d31b-5840-b012-ba796b1c16c4",
+      "ja": "単調列と実数:コーシー列の類への対応",
+      "en": "Monotone sequences to Cauchy classes"
+    },
+    {
+      "id": "77e951e2-2914-565e-ba4f-f8de5f6ca4dc",
+      "ja": "単調列と実数:コーシー列の類への対応",
+      "en": "Monotone sequences to Cauchy classes"
     }
   ]
 }

@@ -7,6 +7,7 @@ from dem.db.seeds.public_orders_data import STATEMENTS as ORDERS
 from dem.db.seeds.public_quotient_rings_data import STATEMENTS as QUOTIENT_RINGS
 from dem.db.seeds.public_quotients_data import MAP_PROPERTY_STATEMENTS as MAPS, QUOTIENT_STATEMENTS
 from dem.db.seeds.public_real_constructions_data import (
+    ISO_GRAPH, ISO_PROPERTY, INTERVAL_FROM_CUT, CUT_FROM_SET,
     CB_DOMAIN, LIFT, LIFT_BODY, ON_REPS, QUOTIENT_MODELS, REAL_MODELS,
     class_comparison,
     IL, IR, IN_BODY, IN_VALUE, IW, IN_EQ, IN_LE, IN_GRID, IV, JV, covers,
@@ -145,6 +146,8 @@ class ConstructionProofs(RealsProofs):
         self.order_transport()
         self.construction_isomorphisms()
         self.rational_embeddings()
+        self.unique_isomorphisms()
+        self.model_correspondences()
 
     def quotient_comparison(self):
         X, R, f, x, y, a, b = map(self.atom, "XRfxyab")
@@ -2736,3 +2739,328 @@ class ConstructionProofs(RealsProofs):
                         if lemma == 10:
                             self.left(iso_fact)
                         self.qd(lemma, X=X, g=g, h=h)
+
+    def unique_isomorphisms(self):
+        X, Y, S, T, g, u, h, k, f, x, y, z, q, a, b, r, s = map(self.atom, "XYSTguhkfxyzqabrs")
+        R, Q, j = map(self.atom, ("ℝ", "ℚ", "ιℝ"))
+        target, source = self.car(R), self.car(Q)
+        G, U, F = dict(f=g, X=X, Y=target), dict(f=u, X=Y, Y=target), dict(f=f, X=X, Y=Y)
+        gx, fx, uy = self.ev(g, x), self.ev(f, x), self.ev(u, y)
+        graph = self.parse(ISO_GRAPH)
+
+        def maps(key, data, **terms):
+            return self.lift(MAPS, key, **data, **terms)
+
+        def mapping(data):
+            maps("BJ1", data)
+            return maps("IJ1", data)
+
+        def value(data, t):
+            return self.map_value_member(mapping(data), t, data["X"], data["Y"], data["f"])
+
+        def at(rule, t, mt):
+            return self.mp(self.ui(rule, t), mt)
+
+        # A rational strictly between the two values would bound just one.
+        with self.statement("UI1") as (_, _):
+            self.real_field_facts()
+            self.claim("EM3")
+
+            def forward(same):
+                def at_q(goal, _):
+                    return self.both(lambda d: self.rw(d, same), lambda d: self.rw(d, self.sym(same)), goal)
+
+                return self.law(self.parts(self.goal)[1], "q", at_q)
+
+            def reverse(bounds):
+                def compare(v, w, reverse):
+                    def impossible(no):
+                        self.iff_out(self.use("LO4", v, w, base=R), no)
+
+                        def separate(found):
+                            mq, below, _ = self.unpack(found, 3)
+                            jq = self.image(j, R, q)
+                            hit = self.iff_out(at(bounds, q, mq), self.weaken(below), reverse)
+                            return self.not_out(self.use("LT3", jq, v, base=R), hit)
+
+                        return self.using_witness(self.claim("EM9", u=w, v=v), "q", separate)
+
+                    return self.by_contradiction(self.leq(v, w, R), impossible)
+
+                compare(r, s, True)
+                compare(s, r, False)
+                return self.use("PS3", r, s, base=R)
+
+            self.both(forward, reverse)
+
+        with self.statement("UI2") as (_, _, first, second, mh, mk, left, right, iso, mx):
+            self.carrier_is_set(R)
+            self.carrier_is_set(Q)
+            self.left(first)
+            self.left(second)
+            _, compare, fixes = self.unpack(iso, 3)
+            value(F, x)
+            value(G, x)
+            value(U, fx)
+            hq, kq = self.ev(h, q), self.ev(k, q)
+
+            def bounds(mq):
+                member = self.map_value_member(mh, q, source, X, h)
+                self.map_value_member(mk, q, source, Y, k)
+                lhs = self.rw(self.qd(8, y=hq), at(left, q, mq))
+                rhs = self.rw(self.qd(8, X=Y, S=T, g=u, x=fx, y=kq), at(right, q, mq))
+                mid = self.rw(self.apply(self.uis(compare, x, hq), mx, member), at(fixes, q, mq))
+                goal = self.tmpl("(le(ℝ, ev(u, ev(f, x)), ev(ιℝ, q)) ↔ le(ℝ, ev(g, x), ev(ιℝ, q)))")
+                return self.both(
+                    lambda d: self.iff_out(lhs, self.iff_out(mid, self.iff_out(rhs, d, True), True)),
+                    lambda d: self.iff_out(rhs, self.iff_out(mid, self.iff_out(lhs, d, True))), goal)
+
+            all_bounds = self.under("q", (self.member(q, source),), bounds)
+            self.iff_out(self.lift(STATEMENTS, "UI1", r=self.ev(u, fx), s=gx), all_bounds, True)
+
+        with self.statement("UI3") as (first_model, second_model, iso, _, _, same):
+            self.unpack(first_model, 4)
+            _, second, _, _ = self.unpack(second_model, 4)
+            self.left(iso)
+            value(F, x)
+            self.left(second)
+            maps("BJ1", U)
+            self.trans(self.lift(STATEMENTS, "UI2"), self.sym(same))
+            maps("IJ2", U, x=fx, y=y)
+
+        with self.statement("UI4"):
+            self.carrier_is_set(R)
+            maps("BJ1", U)
+            maps("BJ2", U)
+
+            def unique(mx):
+                value(G, x)
+                exists = maps("SJ2", U, y=gx)
+
+                def predicate(t):
+                    return self.conj(self.member(t, Y), self.eq(self.ev(u, t), gx))
+
+                def identify(one, two):
+                    self.left(one)
+                    self.left(two)
+                    self.trans(self.right(one), self.sym(self.right(two)))
+                    return maps("IJ2", U, x=y, y=z)
+
+                only = self.under("yz", (predicate(y), predicate(z)), identify)
+                return self.cite("一意存在:存在と一意性から", {"φ¹": (predicate(a), ("a",))},
+                                 args=(exists, only))
+
+            self.under("x", (self.member(x, X),), unique)
+
+        with self.statement("UI5") as (sx, sy, *_):
+            self.carrier_is_set(R)
+            total = self.lift(STATEMENTS, "UI4")
+            condition = self.eq(uy, gx)
+            args = condition, X, Y, (sx, sy), total
+            mapped = self.map_from_total(*args)
+            maps("BJ2", U)
+
+            def evaluate(mx):
+                value(G, x)
+
+                def identify(found):
+                    self.left(found)
+                    same = self.right(found)
+                    result = self.map_value(*args, x, y, same)
+                    return self.trans(self.cong(result, lambda t: self.ev(u, t)), same)
+
+                return self.using_witness(maps("SJ2", U, y=gx), "y", identify)
+
+            self.pair(mapped, self.under("x", (self.member(x, X),), evaluate))
+
+        with self.statement("UI6") as (_, _, _, _, mapped, law):
+            self.carrier_is_set(R)
+            maps("BJ1", G)
+            maps("BJ2", G)
+            maps("BJ1", U)
+
+            def injective(_, mx, my, same):
+                self.chain(self.sym(at(law, x, mx)), self.cong(same, lambda t: self.ev(u, t)), at(law, y, my))
+                return maps("IJ2", G, x=x, y=y)
+
+            self.law(self.parse(MAPS["IJ3"][1][1]), "xy", injective)
+            maps("IJ3", F)
+
+            def surjective(goal, my):
+                value(U, y)
+
+                def hit(found):
+                    mx = self.left(found)
+                    member = self.map_value_member(mapped, x, X, Y, f)
+                    self.trans(at(law, x, mx), self.right(found))
+                    same = maps("IJ2", U, x=fx, y=y)
+                    return self.witness(goal, x, self.pair(mx, same))
+
+                return self.using_witness(maps("SJ2", G, y=uy), "x", hit)
+
+            self.law(self.parse(MAPS["SJ3"][1][1]), "y", surjective)
+            maps("SJ3", F)
+            maps("BJ3", F)
+
+        with self.statement("UI7") as (_, _, first, second, mh, mk, left, right, mapped, law):
+            self.left(first)
+            self.left(second)
+            bij = self.lift(STATEMENTS, "UI6")
+            self.carrier_is_set(Q)
+            maps("BJ1", U)
+
+            def image(t):
+                return self.map_value_member(mapped, t, X, Y, f)
+
+            def compare(goal, ma, mb):
+                image(a)
+                image(b)
+                lhs = self.qd(8, x=a, y=b)
+                other = self.qd(8, X=Y, S=T, g=u, x=self.ev(f, a), y=self.ev(f, b))
+                rhs = self.rw(other, at(law, a, ma), at(law, b, mb))
+                return self.both(lambda d: self.iff_out(rhs, self.iff_out(lhs, d), True),
+                                 lambda d: self.iff_out(lhs, self.iff_out(rhs, d), True), goal)
+
+            def rational(mx):
+                hx = self.ev(h, x)
+                member = self.map_value_member(mh, x, source, X, h)
+                self.map_value_member(mk, x, source, Y, k)
+                image(hx)
+                self.chain(at(law, hx, member), at(left, x, mx), self.sym(at(right, x, mx)))
+                return maps("IJ2", U, x=self.ev(f, hx), y=self.ev(k, x))
+
+            order, _ = self.parts(self.parts(self.goal)[1])
+            self.join(bij, self.law(order, "ab", compare), self.under("x", (self.member(x, source),), rational))
+
+        with self.statement("UI8") as (first_model, second_model):
+            _, first, _, _ = self.unpack(first_model, 4)
+            _, second, _, _ = self.unpack(second_model, 4)
+            self.left(first)
+            self.left(second)
+            mapped, law = self.unpack(self.lift(STATEMENTS, "UI5"), 2)
+            witness = self.lift(STATEMENTS, "UI7", f=graph)
+            predicate = self.parse(ISO_PROPERTY)
+            candidate = self.assume(predicate)
+            self.left(candidate)
+            mapping(F)
+
+            def identify(mx):
+                self.map_value_member(mapped, x, X, Y, graph)
+                at(law, x, mx)
+                return self.lift(STATEMENTS, "UI3", y=self.ev(graph, x))
+
+            self.under("x", (self.member(x, X),), identify)
+            equal = self.lift(QUOTIENT_STATEMENTS, "MP3", g=graph)
+            only = self.gen(self.close(candidate, equal), "f")
+            self.cite("一意存在:導入", {"φ¹": (predicate, ("f",))}, {"t": graph}, args=(witness, only))
+
+    def model_correspondences(self):
+        x, y, A, X, R, j = map(self.atom, ("x", "y", "A", "X", "ℝ", "ιℝ"))
+        source = self.car(self.atom("ℚ"))
+
+        # Package the hypotheses once per model, then use the same interface
+        # in every ordered pair and representative computation.
+        for code in REAL_MODELS:
+            with self.statement(code + "14"):
+                carrier, _, iso = self.unpack(self.lift(STATEMENTS, code + "9"), 3)
+                mapped = self.claim("EM1") if code == "CQ" else self.lift(STATEMENTS, code + "7")
+                law = self.under("x", (self.member(x, source),), lambda _: self.lift(STATEMENTS, code + "10"))
+                self.join(carrier, iso, mapped, law)
+
+        def model(code):
+            self.lift(STATEMENTS, code + "14")
+            return tuple(map(self.parse, REAL_MODELS[code][1:5]))
+
+        def terms(left, right):
+            first = model(left)
+            second = first if left == right else model(right)
+            return dict(zip("XSghYTuk", first + second, strict=True))
+
+        for left in REAL_MODELS:
+            for right in REAL_MODELS:
+                with self.statement("UI" + left[0] + right[0]):
+                    self.lift(STATEMENTS, "UI8", **terms(left, right))
+
+        w = self.parse(WA)
+        with self.statement("PC1") as (_, my):
+            self.real_field_facts()
+            self.claim("EM3")
+            self.we(13)
+            jy = self.image(j, R, y)
+            lower = self.dc(12, x=y, r=w)
+            upper = self.we(15)
+            opposite = self.use("LO4", w, jy, base=R)
+
+            def forward(hit):
+                denied = self.iff_out(opposite, self.right(self.iff_out(lower, hit)), True)
+                return self.deny(self.member(y, self.op("RatUpper", A)),
+                                 lambda m: self.not_out(denied, self.iff_out(upper, m)))
+
+            def reverse(no):
+                denied = self.deny(self.leq(w, jy, R), lambda le: self.not_out(no, self.iff_out(upper, le, True)))
+                return self.iff_out(lower, self.pair(my, self.iff_out(opposite, denied)), True)
+
+            self.both(forward, reverse)
+
+        with self.statement("PC2"):
+            v = self.parse(WX)
+            self.we(13)
+            self.we(13, A=X)
+            first, second = self.dc(22, r=w), self.dc(22, r=v)
+            upper = self.we(17)
+
+            def reverse(same):
+                evaluated = self.cong(same, lambda t: self.ev(self.atom("DedEval"), t))
+                return self.iff_out(upper, self.chain(self.sym(first), evaluated, second), True)
+
+            self.both(lambda hit: self.cong(self.iff_out(upper, hit), lambda t: self.op("RealCut", t)), reverse)
+
+        def representative(code, point):
+            _, domain, relation, *_ = QUOTIENT_MODELS[code]
+            self.lift(STATEMENTS, {"WQ": "WE30", "MQ": "BM26", "IQ": "NI36"}[code])
+            self.lift(QUOTIENT_STATEMENTS, "QT3", X=self.atom(domain), R=self.atom(relation), x=point)
+            return self.op("EqClass", self.atom(relation), point), self.lift(STATEMENTS, code + "4", x=point)
+
+        def identify(left, right, point, result):
+            self.lift(STATEMENTS, "UI3", x=point, y=result, **terms(left, right))
+
+        with self.statement("PC3"):
+            point, evaluation = representative("WQ", A)
+            self.we(13)
+            self.dc(20, r=w)
+            self.trans(self.dc(22, r=w), self.sym(evaluation))
+            identify("WQ", "DQ", point, self.parse(CUT_FROM_SET))
+
+        with self.statement("PC4"):
+            point, evaluation = representative("MQ", x)
+            self.bm(3)
+            result, image = representative("WQ", self.parse(MX))
+            self.chain(image, self.sym(self.bm(5)), self.sym(evaluation))
+            identify("MQ", "WQ", point, result)
+
+        with self.statement("PC5"):
+            point, evaluation = representative("IQ", x)
+            self.ni(11)
+            result, image = representative("MQ", self.op("IntLeft", x))
+            self.chain(image, self.sym(self.ni(24)), self.sym(evaluation))
+            identify("IQ", "MQ", point, result)
+
+        with self.statement("PC6"):
+            r = self.ev(self.atom("DedEval"), A)
+            self.dc(1)
+            self.carrier_is_set(R)
+            self.map_value_member(self.dc(9), A, self.atom("DedCuts"), self.car(R), self.atom("DedEval"))
+            self.ni(37, r=r)
+            result, image = representative("IQ", self.parse(INTERVAL_FROM_CUT))
+            self.trans(image, self.ni(38, r=r))
+            identify("DQ", "IQ", A, result)
+
+        with self.statement("PC7"):
+            point, evaluation = representative("MQ", x)
+            result = self.rclass(x)
+            direct = self.bm(16)
+            member = self.rw(self.bm(8), direct)
+            identity = self.cite("写像:恒等写像の値", terms=dict(X=self.car(R), x=result),
+                                 args=(self.carrier_is_set(R), member))
+            self.chain(identity, self.sym(direct), self.sym(evaluation))
+            identify("MQ", "CQ", point, result)

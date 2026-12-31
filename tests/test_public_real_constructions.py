@@ -256,6 +256,20 @@ def test_definition_mutation(fresh_seeded_session, symbol, old, new, keys):
     ("CQ2", "x ∈ Car(ℚ)"),
     *((code + "10", "x ∈ Car(ℚ)") for code in ("DQ", "WQ", "MQ", "IQ", "CQ")),
     *((code + "13", "y ∈ Car(ℚ)") for code in ("DQ", "WQ", "MQ", "IQ", "CQ")),
+    ("UI1", STATEMENTS["UI1"][1][-1]),
+    ("UI2", STATEMENTS["UI2"][1][-2]),
+    ("UI2", "x ∈ X"),
+    ("UI3", "y ∈ Y"),
+    ("UI3", "ev(u, y) = ev(g, x)"),
+    ("UI4", "IsBijection(u, Y, Car(ℝ))"),
+    ("UI5", "IsSet(Y)"),
+    ("UI6", STATEMENTS["UI6"][1][-1]),
+    ("UI7", "IsMap(f, X, Y)"),
+    ("UI7", STATEMENTS["UI7"][1][-1]),
+    *(("UI2", premise) for premise in STATEMENTS["UI2"][1][:8]),
+    *(("UI8", premise) for premise in STATEMENTS["UI8"][1]),
+    *((key, premise) for key in ("PC1", "PC2", "PC3", "PC4", "PC5", "PC6", "PC7")
+      for premise in STATEMENTS[key][1]),
 ])
 def test_required_hypotheses(fresh_seeded_session, key, dropped):
     check_missing_hypothesis(fresh_seeded_session, STATEMENTS, original_proof, key, dropped)

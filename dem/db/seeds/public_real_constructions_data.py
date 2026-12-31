@@ -702,4 +702,88 @@ for _code, (_title, _domain, _order, _iso, _rat, _value) in REAL_MODELS.items():
     })
 
 
+# M8. Keep the comparison on each source independent of its real evaluation.
+def rational_triangle(g, h):
+    return f"(∀ x. (x ∈ Car(ℚ) → ev({g}, ev({h}, x)) = ev(ιℝ, x)))"
+
+
+def rational_iso(X, S, h, Y, T, k, f="f"):
+    order = (f"(∀ a. ∀ b. (a ∈ {X} → (b ∈ {X} → (⟨,⟩(a, b) ∈ {S} ↔ "
+             f"⟨,⟩(ev({f}, a), ev({f}, b)) ∈ {T}))))")
+    fixes = f"(∀ x. (x ∈ Car(ℚ) → ev({f}, ev({h}, x)) = ev({k}, x)))"
+    return f"(IsBijection({f}, {X}, {Y}) ∧ ({order} ∧ {fixes}))"
+
+
+def model_pair(left, right):
+    _, X, S, _, h, _ = REAL_MODELS[left]
+    _, Y, T, _, k, _ = REAL_MODELS[right]
+    return rational_iso(X, S, h, Y, T, k)
+
+
+def ordered_model(domain, order, iso, embedding):
+    return (f"(IsSet({domain}) ∧ ({real_iso(domain, order, iso)} ∧ "
+            f"(IsMap({embedding}, Car(ℚ), {domain}) ∧ {rational_triangle(iso, embedding)})))")
+
+
+MODEL_PAIR = (ordered_model("X", "S", "g", "h"), ordered_model("Y", "T", "u", "k"))
+
+ISO_BASE = ("IsSet(X)", "IsSet(Y)", real_iso("X", "S", "g"), real_iso("Y", "T", "u"))
+ISO_MODELS = (*ISO_BASE, "IsMap(h, Car(ℚ), X)", "IsMap(k, Car(ℚ), Y)",
+              rational_triangle("g", "h"), rational_triangle("u", "k"))
+ISO_PROPERTY = rational_iso("X", "S", "h", "Y", "T", "k")
+ISO_MATCH = "ev(u, y) = ev(g, x)"
+ISO_TOTAL = f"(∀ x. (x ∈ X → (∃! y. (y ∈ Y ∧ {ISO_MATCH}))))"
+ISO_GRAPH = "(" + bounded_graph("X", "Y", ISO_MATCH) + ")"
+ISO_VALUES = "(∀ x. (x ∈ X → ev(u, ev(f, x)) = ev(g, x)))"
+ISO_MAP = ("IsSet(X)", "IsSet(Y)", "IsBijection(g, X, Car(ℝ))", "IsBijection(u, Y, Car(ℝ))")
+STATEMENTS.update({
+    "UI1": ("実数の比較:有理上界による分離",
+            ("r ∈ Car(ℝ)", "s ∈ Car(ℝ)"),
+            "(r = s ↔ (∀ q. (q ∈ Car(ℚ) → (le(ℝ, r, ev(ιℝ, q)) ↔ le(ℝ, s, ev(ιℝ, q))))))"),
+    "UI2": ("構成間の同型:有理数を保てば評価が一致",
+            (*ISO_MODELS, ISO_PROPERTY, "x ∈ X"), "ev(u, ev(f, x)) = ev(g, x)"),
+    "UI3": ("構成間の同型:評価による像の同定",
+            (*MODEL_PAIR, ISO_PROPERTY, "x ∈ X", "y ∈ Y", ISO_MATCH), "ev(f, x) = y"),
+    "UI4": ("構成間の同型:評価が一致する元の一意存在", (ISO_MAP[0], *ISO_MAP[2:]), ISO_TOTAL),
+    "UI5": ("構成間の同型:評価が一致する写像の構成", ISO_MAP,
+            f"(IsMap({ISO_GRAPH}, X, Y) ∧ (∀ x. (x ∈ X → ev(u, ev({ISO_GRAPH}, x)) = ev(g, x))))"),
+    "UI6": ("構成間の同型:評価が一致する写像の全単射性",
+            (*ISO_MAP, "IsMap(f, X, Y)", ISO_VALUES), "IsBijection(f, X, Y)"),
+    "UI7": ("構成間の同型:評価の一致から順序と有理数の保存",
+            (*ISO_MODELS, "IsMap(f, X, Y)", ISO_VALUES), ISO_PROPERTY),
+    "UI8": ("構成間の同型:有理数を保つ順序同型の一意存在", MODEL_PAIR, f"∃! f. {ISO_PROPERTY}"),
+})
+
+for _code, (_title, _domain, _order, _iso, _rat, _) in REAL_MODELS.items():
+    STATEMENTS[_code + "14"] = (
+        _title + ":有理数の埋め込みを備えた実数のモデル", (), ordered_model(_domain, _order, _iso, _rat),
+    )
+
+for _left, (_a, *_) in REAL_MODELS.items():
+    for _right, (_b, *_) in REAL_MODELS.items():
+        STATEMENTS["UI" + _left[0] + _right[0]] = (
+            f"{_a}から{_b}へ:有理数を保つ順序同型の一意存在", (), f"∃! f. {model_pair(_left, _right)}",
+        )
+
+CUT_FROM_SET = "RealCut(ev(WeierEval, A))"
+INTERVAL_FROM_CUT = IN_GRID.replace("(r)", "(ev(DedEval, A))")
+STATEMENTS.update({
+    "PC1": ("上界と切断:下組は有理上界集合の補集合", ("A ∈ WeierSets", "y ∈ Car(ℚ)"),
+            f"(y ∈ {CUT_FROM_SET} ↔ ¬(y ∈ RatUpper(A)))"),
+    "PC2": ("上界と切断:上界集合の一致と下組の一致",
+            ("A ∈ WeierSets", "X ∈ WeierSets"),
+            f"(RatUpper(A) = RatUpper(X) ↔ {CUT_FROM_SET} = RealCut(ev(WeierEval, X)))"),
+    "PC3": ("上界と切断:商から下組への対応", (model_pair("WQ", "DQ"), "A ∈ WeierSets"),
+            f"ev(f, EqClass(WeierEq, A)) = {CUT_FROM_SET}"),
+    "PC4": ("単調列と上界:値域の類への対応", (model_pair("MQ", "WQ"), "x ∈ MonoSeqs"),
+            "ev(f, EqClass(MonoEq, x)) = EqClass(WeierEq, Image(x, ω))"),
+    "PC5": ("区間列と単調列:左端列の類への対応", (model_pair("IQ", "MQ"), "x ∈ IntSeqs"),
+            "ev(f, EqClass(IntEq, x)) = EqClass(MonoEq, IntLeft(x))"),
+    "PC6": ("切断と区間列:格子近似の類への対応", (model_pair("DQ", "IQ"), "A ∈ DedCuts"),
+            f"ev(f, A) = EqClass(IntEq, {INTERVAL_FROM_CUT})"),
+    "PC7": ("単調列と実数:コーシー列の類への対応", (model_pair("MQ", "CQ"), "x ∈ MonoSeqs"),
+            f"ev(f, EqClass(MonoEq, x)) = {rcls('x')}"),
+})
+
+
 THEOREM_NAMES = tuple(row[0] for row in STATEMENTS.values())
