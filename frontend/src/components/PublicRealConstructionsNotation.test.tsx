@@ -15,7 +15,7 @@ afterEach(() => setLanguage('ja'))
 
 it('pins the real constructions notation fixture', () => {
   expect(createHash('sha256').update(readFileSync('src/test/fixtures/public-real-constructions.json')).digest('hex'))
-    .toBe('826342e9953553004b1a6c43682d830b37b7c6743e0c6c4525b2f9664b1e6c94')
+    .toBe('edf7c796229d1875fcfcbc1b889592badff88f477b2935a21126c2c2e92153d6')
 })
 
 it.each(fixture.samples)('round-trips and renders $text', ({ text, tokens }) => {
@@ -45,6 +45,10 @@ it.each(fixture.samples)('round-trips and renders $text', ({ text, tokens }) => 
   if (text === 'IntLeft(x)') expect(latex).toBe('\\mathsf{L}\\left(x\\right)')
   if (text === 'IntRight(x)') expect(latex).toBe('\\mathsf{U}\\left(x\\right)')
   if (text === 'IntEval') expect(latex).toBe('\\Phi_{\\mathsf{Nest}}')
+  if (text === 'DedLe') expect(latex).toBe('\\mathsf{Le}_{\\mathsf{Ded}}')
+  if (text.startsWith('QuotLe(')) expect(latex).toContain('\\mathsf{QLe}')
+  if (text.startsWith('RealLift(')) expect(latex).toContain('\\mathsf{Lift}')
+  if (text.endsWith('Rat')) expect(latex).toBe('\\iota_{\\mathsf{' + text.slice(0, -3) + '}}')
   if (text === 'IntLe' || text === 'IntEq' || text === 'x ∈ IntSeqs') expect(latex).toContain('\\mathsf{Nest}')
   if (text === 'lim(ℝ, a)') expect(latex).toBe('\\lim_{n\\to\\infty}^{\\mathbb{R}}\\left(a\\right)_{n}')
   if (text === 'IsConvergentSeq(x, F)') expect(latex).toContain('ConvergesIn')
@@ -56,6 +60,7 @@ it.each([
   ['MonoSeqs', 0], ['MonoEq', 0], ['MonoLe', 0], ['MonoEval', 0],
   ['PrefixMax', 1], ['PrefixMin', 1], ['GridUp', 1], ['GridLow', 1],
   ['IntLeft', 1], ['IntRight', 1], ['IntSeqs', 0], ['IntEq', 0], ['IntLe', 0], ['IntEval', 0],
+  ['QuotLe', 3], ['RealLift', 3], ['DedLe', 0], ['DedRat', 0], ['WeierRat', 0], ['MonoRat', 0], ['IntRat', 0],
 ] as const)('offers %s with %i arguments', (name, arity) => {
   const item = buildSymbolCompletionItems(symbols, new Map(), {}).find(i => i.insertionSpelling === name)
   expect(createSymbolNode(item!.symbol).children).toHaveLength(arity)
@@ -63,7 +68,7 @@ it.each([
 
 it.each(['ja', 'en'] as const)('labels the new definitions and proofs in %s', language => {
   setLanguage(language)
-  expect(fixture.copy).toHaveLength(502)
+  expect(fixture.copy).toHaveLength(657)
   for (const row of fixture.copy) {
     const copy = publicSetCopy(row.id)
     expect(copy?.name).toBe(row[language])

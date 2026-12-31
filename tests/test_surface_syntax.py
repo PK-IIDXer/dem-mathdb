@@ -53,7 +53,7 @@ def test_round_trip_all_formulas(all_seeded_session: Session) -> None:
         assert parse_core(rendered, table) == tokens, formula_id
         assert parse_convenience(rendered, table) == tokens, formula_id
         formula_count += 1
-    assert formula_count == 62630
+    assert formula_count == 63603
 
 
 @pytest.mark.parametrize("parser", (parse_core, parse_convenience))
@@ -234,6 +234,7 @@ def test_lexer_longest_match(all_seeded_session: Session) -> None:
         ("M", "MonoSeqs"), ("M", "MonoEq"), ("M", "MonoLe"), ("M", "MonoEval"),
         ("P", "PrefixMax"), ("P", "PrefixMin"), ("G", "GridUp"), ("G", "GridLow"),
         ("IntLe", "IntLeft"),
+        ("Quot", "QuotLe"), ("R", "RealLift"), ("W", "WeierRat"), ("M", "MonoRat"), ("I", "IntRat"),
         ("S", "SeqRing"), ("N", "NullIdeal"),
         *(("I", long) for long in (
             "IntLeft", "IntRight", "IntSeqs", "IntEq", "IntLe", "IntEval",

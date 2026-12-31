@@ -3,9 +3,12 @@
 from contextlib import contextmanager
 
 from dem.db.seeds._variable_pool import get_variable
+from dem.db.seeds.public_orders_data import STATEMENTS as ORDERS
 from dem.db.seeds.public_quotient_rings_data import STATEMENTS as QUOTIENT_RINGS
 from dem.db.seeds.public_quotients_data import MAP_PROPERTY_STATEMENTS as MAPS, QUOTIENT_STATEMENTS
 from dem.db.seeds.public_real_constructions_data import (
+    CB_DOMAIN, LIFT, LIFT_BODY, ON_REPS, QUOTIENT_MODELS, REAL_MODELS,
+    class_comparison,
     IL, IR, IN_BODY, IN_VALUE, IW, IN_EQ, IN_LE, IN_GRID, IV, JV, covers,
     GRID_A, GRID_B, GRID_G, GRID_H, GRID_WIDTH, STEP, lower_point, prefix_condition,
     CB_PROJECTION, COMPARE, CUT_BODY, CUT_IMAGE, CUT_SUP, DEFINITIONS, STATEMENTS, THEOREM_NAMES,
@@ -138,6 +141,10 @@ class ConstructionProofs(RealsProofs):
         self.interval_limits()
         self.interval_comparison()
         self.interval_representatives()
+        self.quotient_order()
+        self.order_transport()
+        self.construction_isomorphisms()
+        self.rational_embeddings()
 
     def quotient_comparison(self):
         X, R, f, x, y, a, b = map(self.atom, "XRfxyab")
@@ -2360,3 +2367,372 @@ class ConstructionProofs(RealsProofs):
             self.q_claim("SE4", c=x)
             self.ni(39)
             self.rw(self.ni(24, x=self.ordered(seq, seq)), self.ni(1, a=seq, b=seq), self.bm(28))
+
+    def qd(self, number, **terms):
+        return self.lift(STATEMENTS, f"QD{number}", **terms)
+
+    def quotient_order(self):
+        X, R, S, f, g, x, y, a, b, u, v = map(self.atom, "XRSfgxyabuv")
+        quotient = self.op("Quot", X, R)
+        order = self.op("QuotLe", X, R, S)
+        real = self.atom("ℝ")
+        induced = self.parse(LIFT)
+        cx, cy = (self.op("EqClass", R, t) for t in (x, y))
+        condition = self.parse(class_comparison("x", "y"))
+        for key, rule in (("QD1", "MPa"), ("QD2", "MPb")):
+            with self.statement(key):
+                self.lift(QUOTIENT_STATEMENTS, "QT1")
+                terms = dict(X=quotient, Y=quotient)
+                if key == "QD2":
+                    terms.update(x=a, y=b)
+                graph = self.lift(QUOTIENT_STATEMENTS, rule, props={"φ²": (condition, ("x", "y"))}, **terms)
+                self.rw(graph, self.sym(self.definition("QuotLe", X, R, S)))
+
+        with self.statement("QD3") as (_, kernel, _, _, same):
+            self.lift(QUOTIENT_STATEMENTS, "ER1")
+            hit = self.iff_out(self.lift(QUOTIENT_STATEMENTS, "EC5"), same)
+            self.iff_out(self.lift(MAPS, "KR2"), self.rw(hit, kernel))
+
+        with self.statement("QD4") as (_, _, law, mx, my):
+            self.lift(QUOTIENT_STATEMENTS, "QT3")
+            self.lift(QUOTIENT_STATEMENTS, "QT3", x=y)
+            criterion = self.qd(2, a=cx, b=cy)
+            exists = self.parts(self.tokens(criterion))[1]
+
+            def forward(h):
+                def compare(found):
+                    mu, mv, _, _, related = self.unpack(found, 5)
+                    bound = self.iff_out(self.apply(self.uis(law, u, v), mu, mv), related)
+                    bound = self.rw(bound, self.sym(self.qd(3, y=u)), self.sym(self.qd(3, x=y, y=v)))
+                    return self.iff_out(self.apply(self.uis(law, x, y), mx, my), bound, True)
+
+                some = self.iff_out(criterion, h)
+                return self.using_witness(some, "u", lambda first: self.using_witness(first, "v", compare))
+
+            def reverse(h):
+                facts = self.join(mx, my, self.refl(cx), self.refl(cy), h)
+                second = self.witness(self.opened(exists, "x"), y, facts)
+                return self.iff_out(criterion, self.witness(exists, x, second), True)
+
+            self.both(forward, reverse)
+
+        # The unique graph supplied by RC3 is itself a set. Extract its members
+        # by comprehension so the induced map has a term without any choice.
+        props = {"φ¹": (self.parse(LIFT_BODY), ("g",))}
+        with self.statement("QD5") as (only, chosen):
+            self.left(chosen)
+            terms = dict(f=g, X=quotient, Y=self.car(real))
+            self.lift(MAPS, "BJ2", **terms)
+            sg = self.set_of_map(self.lift(MAPS, "SJ1", **terms))
+            definition = self.definition("RealLift", X, R, f)
+            exists = self.opened(self.parts(self.tokens(definition))[1], "z")
+
+            def identify(found):
+                _, other, hit = self.unpack(found, 3)
+                same = self.cite("一意存在:一意性", props, {"y": u, "t": g}, args=(only, other, chosen))
+                return self.rw(hit, same)
+
+            self.comprehension_value(definition, sg, lambda h: self.using_witness(h, "u", identify),
+                                     lambda h: self.witness(exists, g, self.join(sg, chosen, h)))
+
+        with self.statement("QD6") as (only,):
+            some = self.cite("一意存在:存在", props, args=(only,))
+            self.using_witness(some, "g", lambda chosen: self.rw(chosen, self.sym(self.qd(5))))
+
+        with self.statement("QD7") as (_, _, law, _):
+            self.unpack(self.qd(6), 2)
+            terms = dict(S=order, T=self.op("OrdRel", real), g=induced, Y=self.car(real))
+
+            def compare(goal, mx, my):
+                raw = self.compose_iff(self.qd(4), self.apply(self.uis(law, x, y), mx, my), goal=self.tmpl(
+                    "(⟨,⟩(a, b) ∈ S ↔ le(ℝ, ev(f, x), ev(f, y)))", a=cx, b=cy, S=order))
+                return self.compose_iff(raw, self.definition("le", real, self.ev(f, x), self.ev(f, y)), goal)
+
+            self.law(self.tmpl(STATEMENTS["RC4"][1][3], **terms), "xy", compare)
+            self.lift(STATEMENTS, "RC4", **terms)
+
+    def order_transport(self):
+        X, S, g, h, x, y, z, j = map(self.atom, ("X", "S", "g", "h", "x", "y", "z", "ιℝ"))
+        R, Q = self.atom("ℝ"), self.atom("ℚ")
+        target, source = self.car(R), self.car(Q)
+        gx, gy, gz = (self.ev(g, t) for t in (x, y, z))
+        hx, hy = self.ev(h, x), self.ev(h, y)
+        bij = dict(f=g, X=X, Y=target)
+
+        with self.statement("QD8") as (iso, mx, my):
+            law = self.apply(self.uis(self.right(iso), x, y), mx, my)
+            self.both(lambda hit: self.fold("le", R, gx, gy, fact=self.iff_out(law, hit)),
+                      lambda le: self.iff_out(law, self.unfold(le), True))
+
+        with self.statement("QD9") as (_, _, iso):
+            self.grid_field(R)
+            self.carrier_is_set(R)
+            self.left(iso)
+            self.lift(MAPS, "BJ1", **bij)
+            mapping = self.lift(MAPS, "IJ1", **bij)
+
+            def values(*points):
+                for p in points:
+                    self.map_value_member(mapping, p, X, target, g)
+
+            def reflexive(_, mx):
+                values(x)
+                return self.iff_out(self.qd(8, y=x), self.use("PS1", gx, base=R), True)
+
+            def transitive(_, mx, my, mz, xy, yz):
+                values(x, y, z)
+                self.iff_out(self.qd(8), xy)
+                self.iff_out(self.qd(8, x=y, y=z), yz)
+                return self.iff_out(self.qd(8, y=z), self.use("PS2", gx, gy, gz, base=R), True)
+
+            def antisymmetric(_, mx, my, xy, yx):
+                values(x, y)
+                self.iff_out(self.qd(8), xy)
+                self.iff_out(self.qd(8, x=y, y=x), yx)
+                self.use("PS3", gx, gy, base=R)
+                return self.lift(MAPS, "IJ2", **bij)
+
+            def comparable(goal, mx, my):
+                values(x, y)
+                first, second = self.parts(goal)
+                return self.split(self.use("LO2", gx, gy, base=R),
+                                  lambda le: self.or_in(self.iff_out(self.qd(8), le, True), second),
+                                  lambda le: self.or_in(self.iff_out(self.qd(8, x=y, y=x), le, True), first, True))
+
+            self.law(self.tmpl(ORDERS["OR5"][1][2], R=S), "x", reflexive)
+            for key, variables, derive in (("OR5", "xyz", transitive), ("OR8", "xy", antisymmetric),
+                                           ("OR11", "xy", comparable)):
+                self.law(self.tmpl(ORDERS[key][1][-1], R=S), variables, derive)
+                self.lift(ORDERS, key, R=S)
+
+        with self.statement("QD10") as (sx, _, mapped, law):
+            sets = self.carrier_is_set(Q), sx, self.carrier_is_set(R)
+            self.lift(MAPS, "BJ2", **bij)
+            maps = mapped, self.lift(MAPS, "SJ1", **bij)
+            self.cite("写像:合成は写像", terms=dict(X=source, Y=X, Z=target, f=h, g=g), args=(*sets, *maps))
+            self.claim("EM1")
+
+            def at(mx):
+                value = self.composed_value(sets, maps, mx, source, X, target, h, g, x)
+                return self.trans(value, self.mp(self.ui(law, x), mx))
+
+            self.under("x", (self.member(x, source),), at)
+            self.lift(QUOTIENT_STATEMENTS, "MP3", X=source, Y=target, f=self.op("∘", g, h), g=j)
+
+        with self.statement("QD11") as (_, law):
+            self.claim("EM4")
+
+            def injective(_, mx, my, same):
+                left, right = (self.mp(self.ui(law, t), mt) for t, mt in ((x, mx), (y, my)))
+                self.chain(self.sym(left), self.cong(same, lambda p: self.ev(g, p)), right)
+                return self.lift(MAPS, "IJ2", X=source, Y=target, f=j)
+
+            terms = dict(f=h, X=source, Y=X)
+            self.law(self.tmpl(MAPS["IJ3"][1][1], **terms), "xy", injective)
+            self.lift(MAPS, "IJ3", **terms)
+
+        with self.statement("QD12") as (_, _, mapped, law, mx, my):
+            self.carrier_is_set(Q)
+            for p in (x, y):
+                self.map_value_member(mapped, p, source, X, h)
+            compare = self.rw(self.qd(8, x=hx, y=hy), self.mp(self.ui(law, x), mx), self.mp(self.ui(law, y), my))
+            rational = self.claim("EM5")
+            self.both(lambda h: self.iff_out(compare, self.iff_out(rational, h), True),
+                      lambda h: self.iff_out(rational, self.iff_out(compare, h), True))
+
+    def construction_isomorphisms(self):
+        real, x, y, a, b = map(self.atom, "ℝxyab")
+        target = self.car(real)
+        cuts, ded = self.atom("DedCuts"), self.atom("DedEval")
+        for key, rule in (("DQ1", "MPa"), ("DQ2", "MPb")):
+            with self.statement(key):
+                self.dc(1)
+                graph = self.lift(QUOTIENT_STATEMENTS, rule, props={"φ²": (self.parse("x ⊂ y"), ("x", "y"))},
+                                  X=cuts, Y=cuts)
+                self.rw(graph, self.sym(self.definition("DedLe")))
+
+        with self.statement("DQ3"):
+            def compare(goal, *_):
+                inclusion = self.lift(STATEMENTS, "DQ2", x=a, y=b)
+                order = self.iff_trans(inclusion, self.dc(24, A=a, X=b))
+                return self.compose_iff(order, self.definition("le", real, self.ev(ded, a), self.ev(ded, b)), goal)
+
+            self.pair(self.dc(26), self.law(self.parts(self.goal)[1], "ab", compare))
+
+        for code, (_, domain, equality, comparison, evaluation, _) in QUOTIENT_MODELS.items():
+            X, R, S, f = map(self.atom, (domain, equality, comparison, evaluation))
+            terms = dict(X=X, R=R, f=f)
+            data = dict(**terms, S=S)
+            if code != "WQ":
+                mono = code == "MQ"
+                with self.statement(code + "1"):
+                    self.lift(STATEMENTS, "BM4" if mono else "NI23")
+                    onto = dict(f=f, X=X, Y=target)
+                    grid = self.tmpl(GRID_A if mono else IN_GRID, r=y)
+
+                    def hit(goal, _):
+                        member = self.ga(23, r=y) if mono else self.ni(37, r=y)
+                        same = self.ga(28, r=y) if mono else self.ni(38, r=y)
+                        return self.witness(goal, grid, self.pair(member, same))
+
+                    self.law(self.tmpl(MAPS["SJ3"][1][1], **onto), "y", hit)
+                    self.lift(MAPS, "SJ3", **onto)
+
+                with self.statement(code + "2"):
+                    self.carrier_is_set(real)
+                    self.lift(STATEMENTS, "BM1" if mono else "NI3")
+                    self.lift(STATEMENTS, code + "1")
+                    self.lift(STATEMENTS, "BM25" if mono else "NI35")
+                    self.lift(STATEMENTS, "RC3", Y=target, **terms)
+
+            kernel, equiv, only = {
+                "WQ": ("WE29", "WE30", "WE31"),
+                "MQ": ("BM25", "BM26", "MQ2"),
+                "IQ": ("NI35", "NI36", "IQ2"),
+            }[code]
+
+            def representative_order(*_):
+                if code == "WQ":
+                    return self.we(28, A=x, X=y)
+                return self.bm(24) if code == "MQ" else self.ni(31)
+
+            for suffix in ("3", "4", "5"):
+                with self.statement(code + suffix) as guards:
+                    if suffix != "4":
+                        self.lift(STATEMENTS, equiv)
+                        self.lift(STATEMENTS, kernel)
+                        self.law(self.tmpl(ON_REPS, **data), "xy", representative_order)
+                    if suffix != "3":
+                        self.lift(STATEMENTS, only)
+                    if suffix == "3":
+                        self.qd(4, **data)
+                    elif suffix == "4":
+                        self.mp(self.ui(self.right(self.qd(6, **terms)), x), guards[0])
+                    else:
+                        self.qd(7, **data)
+
+        # The Cauchy quotient is already the real carrier (CB3).
+        identity = self.op("id", target)
+        C, E, projection = map(self.parse, (CB_DOMAIN, QCOS, CB_PROJECTION))
+
+        def identity_at(t, member):
+            return self.cite("写像:恒等写像の値", terms=dict(X=target, x=t), args=(self.need(self.isset(target)), member))
+
+        with self.statement("CQ1"):
+            self.carrier_is_set(real)
+            self.cb(15)
+            self.cb(2)
+            same = self.cb(3)
+            bij = self.lift(MAPS, "BJ4", X=target)
+            bij = self.rewrite(same, bij, lambda t: self.op("IsBijection", identity, t, target))
+
+            def at(_):
+                member = self.lift(QUOTIENT_STATEMENTS, "QT3", X=C, R=E)
+                real_class = self.rw(member, self.sym(same))
+                return self.trans(identity_at(self.rclass(x), real_class), self.sym(self.cb(5)))
+
+            self.pair(bij, self.under("x", (self.member(x, C),), at))
+            self.qd(5, X=C, R=E, f=projection, g=identity)
+
+        with self.statement("CQ2"):
+            self.carrier_is_set(real)
+            self.claim("EM3")
+            jx = self.image(self.atom("ιℝ"), real, x)
+            embedded = self.claim("EM2")
+            self.trans(self.cong(self.sym(embedded), lambda t: self.ev(identity, t)),
+                       identity_at(jx, self.need(self.member(jx, target))))
+
+        with self.statement("CQ3"):
+            self.carrier_is_set(real)
+
+            def compare(goal, ma, mb):
+                first, second = identity_at(a, ma), identity_at(b, mb)
+                return self.both(lambda h: self.rw(h, self.sym(first), self.sym(second)),
+                                 lambda h: self.rw(h, first, second), goal)
+
+            self.pair(self.lift(MAPS, "BJ4", X=target), self.law(self.parts(self.goal)[1], "ab", compare))
+
+    def rational_embeddings(self):
+        x, real, rational = self.atom("x"), self.atom("ℝ"), self.atom("ℚ")
+        source, target = self.car(rational), self.car(real)
+        for code, (_, domain, order, iso, embedding, value) in REAL_MODELS.items():
+            X, S, g, h, t = map(self.parse, (domain, order, iso, embedding, value))
+            iso_key = code + ("5" if code in QUOTIENT_MODELS else "3")
+            if code in QUOTIENT_MODELS:
+                _, carrier, equality, comparison, _, representative = QUOTIENT_MODELS[code]
+                base = dict(X=self.atom(carrier), R=self.atom(equality))
+                rep = self.parse(representative)
+                equiv = {"WQ": "WE30", "MQ": "BM26", "IQ": "NI36"}[code]
+
+            # Keep the carrier, its order and the isomorphism together. The
+            # embedding proofs can then reuse the same ordered set.
+            with self.statement(code + "9"):
+                iso_fact = self.lift(STATEMENTS, iso_key)
+                if code == "CQ":
+                    self.real_field_facts()
+                    carrier_set = self.carrier_is_set(real)
+                    total_order = self.unfold(self.use("ORG3", base=real))
+                else:
+                    if code == "DQ":
+                        carrier_set = self.dc(1)
+                        self.lift(STATEMENTS, "DQ1")
+                    else:
+                        self.lift(STATEMENTS, equiv)
+                        carrier_set = self.lift(QUOTIENT_STATEMENTS, "QT1", **base)
+                        self.qd(1, S=self.atom(comparison), **base)
+                    total_order = self.qd(9, X=X, S=S, g=g)
+                self.join(carrier_set, total_order, iso_fact)
+
+            if code != "CQ":
+                with self.statement(code + "6"):
+                    if code == "DQ":
+                        self.left(self.dc(28))
+                    else:
+                        self.lift(STATEMENTS, equiv)
+                        self.lift(STATEMENTS, {"WQ": "WE22", "MQ": "BM27", "IQ": "NI39"}[code])
+                        self.lift(QUOTIENT_STATEMENTS, "QT3", x=rep, **base)
+
+                for suffix in ("7", "8"):
+                    with self.statement(code + suffix):
+                        sets = self.carrier_is_set(rational), self.left(self.lift(STATEMENTS, code + "9"))
+                        total = self.function_total(source, X, lambda p: self.tmpl(value, x=p),
+                                                    lambda p, _: self.lift(STATEMENTS, code + "6", x=p))
+                        condition = self.eq(self.atom("y"), t)
+                        if suffix == "7":
+                            fact = self.map_from_total(condition, source, X, sets, total)
+                        else:
+                            self.lift(STATEMENTS, code + "6")
+                            fact = self.map_value(condition, source, X, sets, total, x, t, self.refl(t))
+                        self.rw(fact, self.sym(self.definition(embedding)))
+
+            with self.statement(code + "10"):
+                if code == "CQ":
+                    self.rewrite(self.sym(self.claim("EM2")), self.lift(STATEMENTS, "CQ2"),
+                                 lambda z: self.eq(self.ev(g, z), t))
+                else:
+                    image = self.lift(STATEMENTS, code + "8")
+                    if code == "DQ":
+                        evaluated = self.right(self.dc(28))
+                    else:
+                        self.lift(STATEMENTS, {"WQ": "WE22", "MQ": "BM27", "IQ": "NI39"}[code])
+                        evaluated = self.trans(self.lift(STATEMENTS, code + "4", x=rep),
+                                               self.lift(STATEMENTS, {"WQ": "WE23", "MQ": "BM28", "IQ": "NI40"}[code]))
+                    self.trans(self.cong(image, lambda z: self.ev(g, z)), evaluated)
+
+            for suffix, lemma in (("11", 10), ("12", 11), ("13", 12)):
+                if code == "CQ" and suffix == "12":  # EM4 already states injectivity.
+                    continue
+                with self.statement(code + suffix):
+                    if lemma != 11:
+                        _, _, iso_fact = self.unpack(self.lift(STATEMENTS, code + "9"), 3)
+                    if code == "CQ":
+                        self.claim("EM1")
+                    else:
+                        self.lift(STATEMENTS, code + "7")
+                    self.under("x", (self.member(x, source),), lambda _: self.lift(STATEMENTS, code + "10"))
+                    if lemma == 12:
+                        self.qd(lemma, X=X, S=S, g=g, h=h)
+                    else:
+                        if lemma == 10:
+                            self.left(iso_fact)
+                        self.qd(lemma, X=X, g=g, h=h)

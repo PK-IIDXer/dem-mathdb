@@ -1424,6 +1424,181 @@
       "latex_template": "\\Phi_{\\mathsf{Nest}}",
       "remarks": null,
       "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 238,
+      "public_id": "f040834a-b6e8-5837-91de-b22898e61bfa",
+      "name": "QuotLe",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{QLe}\\left(#1,#2,#3\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 239,
+      "public_id": "9bb5473f-a8f4-5bc6-9cb9-a1f42ffaa5a0",
+      "name": "RealLift",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Lift}\\left(#1,#2,#3\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 240,
+      "public_id": "07a916e8-e525-51b3-92e5-929f32736ba6",
+      "name": "DedLe",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Le}_{\\mathsf{Ded}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 241,
+      "public_id": "6cf55a85-3dea-5e8b-b406-283a9b81df49",
+      "name": "DedRat",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\iota_{\\mathsf{Ded}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 242,
+      "public_id": "0f0c3e5b-3134-59f9-b2ac-93b2ba69cc51",
+      "name": "WeierRat",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\iota_{\\mathsf{Weier}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 243,
+      "public_id": "68495c63-3304-53d4-8d96-477d8948b8cf",
+      "name": "MonoRat",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\iota_{\\mathsf{Mono}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 244,
+      "public_id": "516c5254-92de-59f9-9941-e48d900a8ceb",
+      "name": "IntRat",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\iota_{\\mathsf{Int}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
     }
   ],
   "samples": [
@@ -2798,6 +2973,266 @@
         },
         {
           "symbol_id": 200,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "DedLe",
+      "tokens": [
+        {
+          "symbol_id": 240,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "DedRat",
+      "tokens": [
+        {
+          "symbol_id": 241,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "WeierRat",
+      "tokens": [
+        {
+          "symbol_id": 242,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "MonoRat",
+      "tokens": [
+        {
+          "symbol_id": 243,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IntRat",
+      "tokens": [
+        {
+          "symbol_id": 244,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(DedEval, ev(DedRat, x)) = ev(ιℝ, x)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 206,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 241,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "QuotLe(WeierSets, WeierEq, WeierLe)",
+      "tokens": [
+        {
+          "symbol_id": 238,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 207,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 209,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 210,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "RealLift(WeierSets, WeierEq, WeierEval) ∘ WeierRat = ιℝ",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 59,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 239,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 207,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 209,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 211,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 242,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "QuotLe(MonoSeqs, MonoEq, MonoLe)",
+      "tokens": [
+        {
+          "symbol_id": 238,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 212,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 213,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 214,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "RealLift(MonoSeqs, MonoEq, MonoEval) ∘ MonoRat = ιℝ",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 59,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 239,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 212,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 213,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 215,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 243,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "QuotLe(IntSeqs, IntEq, IntLe)",
+      "tokens": [
+        {
+          "symbol_id": 238,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 234,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 235,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 236,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "RealLift(IntSeqs, IntEq, IntEval) ∘ IntRat = ιℝ",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 59,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 239,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 234,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 235,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 237,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 244,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
           "de_bruijn_index": null
         }
       ]
@@ -5313,6 +5748,781 @@
       "id": "487c9c33-062b-5437-80be-6451d21cc843",
       "ja": "縮小区間列:定数区間列の評価と有理数の埋め込み",
       "en": "Nested intervals: Compatibility with rational embedding"
+    },
+    {
+      "id": "f040834a-b6e8-5837-91de-b22898e61bfa",
+      "ja": "商の比較関係",
+      "en": "Quotient comparison"
+    },
+    {
+      "id": "d9db3519-4eda-5ce7-91da-d42bb2b3cd23",
+      "ja": "商の比較関係",
+      "en": "Quotient comparison"
+    },
+    {
+      "id": "417c5b02-6782-550c-b447-5039f0ec46ae",
+      "ja": "商の比較関係",
+      "en": "Quotient comparison"
+    },
+    {
+      "id": "9bb5473f-a8f4-5bc6-9cb9-a1f42ffaa5a0",
+      "ja": "実数への誘導写像",
+      "en": "Induced map to the reals"
+    },
+    {
+      "id": "c7820f7c-d0c7-59fc-ac27-9db1b0c4438d",
+      "ja": "実数への誘導写像",
+      "en": "Induced map to the reals"
+    },
+    {
+      "id": "ed4d26e2-ddc5-5899-8923-a8247f3e1bcb",
+      "ja": "実数への誘導写像",
+      "en": "Induced map to the reals"
+    },
+    {
+      "id": "07a916e8-e525-51b3-92e5-929f32736ba6",
+      "ja": "下切断の比較",
+      "en": "Order of lower cuts"
+    },
+    {
+      "id": "2e4cc4bb-cc24-558f-8568-d93f7d5fef0a",
+      "ja": "下切断の比較",
+      "en": "Order of lower cuts"
+    },
+    {
+      "id": "897f933f-4fe1-5d34-bde6-8189263db37f",
+      "ja": "下切断の比較",
+      "en": "Order of lower cuts"
+    },
+    {
+      "id": "6cf55a85-3dea-5e8b-b406-283a9b81df49",
+      "ja": "切断への有理数埋め込み",
+      "en": "Rationals as cuts"
+    },
+    {
+      "id": "d39ac4f9-31ab-547c-80b4-73968bc8cf7b",
+      "ja": "切断への有理数埋め込み",
+      "en": "Rationals as cuts"
+    },
+    {
+      "id": "397d3538-6098-5f17-a57b-418eeca70749",
+      "ja": "切断への有理数埋め込み",
+      "en": "Rationals as cuts"
+    },
+    {
+      "id": "0f0c3e5b-3134-59f9-b2ac-93b2ba69cc51",
+      "ja": "ワイエルシュトラス商への有理数埋め込み",
+      "en": "Rationals as bounded sets"
+    },
+    {
+      "id": "7f086783-085a-5dd8-8051-f51daae404ab",
+      "ja": "ワイエルシュトラス商への有理数埋め込み",
+      "en": "Rationals as bounded sets"
+    },
+    {
+      "id": "1a84ad75-7e55-5be7-92bc-b419aa4a356d",
+      "ja": "ワイエルシュトラス商への有理数埋め込み",
+      "en": "Rationals as bounded sets"
+    },
+    {
+      "id": "68495c63-3304-53d4-8d96-477d8948b8cf",
+      "ja": "単調列商への有理数埋め込み",
+      "en": "Rationals as monotone sequences"
+    },
+    {
+      "id": "8a8ad4b1-b606-5f4a-b333-a0a8340845f4",
+      "ja": "単調列商への有理数埋め込み",
+      "en": "Rationals as monotone sequences"
+    },
+    {
+      "id": "22083116-86b9-5d96-b767-2de716804966",
+      "ja": "単調列商への有理数埋め込み",
+      "en": "Rationals as monotone sequences"
+    },
+    {
+      "id": "516c5254-92de-59f9-9941-e48d900a8ceb",
+      "ja": "縮小区間列商への有理数埋め込み",
+      "en": "Rationals as point intervals"
+    },
+    {
+      "id": "5faddaa8-5ce1-54d0-b540-d84d6687cf4f",
+      "ja": "縮小区間列商への有理数埋め込み",
+      "en": "Rationals as point intervals"
+    },
+    {
+      "id": "de1b8147-7193-561f-b4ff-db37aae3e959",
+      "ja": "縮小区間列商への有理数埋め込み",
+      "en": "Rationals as point intervals"
+    },
+    {
+      "id": "05057269-b08a-59df-836e-9fc647222883",
+      "ja": "商の比較:代表元の比較から得る関係",
+      "en": "Order on the quotient: Relation on classes"
+    },
+    {
+      "id": "54a79bc6-3f91-54a0-9e21-1e214c58dac0",
+      "ja": "商の比較:代表元の比較から得る関係",
+      "en": "Order on the quotient: Relation on classes"
+    },
+    {
+      "id": "532d4570-a302-5332-bdf5-f56768c13621",
+      "ja": "商の比較:比較できる代表元の存在",
+      "en": "Order on the quotient: Witnesses for comparison"
+    },
+    {
+      "id": "ced837a2-26fb-5250-838a-eae6c06923b8",
+      "ja": "商の比較:比較できる代表元の存在",
+      "en": "Order on the quotient: Witnesses for comparison"
+    },
+    {
+      "id": "9f27c424-7226-5ec3-9b81-bf06ec1f73ef",
+      "ja": "商の比較:同値類が等しければ評価が等しい",
+      "en": "Order on the quotient: Equality on a class"
+    },
+    {
+      "id": "8d953424-de2c-57ce-94de-4a9507bc411f",
+      "ja": "商の比較:同値類が等しければ評価が等しい",
+      "en": "Order on the quotient: Equality on a class"
+    },
+    {
+      "id": "eb1b2f0f-235b-52d9-ba70-30be0359a1e2",
+      "ja": "商の比較:代表元からの独立性",
+      "en": "Order on the quotient: Independence of representatives"
+    },
+    {
+      "id": "4382327e-b9a6-526c-8665-9f04f6e219a9",
+      "ja": "商の比較:代表元からの独立性",
+      "en": "Order on the quotient: Independence of representatives"
+    },
+    {
+      "id": "f4c9b1b0-200a-5c23-8ce1-720282518ed0",
+      "ja": "商の比較:一意な誘導写像の取り出し",
+      "en": "Order on the quotient: Extracting the induced graph"
+    },
+    {
+      "id": "97083a01-8c4e-5dc5-aaae-9082a0935638",
+      "ja": "商の比較:一意な誘導写像の取り出し",
+      "en": "Order on the quotient: Extracting the induced graph"
+    },
+    {
+      "id": "9ca4168f-af6d-5e88-8863-f2ca2ee1b272",
+      "ja": "商の比較:誘導全単射の特徴付け",
+      "en": "Order on the quotient: Descending bijection"
+    },
+    {
+      "id": "86d9a09a-8c74-521f-ae8f-083b987b45d1",
+      "ja": "商の比較:誘導全単射の特徴付け",
+      "en": "Order on the quotient: Descending bijection"
+    },
+    {
+      "id": "fa707024-f0d0-5c4a-8502-151c3486ad36",
+      "ja": "商の比較:実数への順序同型",
+      "en": "Order on the quotient: Order isomorphism on a quotient"
+    },
+    {
+      "id": "7b0390d4-00a0-5cac-8012-d126a4a39955",
+      "ja": "商の比較:実数への順序同型",
+      "en": "Order on the quotient: Order isomorphism on a quotient"
+    },
+    {
+      "id": "d1bcb1a2-f8bb-57a7-8d92-7c211c22d520",
+      "ja": "実数への順序同型:比較の移送",
+      "en": "Order on the quotient: Transporting comparisons"
+    },
+    {
+      "id": "01ffc65a-8525-5b96-8bf6-a594742b085b",
+      "ja": "実数への順序同型:比較の移送",
+      "en": "Order on the quotient: Transporting comparisons"
+    },
+    {
+      "id": "f4293e59-c49c-5689-9132-732f86dbd982",
+      "ja": "実数への順序同型:全順序の反映",
+      "en": "Order on the quotient: Reflection of total order"
+    },
+    {
+      "id": "bed71b50-daad-5d2d-80d4-c25973dfb3c5",
+      "ja": "実数への順序同型:全順序の反映",
+      "en": "Order on the quotient: Reflection of total order"
+    },
+    {
+      "id": "199d5617-2c00-5d69-8884-8d95faa9c99a",
+      "ja": "実数への順序同型:有理数の埋め込みと合成",
+      "en": "Order on the quotient: Commuting embeddings"
+    },
+    {
+      "id": "2b263526-899a-529d-a3c4-2b47c281c227",
+      "ja": "実数への順序同型:有理数の埋め込みと合成",
+      "en": "Order on the quotient: Commuting embeddings"
+    },
+    {
+      "id": "ee6e4c63-09c4-5d3b-b759-03710929bd4e",
+      "ja": "実数への順序同型:有理数からの単射",
+      "en": "Order on the quotient: Injectivity on rationals"
+    },
+    {
+      "id": "15711c88-7b4b-5b71-a6aa-67f5c5248a51",
+      "ja": "実数への順序同型:有理数からの単射",
+      "en": "Order on the quotient: Injectivity on rationals"
+    },
+    {
+      "id": "440573ec-d32c-569e-b444-a2de5c5f554f",
+      "ja": "実数への順序同型:有理数の大小の保存と反映",
+      "en": "Order on the quotient: Rational order"
+    },
+    {
+      "id": "9ffa4770-e8e2-58cd-a40f-b3dae2acd832",
+      "ja": "実数への順序同型:有理数の大小の保存と反映",
+      "en": "Order on the quotient: Rational order"
+    },
+    {
+      "id": "af12b366-61fe-5a48-aacf-4f5b77ab0ca5",
+      "ja": "切断:包含で定めた関係",
+      "en": "Dedekind cuts: Inclusion relation"
+    },
+    {
+      "id": "d49cd969-71a8-5625-9d80-7910dd030aaa",
+      "ja": "切断:包含で定めた関係",
+      "en": "Dedekind cuts: Inclusion relation"
+    },
+    {
+      "id": "2cd51c5f-450c-59d4-8696-5ddf94ce5a38",
+      "ja": "切断:比較関係と包含",
+      "en": "Dedekind cuts: Inclusion criterion"
+    },
+    {
+      "id": "75210364-3d13-5ea2-abf7-c30fabd25f44",
+      "ja": "切断:比較関係と包含",
+      "en": "Dedekind cuts: Inclusion criterion"
+    },
+    {
+      "id": "97a802e2-aff3-5570-8ffe-a3572b0fa7be",
+      "ja": "切断:実数への順序同型",
+      "en": "Dedekind cuts: Order isomorphism to the reals"
+    },
+    {
+      "id": "2ae76dfc-b328-55ed-aec4-c6bdd804c56e",
+      "ja": "切断:実数への順序同型",
+      "en": "Dedekind cuts: Order isomorphism to the reals"
+    },
+    {
+      "id": "cd150621-de38-5d3e-a822-555d43365420",
+      "ja": "ワイエルシュトラス商:同値類の比較と代表元の比較",
+      "en": "Weierstrass quotient: Comparing classes"
+    },
+    {
+      "id": "9c7a1f9e-ce66-544b-ab63-3f2efcc89e1d",
+      "ja": "ワイエルシュトラス商:同値類の比較と代表元の比較",
+      "en": "Weierstrass quotient: Comparing classes"
+    },
+    {
+      "id": "ce6a127c-18e9-514c-9315-591f3abb1fd3",
+      "ja": "ワイエルシュトラス商:同値類の評価",
+      "en": "Weierstrass quotient: Evaluating a class"
+    },
+    {
+      "id": "8fefb591-698d-5f6a-a924-1eca55b838af",
+      "ja": "ワイエルシュトラス商:同値類の評価",
+      "en": "Weierstrass quotient: Evaluating a class"
+    },
+    {
+      "id": "b42e2530-b5c7-5699-ab8f-d57036f6b5b4",
+      "ja": "ワイエルシュトラス商:実数への順序同型",
+      "en": "Weierstrass quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "3f157c4b-70f3-5c6e-9d5d-f0ca9863a553",
+      "ja": "ワイエルシュトラス商:実数への順序同型",
+      "en": "Weierstrass quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "bc06e132-77f2-590f-be36-15515bdef666",
+      "ja": "単調列商:評価の全射性",
+      "en": "Monotone quotient: Surjectivity of evaluation"
+    },
+    {
+      "id": "aa298bcc-9a78-5aa6-bc7e-03fcf8432a39",
+      "ja": "単調列商:評価の全射性",
+      "en": "Monotone quotient: Surjectivity of evaluation"
+    },
+    {
+      "id": "cadfc42e-659b-5362-85e2-6cbff4584c24",
+      "ja": "単調列商:誘導全単射の一意存在",
+      "en": "Monotone quotient: Unique descending bijection"
+    },
+    {
+      "id": "06074b8e-e2aa-53a3-93fe-6154801f3e1f",
+      "ja": "単調列商:誘導全単射の一意存在",
+      "en": "Monotone quotient: Unique descending bijection"
+    },
+    {
+      "id": "67bc744a-d75d-5d30-9d09-99a0ed8cc6b5",
+      "ja": "単調列商:同値類の比較と代表元の比較",
+      "en": "Monotone quotient: Comparing classes"
+    },
+    {
+      "id": "b6a23df9-a56e-5d28-9c4e-54b454c0638e",
+      "ja": "単調列商:同値類の比較と代表元の比較",
+      "en": "Monotone quotient: Comparing classes"
+    },
+    {
+      "id": "9747eae6-c613-5304-9a6f-6ce6391d739d",
+      "ja": "単調列商:同値類の評価",
+      "en": "Monotone quotient: Evaluating a class"
+    },
+    {
+      "id": "81af6496-3e7d-51fa-99a1-6846c8bde714",
+      "ja": "単調列商:同値類の評価",
+      "en": "Monotone quotient: Evaluating a class"
+    },
+    {
+      "id": "f6034688-69d1-573b-881d-b43a40570b8e",
+      "ja": "単調列商:実数への順序同型",
+      "en": "Monotone quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "0c97b127-3077-5217-be43-fa1708a195f5",
+      "ja": "単調列商:実数への順序同型",
+      "en": "Monotone quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "7c1ea7ed-5545-5c30-ae4a-c793f2bdf05b",
+      "ja": "縮小区間列商:評価の全射性",
+      "en": "Interval quotient: Surjectivity of evaluation"
+    },
+    {
+      "id": "1168d58e-7bbc-5fb1-9c29-e3d3fcb66a6f",
+      "ja": "縮小区間列商:評価の全射性",
+      "en": "Interval quotient: Surjectivity of evaluation"
+    },
+    {
+      "id": "d10fea3e-4732-5c52-a729-6d400c725f35",
+      "ja": "縮小区間列商:誘導全単射の一意存在",
+      "en": "Interval quotient: Unique descending bijection"
+    },
+    {
+      "id": "40bef3c6-4678-551d-8c39-c7c98a2cba55",
+      "ja": "縮小区間列商:誘導全単射の一意存在",
+      "en": "Interval quotient: Unique descending bijection"
+    },
+    {
+      "id": "d39de956-2778-582b-9b26-c6f753a1d648",
+      "ja": "縮小区間列商:同値類の比較と代表元の比較",
+      "en": "Interval quotient: Comparing classes"
+    },
+    {
+      "id": "9fd1d099-83d2-5759-ae66-d240c57512cc",
+      "ja": "縮小区間列商:同値類の比較と代表元の比較",
+      "en": "Interval quotient: Comparing classes"
+    },
+    {
+      "id": "f7c8c602-33a5-5b53-a137-1feb2b392473",
+      "ja": "縮小区間列商:同値類の評価",
+      "en": "Interval quotient: Evaluating a class"
+    },
+    {
+      "id": "2a98b50e-e2b4-5786-96ba-a40384473516",
+      "ja": "縮小区間列商:同値類の評価",
+      "en": "Interval quotient: Evaluating a class"
+    },
+    {
+      "id": "719850e0-55e2-5669-b1e6-538b7ffe4bf1",
+      "ja": "縮小区間列商:実数への順序同型",
+      "en": "Interval quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "9764902e-76db-5fe1-baac-415c922ab87b",
+      "ja": "縮小区間列商:実数への順序同型",
+      "en": "Interval quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "ba001cbb-adb5-56b2-9ea5-f99df5e110e1",
+      "ja": "コーシー列商:誘導写像は既存の実数の恒等写像",
+      "en": "Cauchy quotient: Induced identity"
+    },
+    {
+      "id": "d52a5115-d786-5f63-aacd-e77278b60bf4",
+      "ja": "コーシー列商:誘導写像は既存の実数の恒等写像",
+      "en": "Cauchy quotient: Induced identity"
+    },
+    {
+      "id": "4ab453c5-e5e1-5c73-b034-6c9b393ca327",
+      "ja": "コーシー列商:定数列の類と標準埋め込み",
+      "en": "Cauchy quotient: Constant classes"
+    },
+    {
+      "id": "e5875ef3-bcac-5364-86a4-701f9337fb22",
+      "ja": "コーシー列商:定数列の類と標準埋め込み",
+      "en": "Cauchy quotient: Constant classes"
+    },
+    {
+      "id": "ebd4dd25-d6d0-5dff-b070-225e4e5657c0",
+      "ja": "コーシー列商:既存の実数への順序同型",
+      "en": "Cauchy quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "d028dfed-31d8-5da1-b75c-d42ee90bf4d6",
+      "ja": "コーシー列商:既存の実数への順序同型",
+      "en": "Cauchy quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "af373e0b-aac5-5866-9107-ff4579dc545a",
+      "ja": "切断:有理数の標準代表元の所属",
+      "en": "Dedekind cuts: Rational representatives"
+    },
+    {
+      "id": "23722c08-f2c7-5d65-ae8e-cd0fcf010818",
+      "ja": "切断:有理数の標準代表元の所属",
+      "en": "Dedekind cuts: Rational representatives"
+    },
+    {
+      "id": "74e993c4-5306-5fbb-aba2-cc1c7701ff52",
+      "ja": "切断:有理数の埋め込みは写像",
+      "en": "Dedekind cuts: Rational embedding map"
+    },
+    {
+      "id": "4be60c47-83b1-5959-b4d3-2e1c25c8e908",
+      "ja": "切断:有理数の埋め込みは写像",
+      "en": "Dedekind cuts: Rational embedding map"
+    },
+    {
+      "id": "6a120bc6-4318-5d6b-8c3b-87f3d632370a",
+      "ja": "切断:有理数の埋め込みの単射性",
+      "en": "Dedekind cuts: Injective rational embedding"
+    },
+    {
+      "id": "0a276560-627a-584d-b4b5-901a653cdb73",
+      "ja": "切断:有理数の埋め込みの単射性",
+      "en": "Dedekind cuts: Injective rational embedding"
+    },
+    {
+      "id": "8dbb98a0-8601-5317-8516-cd3b8ddc53f6",
+      "ja": "切断:有理数の埋め込みの値",
+      "en": "Dedekind cuts: Value of the rational embedding"
+    },
+    {
+      "id": "da00f7b2-42f6-5770-829b-512a7aba7332",
+      "ja": "切断:有理数の埋め込みの値",
+      "en": "Dedekind cuts: Value of the rational embedding"
+    },
+    {
+      "id": "b830cdb7-4707-585d-b3c9-971e3212ee6c",
+      "ja": "切断:全順序性",
+      "en": "Dedekind cuts: Total order"
+    },
+    {
+      "id": "673a6017-8f49-5e01-b904-ed8844ce2570",
+      "ja": "切断:全順序性",
+      "en": "Dedekind cuts: Total order"
+    },
+    {
+      "id": "11a5ac6c-1793-5fca-afd2-b4603f25db39",
+      "ja": "切断:有理数の像の評価",
+      "en": "Dedekind cuts: Evaluation on rationals"
+    },
+    {
+      "id": "43e9dbcb-b50d-5767-9c1c-7f1b493f5dc0",
+      "ja": "切断:有理数の像の評価",
+      "en": "Dedekind cuts: Evaluation on rationals"
+    },
+    {
+      "id": "d4350dae-8d83-5b76-9c64-4a476a7b24ea",
+      "ja": "切断:標準埋め込みとの可換性",
+      "en": "Dedekind cuts: Commuting triangle"
+    },
+    {
+      "id": "99e64849-9ecf-5261-83ed-fb4f12b98dfc",
+      "ja": "切断:標準埋め込みとの可換性",
+      "en": "Dedekind cuts: Commuting triangle"
+    },
+    {
+      "id": "591883d2-b5ae-53f6-81f5-810d0a62ff30",
+      "ja": "切断:有理数の順序の保存と反映",
+      "en": "Dedekind cuts: Rational order embedding"
+    },
+    {
+      "id": "1debbb94-bb70-5540-94a7-f4bd069f22ff",
+      "ja": "切断:有理数の順序の保存と反映",
+      "en": "Dedekind cuts: Rational order embedding"
+    },
+    {
+      "id": "ca70118e-4190-530c-b4d1-20ab17109c6e",
+      "ja": "ワイエルシュトラス商:有理数の標準代表元の所属",
+      "en": "Weierstrass quotient: Rational representatives"
+    },
+    {
+      "id": "73b4fbf3-8ade-5798-8285-7d594353dd00",
+      "ja": "ワイエルシュトラス商:有理数の標準代表元の所属",
+      "en": "Weierstrass quotient: Rational representatives"
+    },
+    {
+      "id": "70a9d90c-45fd-5e1e-b5ef-fee555be6a8f",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みは写像",
+      "en": "Weierstrass quotient: Rational embedding map"
+    },
+    {
+      "id": "8f156b9c-0ab9-5a4c-af83-38834c01bcef",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みは写像",
+      "en": "Weierstrass quotient: Rational embedding map"
+    },
+    {
+      "id": "03374920-e51a-51fe-a729-2c5c79a7373b",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みの単射性",
+      "en": "Weierstrass quotient: Injective rational embedding"
+    },
+    {
+      "id": "b6387718-05f4-53c1-9881-bf513983c377",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みの単射性",
+      "en": "Weierstrass quotient: Injective rational embedding"
+    },
+    {
+      "id": "a8bae9fa-78ff-5ac9-b884-9908a3ab507a",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みの値",
+      "en": "Weierstrass quotient: Value of the rational embedding"
+    },
+    {
+      "id": "e32135e3-4172-5c09-aa80-1c4c65b14bcf",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みの値",
+      "en": "Weierstrass quotient: Value of the rational embedding"
+    },
+    {
+      "id": "69719c4a-6699-512d-8629-5ec35d93d93a",
+      "ja": "ワイエルシュトラス商:全順序性",
+      "en": "Weierstrass quotient: Total order"
+    },
+    {
+      "id": "56186634-50ed-5898-9470-4787a4b31322",
+      "ja": "ワイエルシュトラス商:全順序性",
+      "en": "Weierstrass quotient: Total order"
+    },
+    {
+      "id": "88b9c2cc-e450-564b-9533-e4b99cba65d0",
+      "ja": "ワイエルシュトラス商:有理数の像の評価",
+      "en": "Weierstrass quotient: Evaluation on rationals"
+    },
+    {
+      "id": "b00cde4e-d999-5741-8fe1-5cb04d3dc523",
+      "ja": "ワイエルシュトラス商:有理数の像の評価",
+      "en": "Weierstrass quotient: Evaluation on rationals"
+    },
+    {
+      "id": "64d0302f-5fbe-5493-9286-a7aca6580d4a",
+      "ja": "ワイエルシュトラス商:標準埋め込みとの可換性",
+      "en": "Weierstrass quotient: Commuting triangle"
+    },
+    {
+      "id": "64a4cf3b-d55d-54e8-84b7-dec7c6c91cad",
+      "ja": "ワイエルシュトラス商:標準埋め込みとの可換性",
+      "en": "Weierstrass quotient: Commuting triangle"
+    },
+    {
+      "id": "397c3977-b5b2-5835-9ed9-161e44571f5c",
+      "ja": "ワイエルシュトラス商:有理数の順序の保存と反映",
+      "en": "Weierstrass quotient: Rational order embedding"
+    },
+    {
+      "id": "62628bc6-eef8-530a-b129-a2047dabf2cf",
+      "ja": "ワイエルシュトラス商:有理数の順序の保存と反映",
+      "en": "Weierstrass quotient: Rational order embedding"
+    },
+    {
+      "id": "22bfcd55-ea19-5285-b404-311385b86d4a",
+      "ja": "単調列商:有理数の標準代表元の所属",
+      "en": "Monotone quotient: Rational representatives"
+    },
+    {
+      "id": "0231466c-cb42-5692-b3b6-c75e036e3c03",
+      "ja": "単調列商:有理数の標準代表元の所属",
+      "en": "Monotone quotient: Rational representatives"
+    },
+    {
+      "id": "d0529979-e8ec-55a4-a886-6d7289035fd2",
+      "ja": "単調列商:有理数の埋め込みは写像",
+      "en": "Monotone quotient: Rational embedding map"
+    },
+    {
+      "id": "091218d6-0b3f-52a6-9723-7bbd0aedfb63",
+      "ja": "単調列商:有理数の埋め込みは写像",
+      "en": "Monotone quotient: Rational embedding map"
+    },
+    {
+      "id": "30c6e13b-5174-561a-bc96-a4efd6dd4be0",
+      "ja": "単調列商:有理数の埋め込みの単射性",
+      "en": "Monotone quotient: Injective rational embedding"
+    },
+    {
+      "id": "31779301-45f5-5b07-8b73-cda483742add",
+      "ja": "単調列商:有理数の埋め込みの単射性",
+      "en": "Monotone quotient: Injective rational embedding"
+    },
+    {
+      "id": "ba80c0f2-8a76-5e73-9b67-f9b276d93cfe",
+      "ja": "単調列商:有理数の埋め込みの値",
+      "en": "Monotone quotient: Value of the rational embedding"
+    },
+    {
+      "id": "69cbca09-306a-54c1-8765-70591482f5f5",
+      "ja": "単調列商:有理数の埋め込みの値",
+      "en": "Monotone quotient: Value of the rational embedding"
+    },
+    {
+      "id": "1e8cb223-816f-579c-b9f4-5cf1b6424e2a",
+      "ja": "単調列商:全順序性",
+      "en": "Monotone quotient: Total order"
+    },
+    {
+      "id": "61ec9ad5-abd3-5dd4-9e72-810fb4595359",
+      "ja": "単調列商:全順序性",
+      "en": "Monotone quotient: Total order"
+    },
+    {
+      "id": "00ddae78-fe3b-53b6-8642-7c7efc8a262c",
+      "ja": "単調列商:有理数の像の評価",
+      "en": "Monotone quotient: Evaluation on rationals"
+    },
+    {
+      "id": "b789ea87-6f6b-5b2d-b75e-5e2c2939360b",
+      "ja": "単調列商:有理数の像の評価",
+      "en": "Monotone quotient: Evaluation on rationals"
+    },
+    {
+      "id": "38e0a22b-0218-5003-97e9-1be9fc715f79",
+      "ja": "単調列商:標準埋め込みとの可換性",
+      "en": "Monotone quotient: Commuting triangle"
+    },
+    {
+      "id": "59cef8da-6012-59f0-abb0-f9abcee74ba2",
+      "ja": "単調列商:標準埋め込みとの可換性",
+      "en": "Monotone quotient: Commuting triangle"
+    },
+    {
+      "id": "8ca49da6-e481-5898-94bc-6bd46877343b",
+      "ja": "単調列商:有理数の順序の保存と反映",
+      "en": "Monotone quotient: Rational order embedding"
+    },
+    {
+      "id": "04292312-f4b4-5882-a9f0-f340641128f2",
+      "ja": "単調列商:有理数の順序の保存と反映",
+      "en": "Monotone quotient: Rational order embedding"
+    },
+    {
+      "id": "0d8a2ca6-9c53-5a43-8d76-b890b036be3d",
+      "ja": "縮小区間列商:有理数の標準代表元の所属",
+      "en": "Interval quotient: Rational representatives"
+    },
+    {
+      "id": "974ead06-d8e6-5a20-bb69-43ec2f811691",
+      "ja": "縮小区間列商:有理数の標準代表元の所属",
+      "en": "Interval quotient: Rational representatives"
+    },
+    {
+      "id": "baa47148-5889-51cb-95f4-3e4bf34193da",
+      "ja": "縮小区間列商:有理数の埋め込みは写像",
+      "en": "Interval quotient: Rational embedding map"
+    },
+    {
+      "id": "8e50c15a-3310-54b9-8f48-d8e4d614097b",
+      "ja": "縮小区間列商:有理数の埋め込みは写像",
+      "en": "Interval quotient: Rational embedding map"
+    },
+    {
+      "id": "e20a2c69-ef1c-5202-845a-c040c4a4a870",
+      "ja": "縮小区間列商:有理数の埋め込みの単射性",
+      "en": "Interval quotient: Injective rational embedding"
+    },
+    {
+      "id": "ab5104bd-16d2-556a-9961-e4fc330d1794",
+      "ja": "縮小区間列商:有理数の埋め込みの単射性",
+      "en": "Interval quotient: Injective rational embedding"
+    },
+    {
+      "id": "83eefd20-ffbd-5a61-84c1-9274d8e8c5c3",
+      "ja": "縮小区間列商:有理数の埋め込みの値",
+      "en": "Interval quotient: Value of the rational embedding"
+    },
+    {
+      "id": "4f846ed1-f0fe-5659-8600-6953e9482403",
+      "ja": "縮小区間列商:有理数の埋め込みの値",
+      "en": "Interval quotient: Value of the rational embedding"
+    },
+    {
+      "id": "7255faba-080f-5550-a9e8-499743055a82",
+      "ja": "縮小区間列商:全順序性",
+      "en": "Interval quotient: Total order"
+    },
+    {
+      "id": "adf89780-2adf-567c-a2c1-2ab72ec88176",
+      "ja": "縮小区間列商:全順序性",
+      "en": "Interval quotient: Total order"
+    },
+    {
+      "id": "bb153e4a-149f-5704-888d-b42fe524b39b",
+      "ja": "縮小区間列商:有理数の像の評価",
+      "en": "Interval quotient: Evaluation on rationals"
+    },
+    {
+      "id": "13ea097b-2943-5c3a-9a39-7c28c7e1c6f7",
+      "ja": "縮小区間列商:有理数の像の評価",
+      "en": "Interval quotient: Evaluation on rationals"
+    },
+    {
+      "id": "b964061f-17b3-5743-b5b3-7afaf7562a58",
+      "ja": "縮小区間列商:標準埋め込みとの可換性",
+      "en": "Interval quotient: Commuting triangle"
+    },
+    {
+      "id": "61299d01-bf96-5b4e-bab0-4646427d1608",
+      "ja": "縮小区間列商:標準埋め込みとの可換性",
+      "en": "Interval quotient: Commuting triangle"
+    },
+    {
+      "id": "490505e5-11d1-5c3c-9540-b3fe44abeaa3",
+      "ja": "縮小区間列商:有理数の順序の保存と反映",
+      "en": "Interval quotient: Rational order embedding"
+    },
+    {
+      "id": "34100e5d-934c-5e52-93ae-82622ce59224",
+      "ja": "縮小区間列商:有理数の順序の保存と反映",
+      "en": "Interval quotient: Rational order embedding"
+    },
+    {
+      "id": "05b364ff-67ac-53d1-b1cc-b20e501b1dd5",
+      "ja": "コーシー列商:全順序性",
+      "en": "Cauchy quotient: Total order"
+    },
+    {
+      "id": "85ba2c29-a418-5afb-8a17-1e2f0a4903ee",
+      "ja": "コーシー列商:全順序性",
+      "en": "Cauchy quotient: Total order"
+    },
+    {
+      "id": "773d5d08-68d2-5c14-94f9-ff58c5b21681",
+      "ja": "コーシー列商:有理数の像の評価",
+      "en": "Cauchy quotient: Evaluation on rationals"
+    },
+    {
+      "id": "b746c6c6-af5e-5087-aeb7-1d1b5b6a52bb",
+      "ja": "コーシー列商:有理数の像の評価",
+      "en": "Cauchy quotient: Evaluation on rationals"
+    },
+    {
+      "id": "224919ed-70a5-51ee-b8f3-43e520b93f19",
+      "ja": "コーシー列商:標準埋め込みとの可換性",
+      "en": "Cauchy quotient: Commuting triangle"
+    },
+    {
+      "id": "d36c1849-cc19-5f3c-a9aa-79e3d0de9ae8",
+      "ja": "コーシー列商:標準埋め込みとの可換性",
+      "en": "Cauchy quotient: Commuting triangle"
+    },
+    {
+      "id": "3af9454a-6850-5006-b742-85a98de9ca88",
+      "ja": "コーシー列商:有理数の順序の保存と反映",
+      "en": "Cauchy quotient: Rational order embedding"
+    },
+    {
+      "id": "b60b785a-0d47-55fb-afba-fc34eabd404b",
+      "ja": "コーシー列商:有理数の順序の保存と反映",
+      "en": "Cauchy quotient: Rational order embedding"
     }
   ]
 }

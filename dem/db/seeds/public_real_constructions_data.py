@@ -561,4 +561,145 @@ STATEMENTS.update({
 })
 
 
+
+# M7. The quotient order only refers to representatives and their comparison.
+def bounded_graph(domain, target, condition):
+    return (f"{{|}} z. (∃ x. ∃ y. (x ∈ {domain} ∧ (y ∈ {target} ∧ "
+            f"(({condition}) ∧ z = ⟨,⟩(x, y)))))")
+
+
+def class_comparison(a, b):
+    return (f"(∃ u. ∃ v. (u ∈ X ∧ (v ∈ X ∧ ({a} = EqClass(R, u) ∧ "
+            f"({b} = EqClass(R, v) ∧ ⟨,⟩(u, v) ∈ S)))))")
+
+
+def descent(domain, relation, evaluation, induced):
+    return (f"(IsBijection({induced}, Quot({domain}, {relation}), Car(ℝ)) ∧ "
+            f"(∀ x. (x ∈ {domain} → ev({induced}, EqClass({relation}, x)) = ev({evaluation}, x))))")
+
+
+def comparison(domain, order, function):
+    return (f"(∀ a. ∀ b. (a ∈ {domain} → (b ∈ {domain} → (⟨,⟩(a, b) ∈ {order} ↔ "
+            f"⟨,⟩(ev({function}, a), ev({function}, b)) ∈ OrdRel(ℝ)))))")
+
+
+def real_iso(domain, order, function):
+    return f"(IsBijection({function}, {domain}, Car(ℝ)) ∧ {comparison(domain, order, function)})"
+
+
+REAL_QUOT = "Quot(X, R)"
+QUOT_LE = "QuotLe(X, R, S)"
+LIFT = "RealLift(X, R, f)"
+LIFT_BODY = descent("X", "R", "f", "g")
+LIFT_ONLY = f"∃! g. {LIFT_BODY}"
+ON_REPS = REPRESENTATIVES.format("(⟨,⟩(x, y) ∈ S ↔ le(ℝ, ev(f, x), ev(f, y)))")
+ON_CLASSES = f"⟨,⟩(EqClass(R, x), EqClass(R, y)) ∈ {QUOT_LE}"
+EQUIV = "IsEquivRel(R, X)"
+LIFT_DATA = (EQUIV, KERNEL, ON_REPS)
+ISO_DATA = ("IsSet(X)", "IsRelation(S, X, X)", real_iso("X", "S", "g"))
+RAT_LAW = "(∀ x. (x ∈ Car(ℚ) → ev(g, ev(h, x)) = ev(ιℝ, x)))"
+RAT_DATA = ("IsSet(X)", "IsBijection(g, X, Car(ℝ))", "IsMap(h, Car(ℚ), X)", RAT_LAW)
+RAT_ORDER = "(le(ℚ, x, y) ↔ ⟨,⟩(ev(h, x), ev(h, y)) ∈ S)"
+
+DEFINITIONS += (
+    ("QuotLe", FunctionDefinitionInput, ("X", "R", "S"),
+     bounded_graph(REAL_QUOT, REAL_QUOT, class_comparison("x", "y")),
+     r"\mathsf{QLe}\left(#1,#2,#3\right)"),
+    ("RealLift", FunctionDefinitionInput, ("X", "R", "f"),
+     f"{{|}} z. (∃ g. (IsSet(g) ∧ ({LIFT_BODY} ∧ z ∈ g)))",
+     r"\mathsf{Lift}\left(#1,#2,#3\right)"),
+    ("DedLe", FunctionDefinitionInput, (), bounded_graph("DedCuts", "DedCuts", "x ⊂ y"),
+     r"\mathsf{Le}_{\mathsf{Ded}}"),
+)
+
+STATEMENTS.update({
+    "QD1": ("商の比較:代表元の比較から得る関係", (EQUIV,),
+            f"IsRelation({QUOT_LE}, {REAL_QUOT}, {REAL_QUOT})"),
+    "QD2": ("商の比較:比較できる代表元の存在", (EQUIV, f"a ∈ {REAL_QUOT}", f"b ∈ {REAL_QUOT}"),
+            f"(⟨,⟩(a, b) ∈ {QUOT_LE} ↔ {class_comparison('a', 'b')})"),
+    "QD3": ("商の比較:同値類が等しければ評価が等しい",
+            (EQUIV, KERNEL, "x ∈ X", "y ∈ X", "EqClass(R, x) = EqClass(R, y)"), "ev(f, x) = ev(f, y)"),
+    "QD4": ("商の比較:代表元からの独立性", (*LIFT_DATA, "x ∈ X", "y ∈ X"),
+            f"({ON_CLASSES} ↔ ⟨,⟩(x, y) ∈ S)"),
+    "QD5": ("商の比較:一意な誘導写像の取り出し", (LIFT_ONLY, LIFT_BODY), f"{LIFT} = g"),
+    "QD6": ("商の比較:誘導全単射の特徴付け", (LIFT_ONLY,), descent("X", "R", "f", LIFT)),
+    "QD7": ("商の比較:実数への順序同型", (*LIFT_DATA, LIFT_ONLY), real_iso(REAL_QUOT, QUOT_LE, LIFT)),
+    "QD8": ("実数への順序同型:比較の移送", (real_iso("X", "S", "g"), "x ∈ X", "y ∈ X"),
+            "(⟨,⟩(x, y) ∈ S ↔ le(ℝ, ev(g, x), ev(g, y)))"),
+    "QD9": ("実数への順序同型:全順序の反映", ISO_DATA, "IsTotalOrder(S, X)"),
+    "QD10": ("実数への順序同型:有理数の埋め込みと合成", RAT_DATA, "g ∘ h = ιℝ"),
+    "QD11": ("実数への順序同型:有理数からの単射", RAT_DATA[2:], "IsInjection(h, Car(ℚ), X)"),
+    "QD12": ("実数への順序同型:有理数の大小の保存と反映",
+             (real_iso("X", "S", "g"), "IsSet(X)", "IsMap(h, Car(ℚ), X)", RAT_LAW, RAT_X, "y ∈ Car(ℚ)"),
+             RAT_ORDER),
+})
+
+# Each row gives the representative set, equality, comparison, evaluation and
+# the rational representative before passage to the quotient.
+QUOTIENT_MODELS = {
+    "WQ": ("ワイエルシュトラス商", "WeierSets", "WeierEq", "WeierLe", "WeierEval", "{}(x)"),
+    "MQ": ("単調列商", "MonoSeqs", "MonoEq", "MonoLe", "MonoEval", const("x")),
+    "IQ": ("縮小区間列商", "IntSeqs", "IntEq", "IntLe", "IntEval", IN_CONST),
+}
+REAL_MODELS = {
+    "DQ": ("切断", "DedCuts", "DedLe", "DedEval", "DedRat", "RealCut(ev(ιℝ, x))"),
+}
+STATEMENTS.update({
+    "DQ1": ("切断:包含で定めた関係", (), "IsRelation(DedLe, DedCuts, DedCuts)"),
+    "DQ2": ("切断:比較関係と包含", ("x ∈ DedCuts", "y ∈ DedCuts"), "(⟨,⟩(x, y) ∈ DedLe ↔ x ⊂ y)"),
+    "DQ3": ("切断:実数への順序同型", (), real_iso("DedCuts", "DedLe", "DedEval")),
+})
+
+for _code, (_title, _set, _eq, _le, _eval, _rep) in QUOTIENT_MODELS.items():
+    _quot = f"Quot({_set}, {_eq})"
+    _order = f"QuotLe({_set}, {_eq}, {_le})"
+    _iso = f"RealLift({_set}, {_eq}, {_eval})"
+    _rat = _eval.removesuffix("Eval") + "Rat"
+    REAL_MODELS[_code] = (_title, _quot, _order, _iso, _rat, f"EqClass({_eq}, {_rep})")
+    if _code != "WQ":  # WE21 and WE31 already provide these two statements.
+        STATEMENTS[_code + "1"] = (_title + ":評価の全射性", (), f"IsSurjection({_eval}, {_set}, Car(ℝ))")
+        STATEMENTS[_code + "2"] = (_title + ":誘導全単射の一意存在", (), f"∃! g. {descent(_set, _eq, _eval, 'g')}")
+    STATEMENTS.update({
+        _code + "3": (_title + ":同値類の比較と代表元の比較", (f"x ∈ {_set}", f"y ∈ {_set}"),
+                      f"(⟨,⟩(EqClass({_eq}, x), EqClass({_eq}, y)) ∈ {_order} ↔ ⟨,⟩(x, y) ∈ {_le})"),
+        _code + "4": (_title + ":同値類の評価", (f"x ∈ {_set}",), f"ev({_iso}, EqClass({_eq}, x)) = ev({_eval}, x)"),
+        _code + "5": (_title + ":実数への順序同型", (), real_iso(_quot, _order, _iso)),
+    })
+
+REAL_MODELS["CQ"] = ("コーシー列商", "Car(ℝ)", "OrdRel(ℝ)", "id(Car(ℝ))", "ιℝ", "ev(ιℝ, x)")
+STATEMENTS.update({
+    "CQ1": ("コーシー列商:誘導写像は既存の実数の恒等写像",
+            (), f"RealLift({CB_DOMAIN}, {QCOS}, {CB_PROJECTION}) = id(Car(ℝ))"),
+    "CQ2": ("コーシー列商:定数列の類と標準埋め込み", (RAT_X,),
+            f"ev(id(Car(ℝ)), {rcls(const('x'))}) = ev(ιℝ, x)"),
+    "CQ3": ("コーシー列商:既存の実数への順序同型", (), real_iso("Car(ℝ)", "OrdRel(ℝ)", "id(Car(ℝ))")),
+})
+
+for _code, (_title, _domain, _order, _iso, _rat, _value) in REAL_MODELS.items():
+    STATEMENTS[_code + "9"] = (
+        _title + ":全順序性", (),
+        f"(IsSet({_domain}) ∧ (IsTotalOrder({_order}, {_domain}) ∧ {real_iso(_domain, _order, _iso)}))",
+    )
+    if _code != "CQ":
+        DEFINITIONS += ((_rat, FunctionDefinitionInput, (), bounded_graph("Car(ℚ)", _domain, f"y = {_value}"),
+                         rf"\iota_{{\mathsf{{{_rat[:-3]}}}}}"),)
+        STATEMENTS.update({
+            _code + "6": (_title + ":有理数の標準代表元の所属", (RAT_X,), f"{_value} ∈ {_domain}"),
+            _code + "7": (_title + ":有理数の埋め込みは写像", (), f"IsMap({_rat}, Car(ℚ), {_domain})"),
+            _code + "8": (_title + ":有理数の埋め込みの値", (RAT_X,), f"ev({_rat}, x) = {_value}"),
+        })
+    STATEMENTS.update({
+        _code + "10": (_title + ":有理数の像の評価", (RAT_X,), f"ev({_iso}, ev({_rat}, x)) = ev(ιℝ, x)"),
+        _code + "11": (_title + ":標準埋め込みとの可換性", (), f"{_iso} ∘ {_rat} = ιℝ"),
+    })
+    if _code != "CQ":
+        STATEMENTS[_code + "12"] = (
+            _title + ":有理数の埋め込みの単射性", (), f"IsInjection({_rat}, Car(ℚ), {_domain})",
+        )
+    STATEMENTS.update({
+        _code + "13": (_title + ":有理数の順序の保存と反映", (RAT_X, "y ∈ Car(ℚ)"),
+                       f"(le(ℚ, x, y) ↔ ⟨,⟩(ev({_rat}, x), ev({_rat}, y)) ∈ {_order})"),
+    })
+
+
 THEOREM_NAMES = tuple(row[0] for row in STATEMENTS.values())
