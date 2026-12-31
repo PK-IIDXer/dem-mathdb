@@ -22,7 +22,7 @@ The bundled seed is one foundation, not DEM's foundation. Axioms, definitions, a
 - Every generated proof must be validated; never bypass validation to speed up tests.
 - Use the narrowest seed phase that provides the data a test needs.
 - Build the small A-only seed in an isolated database for each test scope.
-- After changing seeds, proof services, or seed fixtures, run the affected test twice with durations and then run the full suite.
+- Run affected tests twice locally with `--durations` to check warm snapshot reuse. Validate every generated proof. Use GitHub Actions for full regression by default.
 
 ## Public-repository scope
 
@@ -37,17 +37,19 @@ The bundled seed is one foundation, not DEM's foundation. Axioms, definitions, a
 - Register packages in `PACKAGES` so `test_public_workspace_roundtrip.py`, `test_public_package_invariants.py`, and `test_beta_writes.py` cover them. Extend generic suites for new entity kinds, notation mechanisms, or archive schemas instead of duplicating their checks.
 - Keep generic infrastructure seed-agnostic by reading package identities from the registry and spec fixtures.
 
-## Parallel test entry point
+## Local full-suite entry point
 
-- Use `python -X utf8 scripts/run_parallel_tests.py -n auto --basetemp=.pytest-tmp` with `DEM_TEST_DATABASE=postgresql` for the full suite. The wrapper runs parallel-safe tests first and timing-sensitive tests serially.
+- Avoid duplicating full CI runs locally. When a local full run is specifically needed, use `python -X utf8 scripts/run_parallel_tests.py -n auto --basetemp=.pytest-tmp` with `DEM_TEST_DATABASE=postgresql`. The wrapper runs parallel-safe tests first and timing-sensitive tests serially.
 
-## Stage checks and CI policy (SR-D18)
+## Stage checks and CI policy (SR-D5 and SR-D18)
 
-- Every push to `main`, release tag (`beta-*`), and PR to `main` runs the full CI suite: `leak-guard`, `collect-union`, `python-postgresql`, `python`, and `frontend`.
+- After local checks and the pre-push leak guard, push the work branch and open or update a PR targeting `main` for full regression. A work branch push alone without a PR does not trigger the suite.
+- Every push to `main`, release tag (`beta-*`), and PR to `main` runs the full CI suite including `leak-guard`, `collect-union`, `python-postgresql`, `timing-sensitive`, and `frontend`.
+- Monitor CI, fix failures and rerun the checks without skipping or weakening validation.
+- Obtain separate approval before merging to `main`, tagging, releasing or deploying.
 - Release tags (`beta-*`) additionally run `serial-beta` with `-p no:xdist`.
 - Production deployment requires the tagged commit's CI to be completely green.
 - Validation-path changes require old/new adversarial accept/reject matrices and mutation checks demonstrating detection of weakened guards.
-- Run targeted tests twice locally with `--durations` to confirm warm snapshot reuse. Every generated proof must still be validated.
 
 ## Local pre-push leak guard
 

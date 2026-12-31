@@ -1,0 +1,6978 @@
+{
+  "symbols": [
+    {
+      "id": 2,
+      "public_id": "7ef55380-cb00-59f7-989f-1347cab26b12",
+      "name": "¬",
+      "symbol_type_id": 3,
+      "symbol_type": {
+        "id": 3,
+        "name": "論理記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 2,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "¬, ∨, ∧, →, ↔ など。",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\neg",
+      "remarks": "否定",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 9,
+      "public_id": "9c6f5697-7475-52bd-b600-b981e924af62",
+      "name": "=",
+      "symbol_type_id": 2,
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "infix",
+      "precedence": 50,
+      "latex_template": "=",
+      "remarks": "等号",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 15,
+      "public_id": "58f571b2-5a2d-51ed-8fbf-7e5e6494d147",
+      "name": "x",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 16,
+      "public_id": "28ffc497-17bf-56b0-b792-3b4f3882539a",
+      "name": "y",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 19,
+      "public_id": "2267b6f1-547f-5692-a001-4f67db673389",
+      "name": "∈",
+      "symbol_type_id": 2,
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": true,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "infix",
+      "precedence": 50,
+      "latex_template": "#1 \\in #2",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 23,
+      "public_id": "5df58ce0-bf65-52d8-9e75-14398116b027",
+      "name": "a",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 25,
+      "public_id": "f39fb585-b566-525d-ae50-d4a530e658fc",
+      "name": "c",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 38,
+      "public_id": "c4ec1e44-7555-51f1-bfa8-2f757ad9368e",
+      "name": "∅",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\varnothing",
+      "remarks": "The comprehension term for the always-false predicate.",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 39,
+      "public_id": "589e211c-09e2-5ce9-960b-a427f66bf0c2",
+      "name": "{}",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\{#1\\}",
+      "remarks": "Explicit term abbreviation.",
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 46,
+      "public_id": "5a5db6b4-230a-592f-9048-17197b0657c4",
+      "name": "∃!",
+      "symbol_type_id": 4,
+      "symbol_type": {
+        "id": 4,
+        "name": "命題型量化記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 2,
+        "fixed_arity": 1,
+        "is_quantifier": true,
+        "remarks": "命題を束縛して命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\exists!",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 48,
+      "public_id": "dab10caa-8f2e-5030-a75d-7a5819ddf9b4",
+      "name": "R",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 54,
+      "public_id": "b596d30a-d16a-58b2-a13f-0d045a7cf0b5",
+      "name": "×",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "infix",
+      "precedence": 70,
+      "latex_template": "#1 \\times #2",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 57,
+      "public_id": "69ccebb1-6c28-5da0-ad78-926c3218e9c8",
+      "name": "ev",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#1\\left(#2\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 59,
+      "public_id": "2baac1ac-339b-559e-9dc3-d73a4ed66426",
+      "name": "∘",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "infix",
+      "precedence": 70,
+      "latex_template": "#1 \\circ #2",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 62,
+      "public_id": "3e152027-0302-514f-ae4c-19b95449408c",
+      "name": "EqClass",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\left[#2\\right]_{#1}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 82,
+      "public_id": "3e324e9e-2a27-57bf-9b79-0647d6cd6a6d",
+      "name": "mag",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\left(#1, #2\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 83,
+      "public_id": "6cfc1992-8834-577a-a55a-66b20901e42d",
+      "name": "Car",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\left\\|#1\\right\\|",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 85,
+      "public_id": "f3b82f4c-dc34-53ca-807f-fe35fc1bfdee",
+      "name": "op",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#2 \\cdot_{#1} #3",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 94,
+      "public_id": "89686750-1d4d-5a48-b62c-f5a2f88e34ed",
+      "name": "ω",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\omega",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 112,
+      "public_id": "ac16233e-1f56-5782-81d0-1daf225fbad5",
+      "name": "Cos",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "{\\equiv}_{#1}^{#2}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 123,
+      "public_id": "9536950c-c3ca-5b0b-9275-601c3d339caf",
+      "name": "AddOpr",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "+_{#1}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 124,
+      "public_id": "74898e22-93ef-5aa3-bf1e-c61ad2a98e95",
+      "name": "add",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#2 +_{#1} #3",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 126,
+      "public_id": "3cefacc9-b8a9-5402-aacc-21228e3d88db",
+      "name": "neg",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "-_{#1} #2",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 136,
+      "public_id": "4fe02522-9ab5-5462-a331-887d922e4e11",
+      "name": "F",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 192,
+      "public_id": "ced8736c-198f-589c-b854-e2913b91b93f",
+      "name": "ℚ",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathbb{Q}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 194,
+      "public_id": "90e7270c-6f78-51bd-986c-7b7df8f736ce",
+      "name": "SeqRing",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "{#1}^{\\omega}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 195,
+      "public_id": "420c0984-d5b6-5a6b-a2c1-03dbf59e44d0",
+      "name": "IsSeqLimit",
+      "symbol_type_id": 2,
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#1 \\xrightarrow{#3} #2",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 197,
+      "public_id": "498b611b-ed48-5c33-a69a-9266f19bb4a7",
+      "name": "CauchyRing",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\operatorname{Cau}\\left(#1\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 198,
+      "public_id": "3e2aad24-93be-5b95-8f96-47978061762f",
+      "name": "NullIdeal",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\operatorname{Null}\\left(#1\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 200,
+      "public_id": "bbd23ada-efa9-5d50-815a-f5858af12e4d",
+      "name": "ℝ",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathbb{R}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 201,
+      "public_id": "2138bafd-f435-5fef-9bfe-4cffd622c95b",
+      "name": "ιℝ",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\iota_{\\mathbb{R}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 202,
+      "public_id": "1ad761e6-92ab-5903-a5ce-551aaac90cae",
+      "name": "IsConvergentSeq",
+      "symbol_type_id": 2,
+      "symbol_type": {
+        "id": 2,
+        "name": "述語記号",
+        "output_formula_type_id": 2,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から命題を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "#1 \\mathrel{\\mathsf{ConvergesIn}} #2",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 203,
+      "public_id": "9480f207-6cc9-5aed-b3f9-c77a8454dd25",
+      "name": "lim",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\lim_{n\\to\\infty}^{#1}\\left(#2\\right)_{n}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 204,
+      "public_id": "8c597d77-4689-5cf7-a9dd-5233ed05666f",
+      "name": "DedCuts",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Ded}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 205,
+      "public_id": "b4015443-01af-5f1e-8fb1-0576c5ae9e27",
+      "name": "RealCut",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Cut}\\left(#1\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 206,
+      "public_id": "9dc953d1-de8e-5bcd-8e83-89fecc1c5c0a",
+      "name": "DedEval",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\Phi_{\\mathsf{Ded}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 207,
+      "public_id": "791efdd8-f2c0-5793-b515-bf4b0be8b741",
+      "name": "WeierSets",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Wei}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 208,
+      "public_id": "7c244ac1-b243-513e-881a-86e738192a19",
+      "name": "RatUpper",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{UB}_{\\mathbb{Q}}\\left(#1\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 209,
+      "public_id": "ce330610-2247-5107-9284-8d2b7bfdc8e9",
+      "name": "WeierEq",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Eq}_{\\mathsf{Wei}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 210,
+      "public_id": "ed06db76-dafd-51d5-afd4-10e52b24a852",
+      "name": "WeierLe",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Le}_{\\mathsf{Wei}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 211,
+      "public_id": "adb7cab5-f840-5d5c-8e21-7915d545911c",
+      "name": "WeierEval",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\Phi_{\\mathsf{Wei}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 212,
+      "public_id": "40be699a-c3cf-5370-b48f-23235e6661e8",
+      "name": "MonoSeqs",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Mon}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 213,
+      "public_id": "aa15d453-d8d6-5562-876d-d125290755f3",
+      "name": "MonoEq",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Eq}_{\\mathsf{Mon}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 214,
+      "public_id": "b4999d39-8a12-5337-bd96-6c0a00124f66",
+      "name": "MonoLe",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Le}_{\\mathsf{Mon}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 215,
+      "public_id": "a3b3c7ef-5881-5db0-a1e8-019b3bba2c59",
+      "name": "MonoEval",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\Phi_{\\mathsf{Mon}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 71,
+      "public_id": "a00e09f6-6fa5-55cc-9fd4-136a614dda01",
+      "name": "KerRel",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 2,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Eq}_{#1, #2}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 216,
+      "public_id": "a45b8232-f990-5ddd-b92d-7752454c0c2a",
+      "name": "PrefixMax",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Pmax}\\left(#1\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 217,
+      "public_id": "ad6a2b38-7961-515f-bc82-3df3fd30d049",
+      "name": "PrefixMin",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Pmin}\\left(#1\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 218,
+      "public_id": "2b14ff72-00b7-57bb-885c-9403df425190",
+      "name": "GridUp",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{G}^{+}\\left(#1\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 219,
+      "public_id": "6c8b1386-f558-5af5-a642-f8934b647009",
+      "name": "GridLow",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{G}^{-}\\left(#1\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 34,
+      "public_id": "a9c5dacc-2d6a-523f-aff6-094bb238e6c5",
+      "name": "r",
+      "symbol_type_id": 6,
+      "symbol_type": {
+        "id": 6,
+        "name": "項型自由変数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": null,
+        "fixed_arity": 0,
+        "is_quantifier": false,
+        "remarks": "自由な項変数",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": null,
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 232,
+      "public_id": "ab11bc0d-b8b1-5641-a41d-cd3fcb59e611",
+      "name": "IntLeft",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{L}\\left(#1\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 233,
+      "public_id": "de9e7031-8a68-5858-a8dd-8ffb02f866cd",
+      "name": "IntRight",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 1,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{U}\\left(#1\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 234,
+      "public_id": "133085ad-537e-5542-8700-e82a34da3912",
+      "name": "IntSeqs",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Nest}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 235,
+      "public_id": "d0bb273c-3810-5ef1-abff-11c9a105c0a8",
+      "name": "IntEq",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Eq}_{\\mathsf{Nest}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 236,
+      "public_id": "8f279114-31f4-564a-a481-618177f015dc",
+      "name": "IntLe",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Le}_{\\mathsf{Nest}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 237,
+      "public_id": "fa13b2de-a22a-5ffb-b551-717cb18806ab",
+      "name": "IntEval",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\Phi_{\\mathsf{Nest}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 238,
+      "public_id": "f040834a-b6e8-5837-91de-b22898e61bfa",
+      "name": "QuotLe",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{QLe}\\left(#1,#2,#3\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 239,
+      "public_id": "9bb5473f-a8f4-5bc6-9cb9-a1f42ffaa5a0",
+      "name": "RealLift",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 3,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Lift}\\left(#1,#2,#3\\right)",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 240,
+      "public_id": "07a916e8-e525-51b3-92e5-929f32736ba6",
+      "name": "DedLe",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\mathsf{Le}_{\\mathsf{Ded}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 241,
+      "public_id": "6cf55a85-3dea-5e8b-b406-283a9b81df49",
+      "name": "DedRat",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\iota_{\\mathsf{Ded}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 242,
+      "public_id": "0f0c3e5b-3134-59f9-b2ac-93b2ba69cc51",
+      "name": "WeierRat",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\iota_{\\mathsf{Weier}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 243,
+      "public_id": "68495c63-3304-53d4-8d96-477d8948b8cf",
+      "name": "MonoRat",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\iota_{\\mathsf{Mono}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    },
+    {
+      "id": 244,
+      "public_id": "516c5254-92de-59f9-9941-e48d900a8ceb",
+      "name": "IntRat",
+      "symbol_type_id": 1,
+      "symbol_type": {
+        "id": 1,
+        "name": "関数記号",
+        "output_formula_type_id": 1,
+        "input_formula_type_id": 1,
+        "fixed_arity": null,
+        "is_quantifier": false,
+        "remarks": "項から項を作る記号",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "arity": 0,
+      "is_primitive": false,
+      "namespace_id": 2,
+      "namespace_name": "dem.foundation.logic",
+      "notation_kind": "prefix",
+      "precedence": null,
+      "latex_template": "\\iota_{\\mathsf{Int}}",
+      "remarks": null,
+      "created_at": "2000-01-01T00:00:00Z"
+    }
+  ],
+  "samples": [
+    {
+      "text": "lim(ℝ, a)",
+      "tokens": [
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 200,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "lim(ℝ, ιℝ ∘ x)",
+      "tokens": [
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 200,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 59,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsConvergentSeq(x, F)",
+      "tokens": [
+        {
+          "symbol_id": 202,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 136,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsConvergentSeq(x, R)",
+      "tokens": [
+        {
+          "symbol_id": 202,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "∃! a. IsSeqLimit(x, a, R)",
+      "tokens": [
+        {
+          "symbol_id": 46,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 195,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": null,
+          "de_bruijn_index": 0
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "lim(R, x) = a",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 23,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "lim(R, x) = ∅",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 38,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsSeqLimit(x, lim(R, x), R)",
+      "tokens": [
+        {
+          "symbol_id": 195,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "lim(R, x) ∈ Car(R)",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 83,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "lim(R, ω × {}(c)) = c",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 54,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 94,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 39,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 25,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 25,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "lim(R, add(SeqRing(R), x, y)) = add(R, lim(R, x), lim(R, y))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 124,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 194,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 124,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "lim(R, add(SeqRing(R), x, neg(SeqRing(R), y))) = add(R, lim(R, x), neg(R, lim(R, y)))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 124,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 194,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 126,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 194,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 124,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 126,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "lim(R, op(SeqRing(R), x, y)) = op(R, lim(R, x), lim(R, y))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 85,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 194,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 85,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 48,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 16,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsConvergentSeq(x, F)",
+      "tokens": [
+        {
+          "symbol_id": 202,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 136,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "lim(ℝ, ιℝ ∘ x) = EqClass(Cos(NullIdeal(ℚ), mag(Car(CauchyRing(ℚ)), AddOpr(CauchyRing(ℚ)))), x)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 200,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 59,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 62,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 112,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 198,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 192,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 82,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 83,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 197,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 192,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 123,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 197,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 192,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "RealCut(x)",
+      "tokens": [
+        {
+          "symbol_id": 205,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "RealCut(x) ∈ DedCuts",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 205,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 204,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(DedEval, RealCut(x)) = x",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 206,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 205,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "¬(x ∈ RealCut(ev(ιℝ, x)))",
+      "tokens": [
+        {
+          "symbol_id": 2,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 205,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "{}(x) ∈ WeierSets",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 39,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 207,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "x ∈ RatUpper({}(x))",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 208,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 39,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "WeierEq",
+      "tokens": [
+        {
+          "symbol_id": 209,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "WeierLe",
+      "tokens": [
+        {
+          "symbol_id": 210,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(WeierEval, {}(x)) = ev(ιℝ, x)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 211,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 39,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsConvergentSeq(ιℝ ∘ x, ℝ)",
+      "tokens": [
+        {
+          "symbol_id": 202,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 59,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 200,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsSeqLimit(ιℝ ∘ (ω × {}(x)), ev(ιℝ, x), ℝ)",
+      "tokens": [
+        {
+          "symbol_id": 195,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 59,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 54,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 94,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 39,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 200,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "x ∈ MonoSeqs",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 212,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "MonoEq",
+      "tokens": [
+        {
+          "symbol_id": 213,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "MonoLe",
+      "tokens": [
+        {
+          "symbol_id": 214,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(MonoEval, x)",
+      "tokens": [
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 215,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsSeqLimit(ιℝ ∘ x, ev(MonoEval, x), ℝ)",
+      "tokens": [
+        {
+          "symbol_id": 195,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 59,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 215,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 200,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(MonoEval, x) = lim(ℝ, ιℝ ∘ x)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 215,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 203,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 200,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 59,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "MonoEq = KerRel(MonoEval, MonoSeqs)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 213,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 215,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 212,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(MonoEval, ω × {}(x)) = ev(ιℝ, x)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 215,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 54,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 94,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 39,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "PrefixMax(x)",
+      "tokens": [
+        {
+          "symbol_id": 216,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "PrefixMin(x)",
+      "tokens": [
+        {
+          "symbol_id": 217,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "GridUp(r)",
+      "tokens": [
+        {
+          "symbol_id": 218,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 34,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "GridLow(r)",
+      "tokens": [
+        {
+          "symbol_id": 219,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 34,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "PrefixMax(GridLow(r)) ∈ MonoSeqs",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 216,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 219,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 34,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 212,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "PrefixMin(GridUp(r))",
+      "tokens": [
+        {
+          "symbol_id": 217,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 218,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 34,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsSeqLimit(ιℝ ∘ PrefixMax(GridLow(r)), r, ℝ)",
+      "tokens": [
+        {
+          "symbol_id": 195,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 59,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 216,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 219,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 34,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 34,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 200,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(MonoEval, PrefixMax(GridLow(r))) = r",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 215,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 216,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 219,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 34,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 34,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IntLeft(x)",
+      "tokens": [
+        {
+          "symbol_id": 232,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IntRight(x)",
+      "tokens": [
+        {
+          "symbol_id": 233,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "x ∈ IntSeqs",
+      "tokens": [
+        {
+          "symbol_id": 19,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 234,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IntEq",
+      "tokens": [
+        {
+          "symbol_id": 235,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IntLe",
+      "tokens": [
+        {
+          "symbol_id": 236,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IntEval",
+      "tokens": [
+        {
+          "symbol_id": 237,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(IntEval, x) = ev(MonoEval, IntLeft(x))",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 237,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 215,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 232,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IntEq = KerRel(IntEval, IntSeqs)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 235,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 71,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 237,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 234,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IsSeqLimit(ιℝ ∘ IntRight(x), ev(IntEval, x), ℝ)",
+      "tokens": [
+        {
+          "symbol_id": 195,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 59,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 233,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 237,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 200,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "DedLe",
+      "tokens": [
+        {
+          "symbol_id": 240,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "DedRat",
+      "tokens": [
+        {
+          "symbol_id": 241,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "WeierRat",
+      "tokens": [
+        {
+          "symbol_id": 242,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "MonoRat",
+      "tokens": [
+        {
+          "symbol_id": 243,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "IntRat",
+      "tokens": [
+        {
+          "symbol_id": 244,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "ev(DedEval, ev(DedRat, x)) = ev(ιℝ, x)",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 206,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 241,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 57,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 15,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "QuotLe(WeierSets, WeierEq, WeierLe)",
+      "tokens": [
+        {
+          "symbol_id": 238,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 207,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 209,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 210,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "RealLift(WeierSets, WeierEq, WeierEval) ∘ WeierRat = ιℝ",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 59,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 239,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 207,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 209,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 211,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 242,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "QuotLe(MonoSeqs, MonoEq, MonoLe)",
+      "tokens": [
+        {
+          "symbol_id": 238,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 212,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 213,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 214,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "RealLift(MonoSeqs, MonoEq, MonoEval) ∘ MonoRat = ιℝ",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 59,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 239,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 212,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 213,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 215,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 243,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "QuotLe(IntSeqs, IntEq, IntLe)",
+      "tokens": [
+        {
+          "symbol_id": 238,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 234,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 235,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 236,
+          "de_bruijn_index": null
+        }
+      ]
+    },
+    {
+      "text": "RealLift(IntSeqs, IntEq, IntEval) ∘ IntRat = ιℝ",
+      "tokens": [
+        {
+          "symbol_id": 9,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 59,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 239,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 234,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 235,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 237,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 244,
+          "de_bruijn_index": null
+        },
+        {
+          "symbol_id": 201,
+          "de_bruijn_index": null
+        }
+      ]
+    }
+  ],
+  "copy": [
+    {
+      "id": "0ea0c94b-cd00-56bd-add5-045660c55b82",
+      "ja": "収束列",
+      "en": "Convergent sequence"
+    },
+    {
+      "id": "1ad761e6-92ab-5903-a5ce-551aaac90cae",
+      "ja": "収束列",
+      "en": "Convergent sequence"
+    },
+    {
+      "id": "9714b580-68ce-5672-9e53-88e0baab2427",
+      "ja": "収束列",
+      "en": "Convergent sequence"
+    },
+    {
+      "id": "43626c72-2c2d-5395-97b4-c1491c657889",
+      "ja": "数列の極限値",
+      "en": "Sequence limit value"
+    },
+    {
+      "id": "9480f207-6cc9-5aed-b3f9-c77a8454dd25",
+      "ja": "数列の極限値",
+      "en": "Sequence limit value"
+    },
+    {
+      "id": "2f47a9b5-2715-5a18-8b22-0138023f6a52",
+      "ja": "数列の極限値",
+      "en": "Sequence limit value"
+    },
+    {
+      "id": "fc0b9145-8a93-521c-be4d-6fa8caf1e691",
+      "ja": "数列の極限値:収束の導入",
+      "en": "Sequence limits: Introducing convergence"
+    },
+    {
+      "id": "807b814d-aca2-5a88-abbe-1621cdad3a10",
+      "ja": "数列の極限値:収束の導入",
+      "en": "Sequence limits: Introducing convergence"
+    },
+    {
+      "id": "a818b2f6-9f8b-5c71-a730-f02c4c9efa87",
+      "ja": "数列の極限値:収束列の極限の一意存在",
+      "en": "Sequence limits: Unique existence"
+    },
+    {
+      "id": "2adae390-bf6f-5fb0-8f5a-d5be71d58c63",
+      "ja": "数列の極限値:収束列の極限の一意存在",
+      "en": "Sequence limits: Unique existence"
+    },
+    {
+      "id": "5e8b1dc9-1cac-5c87-81ed-d9c38eaa6338",
+      "ja": "数列の極限値:値の同定",
+      "en": "Sequence limits: Identifying the limit"
+    },
+    {
+      "id": "09ea8b51-bb18-5037-988c-5eda6eb1d0ae",
+      "ja": "数列の極限値:値の同定",
+      "en": "Sequence limits: Identifying the limit"
+    },
+    {
+      "id": "9d277e7f-a0c5-54b8-a6d0-85305a4cd103",
+      "ja": "数列の極限値:収束しなければ空集合",
+      "en": "Sequence limits: Value without convergence"
+    },
+    {
+      "id": "4d203024-f686-5a33-a42e-f63f7bb02e1e",
+      "ja": "数列の極限値:収束しなければ空集合",
+      "en": "Sequence limits: Value without convergence"
+    },
+    {
+      "id": "faf127a1-ef35-57a2-b8df-ee9c987c27f4",
+      "ja": "数列の極限値:収束列は極限値に収束する",
+      "en": "Sequence limits: Convergence to the limit term"
+    },
+    {
+      "id": "d7e49a3c-2cb3-5a8f-a0ba-593b19a76fe1",
+      "ja": "数列の極限値:収束列は極限値に収束する",
+      "en": "Sequence limits: Convergence to the limit term"
+    },
+    {
+      "id": "08da2c51-8a74-53b7-9f6e-a6b90620274b",
+      "ja": "数列の極限値:台集合への所属",
+      "en": "Sequence limits: Carrier membership"
+    },
+    {
+      "id": "4f1ce42b-556b-5d99-b9dd-7d035b9a5027",
+      "ja": "数列の極限値:台集合への所属",
+      "en": "Sequence limits: Carrier membership"
+    },
+    {
+      "id": "c5e8ce39-4a96-53f6-936e-d5fe71ae186c",
+      "ja": "数列の極限値:定数列",
+      "en": "Sequence limits: Constant sequences"
+    },
+    {
+      "id": "50f439ae-0ac8-5fe7-99c3-a2e34f6413b6",
+      "ja": "数列の極限値:定数列",
+      "en": "Sequence limits: Constant sequences"
+    },
+    {
+      "id": "703d9b3a-e4ad-5589-87cd-bae6237a5581",
+      "ja": "数列の極限値:和",
+      "en": "Sequence limits: Sums"
+    },
+    {
+      "id": "da9bec79-62ff-5d9a-9dea-e77e7f31dcd6",
+      "ja": "数列の極限値:和",
+      "en": "Sequence limits: Sums"
+    },
+    {
+      "id": "bba6f856-5f86-533f-83cd-c6d78085660a",
+      "ja": "数列の極限値:差",
+      "en": "Sequence limits: Differences"
+    },
+    {
+      "id": "81acadb7-d7c0-5445-893f-0e5394aeee32",
+      "ja": "数列の極限値:差",
+      "en": "Sequence limits: Differences"
+    },
+    {
+      "id": "19f33d47-0302-56ea-9064-ff09638b211f",
+      "ja": "数列の極限値:積",
+      "en": "Sequence limits: Products"
+    },
+    {
+      "id": "371b1006-8784-5a8d-8fa6-2593b6137cd6",
+      "ja": "数列の極限値:積",
+      "en": "Sequence limits: Products"
+    },
+    {
+      "id": "ddbc573a-094c-5adf-a40d-e7d2cd1815e0",
+      "ja": "数列の極限値:完備順序体上のコーシー列の収束",
+      "en": "Sequence limits: Cauchy convergence"
+    },
+    {
+      "id": "c924915a-9aaa-5cdc-ae82-60d43b5a9163",
+      "ja": "数列の極限値:完備順序体上のコーシー列の収束",
+      "en": "Sequence limits: Cauchy convergence"
+    },
+    {
+      "id": "518e18a8-0389-50a4-a0d6-99be875b96b9",
+      "ja": "数列の極限値:有理コーシー列の像の極限値",
+      "en": "Sequence limits: Rational Cauchy sequences"
+    },
+    {
+      "id": "2e4694c2-2c31-5a2b-a60e-01ad20a8b855",
+      "ja": "数列の極限値:有理コーシー列の像の極限値",
+      "en": "Sequence limits: Rational Cauchy sequences"
+    },
+    {
+      "id": "6183c70a-93ed-56b4-83c0-396d741b465c",
+      "ja": "実数構成:評価の一致による核関係の同定",
+      "en": "Real constructions: Identifying the kernel"
+    },
+    {
+      "id": "789f565b-283f-5cda-94fc-daf3b746f709",
+      "ja": "実数構成:評価の一致による核関係の同定",
+      "en": "Real constructions: Identifying the kernel"
+    },
+    {
+      "id": "39ca1042-7d6d-59b5-8f13-076d547ddd96",
+      "ja": "実数構成:評価の核と一致する関係は同値関係",
+      "en": "Real constructions: Equivalence from the kernel"
+    },
+    {
+      "id": "cc88b637-7fb6-5330-8f45-46a707fa658b",
+      "ja": "実数構成:評価の核と一致する関係は同値関係",
+      "en": "Real constructions: Equivalence from the kernel"
+    },
+    {
+      "id": "4c0e1087-9dbf-5198-85fa-4eadc86066e6",
+      "ja": "実数構成:全射が商に誘導する全単射の一意存在",
+      "en": "Real constructions: The induced bijection"
+    },
+    {
+      "id": "0f17cb88-4fbf-5ffd-b851-b5c6786a2395",
+      "ja": "実数構成:全射が商に誘導する全単射の一意存在",
+      "en": "Real constructions: The induced bijection"
+    },
+    {
+      "id": "431745f5-a883-5b88-8977-b5dfdc85503e",
+      "ja": "実数構成:代表元での比較から商の順序同型へ",
+      "en": "Real constructions: Order comparison on the quotient"
+    },
+    {
+      "id": "27f4194f-c779-5aa9-8917-4d31792238b6",
+      "ja": "実数構成:代表元での比較から商の順序同型へ",
+      "en": "Real constructions: Order comparison on the quotient"
+    },
+    {
+      "id": "942bf361-c68a-57b3-976c-1850fe87e343",
+      "ja": "デデキント切断全体",
+      "en": "Dedekind cuts"
+    },
+    {
+      "id": "8c597d77-4689-5cf7-a9dd-5233ed05666f",
+      "ja": "デデキント切断全体",
+      "en": "Dedekind cuts"
+    },
+    {
+      "id": "03fb23a3-339c-509e-a39b-5192018c7b87",
+      "ja": "デデキント切断全体",
+      "en": "Dedekind cuts"
+    },
+    {
+      "id": "f7250ada-7de0-50f8-acc0-78440f2ed880",
+      "ja": "実数の下切断",
+      "en": "Lower cut of a real number"
+    },
+    {
+      "id": "b4015443-01af-5f1e-8fb1-0576c5ae9e27",
+      "ja": "実数の下切断",
+      "en": "Lower cut of a real number"
+    },
+    {
+      "id": "3205232a-d272-5b5a-a7d8-c10c41f092a2",
+      "ja": "実数の下切断",
+      "en": "Lower cut of a real number"
+    },
+    {
+      "id": "4c7bc675-44e5-599d-beb9-9bd0bd63ee2c",
+      "ja": "デデキント切断の評価写像",
+      "en": "Evaluation of Dedekind cuts"
+    },
+    {
+      "id": "9dc953d1-de8e-5bcd-8e83-89fecc1c5c0a",
+      "ja": "デデキント切断の評価写像",
+      "en": "Evaluation of Dedekind cuts"
+    },
+    {
+      "id": "2df19fa3-656d-5477-8509-8d8aaecd8cd7",
+      "ja": "デデキント切断の評価写像",
+      "en": "Evaluation of Dedekind cuts"
+    },
+    {
+      "id": "450cabdc-44eb-53bc-8696-0cd284e82db0",
+      "ja": "切断:下組全体の集合性",
+      "en": "Dedekind cuts: Set of lower parts"
+    },
+    {
+      "id": "70d37f2f-e33d-5d0d-bc49-0419fa7a8818",
+      "ja": "切断:下組全体の集合性",
+      "en": "Dedekind cuts: Set of lower parts"
+    },
+    {
+      "id": "a27b77e6-424e-5d55-baa7-d7cfdc1420a1",
+      "ja": "切断:下組の条件",
+      "en": "Dedekind cuts: Conditions on lower parts"
+    },
+    {
+      "id": "77ce4c65-9727-5c9d-bbc1-b384eafc19ef",
+      "ja": "切断:下組の条件",
+      "en": "Dedekind cuts: Conditions on lower parts"
+    },
+    {
+      "id": "3b340807-ccc5-5862-a8b6-60cae8bda587",
+      "ja": "切断:有理数の狭義順序の保存と反映",
+      "en": "Dedekind cuts: Strict order on rationals"
+    },
+    {
+      "id": "3dde7d7e-c276-53e6-8c2c-48b38a6cd913",
+      "ja": "切断:有理数の狭義順序の保存と反映",
+      "en": "Dedekind cuts: Strict order on rationals"
+    },
+    {
+      "id": "b40d3c03-b1e1-5ba6-9316-01f8564cdfe2",
+      "ja": "切断:外部の有理数は下組の上界",
+      "en": "Dedekind cuts: Outside upper bound"
+    },
+    {
+      "id": "8784bd2f-b619-5976-9469-0884ff9bedf4",
+      "ja": "切断:外部の有理数は下組の上界",
+      "en": "Dedekind cuts: Outside upper bound"
+    },
+    {
+      "id": "4ddef7bf-8ea6-572f-bcea-e3b9dbca8d18",
+      "ja": "切断:下組の像は空でない",
+      "en": "Dedekind cuts: Nonempty image"
+    },
+    {
+      "id": "3fbc11be-62c1-519c-be3a-fa1e16ab96f4",
+      "ja": "切断:下組の像は空でない",
+      "en": "Dedekind cuts: Nonempty image"
+    },
+    {
+      "id": "3ba27109-33e3-5d9d-ab47-aa9ae6d26960",
+      "ja": "切断:下組の像は上に有界",
+      "en": "Dedekind cuts: Bounded image"
+    },
+    {
+      "id": "299c5328-9551-56aa-a7c1-8715a063f8a3",
+      "ja": "切断:下組の像は上に有界",
+      "en": "Dedekind cuts: Bounded image"
+    },
+    {
+      "id": "f78b61fa-9572-56ea-ae45-3445a71eb219",
+      "ja": "切断:下組の像の上限",
+      "en": "Dedekind cuts: Supremum of the image"
+    },
+    {
+      "id": "03b79b77-0135-5943-ab71-f57257153014",
+      "ja": "切断:下組の像の上限",
+      "en": "Dedekind cuts: Supremum of the image"
+    },
+    {
+      "id": "a5606602-0d0d-5d13-a12b-c90233dfe36c",
+      "ja": "切断:上限は実数",
+      "en": "Dedekind cuts: Real value of the supremum"
+    },
+    {
+      "id": "fd0ca8bc-75a7-5b25-b8e5-839b548679e5",
+      "ja": "切断:上限は実数",
+      "en": "Dedekind cuts: Real value of the supremum"
+    },
+    {
+      "id": "ceefeb24-b416-52b2-9a2b-bbe55ec6f79a",
+      "ja": "切断:評価は写像",
+      "en": "Dedekind cuts: Evaluation map"
+    },
+    {
+      "id": "865050cc-1d4c-561a-99be-571b314e664b",
+      "ja": "切断:評価は写像",
+      "en": "Dedekind cuts: Evaluation map"
+    },
+    {
+      "id": "c0590cc7-ada1-5c6d-9dfd-71a0216dfbd9",
+      "ja": "切断:評価は像の上限",
+      "en": "Dedekind cuts: Evaluation formula"
+    },
+    {
+      "id": "83f8ddf1-a2be-5fde-bcde-2381dee53b58",
+      "ja": "切断:評価は像の上限",
+      "en": "Dedekind cuts: Evaluation formula"
+    },
+    {
+      "id": "474bfb28-3539-5629-afbe-ca412b2e291a",
+      "ja": "切断:実数の下組の集合性",
+      "en": "Dedekind cuts: Set of rationals below a bound"
+    },
+    {
+      "id": "c5b8307e-58ee-584c-847a-7425c7c79bf9",
+      "ja": "切断:実数の下組の集合性",
+      "en": "Dedekind cuts: Set of rationals below a bound"
+    },
+    {
+      "id": "2ca9c362-0651-5b7e-922d-e9cea2a13ca9",
+      "ja": "切断:実数の下組への所属",
+      "en": "Dedekind cuts: Membership below a bound"
+    },
+    {
+      "id": "1e648005-c8b3-57e2-b4aa-6659f2a69710",
+      "ja": "切断:実数の下組への所属",
+      "en": "Dedekind cuts: Membership below a bound"
+    },
+    {
+      "id": "56d5a2b6-81eb-5390-9bcd-d51feb5d63fd",
+      "ja": "切断:下組の元は上限より真に小さい",
+      "en": "Dedekind cuts: Strict upper estimate"
+    },
+    {
+      "id": "319fca6f-f2b1-5cb6-8c55-36636e6e8401",
+      "ja": "切断:下組の元は上限より真に小さい",
+      "en": "Dedekind cuts: Strict upper estimate"
+    },
+    {
+      "id": "d5641b13-15e0-50da-9ed8-77886ea47ef2",
+      "ja": "切断:上限未満の有理数は下組に属する",
+      "en": "Dedekind cuts: Recovery below the supremum"
+    },
+    {
+      "id": "1c95eed7-ccf4-50cb-97e8-e5ada2fb9c84",
+      "ja": "切断:上限未満の有理数は下組に属する",
+      "en": "Dedekind cuts: Recovery below the supremum"
+    },
+    {
+      "id": "ddfc76e7-5b7d-582a-9b93-dae2d6471e72",
+      "ja": "切断:評価からの下組の復元",
+      "en": "Dedekind cuts: Recovering the original cut"
+    },
+    {
+      "id": "86b2c174-038e-535c-b37a-f46572ffb34a",
+      "ja": "切断:評価からの下組の復元",
+      "en": "Dedekind cuts: Recovering the original cut"
+    },
+    {
+      "id": "a7ae2833-9bd8-5d98-98dc-5c5ae13666ae",
+      "ja": "切断:実数の両側に有理数がある",
+      "en": "Dedekind cuts: Rationals on both sides"
+    },
+    {
+      "id": "f21827cd-49ef-5572-abad-4d3811f77dd4",
+      "ja": "切断:実数の両側に有理数がある",
+      "en": "Dedekind cuts: Rationals on both sides"
+    },
+    {
+      "id": "a211cb54-d2f5-533f-bd29-418f2a4e0c0f",
+      "ja": "切断:実数の下組は空でない真部分集合",
+      "en": "Dedekind cuts: Nonempty proper lower part"
+    },
+    {
+      "id": "0eb2bd53-a5d9-5111-b8c5-62b9ffc0babd",
+      "ja": "切断:実数の下組は空でない真部分集合",
+      "en": "Dedekind cuts: Nonempty proper lower part"
+    },
+    {
+      "id": "c134105e-ad79-596e-a9ca-b7fe09527b54",
+      "ja": "切断:実数の下組は下方閉",
+      "en": "Dedekind cuts: Downward closure"
+    },
+    {
+      "id": "dcd513a2-8a2f-5b2e-9b2c-e878a88df3ba",
+      "ja": "切断:実数の下組は下方閉",
+      "en": "Dedekind cuts: Downward closure"
+    },
+    {
+      "id": "aad461e7-66e2-5026-9db2-54cf29f137e8",
+      "ja": "切断:実数の下組に最大元はない",
+      "en": "Dedekind cuts: No greatest element"
+    },
+    {
+      "id": "4b9cd8c6-ac4d-5b6d-b83d-ee6750fa9811",
+      "ja": "切断:実数の下組に最大元はない",
+      "en": "Dedekind cuts: No greatest element"
+    },
+    {
+      "id": "349a25f2-a03e-57b6-b396-ff55c52de9e8",
+      "ja": "切断:実数の下組は切断",
+      "en": "Dedekind cuts: Cut of a real number"
+    },
+    {
+      "id": "b369c387-31c6-5479-8b65-112933986f2b",
+      "ja": "切断:実数の下組は切断",
+      "en": "Dedekind cuts: Cut of a real number"
+    },
+    {
+      "id": "bb8359c1-6721-590e-8f14-5f895298326d",
+      "ja": "切断:実数の比較と下組の包含",
+      "en": "Dedekind cuts: Inclusion and real order"
+    },
+    {
+      "id": "235fa940-4e63-5d87-8f50-6b7eb566f3a3",
+      "ja": "切断:実数の比較と下組の包含",
+      "en": "Dedekind cuts: Inclusion and real order"
+    },
+    {
+      "id": "ada8cc07-f634-58fa-9816-a79b07dd2b93",
+      "ja": "切断:実数の下組の評価",
+      "en": "Dedekind cuts: Evaluating a real cut"
+    },
+    {
+      "id": "96f7d14f-2dbf-5466-90f7-a80f40d7dcc5",
+      "ja": "切断:実数の下組の評価",
+      "en": "Dedekind cuts: Evaluating a real cut"
+    },
+    {
+      "id": "9457930d-51d2-5f14-a3f0-b2795fc656d7",
+      "ja": "切断:同値性と評価の一致",
+      "en": "Dedekind cuts: Equality and evaluation"
+    },
+    {
+      "id": "14b12d87-0c1f-53de-9849-dde68b16d939",
+      "ja": "切断:同値性と評価の一致",
+      "en": "Dedekind cuts: Equality and evaluation"
+    },
+    {
+      "id": "e2e43c6b-9eaf-5b29-a6cb-8768e27321e9",
+      "ja": "切断:評価による順序の保存と反映",
+      "en": "Dedekind cuts: Order under evaluation"
+    },
+    {
+      "id": "22389d19-1f7f-5680-992f-8f01e44fb22f",
+      "ja": "切断:評価による順序の保存と反映",
+      "en": "Dedekind cuts: Order under evaluation"
+    },
+    {
+      "id": "00ca3d23-2744-514c-821a-9ea17e0ccef8",
+      "ja": "切断:評価の全射性",
+      "en": "Dedekind cuts: Surjectivity"
+    },
+    {
+      "id": "857725f9-b37e-59ce-8186-9346a323eeb6",
+      "ja": "切断:評価の全射性",
+      "en": "Dedekind cuts: Surjectivity"
+    },
+    {
+      "id": "ed2a160b-29b8-5b6d-a197-7c481c2f99aa",
+      "ja": "切断:評価の全単射性",
+      "en": "Dedekind cuts: Bijection"
+    },
+    {
+      "id": "9a0d8c62-f9a5-54c1-8e12-33216b610c90",
+      "ja": "切断:評価の全単射性",
+      "en": "Dedekind cuts: Bijection"
+    },
+    {
+      "id": "5e46e6ef-c665-5d83-908f-98e9e9d3189e",
+      "ja": "切断:有理数の標準下組",
+      "en": "Dedekind cuts: Rational cuts"
+    },
+    {
+      "id": "a8af14a9-1ee5-5653-807a-fd30692d6131",
+      "ja": "切断:有理数の標準下組",
+      "en": "Dedekind cuts: Rational cuts"
+    },
+    {
+      "id": "4f1a53cc-3a43-5b46-b435-3c739fcba079",
+      "ja": "切断:標準埋め込みと評価の整合性",
+      "en": "Dedekind cuts: Compatibility with rational embedding"
+    },
+    {
+      "id": "7be74b89-84e6-5d2f-8daa-55f15d9a9734",
+      "ja": "切断:標準埋め込みと評価の整合性",
+      "en": "Dedekind cuts: Compatibility with rational embedding"
+    },
+    {
+      "id": "92cf5601-bcf3-5429-bdd6-172057d293d9",
+      "ja": "切断:有理数の境界点は含まれない",
+      "en": "Dedekind cuts: Excluded rational endpoint"
+    },
+    {
+      "id": "aec10876-f75a-53d8-b308-ea91fb731bfe",
+      "ja": "切断:有理数の境界点は含まれない",
+      "en": "Dedekind cuts: Excluded rational endpoint"
+    },
+    {
+      "id": "96c59005-5ed1-5f54-9629-1840413abf06",
+      "ja": "ワイエルシュトラス構成の代表元全体",
+      "en": "Weierstrass representatives"
+    },
+    {
+      "id": "791efdd8-f2c0-5793-b515-bf4b0be8b741",
+      "ja": "ワイエルシュトラス構成の代表元全体",
+      "en": "Weierstrass representatives"
+    },
+    {
+      "id": "4e28a22a-bb89-5380-aed0-d7a79ce7bc83",
+      "ja": "ワイエルシュトラス構成の代表元全体",
+      "en": "Weierstrass representatives"
+    },
+    {
+      "id": "822514a2-156e-5576-b5e0-59442c226f88",
+      "ja": "有理上界集合",
+      "en": "Rational upper bounds"
+    },
+    {
+      "id": "7c244ac1-b243-513e-881a-86e738192a19",
+      "ja": "有理上界集合",
+      "en": "Rational upper bounds"
+    },
+    {
+      "id": "ced3638a-ce31-59bb-b25e-e78eea4abc83",
+      "ja": "有理上界集合",
+      "en": "Rational upper bounds"
+    },
+    {
+      "id": "a944c340-c011-5b42-bda2-cbf31f9139e4",
+      "ja": "ワイエルシュトラス構成の同値関係",
+      "en": "Weierstrass equivalence"
+    },
+    {
+      "id": "ce330610-2247-5107-9284-8d2b7bfdc8e9",
+      "ja": "ワイエルシュトラス構成の同値関係",
+      "en": "Weierstrass equivalence"
+    },
+    {
+      "id": "b61a3a23-0ed2-540c-be54-3d0bc9a4dc51",
+      "ja": "ワイエルシュトラス構成の同値関係",
+      "en": "Weierstrass equivalence"
+    },
+    {
+      "id": "52109495-4c7e-5ad8-96c1-d90316650c19",
+      "ja": "ワイエルシュトラス構成の比較関係",
+      "en": "Weierstrass comparison"
+    },
+    {
+      "id": "ed06db76-dafd-51d5-afd4-10e52b24a852",
+      "ja": "ワイエルシュトラス構成の比較関係",
+      "en": "Weierstrass comparison"
+    },
+    {
+      "id": "ccb63cdb-3f56-562e-890e-e28bb4e02468",
+      "ja": "ワイエルシュトラス構成の比較関係",
+      "en": "Weierstrass comparison"
+    },
+    {
+      "id": "2b4ece6f-2838-5191-87a7-ee56a9a7481f",
+      "ja": "ワイエルシュトラス構成の評価写像",
+      "en": "Weierstrass evaluation"
+    },
+    {
+      "id": "adb7cab5-f840-5d5c-8e21-7915d545911c",
+      "ja": "ワイエルシュトラス構成の評価写像",
+      "en": "Weierstrass evaluation"
+    },
+    {
+      "id": "4dfa42cf-9b19-52ed-b852-3fa2d2ee2247",
+      "ja": "ワイエルシュトラス構成の評価写像",
+      "en": "Weierstrass evaluation"
+    },
+    {
+      "id": "62ade013-7125-5465-9124-8233336694c4",
+      "ja": "ワイエルシュトラス:代表元全体の集合性",
+      "en": "Weierstrass: Set of representatives"
+    },
+    {
+      "id": "b6a33319-209c-5cc9-bbde-898207b00cc7",
+      "ja": "ワイエルシュトラス:代表元全体の集合性",
+      "en": "Weierstrass: Set of representatives"
+    },
+    {
+      "id": "df0354e3-b372-5119-be8c-f5ceeb6f570d",
+      "ja": "ワイエルシュトラス:代表元の条件",
+      "en": "Weierstrass: Representative criterion"
+    },
+    {
+      "id": "d936c169-78d4-50c5-a5d3-190f971f8cda",
+      "ja": "ワイエルシュトラス:代表元の条件",
+      "en": "Weierstrass: Representative criterion"
+    },
+    {
+      "id": "877b701c-bb8f-515a-81f5-1baac71ae539",
+      "ja": "ワイエルシュトラス:有理上界全体の集合性",
+      "en": "Weierstrass: Set of rational upper bounds"
+    },
+    {
+      "id": "871b6381-aeaf-5451-9ee7-de2c2b05f805",
+      "ja": "ワイエルシュトラス:有理上界全体の集合性",
+      "en": "Weierstrass: Set of rational upper bounds"
+    },
+    {
+      "id": "3d84ebfa-5631-5964-aed8-28896d145c2b",
+      "ja": "ワイエルシュトラス:有理上界集合への所属",
+      "en": "Weierstrass: Membership among upper bounds"
+    },
+    {
+      "id": "930eccef-2194-5171-a031-dd29a608a44d",
+      "ja": "ワイエルシュトラス:有理上界集合への所属",
+      "en": "Weierstrass: Membership among upper bounds"
+    },
+    {
+      "id": "36cb83af-2e7f-5ac3-9495-40fd022334a9",
+      "ja": "ワイエルシュトラス:元の埋め込みは像に属する",
+      "en": "Weierstrass: Embedding a member"
+    },
+    {
+      "id": "95a6e1be-22f4-56be-9e7a-7d4695b3b104",
+      "ja": "ワイエルシュトラス:元の埋め込みは像に属する",
+      "en": "Weierstrass: Embedding a member"
+    },
+    {
+      "id": "3c04a55b-bd44-58e0-b672-5d423ccff76c",
+      "ja": "ワイエルシュトラス:像は空でない",
+      "en": "Weierstrass: Nonempty image"
+    },
+    {
+      "id": "1e29e5dc-23c1-52d8-9348-62616c886935",
+      "ja": "ワイエルシュトラス:像は空でない",
+      "en": "Weierstrass: Nonempty image"
+    },
+    {
+      "id": "c3760bb6-184c-5117-9bef-8418f3ed99ac",
+      "ja": "ワイエルシュトラス:有理上界の像は上界",
+      "en": "Weierstrass: Embedding an upper bound"
+    },
+    {
+      "id": "61fea9ba-7246-543c-828a-a7b3fc37e895",
+      "ja": "ワイエルシュトラス:有理上界の像は上界",
+      "en": "Weierstrass: Embedding an upper bound"
+    },
+    {
+      "id": "a7608991-39b3-517d-af90-3b5dc6e8e2c0",
+      "ja": "ワイエルシュトラス:像は上に有界",
+      "en": "Weierstrass: Bounded image"
+    },
+    {
+      "id": "c9f8ef97-c934-5cd8-9b77-db675c274ddb",
+      "ja": "ワイエルシュトラス:像は上に有界",
+      "en": "Weierstrass: Bounded image"
+    },
+    {
+      "id": "865f9068-8879-573e-87a6-2ca25169e0f2",
+      "ja": "ワイエルシュトラス:像の上限",
+      "en": "Weierstrass: Supremum of the image"
+    },
+    {
+      "id": "35ad2798-0903-5de3-b7d4-f95a0d4fb283",
+      "ja": "ワイエルシュトラス:像の上限",
+      "en": "Weierstrass: Supremum of the image"
+    },
+    {
+      "id": "2f8cca70-58f8-5e20-b33c-4bba3db35d56",
+      "ja": "ワイエルシュトラス:上限は実数",
+      "en": "Weierstrass: Real supremum"
+    },
+    {
+      "id": "99a7af2b-9d6c-58b2-9af5-f58d11bcb670",
+      "ja": "ワイエルシュトラス:上限は実数",
+      "en": "Weierstrass: Real supremum"
+    },
+    {
+      "id": "ee99d031-d457-5aec-8c2a-b3b513162873",
+      "ja": "ワイエルシュトラス:評価は写像",
+      "en": "Weierstrass: Evaluation map"
+    },
+    {
+      "id": "cf68ede4-dbe4-5030-bcf1-43242932eced",
+      "ja": "ワイエルシュトラス:評価は写像",
+      "en": "Weierstrass: Evaluation map"
+    },
+    {
+      "id": "e0614464-622e-51f9-b966-b6872d71548d",
+      "ja": "ワイエルシュトラス:評価は像の上限",
+      "en": "Weierstrass: Evaluation formula"
+    },
+    {
+      "id": "b036af73-961c-568e-97a0-c1fe5c0f6c2a",
+      "ja": "ワイエルシュトラス:評価は像の上限",
+      "en": "Weierstrass: Evaluation formula"
+    },
+    {
+      "id": "1380ea5c-cc80-5bc9-855e-7d3fa617f577",
+      "ja": "ワイエルシュトラス:評価値は実数",
+      "en": "Weierstrass: Real evaluation value"
+    },
+    {
+      "id": "0fe508be-3714-51e8-8ac6-34e199723eda",
+      "ja": "ワイエルシュトラス:評価値は実数",
+      "en": "Weierstrass: Real evaluation value"
+    },
+    {
+      "id": "8d4e36ae-74c1-5737-a9eb-4e1e39cd788e",
+      "ja": "ワイエルシュトラス:各元の像は評価値以下",
+      "en": "Weierstrass: Bound on each member"
+    },
+    {
+      "id": "d8c37c2e-f536-5110-90bc-2956e6d2d0f5",
+      "ja": "ワイエルシュトラス:各元の像は評価値以下",
+      "en": "Weierstrass: Bound on each member"
+    },
+    {
+      "id": "26898367-e876-58d5-af12-6f8fcc7f2ab8",
+      "ja": "ワイエルシュトラス:評価値による有理上界の特徴付け",
+      "en": "Weierstrass: Characterizing rational upper bounds"
+    },
+    {
+      "id": "2c9059bc-dc97-507d-8b76-121608ef74e9",
+      "ja": "ワイエルシュトラス:評価値による有理上界の特徴付け",
+      "en": "Weierstrass: Characterizing rational upper bounds"
+    },
+    {
+      "id": "1fd06a5a-ecc8-50ea-b9c4-3709ab1efab5",
+      "ja": "ワイエルシュトラス:逆包含と評価値の順序",
+      "en": "Weierstrass: Reverse inclusion and order"
+    },
+    {
+      "id": "9f3b13ff-e48f-52b8-8c42-6c27112a625b",
+      "ja": "ワイエルシュトラス:逆包含と評価値の順序",
+      "en": "Weierstrass: Reverse inclusion and order"
+    },
+    {
+      "id": "e8cd3ea6-d62f-501a-bb37-d0b17af973fe",
+      "ja": "ワイエルシュトラス:上界集合の一致と評価値の一致",
+      "en": "Weierstrass: Equality of upper bounds"
+    },
+    {
+      "id": "d68ca459-d8ce-5ce5-aa50-ee02af279a7f",
+      "ja": "ワイエルシュトラス:上界集合の一致と評価値の一致",
+      "en": "Weierstrass: Equality of upper bounds"
+    },
+    {
+      "id": "fab69e50-e80a-59b7-ad6a-7105abc643b0",
+      "ja": "ワイエルシュトラス:下切断は代表元",
+      "en": "Weierstrass: Cuts as representatives"
+    },
+    {
+      "id": "6e685838-b438-5de3-80a3-e626a0295acf",
+      "ja": "ワイエルシュトラス:下切断は代表元",
+      "en": "Weierstrass: Cuts as representatives"
+    },
+    {
+      "id": "1d9ec60a-d13c-5a52-ab3d-cfef34d98196",
+      "ja": "ワイエルシュトラス:下切断での評価の一致",
+      "en": "Weierstrass: Agreement on cuts"
+    },
+    {
+      "id": "8ef68bcc-051c-5ffb-88f3-ea10ad3be827",
+      "ja": "ワイエルシュトラス:下切断での評価の一致",
+      "en": "Weierstrass: Agreement on cuts"
+    },
+    {
+      "id": "7643b79f-0a93-5fa9-aa61-66e23602a284",
+      "ja": "ワイエルシュトラス:下切断による実数の復元",
+      "en": "Weierstrass: Recovering a real number"
+    },
+    {
+      "id": "e1103634-1b13-50a7-b5c0-7a712d62080b",
+      "ja": "ワイエルシュトラス:下切断による実数の復元",
+      "en": "Weierstrass: Recovering a real number"
+    },
+    {
+      "id": "b281dbe4-fbc8-5277-90e8-6c4f5565a15e",
+      "ja": "ワイエルシュトラス:評価の全射性",
+      "en": "Weierstrass: Surjectivity"
+    },
+    {
+      "id": "6feb9d91-d9ec-5147-9c2a-f3d98dbea8ba",
+      "ja": "ワイエルシュトラス:評価の全射性",
+      "en": "Weierstrass: Surjectivity"
+    },
+    {
+      "id": "c6904bb9-17d9-5f6a-9c82-398a53b2bdd6",
+      "ja": "ワイエルシュトラス:有理数の単集合は代表元",
+      "en": "Weierstrass: Rational singleton"
+    },
+    {
+      "id": "a1eabf5f-a9e2-59fe-a7df-6b48b6d8c792",
+      "ja": "ワイエルシュトラス:有理数の単集合は代表元",
+      "en": "Weierstrass: Rational singleton"
+    },
+    {
+      "id": "60855127-5f34-5150-8f3b-75b96f7b3e17",
+      "ja": "ワイエルシュトラス:単集合の評価と有理数の埋め込み",
+      "en": "Weierstrass: Rational embedding"
+    },
+    {
+      "id": "5ffa6d27-b65e-527f-ab9c-93e1a866ad78",
+      "ja": "ワイエルシュトラス:単集合の評価と有理数の埋め込み",
+      "en": "Weierstrass: Rational embedding"
+    },
+    {
+      "id": "ccfa3f53-cd40-5d34-9d99-0124251ce2ab",
+      "ja": "ワイエルシュトラス:上界集合の一致が定める関係",
+      "en": "Weierstrass: Relation of equal upper bounds"
+    },
+    {
+      "id": "69ddd121-87ad-5a8b-abd5-8dfa9040b1e1",
+      "ja": "ワイエルシュトラス:上界集合の一致が定める関係",
+      "en": "Weierstrass: Relation of equal upper bounds"
+    },
+    {
+      "id": "0b847a88-677a-5b76-826c-4871d20caff4",
+      "ja": "ワイエルシュトラス:同値条件",
+      "en": "Weierstrass: Equivalence criterion"
+    },
+    {
+      "id": "51b8532f-a010-5c02-8187-9ecf6322742d",
+      "ja": "ワイエルシュトラス:同値条件",
+      "en": "Weierstrass: Equivalence criterion"
+    },
+    {
+      "id": "6bc7c213-0d2f-5fd2-b1a3-083ac58d4aeb",
+      "ja": "ワイエルシュトラス:上界集合の逆包含が定める関係",
+      "en": "Weierstrass: Reverse inclusion relation"
+    },
+    {
+      "id": "0e08214c-412a-536f-b1c1-a80834269701",
+      "ja": "ワイエルシュトラス:上界集合の逆包含が定める関係",
+      "en": "Weierstrass: Reverse inclusion relation"
+    },
+    {
+      "id": "35e8e51e-0dc4-5fb1-8437-9c48e9ae1ec1",
+      "ja": "ワイエルシュトラス:比較条件",
+      "en": "Weierstrass: Comparison criterion"
+    },
+    {
+      "id": "598b00b4-df43-562d-b831-122d2030b68a",
+      "ja": "ワイエルシュトラス:比較条件",
+      "en": "Weierstrass: Comparison criterion"
+    },
+    {
+      "id": "d4245d75-2479-52a8-b59e-eddfcca7278a",
+      "ja": "ワイエルシュトラス:評価の順序保存と反映",
+      "en": "Weierstrass: Preserving and reflecting order"
+    },
+    {
+      "id": "a1c6a3b5-29e7-554c-a184-9d0fb22370aa",
+      "ja": "ワイエルシュトラス:評価の順序保存と反映",
+      "en": "Weierstrass: Preserving and reflecting order"
+    },
+    {
+      "id": "eead016d-293a-5317-b087-1d6df003832a",
+      "ja": "ワイエルシュトラス:評価の核との一致",
+      "en": "Weierstrass: Kernel of evaluation"
+    },
+    {
+      "id": "8a478f15-37e6-5aca-a969-8b2a35889051",
+      "ja": "ワイエルシュトラス:評価の核との一致",
+      "en": "Weierstrass: Kernel of evaluation"
+    },
+    {
+      "id": "a763a527-1999-5787-b00a-d46004438904",
+      "ja": "ワイエルシュトラス:同値関係性",
+      "en": "Weierstrass: Equivalence relation"
+    },
+    {
+      "id": "0e143d45-c720-570e-beee-f1f1b53b05e6",
+      "ja": "ワイエルシュトラス:同値関係性",
+      "en": "Weierstrass: Equivalence relation"
+    },
+    {
+      "id": "8743b203-1703-5b33-8110-130611ef271b",
+      "ja": "ワイエルシュトラス:商から実数への全単射の一意存在",
+      "en": "Weierstrass: Bijection from the quotient"
+    },
+    {
+      "id": "c9a00232-4512-5bc3-96f6-d0cf674c7d20",
+      "ja": "ワイエルシュトラス:商から実数への全単射の一意存在",
+      "en": "Weierstrass: Bijection from the quotient"
+    },
+    {
+      "id": "ce9c6b0b-9d5b-532f-af92-46d0e41f2a35",
+      "ja": "ワイエルシュトラス:各代表元と評価値の下切断は同値",
+      "en": "Weierstrass: Equivalent lower cut"
+    },
+    {
+      "id": "6b947474-23d0-5d26-b3aa-13af315e0a75",
+      "ja": "ワイエルシュトラス:各代表元と評価値の下切断は同値",
+      "en": "Weierstrass: Equivalent lower cut"
+    },
+    {
+      "id": "9b0756bd-b53c-530f-aca5-89058547b2bf",
+      "ja": "ワイエルシュトラス:単集合と厳密下切断は異なる同値な代表元",
+      "en": "Weierstrass: Different sets representing the same rational"
+    },
+    {
+      "id": "ee119815-3077-5bae-b881-2d748d9a9969",
+      "ja": "ワイエルシュトラス:単集合と厳密下切断は異なる同値な代表元",
+      "en": "Weierstrass: Different sets representing the same rational"
+    },
+    {
+      "id": "96c2704f-a1a3-5700-b925-1cdb5f48b094",
+      "ja": "コーシー列の対応:有理コーシー列の台",
+      "en": "Cauchy sequences: Rational Cauchy sequences"
+    },
+    {
+      "id": "83711084-61b6-5ac2-9bc4-cff5913c4e5a",
+      "ja": "コーシー列の対応:有理コーシー列の台",
+      "en": "Cauchy sequences: Rational Cauchy sequences"
+    },
+    {
+      "id": "355e2c5e-0204-5e96-bfc7-ed27e4e55f0c",
+      "ja": "コーシー列の対応:零列による同値関係",
+      "en": "Cauchy sequences: Equivalence modulo null sequences"
+    },
+    {
+      "id": "1048c4d1-4143-539a-9619-5f426cfe7a55",
+      "ja": "コーシー列の対応:零列による同値関係",
+      "en": "Cauchy sequences: Equivalence modulo null sequences"
+    },
+    {
+      "id": "a53da255-5639-56f9-b104-12c3feb1b57f",
+      "ja": "コーシー列の対応:実数の台は既存の商集合",
+      "en": "Cauchy sequences: The real carrier as a quotient"
+    },
+    {
+      "id": "ff7d783d-3041-5a3d-94db-43d59b1087d0",
+      "ja": "コーシー列の対応:実数の台は既存の商集合",
+      "en": "Cauchy sequences: The real carrier as a quotient"
+    },
+    {
+      "id": "47164886-794f-5ada-bb53-689f84b89b95",
+      "ja": "コーシー列の対応:標準射影の全射性",
+      "en": "Cauchy sequences: Surjectivity of the projection"
+    },
+    {
+      "id": "3f297e5e-d999-56f6-bb8a-2566a0bb4144",
+      "ja": "コーシー列の対応:標準射影の全射性",
+      "en": "Cauchy sequences: Surjectivity of the projection"
+    },
+    {
+      "id": "607ad0a4-1ba2-51b7-ad35-a24ca9e6876e",
+      "ja": "コーシー列の対応:標準射影の値",
+      "en": "Cauchy sequences: Value of the projection"
+    },
+    {
+      "id": "91c18d46-86f7-53d1-ac63-3e59c51abae2",
+      "ja": "コーシー列の対応:標準射影の値",
+      "en": "Cauchy sequences: Value of the projection"
+    },
+    {
+      "id": "060d2378-4fdf-55b7-b1f8-b4f4df214db1",
+      "ja": "コーシー列の対応:埋め込んだ列の収束",
+      "en": "Cauchy sequences: Convergence after embedding"
+    },
+    {
+      "id": "22660802-e1a3-5959-899f-22b626530c98",
+      "ja": "コーシー列の対応:埋め込んだ列の収束",
+      "en": "Cauchy sequences: Convergence after embedding"
+    },
+    {
+      "id": "c05e2de1-ad31-564e-8a05-28c72213b421",
+      "ja": "コーシー列の対応:標準射影と極限値",
+      "en": "Cauchy sequences: Projection and limit value"
+    },
+    {
+      "id": "2e9194d2-74d7-549c-ac35-5e7f4d684981",
+      "ja": "コーシー列の対応:標準射影と極限値",
+      "en": "Cauchy sequences: Projection and limit value"
+    },
+    {
+      "id": "2af1fe32-7a9d-5323-adfb-2b6c5d80d1c4",
+      "ja": "コーシー列の対応:極限と代表する実数の同定",
+      "en": "Cauchy sequences: Identifying a real limit"
+    },
+    {
+      "id": "f5518a0c-6e4e-56b5-941d-54b846e10310",
+      "ja": "コーシー列の対応:極限と代表する実数の同定",
+      "en": "Cauchy sequences: Identifying a real limit"
+    },
+    {
+      "id": "1112041f-eac6-5ec5-85cf-b942e45dbaee",
+      "ja": "コーシー列の対応:有理コーシー列の極限項の判定",
+      "en": "Cauchy sequences: Limit term under the Cauchy hypothesis"
+    },
+    {
+      "id": "c5b3bc7e-50e1-50b3-93cd-fdeab7695ace",
+      "ja": "コーシー列の対応:有理コーシー列の極限項の判定",
+      "en": "Cauchy sequences: Limit term under the Cauchy hypothesis"
+    },
+    {
+      "id": "dd517784-860c-58ba-96c8-a4e5ac5656d9",
+      "ja": "コーシー列の対応:極限値の一致と差の零収束",
+      "en": "Cauchy sequences: Equal limits and null differences"
+    },
+    {
+      "id": "13acdc26-7c51-5254-ba75-3bdeb55b9c80",
+      "ja": "コーシー列の対応:極限値の一致と差の零収束",
+      "en": "Cauchy sequences: Equal limits and null differences"
+    },
+    {
+      "id": "926904f7-f7b4-567b-8835-59e93a6c58e4",
+      "ja": "コーシー列の対応:指定した極限の一致と差の零収束",
+      "en": "Cauchy sequences: Comparing specified limits for equality"
+    },
+    {
+      "id": "02132026-f4a7-5414-97a7-3e6c8fe84907",
+      "ja": "コーシー列の対応:指定した極限の一致と差の零収束",
+      "en": "Cauchy sequences: Comparing specified limits for equality"
+    },
+    {
+      "id": "600e69a1-9c24-5ee3-ae7e-a3a3db1b7a27",
+      "ja": "コーシー列の対応:極限値の順序と末尾の比較",
+      "en": "Cauchy sequences: Order of limit values"
+    },
+    {
+      "id": "7fdca616-e9ac-5fda-a677-241ab0f4fef9",
+      "ja": "コーシー列の対応:極限値の順序と末尾の比較",
+      "en": "Cauchy sequences: Order of limit values"
+    },
+    {
+      "id": "ab961d49-d3c4-5755-ad4a-4d6b847757f8",
+      "ja": "コーシー列の対応:指定した極限の順序と末尾の比較",
+      "en": "Cauchy sequences: Order of specified limits"
+    },
+    {
+      "id": "5973f822-00d4-5bb9-859f-97c288dc74f2",
+      "ja": "コーシー列の対応:指定した極限の順序と末尾の比較",
+      "en": "Cauchy sequences: Order of specified limits"
+    },
+    {
+      "id": "8e7bfe9e-8856-5d2e-863e-c15e06f47c52",
+      "ja": "コーシー列の対応:標準射影の核",
+      "en": "Cauchy sequences: Kernel of the projection"
+    },
+    {
+      "id": "ebb2a9be-a28d-5d94-8117-aa883b15387b",
+      "ja": "コーシー列の対応:標準射影の核",
+      "en": "Cauchy sequences: Kernel of the projection"
+    },
+    {
+      "id": "f7c3f733-8bdf-5acb-84b1-2985a64a60f1",
+      "ja": "コーシー列の対応:商から実数への全単射の一意存在",
+      "en": "Cauchy sequences: Unique induced bijection"
+    },
+    {
+      "id": "a6409bea-cf8a-5cbe-9bce-95d3374294bf",
+      "ja": "コーシー列の対応:商から実数への全単射の一意存在",
+      "en": "Cauchy sequences: Unique induced bijection"
+    },
+    {
+      "id": "f097df29-4cb0-5b74-adf1-2b257502bf0e",
+      "ja": "コーシー列の対応:有理定数列の標準射影",
+      "en": "Cauchy sequences: Projection of a rational constant"
+    },
+    {
+      "id": "ba29771a-c3ea-5715-a022-9154ce20cee6",
+      "ja": "コーシー列の対応:有理定数列の標準射影",
+      "en": "Cauchy sequences: Projection of a rational constant"
+    },
+    {
+      "id": "0c746e8f-925e-5a74-817c-ec576a910dc1",
+      "ja": "コーシー列の対応:有理定数列の像の極限",
+      "en": "Cauchy sequences: Limit of an embedded constant"
+    },
+    {
+      "id": "d94df28f-74e4-5f4a-bf6e-b22c60f6a2b9",
+      "ja": "コーシー列の対応:有理定数列の像の極限",
+      "en": "Cauchy sequences: Limit of an embedded constant"
+    },
+    {
+      "id": "9e9e3b65-96ea-5a0e-9533-8c2042e17f67",
+      "ja": "コーシー列の対応:各実数を極限とする有理コーシー列の存在",
+      "en": "Cauchy sequences: Representing a real by a limit"
+    },
+    {
+      "id": "14d817cf-3f94-5928-a9f9-da5e66eca86c",
+      "ja": "コーシー列の対応:各実数を極限とする有理コーシー列の存在",
+      "en": "Cauchy sequences: Representing a real by a limit"
+    },
+    {
+      "id": "0059defe-d107-53cc-afca-809dcab56676",
+      "ja": "コーシー列の対応:極限写像と標準射影の一致",
+      "en": "Cauchy sequences: Limit map and projection"
+    },
+    {
+      "id": "68772d71-496c-579c-bbcb-84b31baba07f",
+      "ja": "コーシー列の対応:極限写像と標準射影の一致",
+      "en": "Cauchy sequences: Limit map and projection"
+    },
+    {
+      "id": "3cde9bbe-3972-5872-a311-fe9e3d84b5ec",
+      "ja": "コーシー列の対応:零列と零への収束",
+      "en": "Cauchy sequences: Convergence to zero"
+    },
+    {
+      "id": "410d4c08-a399-5219-9384-3d4a12003818",
+      "ja": "コーシー列の対応:零列と零への収束",
+      "en": "Cauchy sequences: Convergence to zero"
+    },
+    {
+      "id": "347f0142-dedd-5001-8f01-4a553cd1b9a2",
+      "ja": "コーシー列の対応:同値関係と差の零収束",
+      "en": "Cauchy sequences: Equivalence and null differences"
+    },
+    {
+      "id": "b41eba69-e0e7-55b5-ba56-a47693cc0838",
+      "ja": "コーシー列の対応:同値関係と差の零収束",
+      "en": "Cauchy sequences: Equivalence and null differences"
+    },
+    {
+      "id": "bc899b56-91b0-5d20-88a4-2a1df7389c82",
+      "ja": "上に有界な単調非減少有理数列",
+      "en": "Bounded nondecreasing rational sequences"
+    },
+    {
+      "id": "40be699a-c3cf-5370-b48f-23235e6661e8",
+      "ja": "上に有界な単調非減少有理数列",
+      "en": "Bounded nondecreasing rational sequences"
+    },
+    {
+      "id": "a72cd2a0-f3eb-5065-8947-e947c4def230",
+      "ja": "上に有界な単調非減少有理数列",
+      "en": "Bounded nondecreasing rational sequences"
+    },
+    {
+      "id": "b7f4fd7f-b2c8-5c29-8b89-a114750cd7a8",
+      "ja": "有界単調列の同値関係",
+      "en": "Equivalence of bounded monotone sequences"
+    },
+    {
+      "id": "aa15d453-d8d6-5562-876d-d125290755f3",
+      "ja": "有界単調列の同値関係",
+      "en": "Equivalence of bounded monotone sequences"
+    },
+    {
+      "id": "affd89e9-4f01-501c-8657-ec9124dee51a",
+      "ja": "有界単調列の同値関係",
+      "en": "Equivalence of bounded monotone sequences"
+    },
+    {
+      "id": "583d66a6-5983-5eaf-93e0-17c48bf4a3a5",
+      "ja": "有界単調列の比較",
+      "en": "Comparison of bounded monotone sequences"
+    },
+    {
+      "id": "b4999d39-8a12-5337-bd96-6c0a00124f66",
+      "ja": "有界単調列の比較",
+      "en": "Comparison of bounded monotone sequences"
+    },
+    {
+      "id": "1f08d5d1-2caa-5e39-8502-0c0599f9b684",
+      "ja": "有界単調列の比較",
+      "en": "Comparison of bounded monotone sequences"
+    },
+    {
+      "id": "91aecf69-8f18-5ca2-8a82-0dc77487eeba",
+      "ja": "有界単調列の評価写像",
+      "en": "Evaluation of bounded monotone sequences"
+    },
+    {
+      "id": "a3b3c7ef-5881-5db0-a1e8-019b3bba2c59",
+      "ja": "有界単調列の評価写像",
+      "en": "Evaluation of bounded monotone sequences"
+    },
+    {
+      "id": "67d77e6d-bad6-5eb7-b5b0-7482279a8b02",
+      "ja": "有界単調列の評価写像",
+      "en": "Evaluation of bounded monotone sequences"
+    },
+    {
+      "id": "274aadad-9cc8-5a8b-be08-aae0063466d7",
+      "ja": "有界単調列:代表元全体の集合性",
+      "en": "Bounded monotone sequences: The set of representatives"
+    },
+    {
+      "id": "462b6e78-1e37-5e95-9022-c5fa69c55973",
+      "ja": "有界単調列:代表元全体の集合性",
+      "en": "Bounded monotone sequences: The set of representatives"
+    },
+    {
+      "id": "bd1fe877-8d97-5d77-8137-ae3730693583",
+      "ja": "有界単調列:代表元の条件",
+      "en": "Bounded monotone sequences: Membership criterion"
+    },
+    {
+      "id": "056e3770-28b7-51a3-b262-89b17b5b2df3",
+      "ja": "有界単調列:代表元の条件",
+      "en": "Bounded monotone sequences: Membership criterion"
+    },
+    {
+      "id": "a7acb3d6-640b-5340-9b7a-c101f494dbd5",
+      "ja": "有界単調列:値域はワイエルシュトラスの代表元",
+      "en": "Bounded monotone sequences: The range as a Weierstrass representative"
+    },
+    {
+      "id": "09c5cfd0-c974-5272-a001-92189595910a",
+      "ja": "有界単調列:値域はワイエルシュトラスの代表元",
+      "en": "Bounded monotone sequences: The range as a Weierstrass representative"
+    },
+    {
+      "id": "c1849814-21f2-5ffe-ab87-db83b558ef44",
+      "ja": "有界単調列:評価は写像",
+      "en": "Bounded monotone sequences: Evaluation is a map"
+    },
+    {
+      "id": "82c2fe37-05d0-5091-80e9-e3b23338a615",
+      "ja": "有界単調列:評価は写像",
+      "en": "Bounded monotone sequences: Evaluation is a map"
+    },
+    {
+      "id": "efa04a64-15d0-5a95-bc5f-75bebbd01168",
+      "ja": "有界単調列:値域の評価との一致",
+      "en": "Bounded monotone sequences: Evaluation of the range"
+    },
+    {
+      "id": "6dc42800-beb2-579b-abe3-c5bdfe282258",
+      "ja": "有界単調列:値域の評価との一致",
+      "en": "Bounded monotone sequences: Evaluation of the range"
+    },
+    {
+      "id": "d3d3af38-c93f-5313-8134-c3a8278e584e",
+      "ja": "有界単調列:評価は像の上限",
+      "en": "Bounded monotone sequences: Evaluation by a supremum"
+    },
+    {
+      "id": "5c5d3516-9060-590a-8c52-833df54cab05",
+      "ja": "有界単調列:評価は像の上限",
+      "en": "Bounded monotone sequences: Evaluation by a supremum"
+    },
+    {
+      "id": "7c8dd5f1-d470-599a-89c4-6cdd079a45ca",
+      "ja": "有界単調列:評価値の上限性",
+      "en": "Bounded monotone sequences: Least upper bound property"
+    },
+    {
+      "id": "2cb7960c-3c29-54dc-a37b-add031b5445c",
+      "ja": "有界単調列:評価値の上限性",
+      "en": "Bounded monotone sequences: Least upper bound property"
+    },
+    {
+      "id": "defa9402-ebec-5e5a-bd9b-265f06384a37",
+      "ja": "有界単調列:評価値は実数",
+      "en": "Bounded monotone sequences: Real value"
+    },
+    {
+      "id": "bb6f0af2-4075-5ae2-8855-52323ff58326",
+      "ja": "有界単調列:評価値は実数",
+      "en": "Bounded monotone sequences: Real value"
+    },
+    {
+      "id": "326dae33-fc3a-5f08-a321-c8e2b7ae88ea",
+      "ja": "有界単調列:各項の像は評価値以下",
+      "en": "Bounded monotone sequences: Termwise upper bound"
+    },
+    {
+      "id": "fd386b4a-623c-5ac5-b014-1f31eb1cd130",
+      "ja": "有界単調列:各項の像は評価値以下",
+      "en": "Bounded monotone sequences: Termwise upper bound"
+    },
+    {
+      "id": "69a19c42-cf7b-5524-8f6a-05621ddd109b",
+      "ja": "有界単調列:上限に近い項の存在",
+      "en": "Bounded monotone sequences: Approximation from below"
+    },
+    {
+      "id": "8f622a1d-e1f1-5913-a219-43eae693c66a",
+      "ja": "有界単調列:上限に近い項の存在",
+      "en": "Bounded monotone sequences: Approximation from below"
+    },
+    {
+      "id": "c7de90ac-a78a-5219-a4b3-12e1723c3d05",
+      "ja": "有界単調列:上限に近い項以降の評価",
+      "en": "Bounded monotone sequences: Tail estimate"
+    },
+    {
+      "id": "d1247df3-9724-55cf-b822-bcd17a331e86",
+      "ja": "有界単調列:上限に近い項以降の評価",
+      "en": "Bounded monotone sequences: Tail estimate"
+    },
+    {
+      "id": "a28b5db5-efbc-5c49-972c-e2f8c493d57d",
+      "ja": "有界単調列:像は評価値に収束する",
+      "en": "Bounded monotone sequences: Convergence to the value"
+    },
+    {
+      "id": "00e4f86e-3c3b-5595-a3fd-0f6a77f32c3e",
+      "ja": "有界単調列:像は評価値に収束する",
+      "en": "Bounded monotone sequences: Convergence to the value"
+    },
+    {
+      "id": "37278c16-f815-5e0c-8f82-737c14ccc3a3",
+      "ja": "有界単調列:有理数列の像からのコーシー性の反映",
+      "en": "Bounded monotone sequences: Reflection of the Cauchy property"
+    },
+    {
+      "id": "256b68fe-c659-5e22-9069-353398d058bf",
+      "ja": "有界単調列:有理数列の像からのコーシー性の反映",
+      "en": "Bounded monotone sequences: Reflection of the Cauchy property"
+    },
+    {
+      "id": "a9496c4d-10c8-5f22-ae4b-b7adda64ee8f",
+      "ja": "有界単調列:有理コーシー列である",
+      "en": "Bounded monotone sequences: The rational sequence is Cauchy"
+    },
+    {
+      "id": "cf5102e9-742f-5b3b-a8d1-5f8058feadaf",
+      "ja": "有界単調列:有理コーシー列である",
+      "en": "Bounded monotone sequences: The rational sequence is Cauchy"
+    },
+    {
+      "id": "19371b43-bd33-51be-8605-4eae600abd42",
+      "ja": "有界単調列:評価値と極限値の一致",
+      "en": "Bounded monotone sequences: Equality with the limit"
+    },
+    {
+      "id": "eb0a39b7-d90b-503a-9d31-0ebb9705c087",
+      "ja": "有界単調列:評価値と極限値の一致",
+      "en": "Bounded monotone sequences: Equality with the limit"
+    },
+    {
+      "id": "29f53af0-1f1f-5234-9672-9b4137f9a5eb",
+      "ja": "有界単調列:評価値とコーシー列の類の一致",
+      "en": "Bounded monotone sequences: Equality with the Cauchy class"
+    },
+    {
+      "id": "58f037a6-7b14-53e9-a6ae-468cf435e4ff",
+      "ja": "有界単調列:評価値とコーシー列の類の一致",
+      "en": "Bounded monotone sequences: Equality with the Cauchy class"
+    },
+    {
+      "id": "845ed8eb-224c-5eff-a2e4-df02d321c82d",
+      "ja": "有界単調列:差の零収束と評価値の一致",
+      "en": "Bounded monotone sequences: Null differences and equal values"
+    },
+    {
+      "id": "d7b9ad0b-34b4-5f38-b349-ef39827d9d8b",
+      "ja": "有界単調列:差の零収束と評価値の一致",
+      "en": "Bounded monotone sequences: Null differences and equal values"
+    },
+    {
+      "id": "9bdb5edd-78cd-5890-a1c0-aa142c8fc095",
+      "ja": "有界単調列:値域の上界集合の逆包含と評価値の順序",
+      "en": "Bounded monotone sequences: Upper bounds and order"
+    },
+    {
+      "id": "2a661428-4f8b-5c47-851f-105bcc261642",
+      "ja": "有界単調列:値域の上界集合の逆包含と評価値の順序",
+      "en": "Bounded monotone sequences: Upper bounds and order"
+    },
+    {
+      "id": "f319df64-f014-5875-a16a-0b38dcaf7bde",
+      "ja": "有界単調列:評価値の順序と末尾の比較",
+      "en": "Bounded monotone sequences: Comparison on tails"
+    },
+    {
+      "id": "793b2c88-c192-56d5-a512-119cce053c1c",
+      "ja": "有界単調列:評価値の順序と末尾の比較",
+      "en": "Bounded monotone sequences: Comparison on tails"
+    },
+    {
+      "id": "20ba96aa-9f01-520e-b215-b01340248bed",
+      "ja": "有界単調列:差の零収束が定める関係",
+      "en": "Bounded monotone sequences: The null difference relation"
+    },
+    {
+      "id": "1f42dc4b-05dd-5abd-b33f-17a84993c654",
+      "ja": "有界単調列:差の零収束が定める関係",
+      "en": "Bounded monotone sequences: The null difference relation"
+    },
+    {
+      "id": "58ee837e-9970-5e00-bd92-61109655e5ff",
+      "ja": "有界単調列:同値条件",
+      "en": "Bounded monotone sequences: Equivalence criterion"
+    },
+    {
+      "id": "4fa3d873-0844-58c1-a966-38e42713b17a",
+      "ja": "有界単調列:同値条件",
+      "en": "Bounded monotone sequences: Equivalence criterion"
+    },
+    {
+      "id": "129fc80f-75e2-508f-b9d8-3dbb849047b0",
+      "ja": "有界単調列:上界集合の逆包含が定める関係",
+      "en": "Bounded monotone sequences: The comparison relation"
+    },
+    {
+      "id": "dcd2a1ff-d187-56fd-8bfe-1833534a926b",
+      "ja": "有界単調列:上界集合の逆包含が定める関係",
+      "en": "Bounded monotone sequences: The comparison relation"
+    },
+    {
+      "id": "1cfd83b5-4225-5812-8896-e37d8b40ade7",
+      "ja": "有界単調列:比較条件",
+      "en": "Bounded monotone sequences: Comparison criterion"
+    },
+    {
+      "id": "200f63bf-a40d-510e-a3b1-3ce9dd338988",
+      "ja": "有界単調列:比較条件",
+      "en": "Bounded monotone sequences: Comparison criterion"
+    },
+    {
+      "id": "cb8fca24-4084-5e1b-942b-abe19c437b53",
+      "ja": "有界単調列:評価の順序保存と反映",
+      "en": "Bounded monotone sequences: Preserving and reflecting order"
+    },
+    {
+      "id": "0582be73-9a0f-581d-aee6-d29d377619a6",
+      "ja": "有界単調列:評価の順序保存と反映",
+      "en": "Bounded monotone sequences: Preserving and reflecting order"
+    },
+    {
+      "id": "f7ae4079-560d-5feb-931c-04e168572470",
+      "ja": "有界単調列:評価の核との一致",
+      "en": "Bounded monotone sequences: Kernel of evaluation"
+    },
+    {
+      "id": "8803ee41-de9a-571b-aaad-dcbe121747ce",
+      "ja": "有界単調列:評価の核との一致",
+      "en": "Bounded monotone sequences: Kernel of evaluation"
+    },
+    {
+      "id": "3905dd9c-d23e-5932-a643-b04099a21654",
+      "ja": "有界単調列:同値関係性",
+      "en": "Bounded monotone sequences: Equivalence relation"
+    },
+    {
+      "id": "949ca355-9133-52bb-b56c-3c5e59c4bee2",
+      "ja": "有界単調列:同値関係性",
+      "en": "Bounded monotone sequences: Equivalence relation"
+    },
+    {
+      "id": "53405c2c-9a01-585d-9667-6547bca9f93b",
+      "ja": "有界単調列:有理定数列は代表元",
+      "en": "Bounded monotone sequences: Rational constant sequences"
+    },
+    {
+      "id": "ae75abae-7766-5295-bf16-ac471cdee681",
+      "ja": "有界単調列:有理定数列は代表元",
+      "en": "Bounded monotone sequences: Rational constant sequences"
+    },
+    {
+      "id": "2a642279-3f7e-54d9-b594-a2ee67e01e26",
+      "ja": "有界単調列:定数列の評価と有理数の埋め込み",
+      "en": "Bounded monotone sequences: Compatibility with the rational embedding"
+    },
+    {
+      "id": "cded893d-08e7-50a4-8af9-13c4897484c1",
+      "ja": "有界単調列:定数列の評価と有理数の埋め込み",
+      "en": "Bounded monotone sequences: Compatibility with the rational embedding"
+    },
+    {
+      "id": "63a204de-10d2-5787-8cfd-b7b7744f1cff",
+      "ja": "累積最大値の列",
+      "en": "Running maxima"
+    },
+    {
+      "id": "a45b8232-f990-5ddd-b92d-7752454c0c2a",
+      "ja": "累積最大値の列",
+      "en": "Running maxima"
+    },
+    {
+      "id": "3f986b6b-39ed-5186-a1cd-6296f8af09b8",
+      "ja": "累積最大値の列",
+      "en": "Running maxima"
+    },
+    {
+      "id": "0581b8bc-4962-56c9-a53a-b54bf065cee4",
+      "ja": "累積最小値の列",
+      "en": "Running minima"
+    },
+    {
+      "id": "ad6a2b38-7961-515f-bc82-3df3fd30d049",
+      "ja": "累積最小値の列",
+      "en": "Running minima"
+    },
+    {
+      "id": "4af321a7-ad78-5b88-be7e-990738a3e677",
+      "ja": "累積最小値の列",
+      "en": "Running minima"
+    },
+    {
+      "id": "259e036f-07b8-5eb3-ae47-a76cda14ba67",
+      "ja": "上側有理格子列",
+      "en": "Upper rational grid sequence"
+    },
+    {
+      "id": "2b14ff72-00b7-57bb-885c-9403df425190",
+      "ja": "上側有理格子列",
+      "en": "Upper rational grid sequence"
+    },
+    {
+      "id": "b0998f16-f43b-52d1-98e4-0f3cdc4e027f",
+      "ja": "上側有理格子列",
+      "en": "Upper rational grid sequence"
+    },
+    {
+      "id": "1a0b48f9-419d-523e-b4f6-47a5d2977b5d",
+      "ja": "下側有理格子列",
+      "en": "Lower rational grid sequence"
+    },
+    {
+      "id": "6c8b1386-f558-5af5-a642-f8934b647009",
+      "ja": "下側有理格子列",
+      "en": "Lower rational grid sequence"
+    },
+    {
+      "id": "e8357739-ac82-5d17-aca2-f4efc5f64c89",
+      "ja": "下側有理格子列",
+      "en": "Lower rational grid sequence"
+    },
+    {
+      "id": "07e5b750-7667-56b0-9cd8-ceeb49aac46d",
+      "ja": "有限区間の極値:零以下の自然数",
+      "en": "Finite prefixes: Indices below zero"
+    },
+    {
+      "id": "b6d364de-284c-53e9-b44a-64a6c2418aab",
+      "ja": "有限区間の極値:零以下の自然数",
+      "en": "Finite prefixes: Indices below zero"
+    },
+    {
+      "id": "e4106503-7ac3-569d-ba2e-e3aadc1d1e0e",
+      "ja": "有限区間の極値:後続までの添字の分解",
+      "en": "Finite prefixes: Splitting a successor prefix"
+    },
+    {
+      "id": "6341c02b-ba73-5098-9031-e1f51215662b",
+      "ja": "有限区間の極値:後続までの添字の分解",
+      "en": "Finite prefixes: Splitting a successor prefix"
+    },
+    {
+      "id": "05edbdaf-5172-5a64-9031-d378592c1919",
+      "ja": "有限区間の極値:添字の範囲の拡大",
+      "en": "Finite prefixes: Extending the index range"
+    },
+    {
+      "id": "bcd53271-b162-5324-8fcb-595cf6c26581",
+      "ja": "有限区間の極値:添字の範囲の拡大",
+      "en": "Finite prefixes: Extending the index range"
+    },
+    {
+      "id": "e5ca1d0e-c060-558c-b2ac-39ae944a4bc7",
+      "ja": "累積最大値:有限区間での達成",
+      "en": "Running maxima: Attainment"
+    },
+    {
+      "id": "4f4c721c-0d1f-5e25-a025-4f1313fb68af",
+      "ja": "累積最大値:有限区間での達成",
+      "en": "Running maxima: Attainment"
+    },
+    {
+      "id": "de327814-2c0d-5e20-ad7f-ed25672f2d64",
+      "ja": "累積最大値:値の一意存在",
+      "en": "Running maxima: Uniqueness"
+    },
+    {
+      "id": "bb6331e3-0a17-51d5-b18e-88a7a51adf6a",
+      "ja": "累積最大値:値の一意存在",
+      "en": "Running maxima: Uniqueness"
+    },
+    {
+      "id": "2e89324c-c02d-5a8c-b83d-38fe30db6599",
+      "ja": "累積最大値:有理数列の構成",
+      "en": "Running maxima: Construction"
+    },
+    {
+      "id": "f25256b2-da2a-5985-8a32-296c3d434ed7",
+      "ja": "累積最大値:有理数列の構成",
+      "en": "Running maxima: Construction"
+    },
+    {
+      "id": "4c5a8499-329c-528b-84fe-299e681ab575",
+      "ja": "累積最大値:値の特徴付け",
+      "en": "Running maxima: Characterization"
+    },
+    {
+      "id": "a04a7da3-2fbf-5332-a773-7f1ba631f662",
+      "ja": "累積最大値:値の特徴付け",
+      "en": "Running maxima: Characterization"
+    },
+    {
+      "id": "6058aafe-e28f-538b-9e54-725c84608931",
+      "ja": "累積最大値:現在の項との比較",
+      "en": "Running maxima: Current term"
+    },
+    {
+      "id": "b6ad704a-ae54-5b38-a9bc-d585f61ae0e8",
+      "ja": "累積最大値:現在の項との比較",
+      "en": "Running maxima: Current term"
+    },
+    {
+      "id": "4af9ca04-f5dc-5c8f-8604-25fd7d541b9c",
+      "ja": "累積最大値:単調性",
+      "en": "Running maxima: Monotonicity"
+    },
+    {
+      "id": "f6146c3a-b6eb-545c-bd9b-b330daac0042",
+      "ja": "累積最大値:単調性",
+      "en": "Running maxima: Monotonicity"
+    },
+    {
+      "id": "142b7022-54a7-579b-bc76-430d71bcfd9c",
+      "ja": "累積最小値:有限区間での達成",
+      "en": "Running minima: Attainment"
+    },
+    {
+      "id": "21c4fd3d-5526-59f3-abd8-bf582ae526ac",
+      "ja": "累積最小値:有限区間での達成",
+      "en": "Running minima: Attainment"
+    },
+    {
+      "id": "ba204228-a55a-5f70-b468-7a4d1aee2287",
+      "ja": "累積最小値:値の一意存在",
+      "en": "Running minima: Uniqueness"
+    },
+    {
+      "id": "e08c2496-8a4e-5de6-8cfc-2cee480ad548",
+      "ja": "累積最小値:値の一意存在",
+      "en": "Running minima: Uniqueness"
+    },
+    {
+      "id": "1b546595-8dd6-5bf6-abf7-b0b27fbbb191",
+      "ja": "累積最小値:有理数列の構成",
+      "en": "Running minima: Construction"
+    },
+    {
+      "id": "48e3749e-5c8e-5e74-8f54-672568ae2666",
+      "ja": "累積最小値:有理数列の構成",
+      "en": "Running minima: Construction"
+    },
+    {
+      "id": "cd3d62b1-856f-50f2-b018-0280ae1e90cd",
+      "ja": "累積最小値:値の特徴付け",
+      "en": "Running minima: Characterization"
+    },
+    {
+      "id": "fa997621-7061-5c82-a12f-79c889f25311",
+      "ja": "累積最小値:値の特徴付け",
+      "en": "Running minima: Characterization"
+    },
+    {
+      "id": "4e6917f5-eaf1-5b50-abc5-64db0f4ff5a8",
+      "ja": "累積最小値:現在の項との比較",
+      "en": "Running minima: Current term"
+    },
+    {
+      "id": "5dc897fc-b20f-5449-a83c-586fabdbaee6",
+      "ja": "累積最小値:現在の項との比較",
+      "en": "Running minima: Current term"
+    },
+    {
+      "id": "ba375eab-007e-557c-91d0-91849531d8b5",
+      "ja": "累積最小値:単調性",
+      "en": "Running minima: Monotonicity"
+    },
+    {
+      "id": "c3784948-7ded-5740-86cf-dbcc12024d26",
+      "ja": "累積最小値:単調性",
+      "en": "Running minima: Monotonicity"
+    },
+    {
+      "id": "5ac86779-3d06-503e-b279-fb2da1d4cff4",
+      "ja": "実数の格子近似:刻み幅は正の有理数",
+      "en": "Rational grids: Positive mesh size"
+    },
+    {
+      "id": "a4f4dc60-9a6f-53a7-86a7-716829046a28",
+      "ja": "実数の格子近似:刻み幅は正の有理数",
+      "en": "Rational grids: Positive mesh size"
+    },
+    {
+      "id": "0603f45e-1df1-5515-9706-31eb29c99dfa",
+      "ja": "実数の格子近似:上側格子列は有理数列",
+      "en": "Rational grids: Upper sequence"
+    },
+    {
+      "id": "250c73fe-5b3a-5a13-8cc8-1b9178815d7b",
+      "ja": "実数の格子近似:上側格子列は有理数列",
+      "en": "Rational grids: Upper sequence"
+    },
+    {
+      "id": "f9103ee4-fea6-5874-86f9-bca39b33d3ce",
+      "ja": "実数の格子近似:上側格子点による上界",
+      "en": "Rational grids: Upper bound"
+    },
+    {
+      "id": "665ffd3f-dfe7-56f7-a745-2132b067f7dd",
+      "ja": "実数の格子近似:上側格子点による上界",
+      "en": "Rational grids: Upper bound"
+    },
+    {
+      "id": "e86191b6-bbe0-5345-a56d-36325dda5b10",
+      "ja": "実数の格子近似:下側格子点は実数未満",
+      "en": "Rational grids: Strict lower bound"
+    },
+    {
+      "id": "e590a443-eb3a-5573-84cf-369b9d772c20",
+      "ja": "実数の格子近似:下側格子点は実数未満",
+      "en": "Rational grids: Strict lower bound"
+    },
+    {
+      "id": "42e252ba-8ce8-5486-9940-bb1a8cb2c5db",
+      "ja": "実数の格子近似:下側格子点の所属",
+      "en": "Rational grids: Rational lower point"
+    },
+    {
+      "id": "a230763f-8888-5232-9c7d-6bf7dce6df02",
+      "ja": "実数の格子近似:下側格子点の所属",
+      "en": "Rational grids: Rational lower point"
+    },
+    {
+      "id": "4fe1e075-abc2-530e-bae6-facaea424bb4",
+      "ja": "実数の格子近似:下側格子列は有理数列",
+      "en": "Rational grids: Lower sequence"
+    },
+    {
+      "id": "e6c533cc-8ef4-583c-a440-86dfe77ec8f0",
+      "ja": "実数の格子近似:下側格子列は有理数列",
+      "en": "Rational grids: Lower sequence"
+    },
+    {
+      "id": "40856c41-9c0d-5c73-8ecf-9e76fc83068d",
+      "ja": "実数の格子近似:下側格子列の値",
+      "en": "Rational grids: Lower term"
+    },
+    {
+      "id": "ee164abf-b881-5106-b8cd-ef3b9ba6db95",
+      "ja": "実数の格子近似:下側格子列の値",
+      "en": "Rational grids: Lower term"
+    },
+    {
+      "id": "bc20dc1a-84c6-5ed0-aced-d39d6390fa51",
+      "ja": "実数の格子近似:左端点列は有理数列",
+      "en": "Rational grids: Left endpoints"
+    },
+    {
+      "id": "0e28fdec-dbf9-5f23-b12f-fe3a7e6fb196",
+      "ja": "実数の格子近似:左端点列は有理数列",
+      "en": "Rational grids: Left endpoints"
+    },
+    {
+      "id": "a0c7e259-7d56-522d-849a-0cd175b4ea9d",
+      "ja": "実数の格子近似:右端点列は有理数列",
+      "en": "Rational grids: Right endpoints"
+    },
+    {
+      "id": "723c9b09-5d80-54b0-a534-b1f4734ac2ec",
+      "ja": "実数の格子近似:右端点列は有理数列",
+      "en": "Rational grids: Right endpoints"
+    },
+    {
+      "id": "c630ad31-c57e-5e07-b022-8c66a780fd2b",
+      "ja": "実数の格子近似:左端点による下界",
+      "en": "Rational grids: Left bound"
+    },
+    {
+      "id": "7503865d-3159-573a-b9fc-e0eabf4971e8",
+      "ja": "実数の格子近似:左端点による下界",
+      "en": "Rational grids: Left bound"
+    },
+    {
+      "id": "905b25b4-f7ec-5522-8076-d6bce0f39f11",
+      "ja": "実数の格子近似:右端点による上界",
+      "en": "Rational grids: Right bound"
+    },
+    {
+      "id": "6f46d731-2f0d-5756-a3f7-31d84ee137d5",
+      "ja": "実数の格子近似:右端点による上界",
+      "en": "Rational grids: Right bound"
+    },
+    {
+      "id": "c12fd730-b1cd-5e54-b8d3-e0aef854188e",
+      "ja": "実数の格子近似:実数を挟む有理端点",
+      "en": "Rational grids: Enclosure"
+    },
+    {
+      "id": "96092c4c-e1b5-58f4-8f64-7651d7334b81",
+      "ja": "実数の格子近似:実数を挟む有理端点",
+      "en": "Rational grids: Enclosure"
+    },
+    {
+      "id": "7af7a2af-c28a-59c9-821a-cd05d7d287a8",
+      "ja": "実数の格子近似:左端点は右端点以下",
+      "en": "Rational grids: Endpoint order"
+    },
+    {
+      "id": "dcd9297e-444a-5d16-901d-2856aa81b356",
+      "ja": "実数の格子近似:左端点は右端点以下",
+      "en": "Rational grids: Endpoint order"
+    },
+    {
+      "id": "845adb5d-7a1c-51cc-a7d8-3cc72a614f5c",
+      "ja": "実数の格子近似:左端点列の単調性",
+      "en": "Rational grids: Increasing left endpoints"
+    },
+    {
+      "id": "5fc5ec40-f15f-5697-a192-78c2e5d8a218",
+      "ja": "実数の格子近似:左端点列の単調性",
+      "en": "Rational grids: Increasing left endpoints"
+    },
+    {
+      "id": "94e70567-7ad6-5c95-953e-5ba9b3363ba8",
+      "ja": "実数の格子近似:右端点列の単調性",
+      "en": "Rational grids: Decreasing right endpoints"
+    },
+    {
+      "id": "86157fe2-1ada-5311-b14f-b045e7563f89",
+      "ja": "実数の格子近似:右端点列の単調性",
+      "en": "Rational grids: Decreasing right endpoints"
+    },
+    {
+      "id": "71f2cdbb-544e-5cae-8a7b-4b4989a6a5fb",
+      "ja": "実数の格子近似:閉区間の入れ子性",
+      "en": "Rational grids: Nested intervals"
+    },
+    {
+      "id": "c17b5437-0e3c-5f25-b631-fb8bcec2518a",
+      "ja": "実数の格子近似:閉区間の入れ子性",
+      "en": "Rational grids: Nested intervals"
+    },
+    {
+      "id": "d89a8f51-7b2f-56aa-abcb-4824f5de27f0",
+      "ja": "実数の格子近似:幅は刻み幅以下",
+      "en": "Rational grids: Width bound"
+    },
+    {
+      "id": "a598637a-9ae6-5781-a246-0361410afb0d",
+      "ja": "実数の格子近似:幅は刻み幅以下",
+      "en": "Rational grids: Width bound"
+    },
+    {
+      "id": "8f0eaeef-1d55-5285-9e31-4878dede1ec9",
+      "ja": "実数の格子近似:幅の列は有理数列",
+      "en": "Rational grids: Sequence of widths"
+    },
+    {
+      "id": "977f47f6-8f5b-5d93-958c-8947f288d942",
+      "ja": "実数の格子近似:幅の列は有理数列",
+      "en": "Rational grids: Sequence of widths"
+    },
+    {
+      "id": "49ef183f-e9d8-5da8-91d4-23814c844134",
+      "ja": "実数の格子近似:幅の列の値",
+      "en": "Rational grids: Termwise widths"
+    },
+    {
+      "id": "1799d8ce-138b-5d3d-a8f2-7d11cc4c3cbe",
+      "ja": "実数の格子近似:幅の列の値",
+      "en": "Rational grids: Termwise widths"
+    },
+    {
+      "id": "d0174ff6-e56b-59b2-af2c-ac28ce69ef8c",
+      "ja": "実数の格子近似:幅の評価",
+      "en": "Rational grids: Absolute width"
+    },
+    {
+      "id": "8b488ccd-31b2-5fa2-ac31-b9249b639c9a",
+      "ja": "実数の格子近似:幅の評価",
+      "en": "Rational grids: Absolute width"
+    },
+    {
+      "id": "51e3643e-e7fe-500a-b064-f2138398d218",
+      "ja": "実数の格子近似:幅の零収束",
+      "en": "Rational grids: Vanishing widths"
+    },
+    {
+      "id": "054e6667-1319-5e8c-9f9a-46959f3a5096",
+      "ja": "実数の格子近似:幅の零収束",
+      "en": "Rational grids: Vanishing widths"
+    },
+    {
+      "id": "b558b187-8608-5c94-bf33-2470d4097fd6",
+      "ja": "実数の格子近似:左端点列の値域は上に有界",
+      "en": "Rational grids: Bounded left endpoints"
+    },
+    {
+      "id": "0c6481d0-a61b-5ca2-80c0-194b894c8910",
+      "ja": "実数の格子近似:左端点列の値域は上に有界",
+      "en": "Rational grids: Bounded left endpoints"
+    },
+    {
+      "id": "b96dceee-757f-56a7-ba5c-6da002886e14",
+      "ja": "実数の格子近似:左端点列は有界単調列",
+      "en": "Rational grids: Monotone representative"
+    },
+    {
+      "id": "ea1f2a61-e930-574e-a5ad-cdfb558809fe",
+      "ja": "実数の格子近似:左端点列は有界単調列",
+      "en": "Rational grids: Monotone representative"
+    },
+    {
+      "id": "78d55945-35b9-5ca1-8e16-bb2ac08ef0d6",
+      "ja": "実数の格子近似:短い閉区間の両端と内部の点の距離",
+      "en": "Rational grids: Distances in a short interval"
+    },
+    {
+      "id": "9058d8fa-89e0-51fc-87ac-a8d56f9cd068",
+      "ja": "実数の格子近似:短い閉区間の両端と内部の点の距離",
+      "en": "Rational grids: Distances in a short interval"
+    },
+    {
+      "id": "3c203b5c-e4f8-52ac-a584-357043ac8808",
+      "ja": "実数の格子近似:刻み幅による両端の誤差評価",
+      "en": "Rational grids: Endpoint estimates"
+    },
+    {
+      "id": "7d1e20bb-c098-544f-8647-27f07c858363",
+      "ja": "実数の格子近似:刻み幅による両端の誤差評価",
+      "en": "Rational grids: Endpoint estimates"
+    },
+    {
+      "id": "694a8b43-ea7e-54c7-ad34-27d574a4520b",
+      "ja": "実数の格子近似:左端点列の像の収束",
+      "en": "Rational grids: Left endpoint limit"
+    },
+    {
+      "id": "1b863648-8929-5b84-a293-dbfcecfcf17b",
+      "ja": "実数の格子近似:左端点列の像の収束",
+      "en": "Rational grids: Left endpoint limit"
+    },
+    {
+      "id": "a8b662c6-aba7-578e-a7f2-43e08a33ea3a",
+      "ja": "実数の格子近似:右端点列の像の収束",
+      "en": "Rational grids: Right endpoint limit"
+    },
+    {
+      "id": "8254a283-1185-5cd0-a435-0eb705896455",
+      "ja": "実数の格子近似:右端点列の像の収束",
+      "en": "Rational grids: Right endpoint limit"
+    },
+    {
+      "id": "25f1ac2d-ece3-5ee1-a099-c484dcb7b8b1",
+      "ja": "実数の格子近似:左端点列による実数の復元",
+      "en": "Rational grids: Recovery by evaluation"
+    },
+    {
+      "id": "82fbf144-e365-5e3d-bf62-857bc4159c18",
+      "ja": "実数の格子近似:左端点列による実数の復元",
+      "en": "Rational grids: Recovery by evaluation"
+    },
+    {
+      "id": "e08bb6c6-5dba-5dc5-97e6-294ca5b43d40",
+      "ja": "実数の格子近似:指定した実数を含む縮小区間列",
+      "en": "Rational grids: Shrinking intervals through a real"
+    },
+    {
+      "id": "2a7ffa33-1fc7-5b8a-b903-4baff3dcc63b",
+      "ja": "実数の格子近似:指定した実数を含む縮小区間列",
+      "en": "Rational grids: Shrinking intervals through a real"
+    },
+    {
+      "id": "5594cc06-6418-5518-81d2-15fae2d5df42",
+      "ja": "有限区間の極値:自然数の比較の反射律",
+      "en": "Finite prefixes: Reflexivity of index order"
+    },
+    {
+      "id": "deb178c4-4caf-5e21-807a-7b45c430fbcb",
+      "ja": "有限区間の極値:自然数の比較の反射律",
+      "en": "Finite prefixes: Reflexivity of index order"
+    },
+    {
+      "id": "bb701e76-dd7b-5b7b-81c3-4934c50ec282",
+      "ja": "有限区間の極値:自然数の比較の推移律",
+      "en": "Finite prefixes: Transitivity of index order"
+    },
+    {
+      "id": "e2e7c184-8738-5f28-888d-be911d62b673",
+      "ja": "有限区間の極値:自然数の比較の推移律",
+      "en": "Finite prefixes: Transitivity of index order"
+    },
+    {
+      "id": "8dacb2e4-1a22-58d5-ab3f-94c4b62596d6",
+      "ja": "実数の格子近似:順序体の順序と環の構造",
+      "en": "Rational grids: Order and ring structure"
+    },
+    {
+      "id": "527cb640-ace4-52d4-9233-fa9de915222f",
+      "ja": "実数の格子近似:順序体の順序と環の構造",
+      "en": "Rational grids: Order and ring structure"
+    },
+    {
+      "id": "2cb74104-4630-5b39-8588-c6703357bdac",
+      "ja": "実数の格子近似:実数への埋め込みと後続分母の条件",
+      "en": "Rational grids: Embedding and successor denominators"
+    },
+    {
+      "id": "8e7814fa-a461-5fbf-b435-f912cdb84867",
+      "ja": "実数の格子近似:実数への埋め込みと後続分母の条件",
+      "en": "Rational grids: Embedding and successor denominators"
+    },
+    {
+      "id": "ab11bc0d-b8b1-5641-a41d-cd3fcb59e611",
+      "ja": "左端列",
+      "en": "Left endpoints"
+    },
+    {
+      "id": "1b9007a5-3614-51df-afa6-dc86d4764308",
+      "ja": "左端列",
+      "en": "Left endpoints"
+    },
+    {
+      "id": "8d0df273-49f6-5019-9ad5-883960d4e9fa",
+      "ja": "左端列",
+      "en": "Left endpoints"
+    },
+    {
+      "id": "de9e7031-8a68-5858-a8dd-8ffb02f866cd",
+      "ja": "右端列",
+      "en": "Right endpoints"
+    },
+    {
+      "id": "f756fc61-94c4-5e1a-a183-0cc86c90bf84",
+      "ja": "右端列",
+      "en": "Right endpoints"
+    },
+    {
+      "id": "19f0485d-192b-5c71-9aa1-769d2ce7b132",
+      "ja": "右端列",
+      "en": "Right endpoints"
+    },
+    {
+      "id": "133085ad-537e-5542-8700-e82a34da3912",
+      "ja": "縮小有理閉区間列",
+      "en": "Nested shrinking rational intervals"
+    },
+    {
+      "id": "02ba89df-cdaf-5c7a-a437-6c2acf90a073",
+      "ja": "縮小有理閉区間列",
+      "en": "Nested shrinking rational intervals"
+    },
+    {
+      "id": "f8b07fbc-a10b-5492-804f-5abc2cca0ee7",
+      "ja": "縮小有理閉区間列",
+      "en": "Nested shrinking rational intervals"
+    },
+    {
+      "id": "d0bb273c-3810-5ef1-abff-11c9a105c0a8",
+      "ja": "縮小区間列の同値関係",
+      "en": "Interval equivalence"
+    },
+    {
+      "id": "a2b5c997-ccd9-559a-b549-d834a2e9aa8b",
+      "ja": "縮小区間列の同値関係",
+      "en": "Interval equivalence"
+    },
+    {
+      "id": "9131bbe3-6061-5f31-9bbf-62f511b0a2ce",
+      "ja": "縮小区間列の同値関係",
+      "en": "Interval equivalence"
+    },
+    {
+      "id": "8f279114-31f4-564a-a481-618177f015dc",
+      "ja": "縮小区間列の比較",
+      "en": "Interval comparison"
+    },
+    {
+      "id": "f4704d8b-4f28-5530-bdec-4d411f14160e",
+      "ja": "縮小区間列の比較",
+      "en": "Interval comparison"
+    },
+    {
+      "id": "2c1187e8-b402-564d-821d-74f23945d7cd",
+      "ja": "縮小区間列の比較",
+      "en": "Interval comparison"
+    },
+    {
+      "id": "fa13b2de-a22a-5ffb-b551-717cb18806ab",
+      "ja": "縮小区間列の評価",
+      "en": "Interval evaluation"
+    },
+    {
+      "id": "fcc41cf0-4c4c-5b9d-866e-74bcb477dba3",
+      "ja": "縮小区間列の評価",
+      "en": "Interval evaluation"
+    },
+    {
+      "id": "c21ec292-92e2-50e1-ac86-f4174747bee8",
+      "ja": "縮小区間列の評価",
+      "en": "Interval evaluation"
+    },
+    {
+      "id": "8695e3a2-4510-5402-90a2-6023abb886ef",
+      "ja": "縮小区間列:左端列の取り出し",
+      "en": "Nested intervals: Left projection"
+    },
+    {
+      "id": "4932a157-5a2f-5a44-8f03-7ee6a5456cc5",
+      "ja": "縮小区間列:左端列の取り出し",
+      "en": "Nested intervals: Left projection"
+    },
+    {
+      "id": "ae6ffed4-5e05-531f-839c-f2fed0aac392",
+      "ja": "縮小区間列:右端列の取り出し",
+      "en": "Nested intervals: Right projection"
+    },
+    {
+      "id": "cac5a397-d361-5d74-af6a-75fcf258a19b",
+      "ja": "縮小区間列:右端列の取り出し",
+      "en": "Nested intervals: Right projection"
+    },
+    {
+      "id": "31cb3cf7-ecdb-55cc-97bf-216d514213e4",
+      "ja": "縮小区間列:代表元全体の集合性",
+      "en": "Nested intervals: Set of representatives"
+    },
+    {
+      "id": "e80dbc33-a36f-57bf-a332-cd96dcfcf9cf",
+      "ja": "縮小区間列:代表元全体の集合性",
+      "en": "Nested intervals: Set of representatives"
+    },
+    {
+      "id": "0600b8e9-6c95-5e03-b082-812047fde98c",
+      "ja": "縮小区間列:代表元の条件",
+      "en": "Nested intervals: Membership criterion"
+    },
+    {
+      "id": "64f26b9d-b8f4-5110-aed6-89ac90f72f2b",
+      "ja": "縮小区間列:代表元の条件",
+      "en": "Nested intervals: Membership criterion"
+    },
+    {
+      "id": "48fb53d7-26e3-5618-8319-8067edfd5040",
+      "ja": "縮小区間列:端点列からの構成",
+      "en": "Nested intervals: Pair construction"
+    },
+    {
+      "id": "a3e154bd-8790-5b79-90bf-2214b945b18a",
+      "ja": "縮小区間列:端点列からの構成",
+      "en": "Nested intervals: Pair construction"
+    },
+    {
+      "id": "397f5564-d570-5d65-b823-1658ff1ecca4",
+      "ja": "縮小区間列:両端は有理数列",
+      "en": "Nested intervals: Endpoint sequences"
+    },
+    {
+      "id": "ebd1e5bd-ab97-5754-a233-e4cb9339c940",
+      "ja": "縮小区間列:両端は有理数列",
+      "en": "Nested intervals: Endpoint sequences"
+    },
+    {
+      "id": "fdab4189-3e33-5462-a1a8-81e44e10ebc0",
+      "ja": "縮小区間列:入れ子性",
+      "en": "Nested intervals: Nesting"
+    },
+    {
+      "id": "abccd6d0-3d48-5118-8f84-b2caf01b4307",
+      "ja": "縮小区間列:入れ子性",
+      "en": "Nested intervals: Nesting"
+    },
+    {
+      "id": "b8a7e30f-468b-5d3d-a17c-d00cf2b8ac52",
+      "ja": "縮小区間列:両端の項は有理数",
+      "en": "Nested intervals: Rational endpoints"
+    },
+    {
+      "id": "87700926-5827-5ebf-9151-ee2d9b66f541",
+      "ja": "縮小区間列:両端の項は有理数",
+      "en": "Nested intervals: Rational endpoints"
+    },
+    {
+      "id": "9d33fa0c-d06a-5a68-a2ee-aa589faafd4f",
+      "ja": "縮小区間列:左端は右端以下",
+      "en": "Nested intervals: Nonempty intervals"
+    },
+    {
+      "id": "7580e99d-ae07-5991-b388-7cbd7d59e02a",
+      "ja": "縮小区間列:左端は右端以下",
+      "en": "Nested intervals: Nonempty intervals"
+    },
+    {
+      "id": "75ce1404-5c1d-59bc-9973-97c7ac7847ab",
+      "ja": "縮小区間列:異なる添字の端点の比較",
+      "en": "Nested intervals: Comparison across indices"
+    },
+    {
+      "id": "b685dff5-550f-516b-9365-84b84805a796",
+      "ja": "縮小区間列:異なる添字の端点の比較",
+      "en": "Nested intervals: Comparison across indices"
+    },
+    {
+      "id": "4f9a9ca1-9633-583d-88e6-f4759ed1bbbb",
+      "ja": "縮小区間列:左端列は有界単調列",
+      "en": "Nested intervals: Bounded monotone left endpoints"
+    },
+    {
+      "id": "a7c4664e-085a-5df2-98c8-21ad41dbf1c8",
+      "ja": "縮小区間列:左端列は有界単調列",
+      "en": "Nested intervals: Bounded monotone left endpoints"
+    },
+    {
+      "id": "0278afe8-2535-5e67-9c5b-65b5d0e66426",
+      "ja": "縮小区間列:左端の上限は実数",
+      "en": "Nested intervals: Real supremum"
+    },
+    {
+      "id": "4ff527d8-4cd8-56b7-b415-3da4fcbb86ef",
+      "ja": "縮小区間列:左端の上限は実数",
+      "en": "Nested intervals: Real supremum"
+    },
+    {
+      "id": "15de6e2f-3e0f-5ac0-a232-7abb35f3aa53",
+      "ja": "縮小区間列:左端の像の収束",
+      "en": "Nested intervals: Left endpoint limit"
+    },
+    {
+      "id": "764fe557-1b34-565c-8167-0608998782ab",
+      "ja": "縮小区間列:左端の像の収束",
+      "en": "Nested intervals: Left endpoint limit"
+    },
+    {
+      "id": "1ba7f593-d2d2-57e0-8726-a6b5e22dedae",
+      "ja": "縮小区間列:各右端の像は左端の上限以上",
+      "en": "Nested intervals: Upper bound on the supremum"
+    },
+    {
+      "id": "f655cfaa-1ba0-5df0-aa33-bb59210321d9",
+      "ja": "縮小区間列:各右端の像は左端の上限以上",
+      "en": "Nested intervals: Upper bound on the supremum"
+    },
+    {
+      "id": "9250c85a-606b-5320-b198-b0260cfdbfb6",
+      "ja": "縮小区間列:左端の上限は共通点",
+      "en": "Nested intervals: Existence of a common point"
+    },
+    {
+      "id": "586dec72-41fc-53d6-8ee6-74660211e856",
+      "ja": "縮小区間列:左端の上限は共通点",
+      "en": "Nested intervals: Existence of a common point"
+    },
+    {
+      "id": "2d31d5a3-aacd-5f3b-a5e2-460bf32f21b7",
+      "ja": "縮小区間列:幅の列の値",
+      "en": "Nested intervals: Width at an index"
+    },
+    {
+      "id": "4183c8c6-b520-5dbf-8a8b-8f92a896dc1e",
+      "ja": "縮小区間列:幅の列の値",
+      "en": "Nested intervals: Width at an index"
+    },
+    {
+      "id": "8d109bd4-cdd1-51a6-b7a4-6794b86b7f18",
+      "ja": "縮小区間列:幅の零収束",
+      "en": "Nested intervals: Vanishing width"
+    },
+    {
+      "id": "87cf88a3-5ab5-5648-b3f6-d1513172ee14",
+      "ja": "縮小区間列:幅の零収束",
+      "en": "Nested intervals: Vanishing width"
+    },
+    {
+      "id": "82acdafb-55d3-59dd-8ffc-b9f026f5ec3a",
+      "ja": "縮小区間列:有理誤差による右端の評価",
+      "en": "Nested intervals: Rational error bound"
+    },
+    {
+      "id": "bc161d4f-4c94-53d3-a7f9-e9e784a269ac",
+      "ja": "縮小区間列:有理誤差による右端の評価",
+      "en": "Nested intervals: Rational error bound"
+    },
+    {
+      "id": "c5745f16-f8b4-5299-9c26-33e847798855",
+      "ja": "縮小区間列:実誤差による右端の評価",
+      "en": "Nested intervals: Real error bound"
+    },
+    {
+      "id": "c8641aa9-5ead-5fba-8264-d5e341d75f06",
+      "ja": "縮小区間列:実誤差による右端の評価",
+      "en": "Nested intervals: Real error bound"
+    },
+    {
+      "id": "b66634b4-c62f-55c2-8b6a-42b1047d1973",
+      "ja": "縮小区間列:右端の像も左端の上限に収束",
+      "en": "Nested intervals: Right endpoint limit"
+    },
+    {
+      "id": "8b90f595-ae6f-519e-a614-172acf1a3490",
+      "ja": "縮小区間列:右端の像も左端の上限に収束",
+      "en": "Nested intervals: Right endpoint limit"
+    },
+    {
+      "id": "893201d0-6639-5f22-8d24-2f912cd75fcd",
+      "ja": "縮小区間列:共通点の同定",
+      "en": "Nested intervals: Identification of any common point"
+    },
+    {
+      "id": "479e9599-304b-5a2b-bffc-95d530ed87f0",
+      "ja": "縮小区間列:共通点の同定",
+      "en": "Nested intervals: Identification of any common point"
+    },
+    {
+      "id": "66690170-4da6-5c03-9322-34f41694c794",
+      "ja": "縮小区間列:共通点の一意存在",
+      "en": "Nested intervals: Unique common point"
+    },
+    {
+      "id": "ca4ed0a5-dea3-5c44-8f40-ed5d4f159195",
+      "ja": "縮小区間列:共通点の一意存在",
+      "en": "Nested intervals: Unique common point"
+    },
+    {
+      "id": "f0963787-5d9f-5bb3-8ab0-9a6b94182143",
+      "ja": "縮小区間列:評価は写像",
+      "en": "Nested intervals: Evaluation map"
+    },
+    {
+      "id": "ab09c6d3-4484-58ea-827b-1eca16ef8455",
+      "ja": "縮小区間列:評価は写像",
+      "en": "Nested intervals: Evaluation map"
+    },
+    {
+      "id": "aa900899-bce8-59a9-b80e-d7c6d2178e67",
+      "ja": "縮小区間列:評価は左端列の評価に等しい",
+      "en": "Nested intervals: Evaluation by left endpoints"
+    },
+    {
+      "id": "36482d09-e847-59fe-92c0-6e5af93b1c91",
+      "ja": "縮小区間列:評価は左端列の評価に等しい",
+      "en": "Nested intervals: Evaluation by left endpoints"
+    },
+    {
+      "id": "ed925b55-c277-582b-ae2f-d25f27dd9973",
+      "ja": "縮小区間列:評価値は共通点",
+      "en": "Nested intervals: Location of the value"
+    },
+    {
+      "id": "41962a19-38f0-5fc1-8ee9-87aef074109a",
+      "ja": "縮小区間列:評価値は共通点",
+      "en": "Nested intervals: Location of the value"
+    },
+    {
+      "id": "e42a93f3-9622-5ba5-91bd-53ea963ebce0",
+      "ja": "縮小区間列:交差が定める関係",
+      "en": "Nested intervals: Intersection relation"
+    },
+    {
+      "id": "e61e851f-2938-58d3-8d54-692018f4b078",
+      "ja": "縮小区間列:交差が定める関係",
+      "en": "Nested intervals: Intersection relation"
+    },
+    {
+      "id": "0d4150d2-947d-5d12-8658-a515a9fed6a2",
+      "ja": "縮小区間列:交差による同値条件",
+      "en": "Nested intervals: Intersection criterion"
+    },
+    {
+      "id": "3ca68c75-a2f2-574f-a212-11ac00590d5e",
+      "ja": "縮小区間列:交差による同値条件",
+      "en": "Nested intervals: Intersection criterion"
+    },
+    {
+      "id": "fc157bb3-5002-5efd-bc80-4b34c76380b9",
+      "ja": "縮小区間列:端点比較が定める関係",
+      "en": "Nested intervals: Endpoint relation"
+    },
+    {
+      "id": "18a5098d-6545-59c5-a7c5-53d5ed64bfcd",
+      "ja": "縮小区間列:端点比較が定める関係",
+      "en": "Nested intervals: Endpoint relation"
+    },
+    {
+      "id": "8a13f007-6db1-5b86-a7e4-f415e857be15",
+      "ja": "縮小区間列:端点による比較条件",
+      "en": "Nested intervals: Comparison criterion"
+    },
+    {
+      "id": "ad9c1e0f-ccb4-58d4-b73e-f5cd1166ed33",
+      "ja": "縮小区間列:端点による比較条件",
+      "en": "Nested intervals: Comparison criterion"
+    },
+    {
+      "id": "f2700860-43e7-5f3b-b52a-37d69393077b",
+      "ja": "縮小区間列:端点比較と評価値の順序",
+      "en": "Nested intervals: Comparison of values"
+    },
+    {
+      "id": "78e87519-f7f4-58b8-bdaa-6181b25c72ac",
+      "ja": "縮小区間列:端点比較と評価値の順序",
+      "en": "Nested intervals: Comparison of values"
+    },
+    {
+      "id": "99c19f30-7044-595a-84d9-44d000f52ed1",
+      "ja": "縮小区間列:評価の順序保存と反映",
+      "en": "Nested intervals: Order preservation and reflection"
+    },
+    {
+      "id": "64ea0b95-6317-5927-aacd-6bebdb9aace2",
+      "ja": "縮小区間列:評価の順序保存と反映",
+      "en": "Nested intervals: Order preservation and reflection"
+    },
+    {
+      "id": "857b3813-dbcf-53ea-9224-a7045529f8b1",
+      "ja": "縮小区間列:有理閉区間の交差判定",
+      "en": "Nested intervals: Rational intersection test"
+    },
+    {
+      "id": "f26d75b2-dd7c-5b51-9818-377cc2354479",
+      "ja": "縮小区間列:有理閉区間の交差判定",
+      "en": "Nested intervals: Rational intersection test"
+    },
+    {
+      "id": "d05ab8fd-b182-5868-9a7a-f2603709d917",
+      "ja": "縮小区間列:交差と両方向の比較",
+      "en": "Nested intervals: Intersection and mutual comparison"
+    },
+    {
+      "id": "d58626aa-e5d7-504d-a8da-edc2b3545737",
+      "ja": "縮小区間列:交差と両方向の比較",
+      "en": "Nested intervals: Intersection and mutual comparison"
+    },
+    {
+      "id": "af90a562-fcd9-50f3-808d-f72ba2dae371",
+      "ja": "縮小区間列:同値と評価値の一致",
+      "en": "Nested intervals: Equality of values"
+    },
+    {
+      "id": "1bf7c8a4-9ef0-5ec4-9f14-01057d1edc68",
+      "ja": "縮小区間列:同値と評価値の一致",
+      "en": "Nested intervals: Equality of values"
+    },
+    {
+      "id": "6210a1e9-2e28-51dc-99bc-1d0472ecdd1f",
+      "ja": "縮小区間列:評価の核との一致",
+      "en": "Nested intervals: Kernel of evaluation"
+    },
+    {
+      "id": "578875af-3eae-5153-97e1-4b62bfd8c9bd",
+      "ja": "縮小区間列:評価の核との一致",
+      "en": "Nested intervals: Kernel of evaluation"
+    },
+    {
+      "id": "32a12530-229d-5bfb-adb7-47a6f1606edb",
+      "ja": "縮小区間列:同値関係性",
+      "en": "Nested intervals: Equivalence relation"
+    },
+    {
+      "id": "3104208c-2903-51aa-8871-083e652149ef",
+      "ja": "縮小区間列:同値関係性",
+      "en": "Nested intervals: Equivalence relation"
+    },
+    {
+      "id": "d71cf647-cf5b-51d5-956b-cd7057d19d2a",
+      "ja": "縮小区間列:格子近似は代表元",
+      "en": "Nested intervals: Grid representative"
+    },
+    {
+      "id": "5cf515f8-d023-5aea-93f3-7f2a383048be",
+      "ja": "縮小区間列:格子近似は代表元",
+      "en": "Nested intervals: Grid representative"
+    },
+    {
+      "id": "039ea1da-6908-5303-8177-be4508db7728",
+      "ja": "縮小区間列:格子近似の評価",
+      "en": "Nested intervals: Grid evaluation"
+    },
+    {
+      "id": "60c07f37-8eea-5b30-a074-995092685c0a",
+      "ja": "縮小区間列:格子近似の評価",
+      "en": "Nested intervals: Grid evaluation"
+    },
+    {
+      "id": "1d568e13-7360-58b6-b24c-7296c3ba70b3",
+      "ja": "縮小区間列:有理定数区間列は代表元",
+      "en": "Nested intervals: Constant point intervals"
+    },
+    {
+      "id": "beec92ed-15b6-57f5-a450-1a7f53f6d212",
+      "ja": "縮小区間列:有理定数区間列は代表元",
+      "en": "Nested intervals: Constant point intervals"
+    },
+    {
+      "id": "20d041bf-d5ed-58fe-93f0-fee953da0f24",
+      "ja": "縮小区間列:定数区間列の評価と有理数の埋め込み",
+      "en": "Nested intervals: Compatibility with rational embedding"
+    },
+    {
+      "id": "487c9c33-062b-5437-80be-6451d21cc843",
+      "ja": "縮小区間列:定数区間列の評価と有理数の埋め込み",
+      "en": "Nested intervals: Compatibility with rational embedding"
+    },
+    {
+      "id": "f040834a-b6e8-5837-91de-b22898e61bfa",
+      "ja": "商の比較関係",
+      "en": "Quotient comparison"
+    },
+    {
+      "id": "d9db3519-4eda-5ce7-91da-d42bb2b3cd23",
+      "ja": "商の比較関係",
+      "en": "Quotient comparison"
+    },
+    {
+      "id": "417c5b02-6782-550c-b447-5039f0ec46ae",
+      "ja": "商の比較関係",
+      "en": "Quotient comparison"
+    },
+    {
+      "id": "9bb5473f-a8f4-5bc6-9cb9-a1f42ffaa5a0",
+      "ja": "実数への誘導写像",
+      "en": "Induced map to the reals"
+    },
+    {
+      "id": "c7820f7c-d0c7-59fc-ac27-9db1b0c4438d",
+      "ja": "実数への誘導写像",
+      "en": "Induced map to the reals"
+    },
+    {
+      "id": "ed4d26e2-ddc5-5899-8923-a8247f3e1bcb",
+      "ja": "実数への誘導写像",
+      "en": "Induced map to the reals"
+    },
+    {
+      "id": "07a916e8-e525-51b3-92e5-929f32736ba6",
+      "ja": "下切断の比較",
+      "en": "Order of lower cuts"
+    },
+    {
+      "id": "2e4cc4bb-cc24-558f-8568-d93f7d5fef0a",
+      "ja": "下切断の比較",
+      "en": "Order of lower cuts"
+    },
+    {
+      "id": "897f933f-4fe1-5d34-bde6-8189263db37f",
+      "ja": "下切断の比較",
+      "en": "Order of lower cuts"
+    },
+    {
+      "id": "6cf55a85-3dea-5e8b-b406-283a9b81df49",
+      "ja": "切断への有理数埋め込み",
+      "en": "Rationals as cuts"
+    },
+    {
+      "id": "d39ac4f9-31ab-547c-80b4-73968bc8cf7b",
+      "ja": "切断への有理数埋め込み",
+      "en": "Rationals as cuts"
+    },
+    {
+      "id": "397d3538-6098-5f17-a57b-418eeca70749",
+      "ja": "切断への有理数埋め込み",
+      "en": "Rationals as cuts"
+    },
+    {
+      "id": "0f0c3e5b-3134-59f9-b2ac-93b2ba69cc51",
+      "ja": "ワイエルシュトラス商への有理数埋め込み",
+      "en": "Rationals as bounded sets"
+    },
+    {
+      "id": "7f086783-085a-5dd8-8051-f51daae404ab",
+      "ja": "ワイエルシュトラス商への有理数埋め込み",
+      "en": "Rationals as bounded sets"
+    },
+    {
+      "id": "1a84ad75-7e55-5be7-92bc-b419aa4a356d",
+      "ja": "ワイエルシュトラス商への有理数埋め込み",
+      "en": "Rationals as bounded sets"
+    },
+    {
+      "id": "68495c63-3304-53d4-8d96-477d8948b8cf",
+      "ja": "単調列商への有理数埋め込み",
+      "en": "Rationals as monotone sequences"
+    },
+    {
+      "id": "8a8ad4b1-b606-5f4a-b333-a0a8340845f4",
+      "ja": "単調列商への有理数埋め込み",
+      "en": "Rationals as monotone sequences"
+    },
+    {
+      "id": "22083116-86b9-5d96-b767-2de716804966",
+      "ja": "単調列商への有理数埋め込み",
+      "en": "Rationals as monotone sequences"
+    },
+    {
+      "id": "516c5254-92de-59f9-9941-e48d900a8ceb",
+      "ja": "縮小区間列商への有理数埋め込み",
+      "en": "Rationals as point intervals"
+    },
+    {
+      "id": "5faddaa8-5ce1-54d0-b540-d84d6687cf4f",
+      "ja": "縮小区間列商への有理数埋め込み",
+      "en": "Rationals as point intervals"
+    },
+    {
+      "id": "de1b8147-7193-561f-b4ff-db37aae3e959",
+      "ja": "縮小区間列商への有理数埋め込み",
+      "en": "Rationals as point intervals"
+    },
+    {
+      "id": "05057269-b08a-59df-836e-9fc647222883",
+      "ja": "商の比較:代表元の比較から得る関係",
+      "en": "Order on the quotient: Relation on classes"
+    },
+    {
+      "id": "54a79bc6-3f91-54a0-9e21-1e214c58dac0",
+      "ja": "商の比較:代表元の比較から得る関係",
+      "en": "Order on the quotient: Relation on classes"
+    },
+    {
+      "id": "532d4570-a302-5332-bdf5-f56768c13621",
+      "ja": "商の比較:比較できる代表元の存在",
+      "en": "Order on the quotient: Witnesses for comparison"
+    },
+    {
+      "id": "ced837a2-26fb-5250-838a-eae6c06923b8",
+      "ja": "商の比較:比較できる代表元の存在",
+      "en": "Order on the quotient: Witnesses for comparison"
+    },
+    {
+      "id": "9f27c424-7226-5ec3-9b81-bf06ec1f73ef",
+      "ja": "商の比較:同値類が等しければ評価が等しい",
+      "en": "Order on the quotient: Equality on a class"
+    },
+    {
+      "id": "8d953424-de2c-57ce-94de-4a9507bc411f",
+      "ja": "商の比較:同値類が等しければ評価が等しい",
+      "en": "Order on the quotient: Equality on a class"
+    },
+    {
+      "id": "eb1b2f0f-235b-52d9-ba70-30be0359a1e2",
+      "ja": "商の比較:代表元からの独立性",
+      "en": "Order on the quotient: Independence of representatives"
+    },
+    {
+      "id": "4382327e-b9a6-526c-8665-9f04f6e219a9",
+      "ja": "商の比較:代表元からの独立性",
+      "en": "Order on the quotient: Independence of representatives"
+    },
+    {
+      "id": "f4c9b1b0-200a-5c23-8ce1-720282518ed0",
+      "ja": "商の比較:一意な誘導写像の取り出し",
+      "en": "Order on the quotient: Extracting the induced graph"
+    },
+    {
+      "id": "97083a01-8c4e-5dc5-aaae-9082a0935638",
+      "ja": "商の比較:一意な誘導写像の取り出し",
+      "en": "Order on the quotient: Extracting the induced graph"
+    },
+    {
+      "id": "9ca4168f-af6d-5e88-8863-f2ca2ee1b272",
+      "ja": "商の比較:誘導全単射の特徴付け",
+      "en": "Order on the quotient: Descending bijection"
+    },
+    {
+      "id": "86d9a09a-8c74-521f-ae8f-083b987b45d1",
+      "ja": "商の比較:誘導全単射の特徴付け",
+      "en": "Order on the quotient: Descending bijection"
+    },
+    {
+      "id": "fa707024-f0d0-5c4a-8502-151c3486ad36",
+      "ja": "商の比較:実数への順序同型",
+      "en": "Order on the quotient: Order isomorphism on a quotient"
+    },
+    {
+      "id": "7b0390d4-00a0-5cac-8012-d126a4a39955",
+      "ja": "商の比較:実数への順序同型",
+      "en": "Order on the quotient: Order isomorphism on a quotient"
+    },
+    {
+      "id": "d1bcb1a2-f8bb-57a7-8d92-7c211c22d520",
+      "ja": "実数への順序同型:比較の移送",
+      "en": "Order on the quotient: Transporting comparisons"
+    },
+    {
+      "id": "01ffc65a-8525-5b96-8bf6-a594742b085b",
+      "ja": "実数への順序同型:比較の移送",
+      "en": "Order on the quotient: Transporting comparisons"
+    },
+    {
+      "id": "f4293e59-c49c-5689-9132-732f86dbd982",
+      "ja": "実数への順序同型:全順序の反映",
+      "en": "Order on the quotient: Reflection of total order"
+    },
+    {
+      "id": "bed71b50-daad-5d2d-80d4-c25973dfb3c5",
+      "ja": "実数への順序同型:全順序の反映",
+      "en": "Order on the quotient: Reflection of total order"
+    },
+    {
+      "id": "199d5617-2c00-5d69-8884-8d95faa9c99a",
+      "ja": "実数への順序同型:有理数の埋め込みと合成",
+      "en": "Order on the quotient: Commuting embeddings"
+    },
+    {
+      "id": "2b263526-899a-529d-a3c4-2b47c281c227",
+      "ja": "実数への順序同型:有理数の埋め込みと合成",
+      "en": "Order on the quotient: Commuting embeddings"
+    },
+    {
+      "id": "ee6e4c63-09c4-5d3b-b759-03710929bd4e",
+      "ja": "実数への順序同型:有理数からの単射",
+      "en": "Order on the quotient: Injectivity on rationals"
+    },
+    {
+      "id": "15711c88-7b4b-5b71-a6aa-67f5c5248a51",
+      "ja": "実数への順序同型:有理数からの単射",
+      "en": "Order on the quotient: Injectivity on rationals"
+    },
+    {
+      "id": "440573ec-d32c-569e-b444-a2de5c5f554f",
+      "ja": "実数への順序同型:有理数の大小の保存と反映",
+      "en": "Order on the quotient: Rational order"
+    },
+    {
+      "id": "9ffa4770-e8e2-58cd-a40f-b3dae2acd832",
+      "ja": "実数への順序同型:有理数の大小の保存と反映",
+      "en": "Order on the quotient: Rational order"
+    },
+    {
+      "id": "af12b366-61fe-5a48-aacf-4f5b77ab0ca5",
+      "ja": "切断:包含で定めた関係",
+      "en": "Dedekind cuts: Inclusion relation"
+    },
+    {
+      "id": "d49cd969-71a8-5625-9d80-7910dd030aaa",
+      "ja": "切断:包含で定めた関係",
+      "en": "Dedekind cuts: Inclusion relation"
+    },
+    {
+      "id": "2cd51c5f-450c-59d4-8696-5ddf94ce5a38",
+      "ja": "切断:比較関係と包含",
+      "en": "Dedekind cuts: Inclusion criterion"
+    },
+    {
+      "id": "75210364-3d13-5ea2-abf7-c30fabd25f44",
+      "ja": "切断:比較関係と包含",
+      "en": "Dedekind cuts: Inclusion criterion"
+    },
+    {
+      "id": "97a802e2-aff3-5570-8ffe-a3572b0fa7be",
+      "ja": "切断:実数への順序同型",
+      "en": "Dedekind cuts: Order isomorphism to the reals"
+    },
+    {
+      "id": "2ae76dfc-b328-55ed-aec4-c6bdd804c56e",
+      "ja": "切断:実数への順序同型",
+      "en": "Dedekind cuts: Order isomorphism to the reals"
+    },
+    {
+      "id": "cd150621-de38-5d3e-a822-555d43365420",
+      "ja": "ワイエルシュトラス商:同値類の比較と代表元の比較",
+      "en": "Weierstrass quotient: Comparing classes"
+    },
+    {
+      "id": "9c7a1f9e-ce66-544b-ab63-3f2efcc89e1d",
+      "ja": "ワイエルシュトラス商:同値類の比較と代表元の比較",
+      "en": "Weierstrass quotient: Comparing classes"
+    },
+    {
+      "id": "ce6a127c-18e9-514c-9315-591f3abb1fd3",
+      "ja": "ワイエルシュトラス商:同値類の評価",
+      "en": "Weierstrass quotient: Evaluating a class"
+    },
+    {
+      "id": "8fefb591-698d-5f6a-a924-1eca55b838af",
+      "ja": "ワイエルシュトラス商:同値類の評価",
+      "en": "Weierstrass quotient: Evaluating a class"
+    },
+    {
+      "id": "b42e2530-b5c7-5699-ab8f-d57036f6b5b4",
+      "ja": "ワイエルシュトラス商:実数への順序同型",
+      "en": "Weierstrass quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "3f157c4b-70f3-5c6e-9d5d-f0ca9863a553",
+      "ja": "ワイエルシュトラス商:実数への順序同型",
+      "en": "Weierstrass quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "bc06e132-77f2-590f-be36-15515bdef666",
+      "ja": "単調列商:評価の全射性",
+      "en": "Monotone quotient: Surjectivity of evaluation"
+    },
+    {
+      "id": "aa298bcc-9a78-5aa6-bc7e-03fcf8432a39",
+      "ja": "単調列商:評価の全射性",
+      "en": "Monotone quotient: Surjectivity of evaluation"
+    },
+    {
+      "id": "cadfc42e-659b-5362-85e2-6cbff4584c24",
+      "ja": "単調列商:誘導全単射の一意存在",
+      "en": "Monotone quotient: Unique descending bijection"
+    },
+    {
+      "id": "06074b8e-e2aa-53a3-93fe-6154801f3e1f",
+      "ja": "単調列商:誘導全単射の一意存在",
+      "en": "Monotone quotient: Unique descending bijection"
+    },
+    {
+      "id": "67bc744a-d75d-5d30-9d09-99a0ed8cc6b5",
+      "ja": "単調列商:同値類の比較と代表元の比較",
+      "en": "Monotone quotient: Comparing classes"
+    },
+    {
+      "id": "b6a23df9-a56e-5d28-9c4e-54b454c0638e",
+      "ja": "単調列商:同値類の比較と代表元の比較",
+      "en": "Monotone quotient: Comparing classes"
+    },
+    {
+      "id": "9747eae6-c613-5304-9a6f-6ce6391d739d",
+      "ja": "単調列商:同値類の評価",
+      "en": "Monotone quotient: Evaluating a class"
+    },
+    {
+      "id": "81af6496-3e7d-51fa-99a1-6846c8bde714",
+      "ja": "単調列商:同値類の評価",
+      "en": "Monotone quotient: Evaluating a class"
+    },
+    {
+      "id": "f6034688-69d1-573b-881d-b43a40570b8e",
+      "ja": "単調列商:実数への順序同型",
+      "en": "Monotone quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "0c97b127-3077-5217-be43-fa1708a195f5",
+      "ja": "単調列商:実数への順序同型",
+      "en": "Monotone quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "7c1ea7ed-5545-5c30-ae4a-c793f2bdf05b",
+      "ja": "縮小区間列商:評価の全射性",
+      "en": "Interval quotient: Surjectivity of evaluation"
+    },
+    {
+      "id": "1168d58e-7bbc-5fb1-9c29-e3d3fcb66a6f",
+      "ja": "縮小区間列商:評価の全射性",
+      "en": "Interval quotient: Surjectivity of evaluation"
+    },
+    {
+      "id": "d10fea3e-4732-5c52-a729-6d400c725f35",
+      "ja": "縮小区間列商:誘導全単射の一意存在",
+      "en": "Interval quotient: Unique descending bijection"
+    },
+    {
+      "id": "40bef3c6-4678-551d-8c39-c7c98a2cba55",
+      "ja": "縮小区間列商:誘導全単射の一意存在",
+      "en": "Interval quotient: Unique descending bijection"
+    },
+    {
+      "id": "d39de956-2778-582b-9b26-c6f753a1d648",
+      "ja": "縮小区間列商:同値類の比較と代表元の比較",
+      "en": "Interval quotient: Comparing classes"
+    },
+    {
+      "id": "9fd1d099-83d2-5759-ae66-d240c57512cc",
+      "ja": "縮小区間列商:同値類の比較と代表元の比較",
+      "en": "Interval quotient: Comparing classes"
+    },
+    {
+      "id": "f7c8c602-33a5-5b53-a137-1feb2b392473",
+      "ja": "縮小区間列商:同値類の評価",
+      "en": "Interval quotient: Evaluating a class"
+    },
+    {
+      "id": "2a98b50e-e2b4-5786-96ba-a40384473516",
+      "ja": "縮小区間列商:同値類の評価",
+      "en": "Interval quotient: Evaluating a class"
+    },
+    {
+      "id": "719850e0-55e2-5669-b1e6-538b7ffe4bf1",
+      "ja": "縮小区間列商:実数への順序同型",
+      "en": "Interval quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "9764902e-76db-5fe1-baac-415c922ab87b",
+      "ja": "縮小区間列商:実数への順序同型",
+      "en": "Interval quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "ba001cbb-adb5-56b2-9ea5-f99df5e110e1",
+      "ja": "コーシー列商:誘導写像は既存の実数の恒等写像",
+      "en": "Cauchy quotient: Induced identity"
+    },
+    {
+      "id": "d52a5115-d786-5f63-aacd-e77278b60bf4",
+      "ja": "コーシー列商:誘導写像は既存の実数の恒等写像",
+      "en": "Cauchy quotient: Induced identity"
+    },
+    {
+      "id": "4ab453c5-e5e1-5c73-b034-6c9b393ca327",
+      "ja": "コーシー列商:定数列の類と標準埋め込み",
+      "en": "Cauchy quotient: Constant classes"
+    },
+    {
+      "id": "e5875ef3-bcac-5364-86a4-701f9337fb22",
+      "ja": "コーシー列商:定数列の類と標準埋め込み",
+      "en": "Cauchy quotient: Constant classes"
+    },
+    {
+      "id": "ebd4dd25-d6d0-5dff-b070-225e4e5657c0",
+      "ja": "コーシー列商:既存の実数への順序同型",
+      "en": "Cauchy quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "d028dfed-31d8-5da1-b75c-d42ee90bf4d6",
+      "ja": "コーシー列商:既存の実数への順序同型",
+      "en": "Cauchy quotient: Order isomorphism to the reals"
+    },
+    {
+      "id": "af373e0b-aac5-5866-9107-ff4579dc545a",
+      "ja": "切断:有理数の標準代表元の所属",
+      "en": "Dedekind cuts: Rational representatives"
+    },
+    {
+      "id": "23722c08-f2c7-5d65-ae8e-cd0fcf010818",
+      "ja": "切断:有理数の標準代表元の所属",
+      "en": "Dedekind cuts: Rational representatives"
+    },
+    {
+      "id": "74e993c4-5306-5fbb-aba2-cc1c7701ff52",
+      "ja": "切断:有理数の埋め込みは写像",
+      "en": "Dedekind cuts: Rational embedding map"
+    },
+    {
+      "id": "4be60c47-83b1-5959-b4d3-2e1c25c8e908",
+      "ja": "切断:有理数の埋め込みは写像",
+      "en": "Dedekind cuts: Rational embedding map"
+    },
+    {
+      "id": "6a120bc6-4318-5d6b-8c3b-87f3d632370a",
+      "ja": "切断:有理数の埋め込みの単射性",
+      "en": "Dedekind cuts: Injective rational embedding"
+    },
+    {
+      "id": "0a276560-627a-584d-b4b5-901a653cdb73",
+      "ja": "切断:有理数の埋め込みの単射性",
+      "en": "Dedekind cuts: Injective rational embedding"
+    },
+    {
+      "id": "8dbb98a0-8601-5317-8516-cd3b8ddc53f6",
+      "ja": "切断:有理数の埋め込みの値",
+      "en": "Dedekind cuts: Value of the rational embedding"
+    },
+    {
+      "id": "da00f7b2-42f6-5770-829b-512a7aba7332",
+      "ja": "切断:有理数の埋め込みの値",
+      "en": "Dedekind cuts: Value of the rational embedding"
+    },
+    {
+      "id": "b830cdb7-4707-585d-b3c9-971e3212ee6c",
+      "ja": "切断:全順序性",
+      "en": "Dedekind cuts: Total order"
+    },
+    {
+      "id": "673a6017-8f49-5e01-b904-ed8844ce2570",
+      "ja": "切断:全順序性",
+      "en": "Dedekind cuts: Total order"
+    },
+    {
+      "id": "11a5ac6c-1793-5fca-afd2-b4603f25db39",
+      "ja": "切断:有理数の像の評価",
+      "en": "Dedekind cuts: Evaluation on rationals"
+    },
+    {
+      "id": "43e9dbcb-b50d-5767-9c1c-7f1b493f5dc0",
+      "ja": "切断:有理数の像の評価",
+      "en": "Dedekind cuts: Evaluation on rationals"
+    },
+    {
+      "id": "d4350dae-8d83-5b76-9c64-4a476a7b24ea",
+      "ja": "切断:標準埋め込みとの可換性",
+      "en": "Dedekind cuts: Commuting triangle"
+    },
+    {
+      "id": "99e64849-9ecf-5261-83ed-fb4f12b98dfc",
+      "ja": "切断:標準埋め込みとの可換性",
+      "en": "Dedekind cuts: Commuting triangle"
+    },
+    {
+      "id": "591883d2-b5ae-53f6-81f5-810d0a62ff30",
+      "ja": "切断:有理数の順序の保存と反映",
+      "en": "Dedekind cuts: Rational order embedding"
+    },
+    {
+      "id": "1debbb94-bb70-5540-94a7-f4bd069f22ff",
+      "ja": "切断:有理数の順序の保存と反映",
+      "en": "Dedekind cuts: Rational order embedding"
+    },
+    {
+      "id": "ca70118e-4190-530c-b4d1-20ab17109c6e",
+      "ja": "ワイエルシュトラス商:有理数の標準代表元の所属",
+      "en": "Weierstrass quotient: Rational representatives"
+    },
+    {
+      "id": "73b4fbf3-8ade-5798-8285-7d594353dd00",
+      "ja": "ワイエルシュトラス商:有理数の標準代表元の所属",
+      "en": "Weierstrass quotient: Rational representatives"
+    },
+    {
+      "id": "70a9d90c-45fd-5e1e-b5ef-fee555be6a8f",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みは写像",
+      "en": "Weierstrass quotient: Rational embedding map"
+    },
+    {
+      "id": "8f156b9c-0ab9-5a4c-af83-38834c01bcef",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みは写像",
+      "en": "Weierstrass quotient: Rational embedding map"
+    },
+    {
+      "id": "03374920-e51a-51fe-a729-2c5c79a7373b",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みの単射性",
+      "en": "Weierstrass quotient: Injective rational embedding"
+    },
+    {
+      "id": "b6387718-05f4-53c1-9881-bf513983c377",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みの単射性",
+      "en": "Weierstrass quotient: Injective rational embedding"
+    },
+    {
+      "id": "a8bae9fa-78ff-5ac9-b884-9908a3ab507a",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みの値",
+      "en": "Weierstrass quotient: Value of the rational embedding"
+    },
+    {
+      "id": "e32135e3-4172-5c09-aa80-1c4c65b14bcf",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みの値",
+      "en": "Weierstrass quotient: Value of the rational embedding"
+    },
+    {
+      "id": "69719c4a-6699-512d-8629-5ec35d93d93a",
+      "ja": "ワイエルシュトラス商:全順序性",
+      "en": "Weierstrass quotient: Total order"
+    },
+    {
+      "id": "56186634-50ed-5898-9470-4787a4b31322",
+      "ja": "ワイエルシュトラス商:全順序性",
+      "en": "Weierstrass quotient: Total order"
+    },
+    {
+      "id": "88b9c2cc-e450-564b-9533-e4b99cba65d0",
+      "ja": "ワイエルシュトラス商:有理数の像の評価",
+      "en": "Weierstrass quotient: Evaluation on rationals"
+    },
+    {
+      "id": "b00cde4e-d999-5741-8fe1-5cb04d3dc523",
+      "ja": "ワイエルシュトラス商:有理数の像の評価",
+      "en": "Weierstrass quotient: Evaluation on rationals"
+    },
+    {
+      "id": "64d0302f-5fbe-5493-9286-a7aca6580d4a",
+      "ja": "ワイエルシュトラス商:標準埋め込みとの可換性",
+      "en": "Weierstrass quotient: Commuting triangle"
+    },
+    {
+      "id": "64a4cf3b-d55d-54e8-84b7-dec7c6c91cad",
+      "ja": "ワイエルシュトラス商:標準埋め込みとの可換性",
+      "en": "Weierstrass quotient: Commuting triangle"
+    },
+    {
+      "id": "397c3977-b5b2-5835-9ed9-161e44571f5c",
+      "ja": "ワイエルシュトラス商:有理数の順序の保存と反映",
+      "en": "Weierstrass quotient: Rational order embedding"
+    },
+    {
+      "id": "62628bc6-eef8-530a-b129-a2047dabf2cf",
+      "ja": "ワイエルシュトラス商:有理数の順序の保存と反映",
+      "en": "Weierstrass quotient: Rational order embedding"
+    },
+    {
+      "id": "22bfcd55-ea19-5285-b404-311385b86d4a",
+      "ja": "単調列商:有理数の標準代表元の所属",
+      "en": "Monotone quotient: Rational representatives"
+    },
+    {
+      "id": "0231466c-cb42-5692-b3b6-c75e036e3c03",
+      "ja": "単調列商:有理数の標準代表元の所属",
+      "en": "Monotone quotient: Rational representatives"
+    },
+    {
+      "id": "d0529979-e8ec-55a4-a886-6d7289035fd2",
+      "ja": "単調列商:有理数の埋め込みは写像",
+      "en": "Monotone quotient: Rational embedding map"
+    },
+    {
+      "id": "091218d6-0b3f-52a6-9723-7bbd0aedfb63",
+      "ja": "単調列商:有理数の埋め込みは写像",
+      "en": "Monotone quotient: Rational embedding map"
+    },
+    {
+      "id": "30c6e13b-5174-561a-bc96-a4efd6dd4be0",
+      "ja": "単調列商:有理数の埋め込みの単射性",
+      "en": "Monotone quotient: Injective rational embedding"
+    },
+    {
+      "id": "31779301-45f5-5b07-8b73-cda483742add",
+      "ja": "単調列商:有理数の埋め込みの単射性",
+      "en": "Monotone quotient: Injective rational embedding"
+    },
+    {
+      "id": "ba80c0f2-8a76-5e73-9b67-f9b276d93cfe",
+      "ja": "単調列商:有理数の埋め込みの値",
+      "en": "Monotone quotient: Value of the rational embedding"
+    },
+    {
+      "id": "69cbca09-306a-54c1-8765-70591482f5f5",
+      "ja": "単調列商:有理数の埋め込みの値",
+      "en": "Monotone quotient: Value of the rational embedding"
+    },
+    {
+      "id": "1e8cb223-816f-579c-b9f4-5cf1b6424e2a",
+      "ja": "単調列商:全順序性",
+      "en": "Monotone quotient: Total order"
+    },
+    {
+      "id": "61ec9ad5-abd3-5dd4-9e72-810fb4595359",
+      "ja": "単調列商:全順序性",
+      "en": "Monotone quotient: Total order"
+    },
+    {
+      "id": "00ddae78-fe3b-53b6-8642-7c7efc8a262c",
+      "ja": "単調列商:有理数の像の評価",
+      "en": "Monotone quotient: Evaluation on rationals"
+    },
+    {
+      "id": "b789ea87-6f6b-5b2d-b75e-5e2c2939360b",
+      "ja": "単調列商:有理数の像の評価",
+      "en": "Monotone quotient: Evaluation on rationals"
+    },
+    {
+      "id": "38e0a22b-0218-5003-97e9-1be9fc715f79",
+      "ja": "単調列商:標準埋め込みとの可換性",
+      "en": "Monotone quotient: Commuting triangle"
+    },
+    {
+      "id": "59cef8da-6012-59f0-abb0-f9abcee74ba2",
+      "ja": "単調列商:標準埋め込みとの可換性",
+      "en": "Monotone quotient: Commuting triangle"
+    },
+    {
+      "id": "8ca49da6-e481-5898-94bc-6bd46877343b",
+      "ja": "単調列商:有理数の順序の保存と反映",
+      "en": "Monotone quotient: Rational order embedding"
+    },
+    {
+      "id": "04292312-f4b4-5882-a9f0-f340641128f2",
+      "ja": "単調列商:有理数の順序の保存と反映",
+      "en": "Monotone quotient: Rational order embedding"
+    },
+    {
+      "id": "0d8a2ca6-9c53-5a43-8d76-b890b036be3d",
+      "ja": "縮小区間列商:有理数の標準代表元の所属",
+      "en": "Interval quotient: Rational representatives"
+    },
+    {
+      "id": "974ead06-d8e6-5a20-bb69-43ec2f811691",
+      "ja": "縮小区間列商:有理数の標準代表元の所属",
+      "en": "Interval quotient: Rational representatives"
+    },
+    {
+      "id": "baa47148-5889-51cb-95f4-3e4bf34193da",
+      "ja": "縮小区間列商:有理数の埋め込みは写像",
+      "en": "Interval quotient: Rational embedding map"
+    },
+    {
+      "id": "8e50c15a-3310-54b9-8f48-d8e4d614097b",
+      "ja": "縮小区間列商:有理数の埋め込みは写像",
+      "en": "Interval quotient: Rational embedding map"
+    },
+    {
+      "id": "e20a2c69-ef1c-5202-845a-c040c4a4a870",
+      "ja": "縮小区間列商:有理数の埋め込みの単射性",
+      "en": "Interval quotient: Injective rational embedding"
+    },
+    {
+      "id": "ab5104bd-16d2-556a-9961-e4fc330d1794",
+      "ja": "縮小区間列商:有理数の埋め込みの単射性",
+      "en": "Interval quotient: Injective rational embedding"
+    },
+    {
+      "id": "83eefd20-ffbd-5a61-84c1-9274d8e8c5c3",
+      "ja": "縮小区間列商:有理数の埋め込みの値",
+      "en": "Interval quotient: Value of the rational embedding"
+    },
+    {
+      "id": "4f846ed1-f0fe-5659-8600-6953e9482403",
+      "ja": "縮小区間列商:有理数の埋め込みの値",
+      "en": "Interval quotient: Value of the rational embedding"
+    },
+    {
+      "id": "7255faba-080f-5550-a9e8-499743055a82",
+      "ja": "縮小区間列商:全順序性",
+      "en": "Interval quotient: Total order"
+    },
+    {
+      "id": "adf89780-2adf-567c-a2c1-2ab72ec88176",
+      "ja": "縮小区間列商:全順序性",
+      "en": "Interval quotient: Total order"
+    },
+    {
+      "id": "bb153e4a-149f-5704-888d-b42fe524b39b",
+      "ja": "縮小区間列商:有理数の像の評価",
+      "en": "Interval quotient: Evaluation on rationals"
+    },
+    {
+      "id": "13ea097b-2943-5c3a-9a39-7c28c7e1c6f7",
+      "ja": "縮小区間列商:有理数の像の評価",
+      "en": "Interval quotient: Evaluation on rationals"
+    },
+    {
+      "id": "b964061f-17b3-5743-b5b3-7afaf7562a58",
+      "ja": "縮小区間列商:標準埋め込みとの可換性",
+      "en": "Interval quotient: Commuting triangle"
+    },
+    {
+      "id": "61299d01-bf96-5b4e-bab0-4646427d1608",
+      "ja": "縮小区間列商:標準埋め込みとの可換性",
+      "en": "Interval quotient: Commuting triangle"
+    },
+    {
+      "id": "490505e5-11d1-5c3c-9540-b3fe44abeaa3",
+      "ja": "縮小区間列商:有理数の順序の保存と反映",
+      "en": "Interval quotient: Rational order embedding"
+    },
+    {
+      "id": "34100e5d-934c-5e52-93ae-82622ce59224",
+      "ja": "縮小区間列商:有理数の順序の保存と反映",
+      "en": "Interval quotient: Rational order embedding"
+    },
+    {
+      "id": "05b364ff-67ac-53d1-b1cc-b20e501b1dd5",
+      "ja": "コーシー列商:全順序性",
+      "en": "Cauchy quotient: Total order"
+    },
+    {
+      "id": "85ba2c29-a418-5afb-8a17-1e2f0a4903ee",
+      "ja": "コーシー列商:全順序性",
+      "en": "Cauchy quotient: Total order"
+    },
+    {
+      "id": "773d5d08-68d2-5c14-94f9-ff58c5b21681",
+      "ja": "コーシー列商:有理数の像の評価",
+      "en": "Cauchy quotient: Evaluation on rationals"
+    },
+    {
+      "id": "b746c6c6-af5e-5087-aeb7-1d1b5b6a52bb",
+      "ja": "コーシー列商:有理数の像の評価",
+      "en": "Cauchy quotient: Evaluation on rationals"
+    },
+    {
+      "id": "224919ed-70a5-51ee-b8f3-43e520b93f19",
+      "ja": "コーシー列商:標準埋め込みとの可換性",
+      "en": "Cauchy quotient: Commuting triangle"
+    },
+    {
+      "id": "d36c1849-cc19-5f3c-a9aa-79e3d0de9ae8",
+      "ja": "コーシー列商:標準埋め込みとの可換性",
+      "en": "Cauchy quotient: Commuting triangle"
+    },
+    {
+      "id": "3af9454a-6850-5006-b742-85a98de9ca88",
+      "ja": "コーシー列商:有理数の順序の保存と反映",
+      "en": "Cauchy quotient: Rational order embedding"
+    },
+    {
+      "id": "b60b785a-0d47-55fb-afba-fc34eabd404b",
+      "ja": "コーシー列商:有理数の順序の保存と反映",
+      "en": "Cauchy quotient: Rational order embedding"
+    },
+    {
+      "id": "c97557f9-d6e8-56ee-a1a4-4c278414d268",
+      "ja": "実数の比較:有理上界による分離",
+      "en": "Real comparison: Separation by rational bounds"
+    },
+    {
+      "id": "828712ad-6719-5813-8483-a93a5aade69e",
+      "ja": "実数の比較:有理上界による分離",
+      "en": "Real comparison: Separation by rational bounds"
+    },
+    {
+      "id": "eab584fd-3901-5c1e-b2be-7c658afc350b",
+      "ja": "構成間の同型:有理数を保てば評価が一致",
+      "en": "Order isomorphisms: Preservation of real values"
+    },
+    {
+      "id": "ddcf9edc-8a56-5074-948c-39ee1b278b73",
+      "ja": "構成間の同型:有理数を保てば評価が一致",
+      "en": "Order isomorphisms: Preservation of real values"
+    },
+    {
+      "id": "c3ea000a-8d5a-5a9e-a6aa-a0a8948ebdb8",
+      "ja": "構成間の同型:評価による像の同定",
+      "en": "Order isomorphisms: Identifying the image"
+    },
+    {
+      "id": "930e334e-93c5-54ac-aa42-1e2b3a88fb0a",
+      "ja": "構成間の同型:評価による像の同定",
+      "en": "Order isomorphisms: Identifying the image"
+    },
+    {
+      "id": "cbb708c6-4a8a-5ab9-917b-f8e9631fcb80",
+      "ja": "構成間の同型:評価が一致する元の一意存在",
+      "en": "Real values: Unique matching point"
+    },
+    {
+      "id": "d1bb1f84-5f08-58c8-8b63-5735f945427b",
+      "ja": "構成間の同型:評価が一致する元の一意存在",
+      "en": "Real values: Unique matching point"
+    },
+    {
+      "id": "654920ea-d6e4-5d1c-bbe7-b86ac1d80fc2",
+      "ja": "構成間の同型:評価が一致する写像の構成",
+      "en": "Real values: Graph of matching pairs"
+    },
+    {
+      "id": "e93544cf-c5a2-5e59-b7a7-4845e2b23cc2",
+      "ja": "構成間の同型:評価が一致する写像の構成",
+      "en": "Real values: Graph of matching pairs"
+    },
+    {
+      "id": "aa56c878-061e-5a9d-a100-632d5df5a45e",
+      "ja": "構成間の同型:評価が一致する写像の全単射性",
+      "en": "Real values: Bijectivity of a matching map"
+    },
+    {
+      "id": "4e73b6e3-1aff-57bd-a9a2-f8f8c0560853",
+      "ja": "構成間の同型:評価が一致する写像の全単射性",
+      "en": "Real values: Bijectivity of a matching map"
+    },
+    {
+      "id": "f013cf2f-1f5b-5655-9d05-62a021d72431",
+      "ja": "構成間の同型:評価の一致から順序と有理数の保存",
+      "en": "Real values: Transport of order and rationals"
+    },
+    {
+      "id": "500b4a63-90ed-5106-87f0-eec2a9fe83eb",
+      "ja": "構成間の同型:評価の一致から順序と有理数の保存",
+      "en": "Real values: Transport of order and rationals"
+    },
+    {
+      "id": "c56ae0cc-7d27-5ea2-a53e-f55c68f36f3f",
+      "ja": "構成間の同型:有理数を保つ順序同型の一意存在",
+      "en": "Real constructions: Unique order isomorphism over the rationals"
+    },
+    {
+      "id": "eb9168da-fc67-5aea-b16d-62b22edc454a",
+      "ja": "構成間の同型:有理数を保つ順序同型の一意存在",
+      "en": "Real constructions: Unique order isomorphism over the rationals"
+    },
+    {
+      "id": "9dd76d9f-5303-5651-a5fa-31f3a2c64e4d",
+      "ja": "切断:有理数の埋め込みを備えた実数のモデル",
+      "en": "Dedekind cuts: Real model with rational embedding"
+    },
+    {
+      "id": "d454a210-1816-50b5-b2c5-7fdaa25ed3c8",
+      "ja": "切断:有理数の埋め込みを備えた実数のモデル",
+      "en": "Dedekind cuts: Real model with rational embedding"
+    },
+    {
+      "id": "bd1f1008-6942-52fc-bad4-20ff2aab0dbc",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Weierstrass classes: Real model with rational embedding"
+    },
+    {
+      "id": "63061cda-70ee-5111-ab63-bd2c5bcbe056",
+      "ja": "ワイエルシュトラス商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Weierstrass classes: Real model with rational embedding"
+    },
+    {
+      "id": "38208c8b-ed82-5db9-ad55-6e60550e7771",
+      "ja": "単調列商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Monotone sequence classes: Real model with rational embedding"
+    },
+    {
+      "id": "14987a28-8652-5503-a2de-6765be1c6b43",
+      "ja": "単調列商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Monotone sequence classes: Real model with rational embedding"
+    },
+    {
+      "id": "20350710-ebab-513a-b669-b979bf111e3c",
+      "ja": "縮小区間列商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Nested interval classes: Real model with rational embedding"
+    },
+    {
+      "id": "3e1132aa-7803-5758-af8d-e7c40ba8027c",
+      "ja": "縮小区間列商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Nested interval classes: Real model with rational embedding"
+    },
+    {
+      "id": "f600f819-cfe9-5abb-86a2-683550924b36",
+      "ja": "コーシー列商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Cauchy classes: Real model with rational embedding"
+    },
+    {
+      "id": "fc40ff90-adf3-5664-992f-9561980aefc8",
+      "ja": "コーシー列商:有理数の埋め込みを備えた実数のモデル",
+      "en": "Cauchy classes: Real model with rational embedding"
+    },
+    {
+      "id": "4c131fc7-2587-59a2-a206-53490f2a7279",
+      "ja": "切断から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "9acb4d64-f7a8-5b16-b9bd-011eeeeb3bd8",
+      "ja": "切断から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "77d40408-1b4f-5348-98ee-d4c95c3a9c7a",
+      "ja": "切断からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "f6d50543-4764-521f-ba80-22b569e6d8cc",
+      "ja": "切断からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "706ce0cf-b447-5743-9b9c-fe2b036ff2b3",
+      "ja": "切断から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "699ede2f-980b-5b64-a47c-0b287ffa94f5",
+      "ja": "切断から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "1a8fb5b4-51fc-5113-96a2-94c4ff33faeb",
+      "ja": "切断から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "483f38d2-e4c4-5249-971a-b918cbd429e1",
+      "ja": "切断から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "5c713d4a-1dbc-50fb-acbf-7a85f48410c0",
+      "ja": "切断からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "395537f1-6920-5d4c-8b01-f3557a1f0e4b",
+      "ja": "切断からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Dedekind cuts to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "21fe5e85-5e6f-5dc0-a0ed-bee8700b40ca",
+      "ja": "ワイエルシュトラス商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "2d720891-c2b8-5c1a-bdef-3a72cb4dfbff",
+      "ja": "ワイエルシュトラス商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "5cc70648-a472-5d6f-b0c3-72ab26fc60ec",
+      "ja": "ワイエルシュトラス商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "cd976f76-0b7b-50e6-8ce5-baf1073b9713",
+      "ja": "ワイエルシュトラス商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "74b5eeed-2a72-5e14-b29a-214317dd39c1",
+      "ja": "ワイエルシュトラス商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "54bc6e37-b6db-5284-b69e-3f817bebd45d",
+      "ja": "ワイエルシュトラス商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "63be66db-6cc6-5889-a6d5-4ec02f2cd38f",
+      "ja": "ワイエルシュトラス商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "55847480-e458-58b4-b6c9-631771d4d84a",
+      "ja": "ワイエルシュトラス商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "1496af75-ea43-5de4-a6c1-a92728748e89",
+      "ja": "ワイエルシュトラス商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "6b4093dd-e836-57ea-b466-3d5a8ec10783",
+      "ja": "ワイエルシュトラス商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Weierstrass classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "a5ac2bf2-7ad9-5b99-9e23-ec6b58a6bf3b",
+      "ja": "単調列商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "42250efe-6e94-5464-8269-37bbc1880068",
+      "ja": "単調列商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "0f1b4347-58ee-5152-b946-60cfd9d6ac69",
+      "ja": "単調列商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "1dce4128-27d8-580f-8303-16a523a0121c",
+      "ja": "単調列商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "6ce8560c-8319-5134-abed-968a6496e01f",
+      "ja": "単調列商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "84c72223-9dbc-546c-bc11-1bfdeb74b739",
+      "ja": "単調列商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "da8d826d-0b09-5897-ae69-3d150163d8e7",
+      "ja": "単調列商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "b66427c9-7b0e-5c19-bcd3-0b8dde7b600d",
+      "ja": "単調列商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "31cd6467-72a1-5515-8038-84cf7211f136",
+      "ja": "単調列商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "29c641c7-c25a-5e15-a0c6-f8f9f07803ac",
+      "ja": "単調列商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Monotone sequence classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "734344b4-b9d0-5b15-be96-b42ca35831f9",
+      "ja": "縮小区間列商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "ff536e19-a2ff-5dda-86b0-ac649422fac9",
+      "ja": "縮小区間列商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "bfa02f0b-fdf8-5dd8-8c26-d2712f8e7d10",
+      "ja": "縮小区間列商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "89787c7b-a594-556b-abd6-e7de2c32fcc9",
+      "ja": "縮小区間列商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "35e51992-8378-5b2f-9794-baf715db11ef",
+      "ja": "縮小区間列商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "8ef817d3-7c67-5f66-8c49-2b00b8021d1a",
+      "ja": "縮小区間列商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "53877f96-fa56-5671-aeea-b746bbae5473",
+      "ja": "縮小区間列商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "3428a8b5-66a3-5c74-9453-4ba46c4ed474",
+      "ja": "縮小区間列商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "96cc5395-76d3-5495-a0a0-87366552dcea",
+      "ja": "縮小区間列商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "95472b13-577f-5748-9f6c-26575639e1bb",
+      "ja": "縮小区間列商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Nested interval classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "f8e43a46-5f0a-565e-98a3-f036b41d32ac",
+      "ja": "コーシー列商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "ad6090cc-3076-522e-9bce-0e83e734d59b",
+      "ja": "コーシー列商から切断へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to Dedekind cuts: Unique order isomorphism"
+    },
+    {
+      "id": "9beda2db-a67c-552b-8093-e0fd10df4b13",
+      "ja": "コーシー列商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "eac1441b-8137-5d34-ae02-01226656de5d",
+      "ja": "コーシー列商からワイエルシュトラス商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to Weierstrass classes: Unique order isomorphism"
+    },
+    {
+      "id": "141c1222-3b6e-50ff-86d1-d408cda76b04",
+      "ja": "コーシー列商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "ad48893c-251e-5d68-a1ec-b0352a79faae",
+      "ja": "コーシー列商から単調列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to monotone sequence classes: Unique order isomorphism"
+    },
+    {
+      "id": "1a452e7b-c3b9-5730-b555-ecbdf4668541",
+      "ja": "コーシー列商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "88c8cf63-2c80-5852-bf7e-aec9df640549",
+      "ja": "コーシー列商から縮小区間列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to nested interval classes: Unique order isomorphism"
+    },
+    {
+      "id": "19afd132-c391-5d84-bd18-087d5264fefb",
+      "ja": "コーシー列商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "662024b0-a646-5d9c-ade6-e7eb7ebf5f10",
+      "ja": "コーシー列商からコーシー列商へ:有理数を保つ順序同型の一意存在",
+      "en": "Cauchy classes to Cauchy classes: Unique order isomorphism"
+    },
+    {
+      "id": "7844fe6f-fbbf-5285-befe-4886644ceaed",
+      "ja": "上界と切断:下組は有理上界集合の補集合",
+      "en": "Upper bounds and cuts: Complement"
+    },
+    {
+      "id": "58208c60-7f46-5caa-86a7-a52fdd717ff4",
+      "ja": "上界と切断:下組は有理上界集合の補集合",
+      "en": "Upper bounds and cuts: Complement"
+    },
+    {
+      "id": "993a71a0-72af-50ee-81cf-689f3da4bf59",
+      "ja": "上界と切断:上界集合の一致と下組の一致",
+      "en": "Upper bounds and cuts: Equality"
+    },
+    {
+      "id": "beb4c3eb-2491-54cb-b19a-cc3ca1c81e00",
+      "ja": "上界と切断:上界集合の一致と下組の一致",
+      "en": "Upper bounds and cuts: Equality"
+    },
+    {
+      "id": "3f5649a8-77a6-596f-b7ba-170a0ab2940e",
+      "ja": "上界と切断:商から下組への対応",
+      "en": "Weierstrass classes to Dedekind cuts"
+    },
+    {
+      "id": "436598d9-5b02-50da-a452-0aee65ba5e34",
+      "ja": "上界と切断:商から下組への対応",
+      "en": "Weierstrass classes to Dedekind cuts"
+    },
+    {
+      "id": "c1870bd7-3e84-56ab-a533-9ba14ec837fd",
+      "ja": "単調列と上界:値域の類への対応",
+      "en": "Monotone sequences to Weierstrass classes"
+    },
+    {
+      "id": "c7fdcfef-1e59-5b52-ac3e-b5ab09f4ad8e",
+      "ja": "単調列と上界:値域の類への対応",
+      "en": "Monotone sequences to Weierstrass classes"
+    },
+    {
+      "id": "924acc90-865c-5cb2-bf5e-0f25984b9bc7",
+      "ja": "区間列と単調列:左端列の類への対応",
+      "en": "Nested intervals to monotone sequences"
+    },
+    {
+      "id": "c2c5f1fe-329d-5c5f-893b-196b2b252c93",
+      "ja": "区間列と単調列:左端列の類への対応",
+      "en": "Nested intervals to monotone sequences"
+    },
+    {
+      "id": "0086e667-cfd4-55b0-ba3a-e24bc7df8548",
+      "ja": "切断と区間列:格子近似の類への対応",
+      "en": "Dedekind cuts to nested intervals"
+    },
+    {
+      "id": "199bed1d-7d82-5f2b-8fa5-d46191982940",
+      "ja": "切断と区間列:格子近似の類への対応",
+      "en": "Dedekind cuts to nested intervals"
+    },
+    {
+      "id": "1db258c9-d31b-5840-b012-ba796b1c16c4",
+      "ja": "単調列と実数:コーシー列の類への対応",
+      "en": "Monotone sequences to Cauchy classes"
+    },
+    {
+      "id": "77e951e2-2914-565e-ba4f-f8de5f6ca4dc",
+      "ja": "単調列と実数:コーシー列の類への対応",
+      "en": "Monotone sequences to Cauchy classes"
+    }
+  ]
+}

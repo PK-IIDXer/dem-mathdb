@@ -43,7 +43,7 @@ from dem.db.seeds import (seed_public_algebra_layer, seed_public_core, seed_publ
                           seed_public_groups_layer, seed_public_rings_layer, seed_public_fields_layer,
                           seed_public_orders_layer, seed_public_ordered_rings_layer,
                           seed_public_integers_layer, seed_public_rationals_layer,
-                          seed_public_reals_layer)
+                          seed_public_reals_layer, seed_public_real_constructions_layer)
 
 from lean_logic_fixture import seed_alternate_lean_foundation as seed_lean_foundation
 from dem.db.seeds.lean_vocabulary import seed_lean_vocabulary
@@ -86,6 +86,7 @@ _PHASES: tuple[tuple[str, SeedFunction], ...] = (
     ("public_integers", seed_public_integers_layer),
     ("public_rationals", seed_public_rationals_layer),
     ("public_reals", seed_public_reals_layer),
+    ("public_real_constructions", seed_public_real_constructions_layer),
     ("public_proof_pinning", seed_all),
 )
 _BRANCHES: tuple[tuple[str, str, SeedFunction], ...] = (
