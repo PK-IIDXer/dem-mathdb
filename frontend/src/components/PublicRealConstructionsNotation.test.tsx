@@ -15,7 +15,7 @@ afterEach(() => setLanguage('ja'))
 
 it('pins the real constructions notation fixture', () => {
   expect(createHash('sha256').update(readFileSync('src/test/fixtures/public-real-constructions.json')).digest('hex'))
-    .toBe('1447cf6d25a96667867bb45a68590792f4577e5c2c2d95b3028fd283df062561')
+    .toBe('1df016d3aea4a8b872fed0a8bf8b0b6c588f73ce8362811224e90c75d6aaf263')
 })
 
 it.each(fixture.samples)('round-trips and renders $text', ({ text, tokens }) => {
